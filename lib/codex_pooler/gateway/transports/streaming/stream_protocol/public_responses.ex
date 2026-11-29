@@ -31,7 +31,9 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
           required(:relay_bytes) => non_neg_integer(),
           required(:passthrough_seen) => boolean()
         }
+  @type sse_source :: :http | :websocket_bridge
   @type state :: %{
+          required(:source) => sse_source(),
           required(:buffer) => binary(),
           required(:sse_block_state) => StreamProtocol.sse_block_state(),
           required(:buffer_candidate?) => boolean(),
@@ -54,9 +56,12 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
 
   @websocket_retry_error_codes ~w(websocket_connection_limit_reached previous_response_not_found)
 
+  @spec new_state() :: state()
   @spec new_state(map()) :: state()
-  def new_state(tool_namespaces \\ %{}) when is_map(tool_namespaces) do
+  @spec new_state(map(), sse_source()) :: state()
+  def new_state(tool_namespaces \\ %{}, source \\ :http) when is_map(tool_namespaces) and source in [:http, :websocket_bridge] do
     %{
+      source: source,
       buffer: "",
       sse_block_state: StreamProtocol.new_sse_block_state(),
       buffer_candidate?: false,
@@ -551,7 +556,8 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
   defp emit_public_terminal_block(type, decoded, source_terminal_outcome, state) do
     {prefix, state} = terminal_prefix(type, decoded, state)
     decoded = PublicResponsesTerminalOutput.fill(type, decoded, state.terminal_output)
-    {terminal, state, emitted?} = emit_public_sse(type, decoded, state)
+    wire = project_sse_terminal(type, decoded, state.source)
+    {terminal, state, emitted?} = emit_public_sse(type, wire, state)
 
     state =
       if emitted?,
@@ -560,6 +566,21 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
 
     {[prefix, terminal], state}
   end
+
+  # Reconnecting an expired upstream socket can serve the next request. Expose
+  # a transient error to HTTP clients while keeping the original terminal for
+  # accounting and leaving native websocket recovery codes intact.
+  defp project_sse_terminal("response.failed", %{"response" => %{} = response} = event, :websocket_bridge) do
+    response = Map.replace_lazy(response, "error", &project_expired_websocket_error/1)
+    event |> Map.put("response", response) |> Map.replace_lazy("error", &project_expired_websocket_error/1)
+  end
+
+  defp project_sse_terminal(_type, event, _source), do: event
+
+  defp project_expired_websocket_error(%{"code" => "websocket_connection_limit_reached"} = error),
+    do: %{error | "code" => "server_error"}
+
+  defp project_expired_websocket_error(error), do: error
 
   # A terminal that closes a response the upstream never opened is preceded by
   # the grammar the Responses stream contract requires, so SDK stream helpers

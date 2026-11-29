@@ -168,6 +168,15 @@ defmodule CodexPooler.Gateway.Transports.WebsocketOwnerNodeHarness do
     }
   end
 
+  @spec set_upstream_connection_age(pid(), non_neg_integer()) :: :ok
+  def set_upstream_connection_age(upstream_pid, age_ms) do
+    :sys.replace_state(upstream_pid, fn state ->
+      %{state | connection_started_at_monotonic_ms: System.monotonic_time(:millisecond) - age_ms}
+    end)
+
+    :ok
+  end
+
   def stop_owner(codex_session_id, timeout_ms)
       when is_binary(codex_session_id) and is_integer(timeout_ms) and timeout_ms > 0 do
     case WebsocketOwnerSession.lookup(codex_session_id) do

@@ -85,7 +85,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketBridgeStream do
   @type attempt_metadata :: %{
           optional(:model_usage) => map(),
           optional(:response_usage) => map(),
-          optional(:tool_completion_failure) => StreamProtocol.terminal_failure(),
+          optional(:terminal_failure) => StreamProtocol.terminal_failure(),
           optional(:provider_credits_admission) => CodexPooler.Gateway.Transports.ProviderCreditsAdmission.Receipt.t() | nil,
           required(:request_local_terminal?) => boolean(),
           upstream_websocket_connection: map() | nil,
@@ -166,7 +166,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketBridgeStream do
           upstream_websocket_connection: nil,
           model_usage: nil,
           response_usage: nil,
-          tool_completion_failure: nil,
+          terminal_failure: nil,
           request_local_terminal?: false,
           transport_failure: nil,
           provider_credits_admission: nil,
@@ -880,7 +880,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketBridgeStream do
         | upstream_websocket_connection: connection || state.upstream_websocket_connection,
           model_usage: model_usage(result),
           response_usage: Map.get(result, :response_usage),
-          tool_completion_failure: tool_completion_failure(result),
+          terminal_failure: terminal_failure(result),
           request_local_terminal?: Map.get(result, :request_local_terminal?) == true,
           transport_failure: nonempty_map(transport_failure) || state.transport_failure,
           provider_credits_admission: Map.get(result, :provider_credits_admission),
@@ -892,12 +892,18 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketBridgeStream do
 
   defp put_submit_result_connection(state, _result), do: state
 
-  defp tool_completion_failure(%{public_tool_completion_reason: reason, upstream_error_code: "upstream_stream_error"})
+  # The owner consumes this terminal when it is the first provider frame. The
+  # existing generic SSE interruption still applies on the wire; settlement
+  # uses the exact failure observed by the owner.
+  defp terminal_failure(%{reason: {:retryable_first_event, %{code: "websocket_connection_limit_reached"} = failure}}),
+    do: failure
+
+  defp terminal_failure(%{public_tool_completion_reason: reason, upstream_error_code: "upstream_stream_error"})
        when reason in [:incomplete_tool_item, :invalid_tool_correlation, :tool_tracking_overflow] do
     %{code: "upstream_stream_error", upstream_code: nil, upstream_error_param: nil, event_type: "error", data_type: "error", tool_completion_reason: reason}
   end
 
-  defp tool_completion_failure(_result), do: nil
+  defp terminal_failure(_result), do: nil
 
   defp model_usage(%{response_usage: %{model_observation: %{"version" => 1}} = usage}), do: Map.take(usage, [:served_model, :model_observation])
   defp model_usage(%{response_usage: %{} = usage}), do: Map.take(usage, [:served_model])
@@ -1056,7 +1062,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketBridgeStream do
     }
     |> then(fn metadata -> if state.model_usage, do: Map.put(metadata, :model_usage, state.model_usage), else: metadata end)
     |> then(fn metadata -> if state.response_usage, do: Map.put(metadata, :response_usage, state.response_usage), else: metadata end)
-    |> then(fn metadata -> if state.tool_completion_failure, do: Map.put(metadata, :tool_completion_failure, state.tool_completion_failure), else: metadata end)
+    |> then(fn metadata -> if state.terminal_failure, do: Map.put(metadata, :terminal_failure, state.terminal_failure), else: metadata end)
   end
 
   defp empty_attempt_metadata do

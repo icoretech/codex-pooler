@@ -35,6 +35,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession.Clos
           | :decode_error
           | :frame_error
           | :request_key_changed
+          | :bridge_connection_age_limit
           | :invalidated
 
   @type detail ::
@@ -47,9 +48,9 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession.Clos
   @transport_causes [:transport_error, :ping_send_failed, :pong_send_failed, :send_failed]
   @max_changed_headers 8
 
-  # Every cause but a reuse-key change. That close runs only for a request
-  # that has already arrived and needs a connection under another key, so
-  # telling the subscriber could no longer spare that request its anchor.
+  # Reuse-key changes and bridge age rotation happen for an incoming request
+  # that already requires a different connection. Bridge rotation applies
+  # only to an unanchored request with its own HTTP relay.
   @anchor_invalidating_causes [
     :peer_close_frame,
     :transport_closed,

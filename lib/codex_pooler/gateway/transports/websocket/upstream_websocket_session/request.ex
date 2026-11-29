@@ -40,6 +40,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession.Requ
     :native_response_steering,
     assignment_advertised?: false,
     connection_bound_continuation?: false,
+    upstream_websocket_bridge?: false,
     websocket_delivery_mode: :relay,
     forward_error_body?: true
   ]
@@ -111,6 +112,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession.Requ
           native_response_steering: native_response_steering(),
           assignment_advertised?: boolean(),
           connection_bound_continuation?: boolean(),
+          upstream_websocket_bridge?: boolean(),
           websocket_delivery_mode: delivery_mode(),
           forward_error_body?: boolean()
         }

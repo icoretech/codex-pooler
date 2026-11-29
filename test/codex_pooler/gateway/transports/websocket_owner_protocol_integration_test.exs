@@ -1611,7 +1611,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerProtocolIntegra
   end
 
   @tag timeout: 180_000
-  test "routing profiles preserve actual two-BEAM owner envelopes and connection-bound refusal", %{sandbox_owner: sandbox_owner, sandbox_settings_cache: settings_cache} do
+  test "routing profiles preserve actual two-BEAM owner envelopes, bridge rotation and connection-bound refusal", %{sandbox_owner: sandbox_owner, sandbox_settings_cache: settings_cache} do
     alias CodexPooler.Gateway.Payloads.RequestOptions.TimeoutConfig
     alias CodexPooler.Gateway.Transports.ProviderCreditsAdmission
     alias CodexPooler.Gateway.Transports.Websocket.{WebsocketOwnerForwarder, WebsocketOwnerRequestV8}
@@ -1674,19 +1674,28 @@ defmodule CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerProtocolIntegra
       assert {:ok, normal} = profile_peer_call(peer, owner_node, WebsocketOwnerForwarder, :remote_submit_request_v8, [session.id, attached, envelope])
       assert normal.status == 200
       assert FakeUpstream.count(fixture.upstream) == before_count + 1
-      assert {:ok, continuation} = profile_peer_call(peer, owner_node, WebsocketOwnerForwarder, :remote_submit_request_v8, [session.id, attached, %{anchored | request: %{anchored.request | payload: CodexPooler.JSON.encode!(%{"type" => "response.create", "model" => setup.model.exposed_model_id, "previous_response_id" => "resp_synthetic_profile_owner"})}}])
-      assert continuation.upstream_websocket_connection.reused
-      assert FakeUpstream.count(fixture.upstream) == before_count + 2
+      assert %{lifecycle_id: lifecycle_id, generation: 1, reused: false} = normal.upstream_websocket_connection
       state = :erpc.call(owner_node, :sys, :get_state, [owner])
+
+      assert :ok = :erpc.call(owner_node, WebsocketOwnerNodeHarness, :set_upstream_connection_age, [state.upstream_pid, :timer.minutes(55)])
+
+      public_socket_turn = Map.put(attached, :owner_turn_id, self())
+      assert {:ok, socket_turn} = profile_peer_call(peer, owner_node, WebsocketOwnerForwarder, :remote_submit_request_v8, [session.id, public_socket_turn, envelope])
+      assert %{lifecycle_id: ^lifecycle_id, generation: 1, reused: true} = socket_turn.upstream_websocket_connection
+      assert {:ok, continuation} = profile_peer_call(peer, owner_node, WebsocketOwnerForwarder, :remote_submit_request_v8, [session.id, attached, %{anchored | request: %{anchored.request | payload: CodexPooler.JSON.encode!(%{"type" => "response.create", "model" => setup.model.exposed_model_id, "previous_response_id" => "resp_synthetic_profile_owner"})}}])
+      assert %{lifecycle_id: ^lifecycle_id, generation: 1, reused: true} = continuation.upstream_websocket_connection
+      assert {:ok, rotated} = profile_peer_call(peer, owner_node, WebsocketOwnerForwarder, :remote_submit_request_v8, [session.id, attached, envelope])
+      assert %{lifecycle_id: ^lifecycle_id, generation: 2, reused: false} = rotated.upstream_websocket_connection
+      assert FakeUpstream.count(fixture.upstream) == before_count + 4
       assert :ok = :erpc.call(owner_node, UpstreamWebsocketSession, :invalidate_connection, [state.upstream_pid])
       assert {:ok, lost_connection} = profile_peer_call(peer, owner_node, WebsocketOwnerForwarder, :remote_submit_request_v8, [session.id, attached, anchored])
       assert lost_connection.upstream_error_code == "previous_response_not_found"
-      assert FakeUpstream.count(fixture.upstream) == before_count + 2
+      assert FakeUpstream.count(fixture.upstream) == before_count + 4
       assert {:ok, recovered} = profile_peer_call(peer, owner_node, WebsocketOwnerForwarder, :remote_submit_request_v8, [session.id, attached, envelope])
       assert recovered.status == 200
       assert recovered.upstream_websocket_connection.reconnected
-      assert FakeUpstream.count(fixture.upstream) == before_count + 3
-      assert FakeUpstream.websocket_connection_count(fixture.upstream) == before_connections + 2
+      assert FakeUpstream.count(fixture.upstream) == before_count + 5
+      assert FakeUpstream.websocket_connection_count(fixture.upstream) == before_connections + 3
       stored = :erpc.call(peer, Repo, :get!, [CodexSession, session.id])
       assert stored.owner_instance_id == Atom.to_string(owner_node)
       assert stored.owner_lease_token == session.owner_lease_token
@@ -1694,7 +1703,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerProtocolIntegra
       assert lease.status == "active"
       assert lease.owner_instance_id == Atom.to_string(owner_node)
       assert lease.lease_token == session.owner_lease_token
-      CodexPooler.TestDiagnostics.puts(fn -> CodexPooler.JSON.encode!(%{scenario: "routing_profile_real_peer", profile: profile, caller_node: to_string(if(owner_node == peer, do: node(), else: peer)), owner_node: to_string(owner_node), connected_nodes: Enum.map(Node.list(), &to_string/1), owner_pid: inspect(owner), db: Repo.config()[:database], local_backend: local_backend, peer_backend: remote_backend, pubsub_delivered: true, lease_status: lease.status, protocol: 8, normal_dispatches: 1, recovered_normal_dispatches: 1, physical_connections: 2, reused_anchor_dispatches: 1, fresh_anchor_dispatches: 0, lost_connection_dispatches: 0, invalid_envelope_dispatches: 0, listener: FakeUpstream.url(fixture.upstream)}) end)
+      CodexPooler.TestDiagnostics.puts(fn -> CodexPooler.JSON.encode!(%{scenario: "routing_profile_real_peer", profile: profile, caller_node: to_string(if(owner_node == peer, do: node(), else: peer)), owner_node: to_string(owner_node), connected_nodes: Enum.map(Node.list(), &to_string/1), owner_pid: inspect(owner), db: Repo.config()[:database], local_backend: local_backend, peer_backend: remote_backend, pubsub_delivered: true, lease_status: lease.status, protocol: 8, normal_dispatches: 1, recovered_normal_dispatches: 1, physical_connections: 3, rotated_bridge_dispatches: 1, reused_public_socket_dispatches: 1, reused_anchor_dispatches: 1, fresh_anchor_dispatches: 0, lost_connection_dispatches: 0, invalid_envelope_dispatches: 0, listener: FakeUpstream.url(fixture.upstream)}) end)
       assert :ok = :erpc.call(owner_node, WebsocketOwnerNodeHarness, :stop_owner, [session.id, 15_000])
     end
 

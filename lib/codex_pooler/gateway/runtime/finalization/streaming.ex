@@ -323,8 +323,9 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Streaming do
         stream_state \\ nil
       ) do
     websocket_attempt_metadata = upstream_websocket_attempt_metadata(response_context)
-    terminal_failure = source_terminal_failure(Map.get(websocket_attempt_metadata, :tool_completion_failure) || terminal_failure_reason(reason), websocket_attempt_metadata)
-    reason = if Map.get(websocket_attempt_metadata, :tool_completion_failure), do: {:terminal_stream_failure, terminal_failure}, else: reason
+    bridge_terminal_failure = Map.get(websocket_attempt_metadata, :terminal_failure)
+    terminal_failure = source_terminal_failure(bridge_terminal_failure || terminal_failure_reason(reason), websocket_attempt_metadata)
+    reason = if bridge_terminal_failure, do: {:terminal_stream_failure, terminal_failure}, else: reason
     code = error_code(reason)
     transports = resolved_transports(response_context, websocket_attempt_metadata)
 

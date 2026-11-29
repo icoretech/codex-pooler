@@ -75,6 +75,8 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
   @ten_minutes_ms :timer.minutes(10)
   @fifteen_minutes_ms :timer.minutes(15)
   @thirty_minutes_ms :timer.minutes(30)
+  # Leave five minutes before the provider's 60-minute connection limit.
+  @bridge_connection_max_age_ms :timer.minutes(55)
   @type response_headers :: [{binary(), binary()}]
   @type decoded_frame :: map() | :non_object_json | :undecodable
   @type message_mapper :: (binary() -> binary()) | nil
@@ -961,6 +963,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
   defp drain_pending_native_steering(state), do: state
 
   defp request_on_connection(state, key, %Request{} = request, request_caller) do
+    state = maybe_rotate_bridge_connection(state, key, request)
     reused_connection? = reusable_connection?(state, key)
     reconnect_pending? = Map.get(state, :reconnect_pending?, false)
     connection_usage = %{reused: reused_connection?, reconnected: reconnect_pending?}
@@ -975,6 +978,28 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
         {:ok, result, state}
     end
   end
+
+  # The session serializes requests, so the old turn has settled before this
+  # close. Keep the connection for a request that depends on its context.
+  defp maybe_rotate_bridge_connection(
+         %{key: key, conn: _conn, connection_started_at_monotonic_ms: started_at} = state,
+         key,
+         %Request{
+           upstream_websocket_bridge?: true,
+           connection_bound_continuation?: false,
+           expected_connection_lifecycle: nil,
+           websocket_delivery_mode: :relay
+         }
+       )
+       when is_integer(started_at) do
+    if System.monotonic_time(:millisecond) - started_at >= @bridge_connection_max_age_ms do
+      close_between_requests(state, :bridge_connection_age_limit)
+    else
+      state
+    end
+  end
+
+  defp maybe_rotate_bridge_connection(state, _key, _request), do: state
 
   defp collect_compaction?(%Request{websocket_delivery_mode: mode})
        when mode in [:collect_compaction, :collect_full_history],

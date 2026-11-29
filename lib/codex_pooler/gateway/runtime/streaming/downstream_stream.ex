@@ -13,7 +13,7 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.DownstreamStream do
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser
 
   @type state :: map()
-  @type source :: :http | :websocket_bridge
+  @type source :: PublicResponses.sse_source()
 
   @spec initial_state(term(), RequestOptions.t()) :: state()
   def initial_state(target, %RequestOptions{} = opts), do: initial_state(target, opts, :http)
@@ -38,7 +38,7 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.DownstreamStream do
         state
         |> Map.put(
           :public_openai_responses,
-          StreamProtocol.public_openai_responses_stream_state(opts.openai_compatibility.tool_namespaces)
+          StreamProtocol.public_openai_responses_stream_state(opts.openai_compatibility.tool_namespaces, source)
         )
 
       true ->

@@ -951,6 +951,8 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.AssignmentRetryTest do
     assert request.status == "failed"
     assert request.retry_count == 1
     assert request.last_error_code == "websocket_connection_limit_reached"
+    assert Repo.all(from(d in BridgeDemotion, where: d.pool_id == ^setup.pool.id)) == []
+    assert Repo.all(from(c in RoutingCircuitState, where: c.pool_id == ^setup.pool.id)) == []
     assert :ok = FakeUpstream.verify!(upstream)
   end
 

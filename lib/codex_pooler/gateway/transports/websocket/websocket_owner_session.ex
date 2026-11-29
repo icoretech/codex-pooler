@@ -2292,6 +2292,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerSession do
     ref = make_ref()
     writer_capability = make_ref()
     {submitter_pid, _tag} = from
+    upstream_payload = mark_http_bridge_request(upstream_payload, active_turn_downstream)
     task = start_upstream_task(state, ref, upstream_payload, descriptor, writer_capability)
 
     if cleanup_witness do
@@ -2352,6 +2353,19 @@ defmodule CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerSession do
          ordinary_success_result: nil
      }}
   end
+
+  # Public websocket turns use a validated per-call downstream. The HTTP
+  # bridge has a dedicated relay and uses the stable downstream directly.
+  # Derive the flag on the owner node from the existing submission contract.
+  defp mark_http_bridge_request(%UpstreamWebsocketSession.Request{} = request, downstream) do
+    bridge? =
+      exact_keys?(downstream, @stable_downstream_keys) and
+        request.message_mapper == (&StreamProtocol.normalize_public_openai_responses_json_message/1)
+
+    Map.put(request, :upstream_websocket_bridge?, bridge?)
+  end
+
+  defp mark_http_bridge_request(payload, _downstream), do: payload
 
   defp prepare_owner_admission_submission(
          state,

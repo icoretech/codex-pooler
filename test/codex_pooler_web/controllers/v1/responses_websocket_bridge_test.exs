@@ -34,7 +34,7 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketBridgeTest do
   alias CodexPooler.Gateway.OperationalSettings
   alias CodexPooler.Gateway.Payloads.RequestOptions
   alias CodexPooler.Gateway.Payloads.TransportEnvelope
-  alias CodexPooler.Gateway.Persistence.{BridgeOwnerLease, CodexSession, CodexTurn}
+  alias CodexPooler.Gateway.Persistence.{BridgeDemotion, BridgeOwnerLease, CodexSession, CodexTurn, RoutingCircuitState}
   alias CodexPooler.Gateway.Runtime.Finalization.ResponseUsage
 
   alias CodexPooler.Gateway.Transports.Streaming.{
@@ -45,6 +45,7 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketBridgeTest do
 
   alias CodexPooler.Gateway.Transports.Websocket.{RolloutDrain, WebsocketOwnerContract}
   alias CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerSession
+  alias CodexPooler.Gateway.Transports.WebsocketOwnerNodeHarness
   alias CodexPooler.Gateway.Transports.WebsocketRolloutDrainSupport
   alias CodexPooler.Pools.ModelServingOverride
   alias CodexPooler.ProviderCreditsFixtures
@@ -619,6 +620,75 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketBridgeTest do
     assert Decimal.equal?(weekly.used_percent, 100)
     snapshot = RoutingQuotaSnapshot.load_by_identity_ids([setup.identity.id], DateTime.utc_now())[setup.identity.id]
     refute Routing.included_only_eligibility_from_snapshot(snapshot, model: setup.model.exposed_model_id).eligible?
+  end
+
+  test "an aging bridged socket rotates before full history and stays available for its anchor", %{conn: conn} do
+    upstream =
+      start_upstream(
+        FakeUpstream.strict_sequence([
+          strict_bridge_turn(1, websocket_frames([completed_event("resp_bridge_age_first")])),
+          strict_bridge_turn(1, websocket_frames([completed_event("resp_bridge_age_recent")])),
+          FakeUpstream.expect_request(
+            method: "WEBSOCKET",
+            path: "/backend-api/codex/responses",
+            websocket_connection_ordinal: 1,
+            json: [valid: true, equals: %{"type" => "response.create", "previous_response_id" => "resp_bridge_age_recent"}],
+            respond: websocket_frames([completed_event("resp_bridge_age_anchored")])
+          ),
+          strict_bridge_turn(2, websocket_frames([completed_event("resp_bridge_age_rotated")])),
+          strict_bridge_turn(2, websocket_frames([completed_event("resp_bridge_age_reused")]))
+        ])
+      )
+
+    setup = gateway_setup(upstream)
+    session_key = "bridge-age-#{System.unique_integer([:positive])}"
+    payload = stream_payload(setup, "synthetic session history")
+    first = post_stream(conn, setup, session_key, payload)
+    assert completed_id(first.resp_body) == "resp_bridge_age_first"
+
+    first_request = latest_request(setup.pool)
+    session_id = first_request.request_metadata["codex_session_id"]
+    assert {:ok, owner} = WebsocketOwnerSession.lookup(session_id)
+    first_session = Repo.get!(CodexSession, session_id)
+    assert [first_attempt] = attempts_for(first_request)
+    assert %{"lifecycle_id" => lifecycle_id, "generation" => 1} = upstream_connection(first_attempt)
+
+    set_bridge_connection_age(owner, :timer.minutes(54))
+    assert completed_id(post_stream(conn, setup, session_key, payload).resp_body) == "resp_bridge_age_recent"
+
+    set_bridge_connection_age(owner, :timer.minutes(55))
+
+    anchored =
+      Map.merge(payload, %{
+        "previous_response_id" => "resp_bridge_age_recent",
+        "input" => [%{"type" => "function_call_output", "call_id" => "call_bridge_age", "output" => "synthetic tool output"}]
+      })
+
+    assert completed_id(post_stream(conn, setup, session_key, anchored).resp_body) == "resp_bridge_age_anchored"
+
+    assert %{active_turn: nil, downstream: nil} = await_owner_bridge_idle(owner)
+    assert completed_id(post_stream(conn, setup, session_key, payload).resp_body) == "resp_bridge_age_rotated"
+    rotated_request = latest_request(setup.pool)
+    assert rotated_request.status == "succeeded"
+    assert rotated_request.transport == "http_sse"
+    assert rotated_request.request_metadata["codex_session_id"] == session_id
+    assert [rotated_attempt] = attempts_for(rotated_request)
+    assert rotated_attempt.transport == "websocket"
+    assert rotated_attempt.pool_upstream_assignment_id == first_attempt.pool_upstream_assignment_id
+    assert %{"lifecycle_id" => ^lifecycle_id, "generation" => 2, "reused" => false} = upstream_connection(rotated_attempt)
+    assert settlement_count(rotated_request) == 1
+    assert Repo.get!(CodexSession, session_id).owner_lease_token == first_session.owner_lease_token
+    assert {:ok, ^owner} = WebsocketOwnerSession.lookup(session_id)
+
+    assert %{active_turn: nil, downstream: nil} = await_owner_bridge_idle(owner)
+    assert completed_id(post_stream(conn, setup, session_key, payload).resp_body) == "resp_bridge_age_reused"
+    assert :ok = FakeUpstream.verify!(upstream)
+    assert FakeUpstream.websocket_connection_count(upstream) == 2
+  end
+
+  defp set_bridge_connection_age(owner, age_ms) do
+    assert %{active_turn: nil, downstream: nil, upstream_pid: upstream} = await_owner_bridge_idle(owner)
+    :ok = WebsocketOwnerNodeHarness.set_upstream_connection_age(upstream, age_ms)
   end
 
   test "three healthy sessioned turns reuse one websocket lifecycle and generation", %{
@@ -3273,6 +3343,138 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketBridgeTest do
     assert attempt.transport == "websocket"
     assert FakeUpstream.http_request_count(upstream) == 0
     assert settlement_count(request) == 1
+    assert :ok = FakeUpstream.verify!(upstream)
+  end
+
+  test "Lite bridge delivers a transient terminal after websocket expiry without replay or route penalty", %{conn: conn} do
+    expiry_code = "websocket_connection_limit_reached"
+
+    events = [
+      created_event("resp_expired_bridge"),
+      output_item_added_event("resp_expired_bridge", "reasoning"),
+      {"response.reasoning_summary_text.delta",
+       %{
+         "type" => "response.reasoning_summary_text.delta",
+         "output_index" => 0,
+         "summary_index" => 0,
+         "delta" => "synthetic reasoning"
+       }},
+      {"response.output_item.done",
+       %{
+         "type" => "response.output_item.done",
+         "output_index" => 0,
+         "item" => %{"type" => "reasoning", "id" => "item_reasoning", "summary" => [%{"type" => "summary_text", "text" => "synthetic reasoning"}]}
+       }},
+      {"response.failed",
+       %{
+         "type" => "response.failed",
+         "response" => %{
+           "id" => "resp_expired_bridge",
+           "status" => "failed",
+           "error" => %{"code" => expiry_code, "message" => "synthetic provider detail"}
+         }
+       }}
+    ]
+
+    upstream =
+      start_upstream(
+        FakeUpstream.strict_sequence([
+          strict_bridge_turn(1, websocket_frames([completed_event("resp_bridge_before_expiry")])),
+          strict_bridge_turn(1, websocket_frames(events)),
+          strict_bridge_turn(2, websocket_frames([completed_event("resp_bridge_after_expiry")]))
+        ])
+      )
+
+    setup = gateway_setup(upstream, model_metadata: %{"use_responses_lite" => true})
+    session = "bridge-expiry-#{System.unique_integer([:positive])}"
+
+    initial = post_stream(conn, setup, session, stream_payload(setup, "open a connection"))
+    assert initial.status == 200
+    assert completed_id(initial.resp_body) == "resp_bridge_before_expiry"
+
+    failed = post_stream(conn, setup, session, stream_payload(setup, "continue the session"))
+    assert failed.status == 200
+
+    assert event_types(failed.resp_body) == [
+             "response.created",
+             "response.output_item.added",
+             "response.reasoning_summary_text.delta",
+             "response.output_item.done",
+             "response.failed"
+           ]
+
+    assert %{
+             "response" => %{
+               "error" => %{"code" => "server_error", "message" => "upstream request failed", "type" => "server_error"},
+               "status" => "failed"
+             }
+           } = List.last(event_payloads(failed.resp_body))
+
+    refute failed.resp_body =~ expiry_code
+    refute failed.resp_body =~ "synthetic provider detail"
+
+    request = latest_request(setup.pool)
+    assert request.status == "failed"
+    assert request.transport == "http_sse"
+    assert request.last_error_code == expiry_code
+    assert request.retry_count == 0
+    assert settlement_count(request) == 1
+
+    assert [attempt] = attempts_for(request)
+    assert attempt.status == "failed"
+    assert attempt.transport == "websocket"
+    assert attempt.network_error_code == expiry_code
+    assert attempt.pool_upstream_assignment_id == setup.assignment.id
+    assert get_in(attempt.response_metadata, ["routing", "model_serving_mode"]) == "lite"
+    assert %{"visible_seen" => true, "item_done_count" => 1, "synthetic_terminal_sent" => false} = attempt.response_metadata["public_openai_responses_stream"]
+    assert %{"generation" => 1, "reused" => true, "lifecycle_id" => lifecycle_id} = attempt.response_metadata["upstream_websocket_connection"]
+    refute Repo.exists?(from d in BridgeDemotion, where: d.pool_id == ^setup.pool.id)
+    refute Repo.exists?(from c in RoutingCircuitState, where: c.pool_id == ^setup.pool.id and not is_nil(c.last_failure_at))
+    assert %{http_generation: 0, websocket_generation: 2} = FakeUpstream.physical_counts(upstream)
+
+    successor = post_stream(conn, setup, session, stream_payload(setup, "resume with context"))
+    assert successor.status == 200
+    assert completed_id(successor.resp_body) == "resp_bridge_after_expiry"
+    assert [next_attempt] = attempts_for(latest_request(setup.pool))
+    assert next_attempt.pool_upstream_assignment_id == attempt.pool_upstream_assignment_id
+    assert %{"generation" => 2, "reused" => false, "lifecycle_id" => ^lifecycle_id} = next_attempt.response_metadata["upstream_websocket_connection"]
+    assert %{http_generation: 0, websocket_generation: 3} = FakeUpstream.physical_counts(upstream)
+    assert :ok = FakeUpstream.verify!(upstream)
+  end
+
+  test "bridge records first-frame websocket expiry without changing public transport handling", %{conn: conn} do
+    expiry_code = "websocket_connection_limit_reached"
+
+    terminal =
+      {"error",
+       %{
+         "type" => "error",
+         "status" => 400,
+         "error" => %{"code" => expiry_code, "message" => "synthetic provider detail"}
+       }}
+
+    upstream = start_upstream(FakeUpstream.strict_sequence([strict_bridge_turn(1, websocket_frames([terminal]))]))
+    setup = gateway_setup(upstream)
+
+    response = post_stream(conn, setup, "bridge-expiry-first-frame", stream_payload(setup, "open a connection"))
+    assert response.status == 200
+    assert [%{"type" => "error", "code" => "server_error"}] = event_payloads(response.resp_body)
+    refute response.resp_body =~ expiry_code
+    refute response.resp_body =~ "synthetic provider detail"
+
+    request = latest_request(setup.pool)
+    assert request.status == "failed"
+    assert request.last_error_code == expiry_code
+    assert request.retry_count == 0
+    assert settlement_count(request) == 1
+
+    assert [attempt] = attempts_for(request)
+    assert attempt.network_error_code == expiry_code
+    assert attempt.transport == "websocket"
+    assert %{"visible_seen" => false, "synthetic_terminal_sent" => true} = attempt.response_metadata["public_openai_responses_stream"]
+    refute Repo.exists?(from d in BridgeDemotion, where: d.pool_id == ^setup.pool.id)
+    refute Repo.exists?(from c in RoutingCircuitState, where: c.pool_id == ^setup.pool.id and not is_nil(c.last_failure_at))
+    assert %{http_generation: 0, websocket_generation: 1} = FakeUpstream.physical_counts(upstream)
     assert :ok = FakeUpstream.verify!(upstream)
   end
 

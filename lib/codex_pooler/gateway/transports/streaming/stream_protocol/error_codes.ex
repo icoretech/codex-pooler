@@ -114,7 +114,9 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.ErrorCodes do
     "unsupported_parameter",
     "unsupported_value",
     "usage_limit_exceeded",
-    "usage_limit_reached"
+    "usage_limit_reached",
+    # The provider expires a physical socket while the assignment can still serve.
+    "websocket_connection_limit_reached"
   ]
   # Codex keeps a compaction final on these response.failed codes. Since
   # 0.172.0, API key, project and organization spend limits each identify the

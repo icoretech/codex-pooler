@@ -1922,6 +1922,29 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSessionTest 
     assert :ok = FakeUpstream.verify!(upstream)
   end
 
+  test "an aging native websocket still reuses its physical connection" do
+    upstream =
+      start_upstream(
+        FakeUpstream.strict_sequence([
+          strict_websocket_response("resp_aging_native_first", 1),
+          strict_websocket_response("resp_aging_native_next", 1)
+        ])
+      )
+
+    {:ok, session} = UpstreamWebsocketSession.start_link([])
+    on_exit(fn -> UpstreamWebsocketSession.close(session) end)
+    request = %{generation_request(FakeUpstream.url(upstream)) | message_mapper: &StreamProtocol.canonicalize_native_codex_responses_json_message/1}
+
+    assert {:ok, %{terminal: "response.completed"}} = UpstreamWebsocketSession.request(session, request)
+    lifecycle = lifecycle_state(session)
+
+    :ok = WebsocketOwnerNodeHarness.set_upstream_connection_age(session, :timer.minutes(55))
+
+    assert {:ok, %{terminal: "response.completed"} = result} = UpstreamWebsocketSession.request(session, request)
+    assert_connection_metadata(result, lifecycle, true, false)
+    assert :ok = FakeUpstream.verify!(upstream)
+  end
+
   @tag :findings116
   test "connection-limit fixture withholds its terminal and records one queued next send" do
     terminal_ref = make_ref()
