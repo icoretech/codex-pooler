@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.17.2](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.1...codex-pooler-v0.17.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **admin:** keep keyboard focus inside the saved reset bank ([b3ce55b](https://github.com/icoretech/codex-pooler/commit/b3ce55bcaa1c6b6ca3e926e2739f47c6b64f48a3))
+* adopt corroborated weekly and monthly quota after saved resets ([9fb48a8](https://github.com/icoretech/codex-pooler/commit/9fb48a8703e3494c50687ea643525a9916d9bbb7))
+* **gateway:** recover from upstream websocket expiry ([c83fa29](https://github.com/icoretech/codex-pooler/commit/c83fa29c2edbd063b663f9a0e4774aeb81a5d258))
+* **quotas:** honor provider credit overage limits ([e7d34d9](https://github.com/icoretech/codex-pooler/commit/e7d34d98f6032673bf8cfbd58e7b42bb20fc869e))
+* show pending weekly and monthly readings in quota details ([f6ec2d7](https://github.com/icoretech/codex-pooler/commit/f6ec2d79d84461062713d4449eadad52e9274285))
+
+
+### Dependencies
+
+* update dependency apexcharts to v8.9.2 ([#667](https://github.com/icoretech/codex-pooler/issues/667)) ([0ce0717](https://github.com/icoretech/codex-pooler/commit/0ce071766a09b2e32dfec663be4c35b4a99b2db2))
+* update helm release codex-pooler to v0.18.1 ([#668](https://github.com/icoretech/codex-pooler/issues/668)) ([c98e508](https://github.com/icoretech/codex-pooler/commit/c98e5082bf65a4fab7f2924fb29d7329cd604e2a))
+
+
+### Tests
+
+* keep bridge timeout metadata available to finalization ([63da125](https://github.com/icoretech/codex-pooler/commit/63da12585616bdba19b19f552ca9c9f4c262c3db))
+* keep the compaction websocket client reading during barrier waits ([9e785ea](https://github.com/icoretech/codex-pooler/commit/9e785ea973cec6fdc053cdb9c53cb5d74455900a))
+* limit the shortened owner drain deadline to suspended settlement ([39754a5](https://github.com/icoretech/codex-pooler/commit/39754a5a55da512cf552ea03445bb3cae69edfea))
+* verify native websocket completions preserve input transformations ([b45f9a2](https://github.com/icoretech/codex-pooler/commit/b45f9a25ccc7ada820ba20bdb21b9253d21a7172))
+
 ## [0.17.1](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.0...codex-pooler-v0.17.1) (2026-11-27)
 
 
