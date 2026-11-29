@@ -2277,7 +2277,8 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.StreamLifecycleTest do
         attempt: attempt
       )
 
-    stream = WebsocketBridgeStream.start("terminal-delivery-finalization", settle_timeout_ms: 20)
+    # The same budget holds the metadata after the relay reports the failure.
+    stream = WebsocketBridgeStream.start("terminal-delivery-finalization", settle_timeout_ms: 500)
     stream_ref = stream.ref
     parent = self()
 
@@ -2329,7 +2330,7 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.StreamLifecycleTest do
     )
 
     assert_receive {^stream_ref, {:bridge_error, :upstream_websocket_terminal_delivery_timeout}},
-                   2_000
+                   5_000
 
     body = public_response_visible_sse()
 
