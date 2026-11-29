@@ -220,9 +220,9 @@ defmodule CodexPooler.Quotas.Evidence.CodexParsers do
       {:ok, nil} ->
         nil
 
-      {:ok, %{"has_credits" => has_credits, "unlimited" => unlimited}}
+      {:ok, %{"has_credits" => has_credits, "unlimited" => unlimited} = credits}
       when is_boolean(has_credits) and is_boolean(unlimited) ->
-        if has_credits or unlimited, do: :affirmative, else: :no_proof
+        if (has_credits or unlimited) and CapacityFacts.apply_overage_limit(:available, credits) == :available, do: :affirmative, else: :no_proof
 
       {:ok, _malformed} ->
         :conflict

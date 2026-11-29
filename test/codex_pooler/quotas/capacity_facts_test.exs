@@ -146,6 +146,31 @@ defmodule CodexPooler.Quotas.CapacityFactsTest do
     "promo" => nil
   }
 
+  test "the overage cap denies even unlimited credits while preserving the balance and included quota" do
+    for unlimited <- [false, true] do
+      capped = @captured_receipt |> put_in(["credits", "overage_limit_reached"], true) |> put_in(["credits", "unlimited"], unlimited)
+      assert %CapacityFacts{included_permission: :available, credit_permission: :unavailable, denial_category: :spend_limit, balance: "125.5", has_credits: true, unlimited: ^unlimited} = parse(capped)
+
+      workspace_denied = Map.put(capped, "rate_limit_reached_type", %{"type" => "workspace_member_usage_limit_reached"})
+      assert %CapacityFacts{included_permission: :unknown, credit_permission: :unavailable, denial_category: :workspace_limit} = parse(workspace_denied)
+    end
+  end
+
+  test "a malformed overage flag withholds credit authority while preserving affirmative included permission" do
+    assert %CapacityFacts{credit_permission: :unknown, included_permission: :available, balance: "125.5"} =
+             parse(put_in(@captured_receipt, ["credits", "overage_limit_reached"], "false"))
+  end
+
+  test "a clear or omitted overage cap still requires spend permission" do
+    clear = Map.update!(@captured_receipt, "credits", &Map.delete(&1, "overage_limit_reached"))
+
+    for receipt <- [clear, @captured_receipt, put_in(clear, ["credits", "overage_limit_reached"], nil)] do
+      assert parse(receipt).credit_permission == :available
+      assert parse(Map.delete(receipt, "spend_control")).credit_permission == :unknown
+      assert parse(put_in(receipt, ["spend_control", "reached"], true)).credit_permission == :unavailable
+    end
+  end
+
   test "a captured allowed receipt keeps its included permission when the provider nulls a nullable credit or spend field" do
     facts = parse(@captured_receipt)
     assert {facts.denial_category, facts.included_permission, facts.credit_permission} == {:none, :available, :available}

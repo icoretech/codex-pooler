@@ -88,6 +88,16 @@ defmodule CodexPooler.Quotas.AccountAvailabilityTest do
       )
     end
 
+    test "reached and malformed overage caps remove credits-only availability" do
+      for overage <- [true, "false"] do
+        payload = %{"plan_type" => "plus", "credits" => %{"has_credits" => true, "unlimited" => false, "overage_limit_reached" => overage}}
+        assert_result(payload, [], %AccountAvailability{state: :unknown, basis: :no_proof, account_windows: :absent})
+
+        included = Map.put(payload, "rate_limit", status(true, false))
+        assert_result(included, [], %AccountAvailability{state: :available, basis: :affirmative, account_windows: :absent})
+      end
+    end
+
     test "plan name never creates availability" do
       for plan_type <- ["business", "self_serve_business_usage_based", "promax"] do
         assert_result(%{"plan_type" => plan_type}, [], nil)

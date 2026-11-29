@@ -51,6 +51,7 @@ defmodule CodexPooler.Quotas.CapacityFacts do
     spend = spend_signal(Map.fetch(payload, "spend_control"))
     reached = reached_signal(Map.fetch(payload, "rate_limit_reached_type"))
     {credit, balance, has_credits, unlimited} = credits_signal(Map.fetch(payload, "credits"))
+    credit = apply_overage_limit(credit, payload["credits"])
     denial = denial_category(included, spend, reached, credit, account_window_state)
 
     facts = %__MODULE__{
@@ -142,7 +143,7 @@ defmodule CodexPooler.Quotas.CapacityFacts do
   # `credits.balance` nullable: a null reads as the field being absent, as it
   # does for account availability, never as a malformed receipt.
   defp spend_signal({:ok, %{"reached" => false}}), do: :clear
-  defp spend_signal({:ok, %{"reached" => true}}), do: :reached
+  defp spend_signal({:ok, %{"reached" => true}}), do: :spend_limit
   defp spend_signal({:ok, nil}), do: :absent
   defp spend_signal(:error), do: :absent
   defp spend_signal(_malformed), do: :malformed
@@ -190,13 +191,20 @@ defmodule CodexPooler.Quotas.CapacityFacts do
 
   defp credits_with_balance(:error, has_credits, unlimited), do: {:malformed, nil, has_credits, unlimited}
 
+  @doc "Applies the optional paid overage limit to a credit resource observation."
+  @spec apply_overage_limit(credit_permission() | :malformed, term()) :: credit_permission() | :malformed | :spend_limit
+  def apply_overage_limit(:malformed, _credits), do: :malformed
+  def apply_overage_limit(_credit, %{"overage_limit_reached" => true}), do: :spend_limit
+  def apply_overage_limit(_credit, %{"overage_limit_reached" => value}) when value not in [nil, false], do: :unknown
+  def apply_overage_limit(credit, _credits), do: credit
+
   defp denial_category(_included, _spend, :workspace_limit, _credit, _windows), do: :workspace_limit
   defp denial_category(:available, _spend, :included_limit, _credit, _windows), do: :malformed
 
   defp denial_category(included, spend, reached, credit, windows) do
     cond do
       malformed_observation?([included, spend, reached, credit], windows) -> :malformed
-      spend == :reached -> :spend_limit
+      :spend_limit in [spend, credit] -> :spend_limit
       reached == :included_limit or included == :exhausted -> :included_limit
       included == :available -> :none
       credit == :available and spend == :clear -> :none

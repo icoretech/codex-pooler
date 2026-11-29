@@ -64,6 +64,28 @@ defmodule CodexPooler.Upstreams.Reconciliation.CapacityFactsReconciliationTest d
 
   @tag credits_multi_path: true
   @tag credits_negative: true
+  test "a WHAM overage cap survives a credit grant from the fallback path until WHAM clears it" do
+    now = DateTime.utc_now() |> DateTime.add(-3, :second) |> DateTime.truncate(:second)
+    clear = credit_payload() |> put_account_window(604_800, 100, now) |> put_in(["credits", "overage_limit_reached"], false)
+    capped = put_in(clear, ["credits", "overage_limit_reached"], true)
+    {fake, identity, assignment} = setup_upstream(%{hd(@paths) => {200, capped}, List.last(@paths) => {200, clear}})
+
+    assert {:ok, identity} = refresh_at(identity, assignment, now)
+    assert requested_paths(fake) == @paths
+    assert {:ok, %{source_kind: :wham_usage, denial_category: :spend_limit, credit_permission: :unavailable, balance: "0.125"}} = CapacityFactsStore.load(identity.metadata)
+    refute public_decision(identity, now).eligible?
+
+    FakeUpstream.set_mode(fake, {:path_json, routes_for(:codex_usage, clear)})
+    assert {:ok, identity} = refresh_at(identity, assignment, DateTime.add(now, 1))
+    refute public_decision(identity, DateTime.add(now, 1)).eligible?
+
+    FakeUpstream.set_mode(fake, {:path_json, routes_for(:wham_usage, clear)})
+    assert {:ok, identity} = refresh_at(identity, assignment, DateTime.add(now, 2))
+    assert_credit_authority(identity, DateTime.add(now, 2), :wham_usage, [{"secondary", 10_080}])
+  end
+
+  @tag credits_multi_path: true
+  @tag credits_negative: true
   test "split-source credits and spend clearance never assemble authority" do
     credits_only = Map.delete(credit_payload(), "spend_control")
     spend_only = %{"plan_type" => "synthetic", "rate_limit" => %{"allowed" => false, "limit_reached" => true}, "spend_control" => %{"reached" => false}}
