@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "apexcharts": "8.9.2",
+    "apexcharts": "8.10.0",
     "cally": "0.10.1",
     "daisyui": "5.8.3",
     "topbar": "3.0.1",
