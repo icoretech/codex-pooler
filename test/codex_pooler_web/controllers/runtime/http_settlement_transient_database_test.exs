@@ -300,8 +300,10 @@ defmodule CodexPoolerWeb.Runtime.HTTPSettlementTransientDatabaseTest do
   end
 
   defp gate_passes(observer, %{name: name}) do
-    %{rows: [[value, called?]]} = Postgrex.query!(observer, "SELECT last_value, is_called FROM #{name}_passes", [])
-    if called?, do: value, else: 0
+    # A direct scan can see nextval's temporary WAL reservation, 32 passes
+    # ahead of the actual count. The sequence accessor locks the buffer.
+    %{rows: [[passes]]} = Postgrex.query!(observer, "SELECT coalesce(pg_sequence_last_value($1::text::regclass), 0)", ["#{name}_passes"])
+    passes
   end
 
   defp cancel_backend!(observer, backend) do

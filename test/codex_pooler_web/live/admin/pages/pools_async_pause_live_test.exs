@@ -54,17 +54,18 @@ defmodule CodexPoolerWeb.Admin.PoolsAsyncPauseLiveTest do
     refute state(view).pool_traffic_running?
     assert state(view).live_updates_page_held?
 
-    with_barrier(view, fn barrier ->
-      render_hook(view, "set_pool_traffic_visibility", %{"pool_id" => pool.id, "visible" => true})
-      assert_receive {^barrier, task}, 5_000
-      send(task, {barrier, :release})
-      render_async(view)
-      assert state(view).live_updates_paused?
-      token = state(view).pool_traffic_cooldown_token
-      send(view.pid, {:pool_traffic_cooldown_elapsed, old_token})
-      assert state(view).pool_traffic_cooldown_token == token
-      refute state(view).pool_traffic_running?
-    end)
+    empty_histogram = "#pool-row-#{pool.id}-traffic-histogram [data-role='pool-traffic-empty-state']"
+    refute has_element?(view, empty_histogram)
+    render_hook(view, "set_pool_traffic_visibility", %{"pool_id" => pool.id, "visible" => true})
+    render_async(view)
+    assert has_element?(view, empty_histogram)
+    assert state(view).live_updates_paused?
+
+    token = state(view).pool_traffic_cooldown_token
+    assert is_reference(token)
+    send(view.pid, {:pool_traffic_cooldown_elapsed, old_token})
+    assert state(view).pool_traffic_cooldown_token == token
+    refute state(view).pool_traffic_running?
   end
 
   test "an explicit window queued behind automatic work is not demoted by another event", %{conn: conn, scope: scope} do
