@@ -724,9 +724,17 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.WindowAdva
 
     # Window 1's own session answered a turn and its socket closed: nothing
     # in progress, so without the held row the window would move.
-    connect!(port, setup, @window_1) |> send_frame!(window_1_frame(ctx, @turn_2, window_1_history(ctx, 2))) |> completed!() |> close!()
+    resumed = connect!(port, setup, @window_1) |> send_frame!(window_1_frame(ctx, @turn_2, window_1_history(ctx, 2))) |> completed!()
     window_session_id = request_session_id(latest_request(setup.pool.id).id)
     refute window_session_id == older_session_id
+
+    # Finalization writes the response alias and the window alias in one transaction
+    # after terminal delivery. Its writes must finish before the reservation probe.
+    response_hash = :crypto.hash(:sha256, @resumed)
+    response_alias = from alias_record in BridgeSessionAlias, where: alias_record.codex_session_id == ^window_session_id and alias_record.alias_kind == "previous_response_id" and alias_record.alias_hash == ^response_hash and alias_record.status == "active"
+    await!(fn -> Repo.exists?(response_alias) end, "window 1's completed turn did not commit its continuity aliases")
+    close!(resumed)
+
     before = window_alias!(setup, @window_1)
     assert before.codex_session_id == window_session_id
 
