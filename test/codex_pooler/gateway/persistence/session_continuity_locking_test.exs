@@ -1885,7 +1885,7 @@ defmodule CodexPooler.Gateway.Persistence.SessionContinuityLockingTest do
 
     # Membership must begin with the dependent row's bound frozen array, alone
     # or narrowed by AND. Merely finding the UUID elsewhere is insufficient.
-    membership = ~r/\bWHERE \(*#{binding}\."#{column}" = ANY\(\$(\d+)\)(?=\s+AND|\)*\s*$)/
+    membership = ~r/\bWHERE \(*#{binding}\."#{column}" = ANY\(\$(\d+)\)\)*(?=\s+AND\b|\s*$)/
     match = Regex.run(membership, event.query)
     assert match, "dependent row membership must be restricted to the frozen array"
     [_, parameter] = match
