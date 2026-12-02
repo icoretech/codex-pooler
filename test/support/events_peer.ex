@@ -5,12 +5,10 @@ defmodule CodexPooler.EventsPeer do
 
   alias CodexPooler.Events
   alias CodexPooler.Events.PostgresBridge
-  alias CodexPooler.Repo
 
   @spec start(keyword()) :: GenServer.on_start()
   def start(connection_options) do
     {:ok, _} = Application.ensure_all_started(:phoenix_pubsub)
-    {:ok, _} = Application.ensure_all_started(:ecto_sql)
     {:ok, _} = Application.ensure_all_started(:postgrex)
     GenServer.start(__MODULE__, connection_options, name: __MODULE__)
   end
@@ -26,7 +24,6 @@ defmodule CodexPooler.EventsPeer do
       Supervisor.start_link(
         [
           {Phoenix.PubSub, name: CodexPooler.PubSub, pool_size: 1},
-          {Repo, Keyword.put(connection_options, :pool, DBConnection.ConnectionPool)},
           {Postgrex.Notifications, Keyword.put(connection_options, :name, CodexPooler.Events.PostgresNotifications)},
           PostgresBridge
         ],

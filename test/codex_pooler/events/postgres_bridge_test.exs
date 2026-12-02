@@ -13,6 +13,8 @@ defmodule CodexPooler.Events.PostgresBridgeTest do
   # back through the notifications process, the bridge and PubSub; the green
   # path finishes on the relayed message.
   @relay_detection_timeout_ms 15_000
+  # Peer startup includes cold applications and PostgreSQL LISTEN registration.
+  @peer_start_timeout_ms 15_000
 
   setup do
     # The application bridge listens on the same database channels and would
@@ -64,7 +66,7 @@ defmodule CodexPooler.Events.PostgresBridgeTest do
 
   defp committed_peer_scenario(ctx, topology) do
     {owner, peer, remote, peer_name} = start_peer!()
-    {:ok, _} = :peer.call(peer, CodexPooler.EventsPeer, :start, [connection_config()])
+    {:ok, _} = :peer.call(peer, CodexPooler.EventsPeer, :start, [connection_config()], @peer_start_timeout_ms)
     assert Node.connect(remote)
     notifications = start_notifications!(ctx, :permanent)
     bridge = start_supervised!(%{id: :bridge, start: {PostgresBridge, :start_link, [[name: ctx.bridge_name, notifications: ctx.notifications]]}})
@@ -177,7 +179,7 @@ defmodule CodexPooler.Events.PostgresBridgeTest do
          end}
       )
 
-    assert_receive {:bridge_peer, peer, remote}, 15_000
+    assert_receive {:bridge_peer, peer, remote}, @peer_start_timeout_ms
     :ok = :peer.call(peer, :code, :add_paths, [:code.get_path()])
     {owner, peer, remote, peer_name}
   end
