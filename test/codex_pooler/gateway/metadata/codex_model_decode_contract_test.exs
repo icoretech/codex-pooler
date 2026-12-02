@@ -46,6 +46,18 @@ defmodule CodexPooler.Gateway.Metadata.CodexModelDecodeContractTest do
   end
 
   describe "violations/1" do
+    test "the checked catalog preserves search and tool settings interpreted differently by 0.172 and 0.173" do
+      slug = "sample-tool-settings"
+      source = CodexCatalogShapes.synced_source(slug)
+
+      for {provider, budget, namespaces} <- [{"future_provider", 512, %{"functions" => "Synthetic guidance"}}, {"standalone", -1, %{"functions" => 7}}] do
+        tools = %{"description_prefix_budget_bytes" => budget, "indirect_description_prefixes" => %{"builtin_tool_namespaces" => namespaces}}
+        entry = source |> Map.put("web_search_provider", provider) |> put_in(["model_messages", "tools"], tools)
+        assert {:ok, catalog} = build([{model(slug), entry}], :decode_checked)
+        assert [%{"web_search_provider" => ^provider, "model_messages" => %{"tools" => ^tools}}] = catalog.body["models"]
+      end
+    end
+
     test "the checked catalog preserves provider access-program availability across decoder versions" do
       slug = "sample-availability-model"
       source = CodexCatalogShapes.synced_source(slug)
