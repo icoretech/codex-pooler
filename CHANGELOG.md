@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.17.3](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.2...codex-pooler-v0.17.3) (2026-12-02)
+
+
+### Dependencies
+
+* qualify the Codex 0.173.0 catalog decoder and client identity ([b6e4c43](https://github.com/icoretech/codex-pooler/commit/b6e4c4353624b71601f0483d3d2efe4a31132da1))
+* update Astro, sitemap and the AI SDK contract probe ([30ade34](https://github.com/icoretech/codex-pooler/commit/30ade34757498ae36adfdc1e795b66ade86f51a5))
+* update dependency apexcharts to v8.10.0 ([#675](https://github.com/icoretech/codex-pooler/issues/675)) ([6927260](https://github.com/icoretech/codex-pooler/commit/692726011e45ac7d66ee1bad0a49c63993b819af))
+* update dependency cally to v0.10.1 ([#669](https://github.com/icoretech/codex-pooler/issues/669)) ([3e4fc27](https://github.com/icoretech/codex-pooler/commit/3e4fc27ec890981a1648254bdd746ee0aba490d3))
+* update dependency node to v26.14.0 ([#677](https://github.com/icoretech/codex-pooler/issues/677)) ([6eb7710](https://github.com/icoretech/codex-pooler/commit/6eb77105e8a8ed14a4f7aea475e46a125ff8ff22))
+* update dependency sharp to v0.35.6 ([#671](https://github.com/icoretech/codex-pooler/issues/671)) ([a31647b](https://github.com/icoretech/codex-pooler/commit/a31647b935f81eee4b8885e9e91f52918d952c00))
+* update Ecto and Ecto SQL to 3.15.0 ([3e7e091](https://github.com/icoretech/codex-pooler/commit/3e7e091d2b78a2f625b1c3b1d5a29d7c36864e7b))
+* update ghcr.io/icoretech/codex-docker docker tag to v0.173.0 ([#679](https://github.com/icoretech/codex-pooler/issues/679)) ([098d1b3](https://github.com/icoretech/codex-pooler/commit/098d1b374d9e4613faafd02aaf9aa46c86f5c444))
+
+
+### Tests
+
+* await prior websocket continuity before holding its window alias ([b80152e](https://github.com/icoretech/codex-pooler/commit/b80152ee00a6e2c09a366afb5723604565eeefcf))
+* observe committed sequence counts and completed pool traffic loads ([95201e6](https://github.com/icoretech/codex-pooler/commit/95201e6dd9cd532ba9ce827f05bb1c7c682bc017))
+* start only the event listener on PostgreSQL bridge peers ([9d40921](https://github.com/icoretech/codex-pooler/commit/9d40921839b0c58d10833976a799e495338eeda6))
+
 ## [0.17.2](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.1...codex-pooler-v0.17.2) (2026-11-29)
 
 
