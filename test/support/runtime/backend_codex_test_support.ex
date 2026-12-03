@@ -1363,9 +1363,23 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexTestSupport do
     {conn, websocket}
   end
 
-  @doc "Answers actual server Pings and preserves every other decoded frame in order."
+  @doc "Keeps bytes Mint already read when it cannot rearm a closing websocket for another packet."
+  @spec stream_closing_websocket(Mint.HTTP.t(), term()) :: {:ok, Mint.HTTP.t(), [Mint.Types.response()]} | {:error, Mint.HTTP.t(), Mint.Types.error(), [Mint.Types.response()]} | :unknown
+  def stream_closing_websocket(conn, message) do
+    case Mint.WebSocket.stream(conn, message) do
+      {:error, conn, %Mint.TransportError{reason: reason}, [{:data, _ref, _data}] = received} when reason in [:einval, :closed] -> {:ok, conn, received}
+      result -> result
+    end
+  end
+
+  @doc """
+  Answers server Pings and preserves the other decoded frames in order.
+  A reader awaiting a Close can race the peer closing TCP before its Pong
+  write. It must still receive and check the actual websocket Close frame.
+  """
   @spec answer_server_pings!(Mint.HTTP.t(), Mint.WebSocket.t(), reference(), list()) :: {Mint.HTTP.t(), Mint.WebSocket.t(), list()}
-  def answer_server_pings!(conn, websocket, ref, frames) do
+  @spec answer_server_pings!(Mint.HTTP.t(), Mint.WebSocket.t(), reference(), list(), :open | :awaiting_close) :: {Mint.HTTP.t(), Mint.WebSocket.t(), list()}
+  def answer_server_pings!(conn, websocket, ref, frames, phase \\ :open) do
     {conn, websocket, kept, _closed?} =
       Enum.reduce(frames, {conn, websocket, [], false}, fn
         {:ping, payload}, {_conn, _websocket, _kept, true} when is_binary(payload) ->
@@ -1373,7 +1387,14 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexTestSupport do
 
         {:ping, payload}, {conn, websocket, kept, false} when is_binary(payload) ->
           assert {:ok, websocket, data} = Mint.WebSocket.encode(websocket, {:pong, payload})
-          assert {:ok, conn} = Mint.WebSocket.stream_request_body(conn, ref, data)
+
+          conn =
+            case Mint.WebSocket.stream_request_body(conn, ref, data) do
+              {:ok, conn} -> conn
+              {:error, conn, %Mint.TransportError{reason: :closed}} when phase == :awaiting_close -> conn
+              {:error, _conn, reason} -> flunk("websocket Pong write failed: #{Exception.message(reason)}")
+            end
+
           {conn, websocket, kept, false}
 
         frame, {conn, websocket, kept, closed?} ->

@@ -120,6 +120,28 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexTestSupportMailboxTest do
     assert {_conn, _websocket, ^second} = public_websocket_receive_text!(conn, websocket, ref)
   end
 
+  test "a late Pong on a closed peer does not discard its buffered terminal and Close" do
+    payload = "closing-control-payload"
+    %{conn: conn, websocket: websocket, ref: ref, transport: transport} = control_socket!(payload)
+    terminal = ~s({"type":"response.completed"})
+    close = {:close, 1008, "fixture complete"}
+    :ok = ThousandIsland.Socket.send(transport, server_frame(9, payload))
+    {conn, websocket, [ping]} = receive_control_frames!(conn, websocket, ref, 1)
+    socket = Mint.HTTP.get_socket(conn)
+    # Queue the final data and TCP close before the Pong write. Restore the
+    # close notification behind those bytes for the normal Mint reader.
+    :ok = :inet.setopts(socket, active: true)
+    :ok = ThousandIsland.Socket.send(transport, [server_frame(1, terminal), server_frame(8, <<1008::16, "fixture complete">>)])
+    :ok = ThousandIsland.Socket.close(transport)
+    assert_receive {:tcp_closed, ^socket}, @detection_timeout_ms
+    send(self(), {:tcp_closed, socket})
+
+    assert_raise ExUnit.AssertionError, ~r/websocket Pong write failed/, fn -> answer_server_pings!(conn, websocket, ref, [ping]) end
+    {conn, websocket, []} = answer_server_pings!(conn, websocket, ref, [ping], :awaiting_close)
+    assert {conn, websocket, [{:text, ^terminal}, ^close]} = BackendCodexWebsocketSupport.receive_frames_until_close!(conn, websocket, ref)
+    assert_raise ExUnit.AssertionError, ~r/ended before a close frame/, fn -> BackendCodexWebsocketSupport.receive_frames_until_close!(conn, websocket, ref) end
+  end
+
   for {kind, opcode, extra} <- [{:json, 1, ~s({"type":"fixture.unexpected"})}, {:binary, 2, "unexpected binary"}] do
     test "the strict transport barrier answers a server Ping but rejects extra #{kind}" do
       payload = "strict-barrier-payload"

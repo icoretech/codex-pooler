@@ -1046,13 +1046,13 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketSupport do
   def receive_frames_until_close!(conn, websocket, ref, frames \\ []) do
     message = receive_mint_socket_message!(conn, @connection_shutdown_timeout_ms, "timed out waiting for the websocket close")
 
-    case Mint.WebSocket.stream(conn, message) do
+    case stream_closing_websocket(conn, message) do
       {:ok, conn, responses} ->
         {conn, websocket, frames} =
           Enum.reduce(responses, {conn, websocket, frames}, fn
             {:data, ^ref, data}, {conn, websocket, frames} ->
               assert {:ok, websocket, decoded} = Mint.WebSocket.decode(websocket, data)
-              {conn, websocket, frames} = answer_server_pings!(conn, websocket, ref, frames ++ decoded)
+              {conn, websocket, frames} = answer_server_pings!(conn, websocket, ref, frames ++ decoded, :awaiting_close)
               {conn, websocket, Enum.reject(frames, &metadata_control_frame?/1)}
 
             _response, acc ->

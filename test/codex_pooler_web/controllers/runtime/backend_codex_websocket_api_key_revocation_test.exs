@@ -594,7 +594,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketAPIKeyRevocationTest do
   defp receive_websocket_frames_until_close!(conn, websocket, ref, frames \\ []) do
     receive do
       message ->
-        case Mint.WebSocket.stream(conn, message) do
+        case stream_closing_websocket(conn, message) do
           :unknown ->
             receive_websocket_frames_until_close!(conn, websocket, ref, frames)
 
@@ -603,7 +603,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketAPIKeyRevocationTest do
               Enum.reduce(responses, {conn, websocket, frames, false}, fn
                 {:data, ^ref, data}, {conn, websocket, frames, closed?} ->
                   assert {:ok, websocket, decoded} = Mint.WebSocket.decode(websocket, data)
-                  {conn, websocket, decoded} = answer_server_pings!(conn, websocket, ref, decoded)
+                  {conn, websocket, decoded} = answer_server_pings!(conn, websocket, ref, decoded, :awaiting_close)
                   decoded = Enum.reject(decoded, &metadata_control_frame?/1)
 
                   {conn, websocket, frames ++ decoded, closed? or Enum.any?(decoded, &match?({:close, _, _}, &1))}

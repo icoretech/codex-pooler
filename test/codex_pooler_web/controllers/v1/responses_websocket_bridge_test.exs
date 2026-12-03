@@ -12,6 +12,8 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketBridgeTest do
   import CodexPoolerWeb.Runtime.BackendCodexTestSupport,
     only: [
       answer_server_pings!: 4,
+      answer_server_pings!: 5,
+      stream_closing_websocket: 2,
       auth: 2,
       gateway_setup: 1,
       gateway_setup: 2,
@@ -3881,13 +3883,13 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketBridgeTest do
   defp receive_public_websocket_frames_until_close!(conn, websocket, ref, frames \\ []) do
     receive do
       message ->
-        case Mint.WebSocket.stream(conn, message) do
+        case stream_closing_websocket(conn, message) do
           {:ok, conn, responses} ->
             {conn, websocket, frames, closed?} =
               Enum.reduce(responses, {conn, websocket, frames, false}, fn
                 {:data, ^ref, data}, {conn, websocket, frames, closed?} ->
                   assert {:ok, websocket, decoded} = Mint.WebSocket.decode(websocket, data)
-                  {conn, websocket, decoded} = answer_server_pings!(conn, websocket, ref, decoded)
+                  {conn, websocket, decoded} = answer_server_pings!(conn, websocket, ref, decoded, :awaiting_close)
                   frames = frames ++ decoded
                   closed? = closed? or Enum.any?(decoded, &match?({:close, _, _}, &1))
                   {conn, websocket, frames, closed?}
