@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.4](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.3...codex-pooler-v0.17.4) (2026-12-03)
+
+
+### Bug Fixes
+
+* **accounting:** settle cache writes reported only by retention period ([755031a](https://github.com/icoretech/codex-pooler/commit/755031a103b68ef4592a815e9a0b7bf90e6bc0e1))
+
 ## [0.17.3](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.2...codex-pooler-v0.17.3) (2026-12-02)
 
 
