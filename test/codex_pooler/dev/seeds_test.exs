@@ -280,9 +280,11 @@ defmodule CodexPooler.Dev.SeedsTest do
   end
 
   test "full seed recreates representative fake UI states without accumulating rows" do
-    Seeds.full()
+    first = Seeds.full()
     result = Seeds.full()
 
+    assert Enum.map(first.upstream_identities, & &1.chatgpt_account_id) == Enum.map(result.upstream_identities, & &1.chatgpt_account_id)
+    assert Enum.map(first.assignments, & &1.assignment_label) == Enum.map(result.assignments, & &1.assignment_label)
     assert Repo.aggregate(Pool, :count) == 3
     assert statuses_for(Pool) == ["active", "active", "disabled"]
 
@@ -819,9 +821,8 @@ defmodule CodexPooler.Dev.SeedsTest do
     assert Repo.aggregate(Request, :count) == length(result.request_logs)
   end
 
-  @tag slow: "rebuilds both seed profiles twice to verify their Postgres inventories remain independent"
-  test "full and documentation screenshot seeds preserve their existing ordered shapes" do
-    Seeds.full()
+  @tag slow: "switches the full PostgreSQL fixture to the complete documentation screenshot inventory"
+  test "switching from full to documentation screenshot seeds preserves their ordered inventories" do
     full = Seeds.full()
 
     assert Enum.take(Enum.map(full.upstream_identities, & &1.chatgpt_account_id), 6) == [
@@ -848,7 +849,6 @@ defmodule CodexPooler.Dev.SeedsTest do
     assert {Repo.aggregate(UpstreamIdentity, :count), Repo.aggregate(PoolUpstreamAssignment, :count)} ==
              {15, 16}
 
-    Seeds.docs_screenshots()
     docs = Seeds.docs_screenshots()
 
     assert Enum.take(Enum.map(docs.upstream_identities, & &1.chatgpt_account_id), 6) == [
