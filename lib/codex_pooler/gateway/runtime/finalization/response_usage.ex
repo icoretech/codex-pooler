@@ -320,22 +320,31 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.ResponseUsage do
   end
 
   defp cache_write_tokens_value(usage) do
-    case fetch_cache_write_tokens(usage) do
-      :absent -> {:ok, nil}
-      {:present, value} when is_integer(value) and value >= 0 -> {:ok, value}
-      {:present, _value} -> :error
-    end
-  end
-
-  defp fetch_cache_write_tokens(usage) do
     with :error <- Map.fetch(usage, "cache_write_tokens"),
          :error <- fetch_nested(usage, "input_tokens_details", "cache_write_tokens"),
          :error <- fetch_nested(usage, "prompt_tokens_details", "cache_write_tokens") do
-      :absent
+      case cache_write_breakdown(usage["input_tokens_details"]) do
+        {:ok, nil} -> cache_write_breakdown(usage)
+        reported -> reported
+      end
     else
-      {:ok, value} -> {:present, value}
+      {:ok, value} when is_integer(value) and value >= 0 -> {:ok, value}
+      {:ok, _invalid} -> :error
     end
   end
+
+  defp cache_write_breakdown(%{"cache_write_tokens_details" => details}) when is_map(details) do
+    counts = details |> Map.take(~w(ttl_30m_tokens ttl_12h_tokens)) |> Map.values()
+
+    cond do
+      counts == [] -> {:ok, nil}
+      Enum.all?(counts, &(is_integer(&1) and &1 >= 0)) -> {:ok, Enum.sum(counts)}
+      true -> :error
+    end
+  end
+
+  defp cache_write_breakdown(%{"cache_write_tokens_details" => value}) when not is_nil(value), do: :error
+  defp cache_write_breakdown(_no_breakdown), do: {:ok, nil}
 
   defp fetch_nested(map, parent_key, key) do
     case Map.fetch(map, parent_key) do
