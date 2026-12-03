@@ -685,6 +685,11 @@ defmodule CodexPooler.Dev.SeedsTest do
   @tag slow: "rebuilds the complete screenshot inventory and day-long ledger twice in Postgres"
   test "documentation screenshot seed is public-safe and idempotent" do
     first = Seeds.docs_screenshots()
+    # The rolling week's size can change at an hour boundary. Mark an old row
+    # to verify that reseeding replaces stale traffic even when the totals differ.
+    stale_correlation_id = "docs-stale-request"
+    first.request_logs |> hd() |> Ecto.Changeset.change(correlation_id: stale_correlation_id) |> Repo.update!()
+
     result = Seeds.docs_screenshots()
 
     assert first.pools |> Enum.map(& &1.name) == [
@@ -808,7 +813,9 @@ defmodule CodexPooler.Dev.SeedsTest do
     assert Repo.aggregate(SyncRun, :count) == 6
     assert Repo.aggregate(ModelServingOverride, :count) == 2
     assert Enum.map(first.pools, & &1.id) == Enum.map(result.pools, & &1.id)
-    assert length(first.request_logs) == length(result.request_logs)
+    refute Repo.exists?(from r in Request, where: r.correlation_id == ^stale_correlation_id)
+    assert MapSet.new(first.request_logs, &screenshot_request_slot/1) == MapSet.new(result.request_logs, &screenshot_request_slot/1)
+    assert MapSet.size(MapSet.new(result.request_logs, & &1.correlation_id)) == length(result.request_logs)
     assert Repo.aggregate(Request, :count) == length(result.request_logs)
   end
 
@@ -1144,6 +1151,10 @@ defmodule CodexPooler.Dev.SeedsTest do
              "Dev Circuit Absent Assignment" => 4
            }
   end
+
+  # Observatory IDs end in a variable per-hour sequence or a listing timestamp.
+  defp screenshot_request_slot(%{correlation_id: "docs-obs-" <> id}), do: {:observatory, List.first(String.split(id, "-", parts: 2))}
+  defp screenshot_request_slot(%{correlation_id: id}), do: id
 
   defp statuses_for(schema) do
     schema
