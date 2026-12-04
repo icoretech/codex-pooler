@@ -11,12 +11,12 @@ OpenHands Agent Canvas is a browser workspace for coding agents. Its backend run
 
 ## Before you start
 
-- Follow the official [Agent Canvas setup guide](https://docs.openhands.dev/openhands/usage/agent-canvas/setup). This guide uses the released Docker image `ghcr.io/openhands/agent-canvas:1.24.0`, with agent-server `1.49.6` and automation `1.15.1`.
-- Have a Codex Pooler URL reachable **from the Canvas backend**, and a project directory mounted into that container.
+- Use the Docker image `ghcr.io/openhands/agent-canvas:1.48.0`. It includes agent-server and the OpenHands SDK `1.66.0` and automation `1.38.0`. [Agent Canvas setup guide](https://docs.openhands.dev/openhands/usage/agent-canvas/setup)
+- Have a Codex Pooler URL reachable **from the Canvas backend**.
 - Create a [Pool API key](/getting-started/quick-start/) and choose a model available to that Pool.
-- Prefer **Full** serving mode when you need parallel tool calls. Both Full and Lite were checked for native tools and sub-agent delegation; Lite serializes tool calls.
+- Prefer **Full** serving mode when you need parallel tool calls. Lite serializes tool calls.
 
-With the official Docker setup, open Agent Canvas at `http://localhost:8000/canvas`. Keep the container's `.openhands` state and your project directory on separate persistent mounts, as shown in the upstream installation guide. Publish the UI port only to loopback for a local installation.
+With the official Docker setup, open Agent Canvas at `http://localhost:8000/canvas`. Keep the container's `.openhands` state on its own persistent mount. Mount your workspace at `/projects` with write access for the UID running Canvas. Version 1.48.0 checks that it can write to `/projects` when the directory exists and exits at startup if the write fails. Publish the UI port only to loopback for a local installation. [Docker setup for Canvas 1.48.0](https://github.com/OpenHands/OpenHands/blob/v1.48.0/README.md#option-2-with-a-docker-sandbox)
 
 ## Configure the connection
 
@@ -63,7 +63,7 @@ The browser reaching Pooler does not prove the backend can reach it. Saved profi
 
 Use `openai/<served-model-id>` in **Custom Model**. The verified example is `openai/gpt-6-luna` in Full and Lite serving modes. Keep the `openai/` prefix and use the exact model ID exposed by your Pool.
 
-For this model, Agent Canvas 1.24.0 selects the Responses API automatically. Native agent profiles stream their tool turns; automatic conversation titles use a separate collected response. Leave **API Mode** at `auto` for this tested configuration. The **All** tab exposes endpoint and capability overrides for other configurations; changing those settings requires its own verification.
+Leave **API Mode** at `auto` for this model. With the default endpoint selection and streaming enabled, a native Canvas 1.48.0 conversation sent one request to `/v1/responses` and completed in each serving mode. The check used a manually supplied conversation title. In Full mode, Canvas also streamed tool turns and generated automatic titles through separate, non-streaming requests. The **All** tab exposes endpoint and capability overrides.
 
 ## Verify the connection
 
@@ -76,9 +76,11 @@ A successful HTTP status alone does not prove the client accepted a tool call. C
 
 ## Sub-agents and parallel tools
 
-Under **Settings → Agent**, **Enable sub-agents** adds the delegation tool. The selected workspace also needs usable sub-agent definitions. In the tested Docker release, the backend's built-in sub-agent list was empty: enabling the toggle alone produced `Unknown agent` errors. Workspace definitions loaded successfully without modifying the image.
+Edit a named native agent profile under **Settings → Agent**. Under **Tools → Choose tools**, include `terminal` and `task_tool_set` for the parent. Keep any other tools the parent needs. Set **Parallel tool calls** to `2` and select **Full** serving mode in Pooler.
 
-For a simple worker, add this file in your mounted project:
+For profiles configured through the Canvas API, the corresponding fields are `tools` (an array of objects with a `name`) and `tool_concurrency_limit`. Canvas 1.48.0 rejects the old `enable_sub_agents` field with HTTP 422.
+
+Add the worker definition to the mounted project:
 
 ```markdown title=".openhands/agents/sample-worker.md" frame="code"
 ---
@@ -87,19 +89,16 @@ description: Complete an assigned task in the current workspace.
 model: inherit
 tools:
   - terminal
-  - file_editor
 ---
 Complete the assigned task and report the result to the parent agent.
 ```
 
-Enable sub-agents, set **Parallel tool calls** to `2`, and start a new conversation in that workspace. Ask the parent to delegate two independent tasks to `sample-worker`, then check both child results and the parent's continuation.
+Start a new conversation in that workspace. Ask the parent to delegate two independent tasks to `sample-worker`, then check each child's workspace result and the parent's continuation.
 
-[![OpenHands agent settings with sub-agents enabled and parallel tool calls set to two](/clients/openhands/subagents-parallel.jpg)](/clients/openhands/subagents-parallel.jpg)
-
-| Serving mode | Verified behavior |
-| --- | --- |
-| Full | Two child tasks completed concurrently with **Parallel tool calls = 2**; their workspace commands synchronized with each other before producing results. |
-| Lite | Both child tasks and parent continuation completed sequentially. Pooler sets `parallel_tool_calls=false` in Lite, so increasing the Canvas concurrency limit does not enable parallel model tool calls. |
+| Serving mode | Canvas version | Verified behavior |
+| --- | --- | --- |
+| Full | 1.48.0 | Two child tasks ran concurrently with **Parallel tool calls = 2**. Both wrote the expected files and the parent finished. |
+| Lite | 1.24.0 | Both child tasks completed sequentially and the parent continued. Pooler sets `parallel_tool_calls=false` in Lite. |
 
 Use Full for work that requires simultaneous child execution. A child reporting “completed” can still have run a failed command; verify the actual tool exit and workspace result.
 
@@ -111,7 +110,7 @@ Use Full for work that requires simultaneous child execution. A child reporting 
 | Authentication fails | Use a Pool API key in the LLM profile, separate from the Canvas backend access key. |
 | The conversation uses a different model | Check the selected **agent profile** and its referenced **LLM profile**, then start a new conversation. |
 | Tools fail after an HTTP 200 | Inspect the actual tool error and required arguments; verify serving mode and the exact file result. |
-| Sub-agent calls return `Unknown agent` | Add the required workspace definition and start a new conversation; the toggle alone does not create agent definitions. |
+| Sub-agent calls return `Unknown agent` | Check that the selected workspace contains the named worker definition and start a new conversation there. |
 | Parallel tool limit is above 1 but tasks run sequentially | Use Full for parallel tool calls; Lite deliberately disables that provider capability. |
 | An ACP agent asks for its own login | Select the native **OpenHands** agent for this integration, or configure that ACP agent's provider separately. |
 
@@ -121,7 +120,7 @@ Use Full for work that requires simultaneous child execution. A child reporting 
 
 Codex Pooler provides narrow OpenAI-compatible `/v1` support for selected SDK and agent routes. It doesn't provide full OpenAI API parity.
 
-This guide covers released Agent Canvas and its native backend. It replaces the retired CLI instructions; CLI environment overrides and CLI smoke results do not certify Canvas. The observed workflow covers profile validation, terminal writes, file-editor readback, resumed conversations, streaming tool calls, collected title generation and configured sub-agents in Full and Lite. Real parallel child execution was verified in Full. ACP agents, image/browser tools and every model alias are outside these checks.
+Canvas 1.48.0 completed a native text turn in both Full and Lite. In Full, a terminal tool wrote a file and the file editor read it back in the same conversation. Profile validation, automatic title generation, parallel sub-agents and Pooler accounting were also verified in Full. The corresponding Lite tool, title and sequential delegation checks were last run on Canvas 1.24.0.
 
 Use a backend-reachable `/v1` URL. Do not point the LLM profile at the Codex backend compatibility route.
 
