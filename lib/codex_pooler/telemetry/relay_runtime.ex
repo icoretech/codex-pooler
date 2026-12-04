@@ -77,7 +77,7 @@ defmodule CodexPooler.Telemetry.RelayRuntime do
     quiesced? = not producer? and OperationalStatus.marker_draining?()
     capacity = :atomics.new(3, signed: false)
     capture = {table, capacity, Keyword.get(opts, :max_series, 10_000)}
-    callbacks = :ets.new(:relay_callbacks, [:public, :set])
+    callbacks = :ets.new(:relay_callbacks, [:public, :set, write_concurrency: true])
     max_pending = Keyword.get(opts, :max_pending_callbacks, 10_000)
     shards = min(max_pending, 64)
     for shard <- 0..(shards - 1), do: :ets.insert(callbacks, {shard, :open, %{}, 0})
