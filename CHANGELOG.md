@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.17.5](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.4...codex-pooler-v0.17.5) (2026-12-04)
+
+
+### Performance Improvements
+
+* enable concurrent writes to relay callback shards ([9738266](https://github.com/icoretech/codex-pooler/commit/9738266b62a2162929cff68e9311dc5ec6c35a29))
+
+
+### Dependencies
+
+* qualify the Codex 0.174.0 client identity and catalog decoder ([64393b4](https://github.com/icoretech/codex-pooler/commit/64393b4ad27cd1c8986f19ea1487adbb4129e859))
+* update Gettext to 1.1.0 and regenerate catalog references ([1c744ea](https://github.com/icoretech/codex-pooler/commit/1c744eab4332eee13037b96532720aa3f08f516c))
+* update the AI SDK contract probe to 7.1.0 and refresh the docs lockfile ([428c703](https://github.com/icoretech/codex-pooler/commit/428c703b3be07bb5aa0a8c5128f39a1925ad5488))
+
+
+### Tests
+
+* **dev:** compare screenshot traffic slots across reseeds ([caa53cd](https://github.com/icoretech/codex-pooler/commit/caa53cd2ab3a71b2dc8ab8ed98e1cbfd79317e10))
+* **dev:** seed each inventory once in the profile transition test ([748722f](https://github.com/icoretech/codex-pooler/commit/748722fae953a5afcc0ba8eb42cfc66b14d828a4))
+* **websocket:** drain buffered frames when a peer closes before Pong ([efc93d7](https://github.com/icoretech/codex-pooler/commit/efc93d79a31ca95859d7312ab779a0903266a7c3))
+
 ## [0.17.4](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.3...codex-pooler-v0.17.4) (2026-12-03)
 
 
