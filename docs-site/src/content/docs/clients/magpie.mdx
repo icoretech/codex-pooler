@@ -12,7 +12,7 @@ Codex CLI and Codex Desktop can also use Codex Pooler directly, and [Codex CLI /
 :::note[At a glance]
 - **Works:** single-agent Codex sessions (prompts, tools and hosted web search) through the [Codex backend alias recipe](#add-the-provider) with `search=yes`.
 - **Does not work:** Codex multi-agent subagents. Magpie refuses to forward a subagent's sealed task to a provider that has no ChatGPT account of its own ([`400 sealed subagent task`](#troubleshooting)).
-- **Costs of the extra hop:** HTTP only, without websocket continuity; compaction done by Codex instead of the Pool; failing turns retried by both Codex and Magpie; and the prompt cache key dropped after some errors until Magpie restarts. If you don't need Magpie's model switcher, [connect Codex directly](/clients/codex-cli-desktop/).
+- **Transport.** This setup uses HTTP streaming. See the [compatibility notes](#compatibility-notes) for websocket continuity, retries, compaction and cache behavior.
 :::
 
 ## Before you start
@@ -40,7 +40,7 @@ For a local Pooler, use `responses=http://localhost:4000/backend-api/codex/v1`.
 
 - `responses=` is the [Codex backend alias](/reference/runtime-routes/#backend-v1-aliases). Magpie appends `/responses` and sends Codex's Responses request to `POST /backend-api/codex/v1/responses`. A base of `https://codex-pooler.example.com/backend-api/codex` sends to `POST /backend-api/codex/responses` instead, which works as well.
 - Set `responses=` alone. A provider that declares `responses=` gets Codex's requests on the Responses route whether or not it also has `url=`; only a provider with `url=` and no `responses=` is spoken to in Chat Completions, see [Chat Completions recipe](#chat-completions-recipe).
-- `models=` lists the model ids your Pool serves, separated by commas. The alias lists models in Codex's own catalog format, which Magpie does not read: without `models=`, Magpie reports `no models listed` and exposes no model. To follow the Pool's list instead, drop `models=` and add `models.url=https://codex-pooler.example.com/v1/models`. Magpie then exposes every model the key can see, including models the Codex catalog hides.
+- Use `models=` to name the models you want Magpie to expose, separated by commas. To discover model IDs from the Pool's OpenAI-compatible list, set `models.url=https://codex-pooler.example.com/v1/models` instead. The native Responses alias can supply model capabilities even when you name the IDs explicitly.
 - `search=yes` tells Magpie that the provider answers Codex's hosted web search itself. Magpie then relays Codex's request instead of rebuilding it; see [What reaches Codex Pooler](#what-reaches-codex-pooler).
 
 Magpie takes the key as an argument and stores it in plain text in its own configuration directory (on macOS, a file readable only by your user). Treat that file like the key itself, and keep the command out of shared shell history.
@@ -87,11 +87,18 @@ Codex sends its requests to Magpie, so Magpie must be running: open the Magpie a
 
 Select a model with `magpie codex pooler/<model-id>`, where `pooler` is the provider id from the command above. Magpie sends the model id without the prefix to the Pool (`gpt-6-luna` in the example). `magpie models` lists what Magpie exposes.
 
-Magpie builds the Codex catalog entry for each model from its own model data. For a model it has no data for, the entry declares text input only, no reasoning levels, no service tiers and no Responses Lite mode. With such an entry:
+With the native Responses alias, Magpie 0.1.5600 can use the Pool's catalog for a named model. For example, one Lite Pool advertised `gpt-6.2-sol` with `low` and `high` reasoning, the `priority` tier and `use_responses_lite=true`. Codex 0.174.0 used that entry to run a shell tool through Magpie. Check your Pool's entry before choosing an effort or service tier. [Magpie model discovery](https://github.com/yetone/magpie/blob/9e0eeb1be901610e5d45569b44d807236e57a764/internal/provider/codex_entries.go#L16-L33)
 
-- Codex sends `reasoning.summary` but no `reasoning.effort`, so the Pool's default effort for the model applies. To choose an effort in Codex, give Magpie the levels, for example `magpie model efforts pooler/gpt-6-luna low,medium,high`, and restart Codex. The selected effort is then forwarded.
-- Fast mode is not offered. With a service tier configured, Codex reports that the tier is not advertised as supported for the model and omits it from requests.
-- Codex builds Full-shaped requests, even for a model the Pool serves as Lite, and the Pool accepts them. See [Responses Lite versus Full](/reference/responses-lite-vs-full/) for how the Pool decides the mode.
+For a Chat-only provider or when the native catalog is unavailable, Magpie can supply its own model data. These are the entries observed with that fallback:
+
+| Model | Input | Reasoning effort | Service tiers |
+| --- | --- | --- | --- |
+| `gpt-6-luna` | Text and image | `none`, `low`, `medium`, `high`, `xhigh`, `max` | `priority` |
+| `gpt-6.2-sol` | Text and image | `low`, `medium`, `high`, `xhigh`, `max`, `ultra` | `priority`, `ultrafast` |
+
+Both entries also advertised the `fast` speed option. For an unknown model, the same release advertised text input, the `low`, `medium` and `high` efforts, and no service tiers. Check the generated entry for your model before choosing a service tier.
+
+The fallback entries omit `use_responses_lite`, so Codex builds Full-shaped requests from them. The Pool can serve those requests in Lite mode. [Responses Lite versus Full](/reference/responses-lite-vs-full/)
 
 ## Verify the connection
 
@@ -114,7 +121,7 @@ Magpie decides per request whether to relay Codex's Responses body or to rebuild
 | Magpie provider | Codex request | What reaches Codex Pooler | Serves |
 | --- | --- | --- | --- |
 | `responses=` alias, `search=yes` | Full-shaped, from Magpie's catalog entry | Codex's body; `tool_search` becomes a plain function; `web_search`, `apply_patch` and sealed reasoning items stay | Plain and tool turns |
-| `responses=` alias | Lite-shaped, from Codex's own entry for a Lite model | The `additional_tools` manifest moved into `tools` with the `functions` namespace opened; namespaces such as `collaboration` and the `x-openai-internal-codex-responses-lite` header kept | Plain turns and the lead turns of a multi-agent run |
+| `responses=` alias | Lite-shaped, from a native or bundled Lite model entry | The `additional_tools` manifest moved into `tools` with the `functions` namespace opened; namespaces such as `collaboration` and the `x-openai-internal-codex-responses-lite` header kept | Plain turns and the lead turns of a multi-agent run |
 | `responses=` alias, without `search=yes` | Full-shaped, from Magpie's catalog entry | A rebuilt request: developer messages folded into `instructions`, every tool a plain function (namespaces flattened to `namespace__name`), hosted `web_search` removed, sealed reasoning not replayed | Plain and tool turns, without hosted search or sealed reasoning |
 | `responses=` at `/v1` | Full-shaped | A rebuilt request as for the alias without `search=yes`, sent to `POST /v1/responses` | Plain and tool turns, without hosted search or sealed reasoning |
 | `responses=` at `/v1` | Lite-shaped | Codex's body with the manifest lifted | Plain turns and replayed multi-agent history |
@@ -122,7 +129,7 @@ Magpie decides per request whether to relay Codex's Responses body or to rebuild
 
 The alias recipes answer on `POST /backend-api/codex/v1/responses` and the `/v1` recipe on `POST /v1/responses`, for Full-shaped and Lite-shaped requests alike. The Chat Completions recipe answers on `POST /v1/chat/completions`.
 
-Lite-shaped requests appear when Codex uses its own catalog entry for a Lite model, for example the bundled `gpt-6-luna` entry, instead of Magpie's entry. They carry no hosted tools, so Magpie relays them with or without `search=yes`. Codex's identification and continuity headers (`originator`, `session-id`, `thread-id`, `x-client-request-id`, `x-codex-turn-metadata`, `x-codex-window-id` and `x-codex-beta-features`) reach the Pooler on every route above.
+Codex can send Lite-shaped requests with either the native Lite entry exposed by Magpie or its own bundled Lite entry. They carry no hosted tools, so Magpie relays them with or without `search=yes`. Codex's identification and continuity headers (`originator`, `session-id`, `thread-id`, `x-client-request-id`, `x-codex-turn-metadata`, `x-codex-window-id` and `x-codex-beta-features`) reach the Pooler on every route above.
 
 Use `search=yes`: it keeps Codex's request, including the sealed reasoning items and the freeform `apply_patch` tool, as Codex sent it. Without it Magpie rebuilds every default Full request, because Codex's default request carries the hosted `web_search` tool.
 
@@ -132,7 +139,7 @@ With `search=yes`, the request that reaches the Pooler lists the hosted `web_sea
 
 ### Chat Completions recipe
 
-A Magpie provider that has `url=` and no `responses=` has no Responses route, so Magpie rebuilds a default Full request as `POST /v1/chat/completions`. The rebuilt Chat request has no reasoning continuity and no hosted search, and Codex's freeform `apply_patch` arrives as a function. Prefer the `responses=` alias recipe above.
+A Magpie provider that has `url=` and no `responses=` has no Responses route, so Magpie rebuilds a default Full request as `POST /v1/chat/completions`. With Codex 0.174.0, Magpie 0.1.5600 and `gpt-6.2-sol`, a Full-shaped request rebuilt for a Lite Pool reached this route with `max_tokens`, `prompt_cache_key` and the selected `reasoning_effort=low`. Codex's freeform `apply_patch` arrives as a function. Use the `responses=` alias with `search=yes` to retain hosted search and sealed reasoning continuity.
 
 ### The `/v1` surface
 
@@ -140,7 +147,7 @@ A `responses=https://codex-pooler.example.com/v1` provider sends Codex's request
 
 ## Troubleshooting
 
-`no models listed` while adding the provider means Magpie could not read the model list the alias returned. Add `models=` or `models.url=` as described above; `magpie provider set pooler models=gpt-6-luna` adds models to an existing provider.
+If Magpie reports `no models listed`, check which models your Pool API key can see. Set `models.url=` for discovery, or name the models explicitly. For an existing provider, use `magpie provider set pooler models=gpt-6-luna`.
 
 `400 sealed subagent task` comes from Magpie, not from Codex Pooler. It appears when MultiAgentV2 (`features.multi_agent_v2`) is enabled and a lead model spawns a subagent: the provider seals the `spawn_agent` task, Codex carries it into the subagent's first request as an `agent_message` with `encrypted_content`, and Magpie refuses to send it to a provider that has no ChatGPT account of its own. The lead's other turns are answered normally; the subagent's request never reaches the Pooler, and the lead reports a subagent error. Run multi-agent work with Codex pointed directly at Codex Pooler.
 
@@ -153,10 +160,10 @@ If Codex shows the old model list after `magpie codex`, restart Codex Desktop an
 ## Compatibility notes
 
 - **Transport.** Under Magpie's wiring Codex sends every model request as an HTTP `POST` answered as server-sent events and does not open the backend websocket routes, so websocket continuation and previous-response anchors are not used.
-- **Compaction.** Codex compacts the conversation itself with an ordinary tool-less Responses request carrying a summarization prompt and does not call `POST /backend-api/codex/responses/compact`, so Pooler-side backend compaction is not used.
+- **Compaction.** In earlier Magpie sessions, Codex compacted the conversation with a tool-less Responses request. It did not call Pooler's backend `/responses/compact` route.
 - **Response headers.** Magpie does not pass Codex Pooler's response headers such as `x-codex-turn-state` and `x-models-etag` back to Codex. Codex receives the request id and Magpie's own `x-magpie-model` and `x-magpie-provider` headers.
 - **Reasoning continuity.** Rebuilt requests (no `search=yes`) discard the sealed reasoning items a provider returns and do not replay them. Relayed requests replay them.
-- **Prompt cache key.** After a `400` that does not name a parameter, Magpie retries without `prompt_cache_key` and, when that succeeds, stops sending the key until Magpie restarts. Codex Pooler uses the key as a [routing hint](/reference/runtime-routes/#prompt-cache-and-continuity-boundaries) for cache locality, so restart Magpie after a rejected request if cache reuse drops.
-- **Retries.** A failing turn is retried by Codex and again by Magpie. When every attempt fails, one Codex turn can produce dozens of requests to Magpie and about three times as many from Magpie to the Pool within two minutes, all with the same session and request identifiers.
+- **Prompt cache key.** Magpie 0.1.5600 forwarded `prompt_cache_key` on a successful Chat request. Earlier releases retried an unexplained `400` without the key and, after a successful retry, omitted it until restart. If cache reuse drops after a rejected request, check whether the key reaches Pooler. [How Pooler uses the cache key](/reference/runtime-routes/#prompt-cache-and-continuity-boundaries)
+- **Retries.** Earlier releases showed retries at both hops during persistent failures. Group Pooler requests by session and request ID before counting user turns.
 - **Subagents.** See `400 sealed subagent task` above. Codex's other multi-agent tools reach the Pooler unchanged on the relayed routes.
 - **Scope.** Codex Pooler supports Codex model-provider traffic only. Do not point Magpie's Codex sign-in or any account helper at Codex Pooler. Operator MCP is not part of this setup.
