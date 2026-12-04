@@ -214,7 +214,9 @@ Keep `requires_openai_auth = true` if you want Codex's standalone image-generati
 
 ### Model catalog discovery
 
-The `model_catalog_url` line in the configuration above lets Codex load your Pool's model list automatically. No extra feature setting is needed.
+Keep `model_catalog_url` in the configurations above to select your Pool's catalog explicitly. This works with either provider name and with the local HTTP address.
+
+Codex CLI 0.174.0 can also discover models when a custom-named provider omits `model_catalog_url`. It appends `/models` to an HTTPS `base_url` that has no query string. With the provider named `OpenAI`, use the explicit URL. With an inferred URL and a fresh cache, Codex falls back to bundled models if the decoded response exceeds 1 MiB. Check for a model unique to your Pool when verifying discovery.
 
 If you change the Pooler address, update both `base_url` and `model_catalog_url`. Use the final catalog address supplied by your operator: Codex does not follow redirects when loading the list.
 

@@ -46,6 +46,17 @@ defmodule CodexPooler.Gateway.Metadata.CodexModelDecodeContractTest do
   end
 
   describe "violations/1" do
+    test "the checked catalog preserves optional collaboration guidance and stop-agent metadata" do
+      slug = "sample-collaboration-model"
+      source = CodexCatalogShapes.synced_source(slug)
+
+      for {initial, stop} <- [{"Synthetic guidance", %{"description" => "Synthetic description"}}, {false, %{"description" => 7}}, {nil, nil}] do
+        entry = source |> put_in(["model_messages", "collaboration_modes", "initial"], initial) |> put_in(["model_messages", "tools"], %{"multi_agent" => %{"stop_agent" => stop}})
+        assert {:ok, catalog} = build([{model(slug), entry}], :decode_checked)
+        assert [%{"model_messages" => %{"collaboration_modes" => %{"initial" => ^initial}, "tools" => %{"multi_agent" => %{"stop_agent" => ^stop}}}}] = catalog.body["models"]
+      end
+    end
+
     test "the checked catalog preserves search and tool settings interpreted differently by 0.172 and 0.173" do
       slug = "sample-tool-settings"
       source = CodexCatalogShapes.synced_source(slug)
