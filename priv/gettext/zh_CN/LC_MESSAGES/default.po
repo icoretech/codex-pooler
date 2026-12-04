@@ -13924,12 +13924,10 @@ msgid "View OpenAI incidents"
 msgstr "查看 OpenAI 事件"
 
 #: lib/codex_pooler_web/live/admin/components/pages/lens/charts.ex:32
-#: lib/codex_pooler_web/live/admin/components/pages/lens/charts.ex:32
 #, elixir-autogen, elixir-format
 msgid "View attempts where the first reported model differs from the model sent"
 msgstr "查看最先报告模型与发送模型不同的尝试"
 
-#: lib/codex_pooler_web/live/admin/components/pages/lens/charts.ex:35
 #: lib/codex_pooler_web/live/admin/components/pages/lens/charts.ex:35
 #, elixir-autogen, elixir-format
 msgid "View attempts where the provider changed the model name during one response"
@@ -15672,9 +15670,6 @@ msgstr "令牌刷新失败"
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:612
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:640
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:987
-#: lib/codex_pooler_web/live/admin/components/pages/stats/token_cost_chart.ex:48
-#: lib/codex_pooler_web/live/admin/components/pages/stats/token_cost_chart.ex:48
-#: lib/codex_pooler_web/live/admin/components/pages/stats/token_cost_chart.ex:48
 #: lib/codex_pooler_web/live/admin/components/pages/stats/token_cost_chart.ex:48
 #: lib/codex_pooler_web/live/admin/components/pages/stats/token_cost_chart.ex:54
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:56

@@ -97,7 +97,7 @@ defmodule CodexPooler.MixProject do
       {:dialyxir, "== 1.4.9", only: [:dev, :test], runtime: false},
       {:sobelow, "== 0.19.0", only: [:dev, :test], runtime: false},
       {:six, "== 0.4.3", only: :test},
-      {:gettext, "== 1.0.2"},
+      {:gettext, "== 1.1.0"},
       {:dns_cluster, "== 0.3.1"},
       {:websock, "== 0.5.3"},
       {:websock_adapter, "== 0.7.2"},
