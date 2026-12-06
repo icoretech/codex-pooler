@@ -30,7 +30,7 @@
     "typescript": "6.0.3"
   },
   "overrides": {
-    "volar-service-yaml": "0.0.71",
+    "volar-service-yaml": "0.0.72",
     "yaml-language-server": "2.0.0"
   },
   "allowScripts": {
