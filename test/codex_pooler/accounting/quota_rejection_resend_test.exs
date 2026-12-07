@@ -47,6 +47,7 @@ defmodule CodexPooler.Accounting.QuotaRejectionResendTest do
 
   for mutation <- [
         :missing_marker,
+        :legacy_marker,
         :false_marker,
         :visible_output,
         :different_code,
@@ -103,7 +104,7 @@ defmodule CodexPooler.Accounting.QuotaRejectionResendTest do
         transport: "websocket",
         usage_status: "usage_unknown",
         completed_at: now,
-        response_metadata: %{"quota_rejection_before_output" => true}
+        response_metadata: %{"quota_rejection_before_output" => true, "quota_rejection_proof_version" => 2}
       })
 
     request =
@@ -170,6 +171,8 @@ defmodule CodexPooler.Accounting.QuotaRejectionResendTest do
   end
 
   defp mutate(seed, :missing_marker), do: update_row(seed, :attempt, response_metadata: %{})
+
+  defp mutate(seed, :legacy_marker), do: update_row(seed, :attempt, response_metadata: %{"quota_rejection_before_output" => true})
 
   defp mutate(seed, :false_marker),
     do: update_row(seed, :attempt, response_metadata: %{"quota_rejection_before_output" => false})

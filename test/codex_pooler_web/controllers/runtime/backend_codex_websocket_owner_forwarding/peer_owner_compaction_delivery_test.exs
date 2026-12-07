@@ -8,7 +8,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.PeerOwnerC
   import CodexPoolerWeb.Runtime.BackendCodexWebsocketSupport, only: [set_model_serving_mode!: 3]
   import CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwardingSupport, only: [enter_peer_owner_topology!: 0, start_peer_window_owner!: 2]
 
-  alias CodexPooler.Accounting.{LedgerEntry, Request}
+  alias CodexPooler.Accounting.{Attempt, LedgerEntry, Request}
   alias CodexPooler.Accounts.Scope
   alias CodexPooler.AccountsFixtures
   alias CodexPooler.FakeUpstream
@@ -110,7 +110,9 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.PeerOwnerC
   # completed response without the compaction item (`invalid_compaction_response`,
   # answered by the gateway). The next turn is a new ordinary turn on the same
   # connection.
-  for failure <- [:provider_failed, :invalid_result], delivery <- [:collect_compaction, :collect_full_history], topology <- [:local_owner, :peer_owner] do
+  for {delivery, failures} <- [collect_compaction: [:provider_failed, :invalid_result, :quota_after_reasoning], collect_full_history: [:provider_failed, :invalid_result, :quota_after_tool]],
+      failure <- failures,
+      topology <- [:local_owner, :peer_owner] do
     @tag failure: failure, delivery: delivery, topology: topology
     test "#{topology} #{delivery} ending in #{failure} releases the connection for the next turn",
          %{failure: failure, delivery: delivery, topology: topology} do
@@ -132,6 +134,9 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.PeerOwnerC
 
         rows = await_settled!(ctx.setup.pool.id, failed_rows(delivery))
         assert Enum.map(rows, &{&1.endpoint, &1.status}) == failed_rows(delivery)
+        compact = Enum.find(rows, &(&1.endpoint == @compact_endpoint))
+        [attempt] = Repo.all(from(a in Attempt, where: a.request_id == ^compact.id))
+        refute attempt.response_metadata["quota_rejection_before_output"]
         if ctx.peer, do: assert_peer_owner_served!(ctx.peer)
         assert FakeUpstream.http_request_count(upstream) == 0
         assert :ok = FakeUpstream.verify!(upstream)
@@ -231,6 +236,17 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.PeerOwnerC
     ])
   end
 
+  defp failed_frames(failure) when failure in [:quota_after_reasoning, :quota_after_tool] do
+    progress =
+      case failure do
+        :quota_after_reasoning -> %{"type" => "response.reasoning_text.delta", "delta" => "synthetic"}
+        :quota_after_tool -> %{"type" => "response.output_item.added", "output_index" => 0, "item" => %{"type" => "function_call", "name" => "lookup", "call_id" => "call_example", "arguments" => "{}"}}
+      end
+
+    terminal = %{"type" => "response.failed", "response" => %{"id" => @compact_response, "status" => "failed", "error" => %{"code" => "usage_limit_reached"}}}
+    FakeUpstream.websocket_text_frames(Enum.map([progress, terminal], &CodexPooler.JSON.encode!/1))
+  end
+
   defp assert_failure_terminal!(:provider_failed, frames) do
     assert Enum.map(frames, & &1["type"]) == ["response.failed"]
     assert get_in(List.last(frames), ["response", "error", "code"]) == "server_error"
@@ -238,6 +254,10 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.PeerOwnerC
 
   defp assert_failure_terminal!(:invalid_result, frames) do
     assert [%{"type" => "error", "error" => %{"code" => "invalid_compaction_response"}}] = frames
+  end
+
+  defp assert_failure_terminal!(failure, frames) when failure in [:quota_after_reasoning, :quota_after_tool] do
+    assert [%{"type" => "response.failed", "response" => %{"error" => %{"code" => "usage_limit_reached"}}}] = frames
   end
 
   defp failed_rows(:collect_compaction), do: [{@turn_endpoint, "succeeded"}, {@compact_endpoint, "failed"}, {@turn_endpoint, "succeeded"}]

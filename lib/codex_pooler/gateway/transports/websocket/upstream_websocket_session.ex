@@ -3064,6 +3064,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
         {:halt, {:failure, state, receive_state, reason}}
 
       :error ->
+        receive_state = observe_quota_progress(receive_state, raw_decoded)
         receive_state = maybe_mark_downstream_output_started(receive_state, raw_decoded)
         receive_state = observe_native_client_retry(receive_state, raw_decoded)
         observe_frame(receive_state, raw_text, raw_decoded)
@@ -3260,28 +3261,47 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
   defp retryable_first_text_frame(_raw_text, %ReceiveState{}), do: :error
 
   defp retryable_pre_visible_terminal_event(event, receive_state, decoded) do
-    case quota_exhausted_first_event(event, decoded) do
+    case quota_exhausted_first_event(event, decoded, receive_state) do
       {:ok, failure} -> {:ok, {:quota_exhausted_first_event, failure}}
       :error -> retryable_auth_first_event(event, receive_state)
     end
   end
 
-  defp quota_exhausted_first_event(event, decoded) do
+  defp quota_exhausted_first_event(_event, _decoded, %ReceiveState{quota_progress_observed?: true}), do: :error
+
+  defp quota_exhausted_first_event(event, decoded, _receive_state) do
     with {:ok, %{code: code} = failure} <- StreamProtocol.terminal_failure_event(event),
          true <- code in ["usage_limit_reached", "usage_limit_exceeded"],
-         true <- valid_quota_usage_shape?(decoded) do
-      {:ok, Map.put(failure, :quota_rejection_before_output?, true)}
+         true <- quota_envelopes_empty?(decoded) do
+      {:ok, Map.merge(failure, %{quota_rejection_before_output?: true, quota_rejection_proof_version: 2})}
     else
       _other -> :error
     end
   end
 
-  defp valid_quota_usage_shape?(%{} = decoded) do
-    valid_quota_usage_field?(decoded) and
+  # Collection and internal control frames can hide progress from the
+  # downstream write tracker. Neither a later quota refusal nor its own
+  # terminal output can certify that this account did no work.
+  defp observe_quota_progress(%ReceiveState{quota_progress_observed?: true} = state, _decoded), do: state
+
+  defp observe_quota_progress(state, decoded) do
+    preamble? = StreamProtocol.lifecycle_only_event?(decoded) or StreamProtocol.retry_window_preamble_event?(decoded)
+    %{state | quota_progress_observed?: not (preamble? and quota_envelopes_empty?(decoded))}
+  end
+
+  defp quota_envelopes_empty?(%{} = decoded) do
+    quota_envelope_empty?(decoded) and
       case Map.get(decoded, "response") do
-        %{} = response -> valid_quota_usage_field?(response)
-        _absent -> true
+        nil -> true
+        %{} = response -> quota_envelope_empty?(response)
+        _malformed -> false
       end
+  end
+
+  defp quota_envelopes_empty?(_decoded), do: false
+
+  defp quota_envelope_empty?(envelope) do
+    Map.get(envelope, "output") in [nil, []] and is_nil(Map.get(envelope, "item")) and valid_quota_usage_field?(envelope)
   end
 
   defp valid_quota_usage_field?(envelope) do

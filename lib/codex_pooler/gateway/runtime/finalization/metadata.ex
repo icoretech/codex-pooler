@@ -584,8 +584,8 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Metadata do
     |> Map.merge(StreamTiming.failure_metadata(failure))
   end
 
-  defp maybe_put_quota_rejection_proof(metadata, %{quota_rejection_before_output?: true}),
-    do: Map.put(metadata, "quota_rejection_before_output", true)
+  defp maybe_put_quota_rejection_proof(metadata, %{quota_rejection_before_output?: true, quota_rejection_proof_version: 2}),
+    do: Map.merge(metadata, %{"quota_rejection_before_output" => true, "quota_rejection_proof_version" => 2})
 
   defp maybe_put_quota_rejection_proof(metadata, _failure), do: metadata
 

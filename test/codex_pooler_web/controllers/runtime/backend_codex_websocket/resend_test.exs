@@ -37,115 +37,28 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.ResendTest do
   # observes, never a scenario timeout.
   @connection_shutdown_timeout_ms 15_000
 
-  for progress <- [
-        :visible_output,
-        :token_usage,
-        :scalar_usage,
-        :string_usage,
-        :list_usage,
-        :inconsistent_usage,
-        :mixed_usage
+  quota_terminal = %{"type" => "response.failed", "response" => %{"status" => "failed", "error" => %{"code" => "usage_limit_reached"}}}
+  used_tokens = %{"input_tokens" => 1, "output_tokens" => 1, "total_tokens" => 2}
+  zero_tokens = %{"input_tokens" => 0, "output_tokens" => 0, "total_tokens" => 0}
+  tool = %{"type" => "function_call", "name" => "sample", "arguments" => "{}"}
+  reasoning = %{"type" => "reasoning", "summary" => []}
+
+  for {progress, frames} <- [
+        visible_output: [%{"type" => "response.output_text.delta", "delta" => "synthetic visible output"}, quota_terminal],
+        token_usage: [put_in(quota_terminal, ["response", "usage"], used_tokens)],
+        scalar_usage: [put_in(quota_terminal, ["response", "usage"], 4)],
+        string_usage: [put_in(quota_terminal, ["response", "usage"], "invalid")],
+        list_usage: [put_in(quota_terminal, ["response", "usage"], [])],
+        inconsistent_usage: [put_in(quota_terminal, ["response", "usage"], %{used_tokens | "total_tokens" => 0})],
+        mixed_usage: [Map.put(put_in(quota_terminal, ["response", "usage"], used_tokens), "usage", zero_tokens)],
+        terminal_tool_output: [put_in(quota_terminal, ["response", "output"], [tool])],
+        terminal_reasoning_output: [Map.put(quota_terminal, "output", [reasoning])],
+        malformed_output: [put_in(quota_terminal, ["response", "output"], %{})],
+        control_with_output: [%{"type" => "codex.response.metadata", "response" => %{"output" => [reasoning]}}, quota_terminal],
+        control_with_item: [%{"type" => "codex.response.metadata", "item" => tool}, quota_terminal]
       ] do
     @tag progress: progress
-    test "quota denial after #{progress} does not move accounts", %{progress: progress} do
-      terminal = %{
-        "type" => "response.failed",
-        "response" => %{"status" => "failed", "error" => %{"code" => "usage_limit_reached"}}
-      }
-
-      frames =
-        case progress do
-          :visible_output ->
-            [
-              %{"type" => "response.output_text.delta", "delta" => "synthetic visible output"},
-              terminal
-            ]
-
-          :token_usage ->
-            [
-              put_in(terminal, ["response", "usage"], %{
-                "input_tokens" => 1,
-                "output_tokens" => 1,
-                "total_tokens" => 2
-              })
-            ]
-
-          :mixed_usage ->
-            [
-              terminal
-              |> put_in(["response", "usage"], %{
-                "input_tokens" => 1,
-                "output_tokens" => 1,
-                "total_tokens" => 2
-              })
-              |> Map.put("usage", %{
-                "input_tokens" => 0,
-                "output_tokens" => 0,
-                "total_tokens" => 0
-              })
-            ]
-
-          malformed ->
-            usage =
-              case malformed do
-                :scalar_usage ->
-                  4
-
-                :string_usage ->
-                  "invalid"
-
-                :list_usage ->
-                  []
-
-                :inconsistent_usage ->
-                  %{"input_tokens" => 1, "output_tokens" => 1, "total_tokens" => 0}
-              end
-
-            [put_in(terminal, ["response", "usage"], usage)]
-        end
-
-      upstream =
-        start_upstream(FakeUpstream.websocket_text_frames(Enum.map(frames, &CodexPooler.JSON.encode!/1)))
-
-      fallback_upstream =
-        start_upstream(completed_response_frames("resp_quota_must_not_replay", 3, 1))
-
-      setup = gateway_setup(upstream)
-
-      fallback =
-        gateway_upstream(setup.pool, fallback_upstream, "upstream-token-quota-control", compact?: false)
-
-      prime_routing_quota!(fallback.identity)
-      model = put_model_source_assignments!(setup.model, [setup.assignment, fallback.assignment])
-
-      request_id =
-        seed_preferring_assignment(
-          [setup.assignment.id, fallback.assignment.id],
-          setup.assignment.id
-        )
-
-      {:ok, auth} = Access.authenticate_authorization_header(setup.authorization)
-
-      assert :ok =
-               execute_websocket_response(
-                 auth,
-                 CodexPooler.JSON.encode!(%{
-                   "type" => "response.create",
-                   "model" => model.exposed_model_id,
-                   "input" => native_text_input("synthetic quota negative control"),
-                   "stream" => true,
-                   "generate" => true
-                 }),
-                 %{request_id: request_id},
-                 fn frame -> send(self(), {:quota_control_frame, frame}) end
-               )
-
-      assert FakeUpstream.count(upstream) == 1
-      assert FakeUpstream.count(fallback_upstream) == 0
-      assert [attempt] = Repo.all(from(a in Attempt))
-      assert attempt.status == "failed"
-      refute attempt.response_metadata["quota_rejection_before_output"]
-    end
+    test "quota denial after #{progress} does not move accounts", do: assert_quota_denial_stays_on_account!(unquote(Macro.escape(frames)))
   end
 
   test "established native websocket moves a quota-rejected full-history turn to another account" do
@@ -269,6 +182,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.ResendTest do
     assert failed.pool_upstream_assignment_id == setup.assignment.id
     assert failed.status == "retryable_failed"
     assert failed.response_metadata["quota_rejection_before_output"] == true
+    assert failed.response_metadata["quota_rejection_proof_version"] == 2
     assert failed.response_metadata["upstream_request_id"] == upstream_request_id
     assert succeeded.pool_upstream_assignment_id == fallback.assignment.id
     assert succeeded.status == "succeeded"
@@ -626,6 +540,51 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.ResendTest do
 
     assert Enum.uniq(served_by) == [healthy_assignment_id]
     assert length(served_by) == 3
+  end
+
+  defp assert_quota_denial_stays_on_account!(frames) do
+    upstream =
+      start_upstream(FakeUpstream.websocket_text_frames(Enum.map(frames, &CodexPooler.JSON.encode!/1)))
+
+    fallback_upstream =
+      start_upstream(completed_response_frames("resp_quota_must_not_replay", 3, 1))
+
+    setup = gateway_setup(upstream)
+
+    fallback =
+      gateway_upstream(setup.pool, fallback_upstream, "upstream-token-quota-control", compact?: false)
+
+    prime_routing_quota!(fallback.identity)
+    model = put_model_source_assignments!(setup.model, [setup.assignment, fallback.assignment])
+
+    request_id =
+      seed_preferring_assignment(
+        [setup.assignment.id, fallback.assignment.id],
+        setup.assignment.id
+      )
+
+    {:ok, auth} = Access.authenticate_authorization_header(setup.authorization)
+
+    assert :ok =
+             execute_websocket_response(
+               auth,
+               CodexPooler.JSON.encode!(%{
+                 "type" => "response.create",
+                 "model" => model.exposed_model_id,
+                 "input" => native_text_input("synthetic quota negative control"),
+                 "stream" => true,
+                 "generate" => true
+               }),
+               %{request_id: request_id},
+               fn frame -> send(self(), {:quota_control_frame, frame}) end
+             )
+
+    assert FakeUpstream.count(upstream) == 1
+    assert FakeUpstream.count(fallback_upstream) == 0
+    assert [attempt] = Repo.all(from(a in Attempt))
+    assert attempt.status == "failed"
+    assert attempt.network_error_code == "usage_limit_reached"
+    refute attempt.response_metadata["quota_rejection_before_output"]
   end
 
   defp circuit_assignment_ids(setup) do

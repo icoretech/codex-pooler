@@ -930,7 +930,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketBridgeStream do
   # The pre-output usage-limit refusal the upstream session consumed: its
   # submit result keeps the provider's frame in the retained body and the
   # frame's sanitized headers. Only the error object and those headers go on.
-  defp put_quota_rejection(state, {:error, %{reason: {:quota_exhausted_first_event, _failure}} = result}) do
+  defp put_quota_rejection(state, {:error, %{reason: {:quota_exhausted_first_event, %{quota_rejection_proof_version: 2}}} = result}) do
     case provider_error(Map.get(result, :body)) do
       %{} = error ->
         headers = result |> Map.get(:websocket_frame_headers) |> frame_headers()

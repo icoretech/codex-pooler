@@ -107,7 +107,7 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.WebsocketAttempt do
   defp handle_quota_exhausted_first_event(context, dispatch_request, response, failure) do
     SideEffects.observe_websocket_response(context, response)
 
-    retry_reason = quota_first_event_retry_reason(context)
+    retry_reason = quota_first_event_retry_reason(context, failure)
     route_health = fn -> Finalization.record_websocket_usage_limit_route_health(context, Map.get(response, :websocket_frame_headers, %{}), failure.code) end
 
     if retry_reason do
@@ -128,7 +128,7 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.WebsocketAttempt do
     end
   end
 
-  defp quota_first_event_retry_reason(context) do
+  defp quota_first_event_retry_reason(context, %{quota_rejection_proof_version: 2}) do
     cond do
       not (first_event_retry_policy(context) == :same_assignment and context.request_options.payload_context.portable_full_history?) -> nil
       context.allow_retry? -> :upstream_quota_exhausted
@@ -138,6 +138,9 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.WebsocketAttempt do
       true -> nil
     end
   end
+
+  # Older owners did not inspect output embedded in a quota refusal.
+  defp quota_first_event_retry_reason(_context, _legacy_failure), do: nil
 
   defp handle_dispatch_result(result, prepared_context, dispatch_request, callbacks, started) do
     context = prepared_context.context

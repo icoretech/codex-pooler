@@ -2382,7 +2382,7 @@ defmodule CodexPooler.Accounting.ClientRetry do
           transport: "websocket",
           replay_generation: 0,
           completed_at: %DateTime{},
-          response_metadata: %{"quota_rejection_before_output" => true}
+          response_metadata: %{"quota_rejection_before_output" => true, "quota_rejection_proof_version" => 2}
         }
       )
       when is_binary(request_id) and is_binary(attempt_id) and
