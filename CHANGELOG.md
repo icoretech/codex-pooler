@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.17.6](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.5...codex-pooler-v0.17.6) (2026-12-07)
+
+
+### Features
+
+* identify Freehand requests and document desktop and CLI setup ([ad2b49d](https://github.com/icoretech/codex-pooler/commit/ad2b49dc56650d2f1b882d1c2897912c9db17ec2))
+
+
+### Dependencies
+
+* update dependency volar-service-yaml to v0.0.72 ([#683](https://github.com/icoretech/codex-pooler/issues/683)) ([172bd24](https://github.com/icoretech/codex-pooler/commit/172bd248ba8b388e69a20c861373407d3310e0dd))
+
 ## [0.17.5](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.4...codex-pooler-v0.17.5) (2026-12-04)
 
 
