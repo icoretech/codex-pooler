@@ -2,7 +2,7 @@
 
 > Codex Pooler is a self-hosted gateway for OpenAI Codex: Pools of Codex accounts behind stable Pool API keys, the Codex backend routes, a narrow OpenAI-compatible /v1 surface, and metadata-only operations. This file indexes its public docs for agents and answer engines.
 
-Last reviewed: 2026-11-19
+Last reviewed: 2026-12-07
 
 Inventory scope: curated primary and discovery pages listed below; this index intentionally excludes other rendered pages.
 
@@ -22,6 +22,7 @@ Pricing and availability: https://www.codex-pooler.com/pricing.md
 - [Continue on Codex Pooler](https://www.codex-pooler.com/docs/clients/continue/): Set up Continue with Codex Pooler's OpenAI-compatible /v1 endpoint: where config.yaml lives, model capabilities and optional operator MCP access.
 - [Cline on Codex Pooler](https://www.codex-pooler.com/docs/clients/cline/): Configure Cline with Codex Pooler's narrow OpenAI-compatible /v1 surface and optional operator MCP metadata access.
 - [DeepSeek Harness on Codex Pooler](https://www.codex-pooler.com/docs/clients/deepseek-harness/): Connect DeepSeek Harness (dsh) to Codex Pooler with a custom OpenAI Responses provider on the /v1 endpoint, a Pool API key and a headless check run.
+- [Freehand on Codex Pooler](https://www.codex-pooler.com/docs/clients/freehand/): Set up Freehand Desktop or CLI with a Pool API key and OpenAI Responses. Run Bash tools and continue sessions in Full or Lite mode.
 - [Goose on Codex Pooler](https://www.codex-pooler.com/docs/clients/goose/): Configure Goose with Codex Pooler's narrow OpenAI-compatible /v1 Responses path, config.yaml file locations, and optional operator MCP metadata access.
 - [Kilo Code on Codex Pooler](https://www.codex-pooler.com/docs/clients/kilo-code/): Configure Kilo Code CLI with Codex Pooler's narrow OpenAI-compatible /v1 chat-completions surface and a Pool API key.
 - [OpenCode v1 on Codex Pooler](https://www.codex-pooler.com/docs/clients/opencode/): Configure OpenCode and optional OMO model routing with Codex Pooler's narrow OpenAI-compatible /v1 surface.
@@ -128,7 +129,7 @@ Codex Pooler is for operators and client integrators who already manage trusted 
 - Use https://www.codex-pooler.com/docs/discovery/codex-account-pooling/ for short answers about Pools, upstream accounts, eligibility, and routing.
 - Use https://www.codex-pooler.com/docs/discovery/openai-compatible-codex-gateway/ for short answers about narrow /v1 SDK compatibility over Codex Pools.
 - Use https://www.codex-pooler.com/docs/discovery/codex-pooler-vs-direct-credentials/ for short answers comparing Pool API keys with direct account credentials.
-- Use the client-specific pages for Aider, Continue, Cline, DeepSeek Harness, Goose, Kilo Code, OpenCode, OpenClaw, OpenHands, OMP, OMO Native, Pi, Hermes, Home Assistant, Trae, and Windmill snippets.
+- Use the client-specific pages for Aider, Continue, Cline, DeepSeek Harness, Freehand, Goose, Kilo Code, OpenCode, OpenClaw, OpenHands, OMP, OMO Native, Pi, Hermes, Home Assistant, Trae, and Windmill snippets.
 - Use https://www.codex-pooler.com/docs/reference/routing-strategies/ when configuring Pools and routing behavior.
 - Use https://www.codex-pooler.com/docs/reference/responses-lite-vs-full/ for what the Lite and Full serving modes change on a Codex Responses request.
 - Use https://www.codex-pooler.com/answers.md for short, citable answers about scope, routes, credentials, privacy, setup, and deployment.

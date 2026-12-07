@@ -45,6 +45,12 @@ function prepareSvg(name, source) {
 		svg = svg
 			.replaceAll('fill="#CFCECD"', 'fill="currentColor" opacity="0.28"')
 			.replaceAll('fill="#211E1E"', 'fill="currentColor"');
+	} else if (name === "freehand") {
+		// The white pen stroke is a single path above the gradient app tile.
+		svg = svg
+			.replace(/<defs>[\s\S]*?<\/defs>/, "")
+			.replace(/<rect\b[^>]*\/>/g, "")
+			.replace('fill="#FFFFFF"', 'fill="currentColor"');
 	} else if (name === "omo") {
 		// The first path is the separate rounded tile; the mascot uses evenodd holes.
 		svg = svg

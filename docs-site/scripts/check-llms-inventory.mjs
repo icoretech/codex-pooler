@@ -29,6 +29,7 @@ const expectedInventory = {
 		"/clients/continue/",
 		"/clients/cline/",
 		"/clients/deepseek-harness/",
+		"/clients/freehand/",
 		"/clients/goose/",
 		"/clients/kilo-code/",
 		"/clients/opencode/",

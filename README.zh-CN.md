@@ -18,6 +18,7 @@
   <a href="#cline-setup" title="Cline"><img src=".github/assets/cline-favicon.png" alt="Cline" width="24" height="24"></a>
   <a href="#goose-setup" title="Goose"><img src=".github/assets/goose-favicon.png" alt="Goose" width="24" height="24"></a>
   <a href="#deepseek-harness-setup" title="DeepSeek Harness"><img src=".github/assets/deepseek-harness-favicon.png" alt="DeepSeek Harness" width="24" height="24"></a>
+  <a href="#freehand-setup" title="Freehand"><img src=".github/assets/freehand-favicon.png" alt="Freehand" width="24" height="24"></a>
   <a href="#windmill-setup" title="Windmill AI"><img src=".github/assets/windmill-favicon.png" alt="Windmill AI" width="24" height="24"></a>
   <a href="#home-assistant-setup" title="Home Assistant"><img src=".github/assets/home-assistant-favicon.png" alt="Home Assistant" width="24" height="24"></a>
   <a href="#openhands-setup" title="OpenHands"><img src=".github/assets/openhands-favicon.png" alt="OpenHands" width="24" height="24"></a>
@@ -1092,6 +1093,28 @@ $env:OPENAI_API_KEY = $env:CODEX_POOLER_API_KEY
 使用 `dsh --profile headless` 启动 DeepSeek Harness。
 
 **[完整配置与扩展选项](https://www.codex-pooler.com/docs/clients/deepseek-harness/)** — 安装、工具和额外设置。
+
+</details>
+
+<a id="freehand-setup"></a>
+
+<details>
+<summary><img src=".github/assets/freehand-favicon.png" alt="" width="16" height="16"> Freehand Desktop / CLI</summary>
+
+在 Freehand Desktop 的 **Settings → Models** 中添加 **Custom compatible service**，然后在 **Advanced settings** 中将协议设为 **OpenAI Responses**。使用 CLI 时，将池 API 密钥导出为环境变量 `CODEX_POOLER_API_KEY`，并在 `~/.freehand/config.json` 中加入以下配置。
+
+```json
+{
+  "provider": "openai-responses",
+  "api_base": "https://codex-pooler.example.com/v1",
+  "api_key_env": "CODEX_POOLER_API_KEY",
+  "auth": "api_key",
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "low"
+}
+```
+
+在项目目录中运行 `freehand`。在同一目录下运行 `freehand -c` 即可继续上次的会话。 [Freehand 配置指南](https://www.codex-pooler.com/docs/clients/freehand/)
 
 </details>
 

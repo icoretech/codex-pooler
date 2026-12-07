@@ -18,6 +18,7 @@
   <a href="#cline-setup" title="Cline"><img src=".github/assets/cline-favicon.png" alt="Cline" width="24" height="24"></a>
   <a href="#goose-setup" title="Goose"><img src=".github/assets/goose-favicon.png" alt="Goose" width="24" height="24"></a>
   <a href="#deepseek-harness-setup" title="DeepSeek Harness"><img src=".github/assets/deepseek-harness-favicon.png" alt="DeepSeek Harness" width="24" height="24"></a>
+  <a href="#freehand-setup" title="Freehand"><img src=".github/assets/freehand-favicon.png" alt="Freehand" width="24" height="24"></a>
   <a href="#windmill-setup" title="Windmill AI"><img src=".github/assets/windmill-favicon.png" alt="Windmill AI" width="24" height="24"></a>
   <a href="#home-assistant-setup" title="Home Assistant"><img src=".github/assets/home-assistant-favicon.png" alt="Home Assistant" width="24" height="24"></a>
   <a href="#openhands-setup" title="OpenHands"><img src=".github/assets/openhands-favicon.png" alt="OpenHands" width="24" height="24"></a>
@@ -1118,6 +1119,28 @@ Conserva los ajustes existentes en estas entradas al añadir la configuración.
 Inicia DeepSeek Harness con `dsh --profile headless`.
 
 **[Configuración completa y opciones adicionales](https://www.codex-pooler.com/docs/clients/deepseek-harness/)** — instalación, herramientas y ajustes adicionales.
+
+</details>
+
+<a id="freehand-setup"></a>
+
+<details>
+<summary><img src=".github/assets/freehand-favicon.png" alt="" width="16" height="16"> Freehand Desktop / CLI</summary>
+
+En Freehand Desktop, añade un **Custom compatible service** en **Settings → Models** y selecciona **OpenAI Responses** en **Advanced settings**. Para la CLI, exporta la clave de API del Pool como `CODEX_POOLER_API_KEY` y añade estos campos a `~/.freehand/config.json`.
+
+```json
+{
+  "provider": "openai-responses",
+  "api_base": "https://codex-pooler.example.com/v1",
+  "api_key_env": "CODEX_POOLER_API_KEY",
+  "auth": "api_key",
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "low"
+}
+```
+
+Ejecuta `freehand` en tu proyecto. Usa `freehand -c` para continuar la última sesión de ese directorio. [Guía de configuración de Freehand](https://www.codex-pooler.com/docs/clients/freehand/)
 
 </details>
 

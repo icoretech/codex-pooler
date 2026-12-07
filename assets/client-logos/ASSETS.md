@@ -8,4 +8,6 @@ Regenerate with `node assets/client-logos/build.mjs`. The standalone build requi
 
 OMO uses the official mascot from its pinned source revision in the manifest. Its source remains unchanged; the normalization removes only the separate pale rounded background path and maps the mascot to `currentColor`, preserving its evenodd holes and nested transforms. No asset-specific terms were found; the repository's code license does not grant rights to the mark. The mark belongs to its respective owner. The normalized SVG is also copied to `docs-site/public/logos/omo.svg`, and its 32px PNG to `.github/assets/omo-favicon.png`.
 
+Freehand uses the white pen stroke from its official app icon. The request-log mask drops the gradient tile and keeps the foreground path. The README uses the full-color icon. The source and trademark notice are linked in the manifest.
+
 When adding a mark, inspect the source, add its provenance, regenerate, and check native 14px/16px output on light and dark backgrounds. A recognizable client prefix can select a logo; a generic SDK or runtime user agent does not identify the harness behind it. Keep the existing fallback icon when no logo or reliable classification is available.

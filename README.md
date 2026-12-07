@@ -18,6 +18,7 @@
   <a href="#cline-setup" title="Cline"><img src=".github/assets/cline-favicon.png" alt="Cline" width="24" height="24"></a>
   <a href="#goose-setup" title="Goose"><img src=".github/assets/goose-favicon.png" alt="Goose" width="24" height="24"></a>
   <a href="#deepseek-harness-setup" title="DeepSeek Harness"><img src=".github/assets/deepseek-harness-favicon.png" alt="DeepSeek Harness" width="24" height="24"></a>
+  <a href="#freehand-setup" title="Freehand"><img src=".github/assets/freehand-favicon.png" alt="Freehand" width="24" height="24"></a>
   <a href="#windmill-setup" title="Windmill AI"><img src=".github/assets/windmill-favicon.png" alt="Windmill AI" width="24" height="24"></a>
   <a href="#home-assistant-setup" title="Home Assistant"><img src=".github/assets/home-assistant-favicon.png" alt="Home Assistant" width="24" height="24"></a>
   <a href="#openhands-setup" title="OpenHands"><img src=".github/assets/openhands-favicon.png" alt="OpenHands" width="24" height="24"></a>
@@ -1108,6 +1109,28 @@ Keep any existing settings in these entries when adding the configuration.
 Start DeepSeek Harness with `dsh --profile headless`.
 
 **[Full setup & extras](https://www.codex-pooler.com/docs/clients/deepseek-harness/)** — installation, tools and extra settings.
+
+</details>
+
+<a id="freehand-setup"></a>
+
+<details>
+<summary><img src=".github/assets/freehand-favicon.png" alt="" width="16" height="16"> Freehand Desktop / CLI</summary>
+
+In Freehand Desktop, add a **Custom compatible service** in **Settings → Models**. Set its protocol to **OpenAI Responses** in **Advanced settings**. For the CLI, export your Pool API key as `CODEX_POOLER_API_KEY` and add these fields to `~/.freehand/config.json`.
+
+```json
+{
+  "provider": "openai-responses",
+  "api_base": "https://codex-pooler.example.com/v1",
+  "api_key_env": "CODEX_POOLER_API_KEY",
+  "auth": "api_key",
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "low"
+}
+```
+
+Run `freehand` in your project. Use `freehand -c` to continue the last session in that directory. [Freehand setup guide](https://www.codex-pooler.com/docs/clients/freehand/)
 
 </details>
 

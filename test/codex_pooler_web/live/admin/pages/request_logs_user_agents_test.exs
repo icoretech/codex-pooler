@@ -51,6 +51,11 @@ defmodule CodexPoolerWeb.Admin.RequestLogsUserAgentsTest do
       assert %{kind: "goose", label: "Goose"} = UserAgents.classify("goose/1.35.0")
     end
 
+    test "identifies Freehand by its client prefix" do
+      assert %{kind: "freehand", label: "Freehand", logo: %{asset: "freehand.svg", format: :svg}} = UserAgents.classify("freehand/0.1.3")
+      refute UserAgents.classify("sample-client/1.0 (freehand/0.1.3)").kind == "freehand"
+    end
+
     test "classifies the observed DeepSeek Harness user agent" do
       user_agent = "deepseek-harness/0.1.5-rc.3 (+https://github.com/deepseek-ai/deepseek-harness)"
 

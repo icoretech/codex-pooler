@@ -1,0 +1,71 @@
+---
+title: Freehand on Codex Pooler
+sidebar:
+  label: Freehand
+description: "Set up Freehand Desktop or CLI with a Pool API key and OpenAI Responses. Run Bash tools and continue sessions in Full or Lite mode."
+---
+
+[Freehand](https://github.com/microsoft/FreeHand) is Microsoft's coding harness with a Bash tool and a local session history. Freehand Desktop and the CLI can use your Pool through OpenAI Responses. Freehand runs Bash on the machine that starts the CLI, with that process's permissions. Use a disposable container or VM when working with untrusted projects. [Freehand security model](https://github.com/microsoft/FreeHand/blob/main/docs/security.md)
+
+## Set up Freehand Desktop
+
+Create a [Pool API key](/getting-started/quick-start/) and have your Pooler address and model ID ready. This example uses `gpt-6.2-astra`. Choose an ID available to your key.
+
+1. On the welcome screen choose **More services**. If you already have a connection, open **Settings → Models → Add connection** instead. Choose **Custom compatible service**.
+
+   ![Freehand Desktop welcome screen with the More services option.](/freehand-desktop-welcome.webp)
+
+2. Name the connection **Codex Pooler**. Enter your Pooler address ending in `/v1`, leave **Speaks** on **OpenAI compatible**, and paste the Pool API key into **API key**. Enable **Use for new conversations** and click **Add connection**.
+
+   ![Custom connection form showing an example Pooler address, OpenAI compatible selected, and the empty API key field.](/freehand-desktop-connection.webp)
+
+3. Select **Codex Pooler → Advanced settings**. Enter `gpt-6.2-astra` in **Model**. Expand **Endpoint and authentication**, change **Protocol** from **OpenAI Chat Completions** to **OpenAI Responses**, and keep **Authentication** on **API key**. Click **Save**. **Check again** retrieves the model catalog for the saved connection.
+
+   ![Endpoint and authentication expanded with OpenAI Responses selected.](/freehand-desktop-protocol.webp)
+
+4. Click **Make default** if the connection still offers it. Under **Back to Models**, confirm **New conversations use** shows **GPT-6.2 Astra** and **Codex Pooler · Ready**. Start a new conversation to use the connection. Existing conversations keep their original connection.
+
+   ![Freehand Models showing GPT-6.2 Astra, Codex Pooler Ready, and the Default badge on the saved connection.](/freehand-desktop-models.webp)
+
+### Match the model limits
+
+In **Advanced settings**, Freehand can fill **Context window** and **Output token limit** from its bundled catalog when you enter a model ID. Check the `context_length` your own Pool key gets for that model and enter it in **Context window**. Leave **Output token limit** empty unless your operator provides a limit for replies. Save the settings and start a new conversation.
+
+```bash
+curl -fsS -H "Authorization: Bearer $CODEX_POOLER_API_KEY" \
+  https://codex-pooler.example.com/v1/models |
+  jq '.data[] | select(.id == "gpt-6.2-astra") | {id, context_length}'
+```
+
+## Configure the CLI
+
+1. Install the [`freehand-ai` package](https://pypi.org/project/freehand-ai/) on macOS, Linux, or WSL2. If you use uv, run `uv tool install freehand-ai`.
+2. Create a [Pool API key](/getting-started/quick-start/) and export it as `CODEX_POOLER_API_KEY` in the shell that starts Freehand.
+3. Choose a model exposed to that key. Freehand’s Bash tool and session continuation work in both **Full** and **Lite** Responses serving modes. The effective mode is specific to the Pool and model. See [Pools](/operators/pools/).
+4. Add the following fields to `~/.freehand/config.json`. Use the Pooler URL reachable from the CLI, including `/v1`, and substitute your model ID. To keep this connection separate from existing settings and sessions, set `FREEHAND_HOME` to a new directory and put `config.json` there.
+
+```json title="~/.freehand/config.json"
+{
+  "provider": "openai-responses",
+  "api_base": "https://codex-pooler.example.com/v1",
+  "api_key_env": "CODEX_POOLER_API_KEY",
+  "auth": "api_key",
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "low"
+}
+```
+
+`api_key_env` holds the **name** of the environment variable. `auth` selects API-key authentication even when Freehand has a saved ChatGPT login. If your active configuration has a `gateway` object, it takes precedence over `api_base`. Start a new conversation after changing the connection. Existing sessions retain their connection settings. [Freehand configuration](https://github.com/microsoft/FreeHand/blob/main/docs/config.md)
+
+## Run and continue a session
+
+From the project directory, run `freehand` for the interactive terminal or `freehand -p '<task>'` for one headless turn. From the same directory, `freehand -c -p '<follow-up>'` continues the most recent session. Model requests stream over `POST /v1/responses`. Freehand executes Bash locally and sends the tool result on a subsequent request.
+
+In **Admin → Request logs**, look for **Freehand**, your Pool key, and the selected model. A tool call and its continuation can produce multiple request rows for one user turn.
+
+## Check the connection
+
+- **401** — confirm the process sees `CODEX_POOLER_API_KEY` and the key is active for this Pool.
+- **Unknown model** — check the authenticated catalog with `curl -fsS -H "Authorization: Bearer $CODEX_POOLER_API_KEY" https://codex-pooler.example.com/v1/models` and use an exact ID from `data`.
+- **The model replies without running Bash** — in Desktop, verify that the saved connection uses **OpenAI Responses**. In the CLI, run `freehand --json -p '<task>'` and look for `tool_start` and `tool_end` events.
+- **Requests go to another provider** — check `FREEHAND_HOME`, the active connection, and whether you continued a session created before the configuration change.

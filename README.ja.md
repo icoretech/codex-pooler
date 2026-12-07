@@ -18,6 +18,7 @@
   <a href="#cline-setup" title="Cline"><img src=".github/assets/cline-favicon.png" alt="Cline" width="24" height="24"></a>
   <a href="#goose-setup" title="Goose"><img src=".github/assets/goose-favicon.png" alt="Goose" width="24" height="24"></a>
   <a href="#deepseek-harness-setup" title="DeepSeek Harness"><img src=".github/assets/deepseek-harness-favicon.png" alt="DeepSeek Harness" width="24" height="24"></a>
+  <a href="#freehand-setup" title="Freehand"><img src=".github/assets/freehand-favicon.png" alt="Freehand" width="24" height="24"></a>
   <a href="#windmill-setup" title="Windmill AI"><img src=".github/assets/windmill-favicon.png" alt="Windmill AI" width="24" height="24"></a>
   <a href="#home-assistant-setup" title="Home Assistant"><img src=".github/assets/home-assistant-favicon.png" alt="Home Assistant" width="24" height="24"></a>
   <a href="#openhands-setup" title="OpenHands"><img src=".github/assets/openhands-favicon.png" alt="OpenHands" width="24" height="24"></a>
@@ -1040,6 +1041,28 @@ $env:OPENAI_API_KEY = $env:CODEX_POOLER_API_KEY
 設定を追加する際は、これらの項目の既存設定を残してください。`dsh --profile headless` で DeepSeek Harness を起動します。
 
 **[詳しい設定と追加機能](https://www.codex-pooler.com/docs/clients/deepseek-harness/)** — インストール、ツール、追加設定。
+
+</details>
+
+<a id="freehand-setup"></a>
+
+<details>
+<summary><img src=".github/assets/freehand-favicon.png" alt="" width="16" height="16"> Freehand Desktop / CLI</summary>
+
+Freehand Desktop では **Settings → Models** で **Custom compatible service** を追加し、**Advanced settings** で **OpenAI Responses** を選択します。CLI では Pool の API キーを環境変数 `CODEX_POOLER_API_KEY` に設定し、`~/.freehand/config.json` に以下の項目を追加してください。
+
+```json
+{
+  "provider": "openai-responses",
+  "api_base": "https://codex-pooler.example.com/v1",
+  "api_key_env": "CODEX_POOLER_API_KEY",
+  "auth": "api_key",
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "low"
+}
+```
+
+プロジェクトのディレクトリで `freehand` を起動します。同じディレクトリで `freehand -c` を実行すると、直前のセッションを再開できます。 [Freehand 設定ガイド](https://www.codex-pooler.com/docs/clients/freehand/)
 
 </details>
 
