@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-25T04:10:27.716179Z",
+  "generated_at": "2026-12-02T22:55:21.270641Z",
   "models": {
     "chat-latest": {
       "categories": [
@@ -25,43 +25,6 @@
             "cached_input": 0.5,
             "input": 5.0,
             "output": 30.0
-          }
-        }
-      },
-      "pricing_type": "per_1m_tokens",
-      "pricing_types": [
-        "per_1m_tokens"
-      ]
-    },
-    "chatgpt-image-latest": {
-      "categories": [
-        "image_generation"
-      ],
-      "category": "image_generation",
-      "model": "chatgpt-image-latest",
-      "prices": {
-        "batch": {
-          "image": {
-            "cached_input": 1.0,
-            "input": 4.0,
-            "output": 16.0
-          },
-          "text": {
-            "cached_input": 0.63,
-            "input": 2.5,
-            "output": 5.0
-          }
-        },
-        "standard": {
-          "image": {
-            "cached_input": 2.0,
-            "input": 8.0,
-            "output": 32.0
-          },
-          "text": {
-            "cached_input": 1.25,
-            "input": 5.0,
-            "output": 10.0
           }
         }
       },
@@ -1831,94 +1794,94 @@
       "prices": {
         "batch": {
           "default": {
-            "cache_write_12h": 5.0,
-            "cache_write_30m": 2.5,
-            "cached_input": 0.2,
-            "input": 2.0,
-            "output": 10.0
-          },
-          "long_context": {
-            "cache_write_12h": 10.0,
-            "cache_write_30m": 5.0,
-            "cached_input": 0.4,
-            "input": 4.0,
+            "cache_write_12h": 6.25,
+            "cache_write_30m": 3.125,
+            "cached_input": 0.25,
+            "input": 2.5,
             "output": 15.0
           },
+          "long_context": {
+            "cache_write_12h": 12.5,
+            "cache_write_30m": 6.25,
+            "cached_input": 0.5,
+            "input": 5.0,
+            "output": 22.5
+          },
           "short_context": {
-            "cache_write_12h": 5.0,
-            "cache_write_30m": 2.5,
-            "cached_input": 0.2,
-            "input": 2.0,
-            "output": 10.0
+            "cache_write_12h": 6.25,
+            "cache_write_30m": 3.125,
+            "cached_input": 0.25,
+            "input": 2.5,
+            "output": 15.0
           }
         },
         "fast": {
           "default": {
-            "cache_write_12h": 20.0,
-            "cache_write_30m": 10.0,
-            "cached_input": 0.8,
-            "input": 8.0,
-            "output": 40.0
-          },
-          "long_context": {
-            "cache_write_12h": 40.0,
-            "cache_write_30m": 20.0,
-            "cached_input": 1.6,
-            "input": 16.0,
+            "cache_write_12h": 25.0,
+            "cache_write_30m": 12.5,
+            "cached_input": 1.0,
+            "input": 10.0,
             "output": 60.0
           },
+          "long_context": {
+            "cache_write_12h": 50.0,
+            "cache_write_30m": 25.0,
+            "cached_input": 2.0,
+            "input": 20.0,
+            "output": 90.0
+          },
           "short_context": {
-            "cache_write_12h": 20.0,
-            "cache_write_30m": 10.0,
-            "cached_input": 0.8,
-            "input": 8.0,
-            "output": 40.0
+            "cache_write_12h": 25.0,
+            "cache_write_30m": 12.5,
+            "cached_input": 1.0,
+            "input": 10.0,
+            "output": 60.0
           }
         },
         "flex": {
           "default": {
-            "cache_write_12h": 5.0,
-            "cache_write_30m": 2.5,
-            "cached_input": 0.2,
-            "input": 2.0,
-            "output": 10.0
-          },
-          "long_context": {
-            "cache_write_12h": 10.0,
-            "cache_write_30m": 5.0,
-            "cached_input": 0.4,
-            "input": 4.0,
+            "cache_write_12h": 6.25,
+            "cache_write_30m": 3.125,
+            "cached_input": 0.25,
+            "input": 2.5,
             "output": 15.0
           },
+          "long_context": {
+            "cache_write_12h": 12.5,
+            "cache_write_30m": 6.25,
+            "cached_input": 0.5,
+            "input": 5.0,
+            "output": 22.5
+          },
           "short_context": {
-            "cache_write_12h": 5.0,
-            "cache_write_30m": 2.5,
-            "cached_input": 0.2,
-            "input": 2.0,
-            "output": 10.0
+            "cache_write_12h": 6.25,
+            "cache_write_30m": 3.125,
+            "cached_input": 0.25,
+            "input": 2.5,
+            "output": 15.0
           }
         },
         "standard": {
           "default": {
-            "cache_write_12h": 10.0,
-            "cache_write_30m": 5.0,
-            "cached_input": 0.4,
-            "input": 4.0,
-            "output": 20.0
-          },
-          "long_context": {
-            "cache_write_12h": 20.0,
-            "cache_write_30m": 10.0,
-            "cached_input": 0.8,
-            "input": 8.0,
+            "cache_write_12h": 12.5,
+            "cache_write_30m": 6.25,
+            "cached_input": 0.5,
+            "input": 5.0,
             "output": 30.0
           },
+          "long_context": {
+            "cache_write_12h": 25.0,
+            "cache_write_30m": 12.5,
+            "cached_input": 1.0,
+            "input": 10.0,
+            "output": 45.0
+          },
           "short_context": {
-            "cache_write_12h": 10.0,
-            "cache_write_30m": 5.0,
-            "cached_input": 0.4,
-            "input": 4.0,
-            "output": 20.0
+            "cache_write_12h": 12.5,
+            "cache_write_30m": 6.25,
+            "cached_input": 0.5,
+            "input": 5.0,
+            "output": 30.0
           }
         }
       },
@@ -2402,6 +2365,8 @@
             "output": 100.0
           },
           "long_context": {
+            "cache_write_12h": 100.0,
+            "cache_write_30m": 50.0,
             "cached_input": 4.0,
             "input": 40.0,
             "output": 150.0
@@ -3840,78 +3805,6 @@
         "per_1m_tokens"
       ]
     },
-    "gpt-image-1-mini": {
-      "categories": [
-        "image_generation"
-      ],
-      "category": "image_generation",
-      "model": "gpt-image-1-mini",
-      "prices": {
-        "batch": {
-          "image": {
-            "cached_input": 0.13,
-            "input": 1.25,
-            "output": 4.0
-          },
-          "text": {
-            "cached_input": 0.1,
-            "input": 1.0
-          }
-        },
-        "standard": {
-          "image": {
-            "cached_input": 0.25,
-            "input": 2.5,
-            "output": 8.0
-          },
-          "text": {
-            "cached_input": 0.2,
-            "input": 2.0
-          }
-        }
-      },
-      "pricing_type": "per_1m_tokens",
-      "pricing_types": [
-        "per_1m_tokens"
-      ]
-    },
-    "gpt-image-1.5": {
-      "categories": [
-        "image_generation"
-      ],
-      "category": "image_generation",
-      "model": "gpt-image-1.5",
-      "prices": {
-        "batch": {
-          "image": {
-            "cached_input": 1.0,
-            "input": 4.0,
-            "output": 16.0
-          },
-          "text": {
-            "cached_input": 0.63,
-            "input": 2.5,
-            "output": 5.0
-          }
-        },
-        "standard": {
-          "image": {
-            "cached_input": 2.0,
-            "input": 8.0,
-            "output": 32.0
-          },
-          "text": {
-            "cached_input": 1.25,
-            "input": 5.0,
-            "output": 10.0
-          }
-        }
-      },
-      "pricing_type": "per_1m_tokens",
-      "pricing_types": [
-        "per_1m_tokens"
-      ]
-    },
     "gpt-image-2": {
       "categories": [
         "image_generation"
@@ -4739,7 +4632,7 @@
       ]
     }
   },
-  "models_count": 82,
+  "models_count": 79,
   "schema_version": 2,
   "source": "openai_official_pricing_page",
   "source_url": "https://developers.openai.com/api/docs/pricing",
