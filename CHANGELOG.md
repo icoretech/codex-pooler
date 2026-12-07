@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.17.7](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.6...codex-pooler-v0.17.7) (2026-12-07)
+
+
+### Bug Fixes
+
+* preserve request accounting when reported costs exceed storage limits ([ebcaf8d](https://github.com/icoretech/codex-pooler/commit/ebcaf8d44a4974ecec68dfefee3a183514da3712))
+* prevent websocket quota retries after generated output ([ed80906](https://github.com/icoretech/codex-pooler/commit/ed80906dbeb689aeee4893375aac43efdfc1f5d2))
+* **pricing:** bundle the December 2 OpenAI pricing catalog ([7cad8f7](https://github.com/icoretech/codex-pooler/commit/7cad8f73aacafd7691980cbb811ae8934bc1e7fb))
+
+
+### Dependencies
+
+* update dependency @fontsource-variable/roboto-condensed to v5.3.1 ([#688](https://github.com/icoretech/codex-pooler/issues/688)) ([8b19b72](https://github.com/icoretech/codex-pooler/commit/8b19b7265f94f9fcb08201e8366baaa6bf08a103))
+* update dependency swoosh to v1.31.0 ([#686](https://github.com/icoretech/codex-pooler/issues/686)) ([8678978](https://github.com/icoretech/codex-pooler/commit/8678978aea2219eeb41e179359c591a4def971b9))
+
 ## [0.17.6](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.5...codex-pooler-v0.17.6) (2026-12-07)
 
 
