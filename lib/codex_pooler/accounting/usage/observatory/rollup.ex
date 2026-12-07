@@ -1,6 +1,8 @@
 defmodule CodexPooler.Accounting.Usage.Observatory.Rollup do
   @moduledoc false
 
+  alias CodexPooler.Accounting.Reporting.Amount
+
   # Folds the single `(bucket_index, model_label)` grid (Queries.grid/2) into the
   # summary, per-bucket, per-model, and bucket-model shapes the presentation
   # consumes. Every grid metric is additive, so summing the grid reproduces the
@@ -97,7 +99,7 @@ defmodule CodexPooler.Accounting.Usage.Observatory.Rollup do
   end
 
   defp to_integer(nil), do: 0
-  defp to_integer(%Decimal{} = value), do: value |> Decimal.round(0) |> Decimal.to_integer()
+  defp to_integer(%Decimal{} = value), do: Amount.integer(value)
   defp to_integer(value) when is_integer(value), do: value
   defp to_integer(value) when is_float(value), do: round(value)
 end

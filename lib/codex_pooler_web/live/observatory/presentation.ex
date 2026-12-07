@@ -5,6 +5,7 @@ defmodule CodexPoolerWeb.Observatory.Presentation do
 
   use Gettext, backend: CodexPoolerWeb.Gettext
   alias CodexPooler.Accounting.ClientIdentity
+  alias CodexPooler.Accounting.Reporting.Amount
   alias CodexPoolerWeb.Admin.RequestLogsDisplay
   alias CodexPoolerWeb.Observatory.Presentation.Safety
 
@@ -469,11 +470,11 @@ defmodule CodexPoolerWeb.Observatory.Presentation do
   defp outcome_token_label(value), do: value |> token_label() |> String.replace("K", "k")
 
   defp money_label(micros),
-    do: :io_lib.format("$~.2f", [micros / 1_000_000]) |> IO.iodata_to_binary()
+    do: "$" <> money_amount(micros)
 
   # Money without the currency glyph, so the model row can mute the unit.
   defp money_amount(micros),
-    do: :io_lib.format("~.2f", [micros / 1_000_000]) |> IO.iodata_to_binary()
+    do: micros |> Amount.usd_from_micros() |> Amount.round(2) |> Decimal.to_string(:normal)
 
   defp category(%DateTime{} = value), do: Calendar.strftime(value, "%m-%d %H:%M")
   defp category(_value), do: ""

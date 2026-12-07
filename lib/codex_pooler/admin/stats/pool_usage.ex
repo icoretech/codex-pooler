@@ -354,7 +354,7 @@ defmodule CodexPooler.Admin.Stats.PoolUsage do
     }
   end
 
-  defp decimal_integer(%Decimal{} = value), do: value |> Decimal.round(0) |> Decimal.to_integer()
+  defp decimal_integer(%Decimal{} = value), do: Aggregates.decimal_to_integer(value)
   defp decimal_integer(value), do: non_negative(value)
   defp non_negative(value) when is_integer(value), do: max(value, 0)
   defp non_negative(value) when is_float(value), do: max(round(value), 0)

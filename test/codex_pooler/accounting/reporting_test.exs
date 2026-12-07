@@ -3,7 +3,7 @@ defmodule CodexPooler.Accounting.ReportingTest do
 
   import CodexPooler.PoolerFixtures
 
-  alias CodexPooler.Accounting.{DailyRollup, DailyRollupCoverage, Reporting, Rollups}
+  alias CodexPooler.Accounting.{DailyRollup, DailyRollupCoverage, HourlyModelUsageRollup, Reporting, Rollups}
   alias CodexPooler.Admin.Stats.Aggregates
   alias CodexPooler.Repo
   alias Ecto.Adapters.SQL.Sandbox
@@ -595,6 +595,21 @@ defmodule CodexPooler.Accounting.ReportingTest do
              Enum.filter(events, &(&1.projection == :model_usage_exact_rollups_and_edges))
 
     assert row_count == length(result.rows)
+  end
+
+  test "hourly model reports preserve the low digits and round a large fractional aggregate" do
+    pool = pool_fixture()
+    bucket = ~U[2026-01-10 15:00:00.000000Z]
+    cost = Decimal.new(1, 12_345_678_901_234_567_890_123_456_789_012_345_678_500_000_001, -9)
+
+    Repo.insert_all(HourlyModelUsageRollup, [
+      %{pool_id: pool.id, model_code: "sample-model", bucket_started_at: bucket, request_count: 2_000_000_000_000_000_000, total_tokens: 2_000_000_000_000_000_000, settled_cost_micros: cost, created_at: bucket, updated_at: bucket}
+    ])
+
+    result = Reporting.model_usage_buckets_for_pool_ids([pool.id], :five_hours, DateTime.add(bucket, -1, :hour), DateTime.add(bucket, 2, :hour))
+    assert [%{settled_cost_micros: micros}] = result.rows
+    assert micros == 12_345_678_901_234_567_890_123_456_789_012_345_679
+    assert Decimal.to_string(Aggregates.micros_to_usd_decimal(micros), :normal) == "12345678901234567890123456789012.345679"
   end
 
   @tag :stats_five_minutes

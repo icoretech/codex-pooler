@@ -301,6 +301,8 @@ The cutoff compares total input, including cached reads and cache writes exactly
 
 If the provider reports cache writes only as 30-minute and 12-hour token counts, Pooler adds those counts to obtain the cache-write total. An explicit `cache_write_tokens` takes precedence, including zero. The write count is already part of total input. A positive write count with no duration-neutral write rate in the selected pricing snapshot makes the reporting cost unavailable.
 
+An unusually high rate can also leave a cost unavailable. Pooler checks the reservation estimate and the final cost separately, so a request can have a recorded estimate and a blank final cost, or the reverse. The pricing status for the affected phase is `unpriced_cost_out_of_range`. The request still follows its normal admission rules, and Pooler records any token usage the provider reports.
+
 The [pricing catalog](https://github.com/icoretech/openai-json-pricing) uses schema 2 with version-1 rules per model and tier. Importer revision 3 selects a coherent generation of rules and rates. The reservation uses estimated input and the generation applicable then; completion uses normalized actual input and the generation applicable at completion. An intervening catalog import can therefore change both the cutoff and rates used for the final estimate without changing the original reservation.
 
 `unknown` rules retain a reason such as `missing_source`, `unsupported_source`, or `conflicting_source`; invalid stored rules are also unavailable. Neither is a zero-dollar price or a reason to borrow an older generation's rule. Pricing availability does not control runtime admission or subscription quota. Legacy pricing retains a labelled 272000-token assumption only for the old contract.

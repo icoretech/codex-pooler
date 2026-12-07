@@ -8,6 +8,7 @@ defmodule CodexPoolerWeb.Admin.FormatTest do
       assert Format.money(Decimal.new("1964.128867")) == "$1,964.13"
       assert Format.money(0) == "$0.00"
       assert Format.money_from_micros(7_396_090) == "$7.40"
+      assert Format.money_precise_from_micros(12_345_678_901_234_567_890_123_456_789_012_344_999) == "$12,345,678,901,234,567,890,123,456,789,012.34"
     end
   end
 

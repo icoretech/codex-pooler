@@ -2,6 +2,7 @@ defmodule CodexPooler.Accounting.Usage.Observatory.Presentation do
   @moduledoc false
 
   alias CodexPooler.Accounting.ClientIdentity
+  alias CodexPooler.Accounting.Reporting.Amount
 
   def build(window, summary, sparse_buckets, models, outcomes, model_buckets \\ []) do
     summary = normalize_row(summary)
@@ -252,7 +253,7 @@ defmodule CodexPooler.Accounting.Usage.Observatory.Presentation do
     end
   end
 
-  defp integer(%Decimal{} = value), do: value |> Decimal.round(0) |> Decimal.to_integer()
+  defp integer(%Decimal{} = value), do: Amount.integer(value)
   defp integer(value) when is_integer(value), do: value
   defp integer(value) when is_float(value), do: round(value)
   defp integer(_value), do: 0

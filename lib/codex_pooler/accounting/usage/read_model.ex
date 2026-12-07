@@ -7,6 +7,7 @@ defmodule CodexPooler.Accounting.UsageReadModel do
 
   alias CodexPooler.Access.APIKeyPolicyBinding
   alias CodexPooler.Accounting.{DailyRollup, LedgerEntry, Request, UsageResponses}
+  alias CodexPooler.Accounting.Reporting.Amount
   alias CodexPooler.Accounting.RequestLifecycle.LedgerEntries
   alias CodexPooler.Accounting.UsageReadModel.UpstreamUsage
   alias CodexPooler.Repo
@@ -56,7 +57,7 @@ defmodule CodexPooler.Accounting.UsageReadModel do
          budget_usage: UsageResponses.budget_usage(window_usages),
          total_cost_usd:
            if(cost_summary.priced_settlement_count > 0,
-             do: decimal_micros_to_usd(cost_summary.priced_settled_cost_micros),
+             do: Amount.usd_from_micros(cost_summary.priced_settled_cost_micros),
              else: nil
            ),
          total_cost_status: if(cost_summary.priced_settlement_count > 0, do: "priced", else: "unpriced"),
@@ -243,12 +244,6 @@ defmodule CodexPooler.Accounting.UsageReadModel do
   defp id_for(id) when is_binary(id), do: id
   defp id_for(_), do: nil
   defp now, do: DateTime.utc_now() |> DateTime.truncate(:microsecond)
-
-  defp decimal_micros_to_usd(%Decimal{} = micros),
-    do: micros |> Decimal.div(Decimal.new(1_000_000)) |> Decimal.round(6)
-
-  defp decimal_micros_to_usd(value),
-    do: Decimal.new(value || 0) |> Decimal.div(Decimal.new(1_000_000)) |> Decimal.round(6)
 
   defp accounting_error(code, message), do: %{code: code, message: message}
 end

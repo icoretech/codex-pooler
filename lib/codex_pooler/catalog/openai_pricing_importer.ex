@@ -233,11 +233,11 @@ defmodule CodexPooler.Catalog.OpenAIPricingImporter do
       price_version: price_version,
       currency_code: @currency_code,
       billing_unit: @billing_unit,
-      input_token_micros: row.input,
-      cached_input_token_micros: row.cached_input,
+      input_token_micros: fixed_scale_rate(row.input),
+      cached_input_token_micros: fixed_scale_rate(row.cached_input),
       cache_write_token_micros: row.cache_write,
-      output_token_micros: row.output,
-      reasoning_token_micros: row.reasoning,
+      output_token_micros: fixed_scale_rate(row.output),
+      reasoning_token_micros: fixed_scale_rate(row.reasoning),
       request_base_micros: row.request_base,
       effective_at: row.effective_at || effective_at,
       source_url: source_url,
@@ -245,6 +245,10 @@ defmodule CodexPooler.Catalog.OpenAIPricingImporter do
       config: pricing_config(row, generated_at_raw, source_url)
     }
   end
+
+  # Compare immutable generations using the same precision PostgreSQL persists.
+  defp fixed_scale_rate(%Decimal{exp: exp} = rate) when exp < -9, do: Decimal.round(rate, 9)
+  defp fixed_scale_rate(rate), do: rate
 
   defp pricing_config(row, generated_at_raw, source_url) do
     base = %{

@@ -860,10 +860,11 @@ defmodule CodexPooler.Accounting.RequestLifecycle do
             timestamp
           )
 
+        {pricing, settled_cost} = PricingResolution.settlement_cost(pricing, usage)
         request = persist_final_request(request, usage, pricing, finalization, replay_entitlement)
 
         settlement_state =
-          build_settlement_context(request, attempt, reservation, usage, pricing, finalization)
+          build_settlement_context(reservation, usage, pricing, settled_cost, finalization)
 
         %{settlement: settlement, release: release, status: settlement_status} =
           persist_settlement_entries(
@@ -1476,14 +1477,8 @@ defmodule CodexPooler.Accounting.RequestLifecycle do
   defp maybe_merge_finalized_identity_snapshot(attrs, request, pricing, nil),
     do: Map.merge(attrs, IdentitySnapshot.finalized_request_snapshot_attrs(request, pricing))
 
-  defp build_settlement_context(_request, _attempt, reservation, usage, pricing, finalization) do
+  defp build_settlement_context(reservation, usage, pricing, settled_cost, finalization) do
     usage = fill_unknown_usage_from_reservation(usage, reservation, finalization.timestamp)
-    snapshot = pricing.snapshot
-
-    settled_cost =
-      if usage.status == @usage_known and pricing.status == "priced",
-        do: PricingResolution.cost_micros(snapshot, usage),
-        else: nil
 
     %{
       pricing: pricing,

@@ -1,6 +1,8 @@
 defmodule CodexPooler.Admin.Stats.Aggregates do
   @moduledoc false
 
+  alias CodexPooler.Accounting.Reporting.Amount
+
   @spec sum_integer([map()], atom()) :: integer()
   def sum_integer(rows, field) do
     Enum.reduce(rows, 0, fn row, acc -> acc + (Map.get(row, field) || 0) end)
@@ -26,19 +28,14 @@ defmodule CodexPooler.Admin.Stats.Aggregates do
   def decimal_to_integer(nil), do: 0
 
   def decimal_to_integer(%Decimal{} = value),
-    do: value |> Decimal.round(0) |> Decimal.to_integer()
+    do: Amount.integer(value)
 
   def decimal_to_integer(value) when is_integer(value), do: value
 
   @spec micros_to_usd_decimal(integer()) :: Decimal.t() | nil
   def micros_to_usd_decimal(0), do: nil
 
-  def micros_to_usd_decimal(micros) do
-    micros
-    |> Decimal.new()
-    |> Decimal.div(Decimal.new(1_000_000))
-    |> Decimal.round(6)
-  end
+  def micros_to_usd_decimal(micros), do: Amount.usd_from_micros(micros)
 
   @spec percentage(number(), number()) :: float() | nil
   def percentage(_numerator, 0), do: nil

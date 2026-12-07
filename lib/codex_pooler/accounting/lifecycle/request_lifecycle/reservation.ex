@@ -961,10 +961,10 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Reservation do
                 nil
               )
 
-            {:ok, estimate} =
-              PricingResolution.reservation_estimate(
+            {pricing, estimate} =
+              PricingResolution.priced_reservation(
+                pricing,
                 payload,
-                pricing.snapshot,
                 policy,
                 attr(opts, :reservation_estimate),
                 %{source_endpoint: input.endpoint}
@@ -1288,10 +1288,10 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Reservation do
             effective_model
           )
 
-        {:ok, estimate} =
-          PricingResolution.reservation_estimate(
+        {pricing, estimate} =
+          PricingResolution.priced_reservation(
+            pricing,
             payload,
-            pricing.snapshot,
             policy,
             attr(opts, :reservation_estimate),
             %{source_endpoint: endpoint}

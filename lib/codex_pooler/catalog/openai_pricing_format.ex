@@ -11,6 +11,8 @@ defmodule CodexPooler.Catalog.OpenAIPricingFormat do
   @tool_rate_fields ~w(amounts details pricing tool)
   @snapshot_buckets ~w(default short_context long_context)
   @price_fields ~w(input cached_input cache_write cache_write_30m cache_write_12h output reasoning)
+  # PostgreSQL rounds numeric(30,9) to nine fractional places before checking its range.
+  @snapshot_rate_overflow Decimal.new("999999999999999999999.9999999995")
   @pricing_type "per_1m_tokens"
   @session_billing %{
     "version" => 1,
@@ -591,12 +593,7 @@ defmodule CodexPooler.Catalog.OpenAIPricingFormat do
 
       priced_bucket?(values) ->
         row = row(identifier, model, raw_tier, tier, bucket, "priced", values)
-
-        state
-        |> add_row(row)
-        |> increment(:importable_rows)
-        |> increment(:priced_rows)
-        |> increment_bucket(bucket)
+        add_priced_snapshot(state, row, path)
 
       true ->
         add_error(
@@ -792,6 +789,24 @@ defmodule CodexPooler.Catalog.OpenAIPricingFormat do
   end
 
   defp priced_bucket?(_values), do: false
+
+  defp add_priced_snapshot(state, row, path) do
+    oversized_rate =
+      Enum.find(~w(input cached_input output reasoning)a, fn field ->
+        rate = Map.fetch!(row, field)
+        not is_nil(rate) and Decimal.gte?(rate, @snapshot_rate_overflow)
+      end)
+
+    if oversized_rate do
+      add_error(state, :snapshot_rate_out_of_range, "rate exceeds the pricing snapshot storage range", path <> "." <> Atom.to_string(oversized_rate))
+    else
+      state
+      |> add_row(row)
+      |> increment(:importable_rows)
+      |> increment(:priced_rows)
+      |> increment_bucket(row.price_bucket)
+    end
+  end
 
   defp row(identifier, model, raw_tier, tier, bucket, availability, values) do
     output = decimal(values["output"])

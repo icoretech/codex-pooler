@@ -3,8 +3,9 @@ defmodule CodexPoolerWeb.Admin.Format do
   Shared formatting helpers for operator-facing admin presentation.
   """
 
+  alias CodexPooler.Accounting.Reporting.Amount
+
   @money_places 2
-  @micros_per_usd Decimal.new(1_000_000)
   @token_scales [
     {1_000_000_000, "B"},
     {1_000_000, "M"},
@@ -14,7 +15,7 @@ defmodule CodexPoolerWeb.Admin.Format do
   @spec money(Decimal.t() | integer() | float()) :: String.t()
   def money(%Decimal{} = usd) do
     usd
-    |> Decimal.round(@money_places)
+    |> Amount.round(@money_places)
     |> Decimal.to_string(:normal)
     |> fixed_decimal_places(@money_places)
     |> add_group_separators()
@@ -27,8 +28,7 @@ defmodule CodexPoolerWeb.Admin.Format do
   @spec money_from_micros(integer()) :: String.t()
   def money_from_micros(micros) when is_integer(micros) do
     micros
-    |> Decimal.new()
-    |> Decimal.div(@micros_per_usd)
+    |> Amount.usd_from_micros()
     |> money()
   end
 
@@ -69,8 +69,7 @@ defmodule CodexPoolerWeb.Admin.Format do
   @spec money_precise_from_micros(integer()) :: String.t()
   def money_precise_from_micros(micros) when is_integer(micros) do
     micros
-    |> Decimal.new()
-    |> Decimal.div(@micros_per_usd)
+    |> Amount.usd_from_micros()
     |> money_precise()
   end
 

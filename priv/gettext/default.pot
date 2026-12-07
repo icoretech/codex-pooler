@@ -601,7 +601,7 @@ msgid_plural "%{cached} of %{input} input cached"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:119
+#: lib/codex_pooler_web/live/observatory/presentation.ex:120
 #, elixir-autogen, elixir-format
 msgid "%{cached} of %{input} input tokens served from cache"
 msgstr ""
@@ -1349,7 +1349,7 @@ msgstr[1] ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:1004
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:68
-#: lib/codex_pooler_web/live/observatory/presentation.ex:116
+#: lib/codex_pooler_web/live/observatory/presentation.ex:117
 #, elixir-autogen, elixir-format
 msgid "%{requests} request"
 msgid_plural "%{requests} requests"
@@ -1423,7 +1423,7 @@ msgstr ""
 msgid "%{status} (recorded as %{recorded})"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:448
+#: lib/codex_pooler_web/live/observatory/presentation.ex:449
 #, elixir-autogen, elixir-format
 msgid "%{status} · %{reason}"
 msgstr ""
@@ -1433,12 +1433,12 @@ msgstr ""
 msgid "%{status}, rechecking every %{seconds}s"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:137
+#: lib/codex_pooler_web/live/observatory/presentation.ex:138
 #, elixir-autogen, elixir-format
 msgid "%{succeeded} succeeded · %{failed} failed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:135
+#: lib/codex_pooler_web/live/observatory/presentation.ex:136
 #, elixir-autogen, elixir-format
 msgid "%{succeeded} succeeded · %{failed} failed · %{cancelled} client cancelled"
 msgstr ""
@@ -1627,7 +1627,7 @@ msgid_plural "%{tokens} tokens"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:459
+#: lib/codex_pooler_web/live/observatory/presentation.ex:460
 #, elixir-autogen, elixir-format
 msgid "%{tokens} token · %{cost}"
 msgid_plural "%{tokens} tokens · %{cost}"
@@ -1687,7 +1687,7 @@ msgstr ""
 msgid "(%{cost} cached)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:443
+#: lib/codex_pooler_web/live/observatory/presentation.ex:444
 #, elixir-autogen, elixir-format
 msgid "+ %{label} estimated, awaiting settlement"
 msgstr ""
@@ -1972,7 +1972,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:24
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:832
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:316
-#: lib/codex_pooler_web/live/observatory/presentation.ex:423
+#: lib/codex_pooler_web/live/observatory/presentation.ex:424
 #: lib/codex_pooler_web/live/onboarding_live/invite/components.ex:299
 #, elixir-autogen, elixir-format
 msgid "Accepted"
@@ -3788,7 +3788,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:438
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:827
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:314
-#: lib/codex_pooler_web/live/observatory/presentation.ex:426
+#: lib/codex_pooler_web/live/observatory/presentation.ex:427
 #, elixir-autogen, elixir-format
 msgid "Client cancelled"
 msgstr ""
@@ -4371,8 +4371,8 @@ msgstr ""
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:184
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:276
 #: lib/codex_pooler_web/live/observatory/components/telemetry.ex:97
-#: lib/codex_pooler_web/live/observatory/presentation.ex:179
-#: lib/codex_pooler_web/live/observatory/presentation.ex:186
+#: lib/codex_pooler_web/live/observatory/presentation.ex:180
+#: lib/codex_pooler_web/live/observatory/presentation.ex:187
 #, elixir-autogen, elixir-format
 msgid "Cost"
 msgstr ""
@@ -5466,8 +5466,8 @@ msgstr ""
 msgid "Exact bearer token required"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:100
 #: lib/codex_pooler_web/live/observatory/presentation.ex:101
+#: lib/codex_pooler_web/live/observatory/presentation.ex:102
 #, elixir-autogen, elixir-format
 msgid "Excellent"
 msgstr ""
@@ -5587,7 +5587,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:437
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:100
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:830
-#: lib/codex_pooler_web/live/observatory/presentation.ex:420
+#: lib/codex_pooler_web/live/observatory/presentation.ex:421
 #, elixir-autogen, elixir-format
 msgid "Failed"
 msgstr ""
@@ -5640,8 +5640,8 @@ msgstr ""
 msgid "Failure source"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:100
 #: lib/codex_pooler_web/live/observatory/presentation.ex:101
+#: lib/codex_pooler_web/live/observatory/presentation.ex:102
 #, elixir-autogen, elixir-format
 msgid "Fair"
 msgstr ""
@@ -6009,8 +6009,8 @@ msgstr ""
 msgid "Gone"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:100
 #: lib/codex_pooler_web/live/observatory/presentation.ex:101
+#: lib/codex_pooler_web/live/observatory/presentation.ex:102
 #, elixir-autogen, elixir-format
 msgid "Good"
 msgstr ""
@@ -6265,7 +6265,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:94
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:833
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:315
-#: lib/codex_pooler_web/live/observatory/presentation.ex:424
+#: lib/codex_pooler_web/live/observatory/presentation.ex:425
 #, elixir-autogen, elixir-format
 msgid "In progress"
 msgstr ""
@@ -7175,7 +7175,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:226
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:665
-#: lib/codex_pooler_web/live/observatory/presentation.ex:107
+#: lib/codex_pooler_web/live/observatory/presentation.ex:108
 #, elixir-autogen, elixir-format
 msgid "Low"
 msgstr ""
@@ -8372,7 +8372,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:210
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:379
-#: lib/codex_pooler_web/live/observatory/presentation.ex:345
+#: lib/codex_pooler_web/live/observatory/presentation.ex:346
 #, elixir-autogen, elixir-format
 msgid "Not applicable"
 msgstr ""
@@ -9053,7 +9053,7 @@ msgid "Original provider window slot, not selection priority"
 msgstr ""
 
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:392
-#: lib/codex_pooler_web/live/observatory/presentation.ex:221
+#: lib/codex_pooler_web/live/observatory/presentation.ex:222
 #, elixir-autogen, elixir-format
 msgid "Other"
 msgstr ""
@@ -9696,7 +9696,7 @@ msgstr ""
 msgid "Pools"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:106
+#: lib/codex_pooler_web/live/observatory/presentation.ex:107
 #, elixir-autogen, elixir-format
 msgid "Poor"
 msgstr ""
@@ -10475,7 +10475,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:97
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:831
-#: lib/codex_pooler_web/live/observatory/presentation.ex:421
+#: lib/codex_pooler_web/live/observatory/presentation.ex:422
 #, elixir-autogen, elixir-format
 msgid "Rejected"
 msgstr ""
@@ -12342,7 +12342,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:442
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:829
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:313
-#: lib/codex_pooler_web/live/observatory/presentation.ex:419
+#: lib/codex_pooler_web/live/observatory/presentation.ex:420
 #, elixir-autogen, elixir-format
 msgid "Succeeded"
 msgstr ""
@@ -12942,7 +12942,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_distribution.ex:82
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:130
 #: lib/codex_pooler_web/live/observatory/components/telemetry.ex:112
-#: lib/codex_pooler_web/live/observatory/presentation.ex:205
+#: lib/codex_pooler_web/live/observatory/presentation.ex:206
 #, elixir-autogen, elixir-format
 msgid "Tokens"
 msgstr ""
@@ -13313,7 +13313,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1042
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:104
 #: lib/codex_pooler_web/live/admin/read_models/open_ai_incidents_read_model.ex:90
-#: lib/codex_pooler_web/live/observatory/presentation.ex:428
+#: lib/codex_pooler_web/live/observatory/presentation.ex:429
 #: lib/codex_pooler_web/live/onboarding_live/invite/components.ex:303
 #, elixir-autogen, elixir-format
 msgid "Unknown"
@@ -13334,13 +13334,13 @@ msgid "Unknown browser"
 msgstr ""
 
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:329
-#: lib/codex_pooler_web/live/observatory/presentation.ex:373
+#: lib/codex_pooler_web/live/observatory/presentation.ex:374
 #, elixir-autogen, elixir-format
 msgid "Unknown client"
 msgstr ""
 
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:379
-#: lib/codex_pooler_web/live/observatory/presentation.ex:367
+#: lib/codex_pooler_web/live/observatory/presentation.ex:368
 #, elixir-autogen, elixir-format
 msgid "Unknown model"
 msgstr ""
@@ -14565,7 +14565,7 @@ msgid "cooldown"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/stats/token_cost_chart.ex:57
-#: lib/codex_pooler_web/live/observatory/presentation.ex:186
+#: lib/codex_pooler_web/live/observatory/presentation.ex:187
 #, elixir-autogen, elixir-format
 msgid "cost"
 msgstr ""
@@ -15161,10 +15161,10 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/stats/kpi_strip.ex:142
 #: lib/codex_pooler_web/live/admin/components/pages/stats/kpi_strip.ex:145
 #: lib/codex_pooler_web/live/observatory/components/telemetry.ex:264
-#: lib/codex_pooler_web/live/observatory/presentation.ex:73
-#: lib/codex_pooler_web/live/observatory/presentation.ex:127
-#: lib/codex_pooler_web/live/observatory/presentation.ex:141
-#: lib/codex_pooler_web/live/observatory/presentation.ex:445
+#: lib/codex_pooler_web/live/observatory/presentation.ex:74
+#: lib/codex_pooler_web/live/observatory/presentation.ex:128
+#: lib/codex_pooler_web/live/observatory/presentation.ex:142
+#: lib/codex_pooler_web/live/observatory/presentation.ex:446
 #: lib/codex_pooler_web/live/observatory/presentation/safety.ex:55
 #, elixir-autogen, elixir-format
 msgid "not available"
@@ -15193,7 +15193,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:417
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:833
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:858
-#: lib/codex_pooler_web/live/observatory/presentation.ex:486
+#: lib/codex_pooler_web/live/observatory/presentation.ex:487
 #, elixir-autogen, elixir-format
 msgid "not recorded"
 msgstr ""
@@ -15797,8 +15797,8 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:56
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:60
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:81
-#: lib/codex_pooler_web/live/observatory/presentation.ex:182
-#: lib/codex_pooler_web/live/observatory/presentation.ex:185
+#: lib/codex_pooler_web/live/observatory/presentation.ex:183
+#: lib/codex_pooler_web/live/observatory/presentation.ex:186
 #, elixir-autogen, elixir-format
 msgid "tokens"
 msgstr ""
@@ -16206,7 +16206,7 @@ msgstr[1] ""
 msgid "%{remaining} remaining"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:303
+#: lib/codex_pooler_web/live/observatory/presentation.ex:304
 #, elixir-autogen, elixir-format
 msgid "%{requests} req"
 msgid_plural "%{requests} reqs"

@@ -102,6 +102,31 @@ defmodule CodexPooler.Accounting.PricingResolution do
   @spec cost_micros(struct() | nil, map()) :: Decimal.t() | nil
   defdelegate cost_micros(snapshot, usage), to: Costing
 
+  @spec priced_reservation(map(), map(), term(), map() | nil, map()) :: {map(), map()}
+  def priced_reservation(pricing, payload, policy, precomputed, context) do
+    {:ok, estimate} = reservation_estimate(payload, pricing.snapshot, policy, precomputed, context)
+    {pricing, amount} = projectable_cost(pricing, estimate.estimated_cost_micros)
+    {pricing, %{estimate | estimated_cost_micros: amount}}
+  end
+
+  @spec settlement_cost(map(), map()) :: {map(), Decimal.t() | nil}
+  def settlement_cost(%{status: "priced", snapshot: snapshot} = pricing, %{status: "usage_known"} = usage) do
+    projectable_cost(pricing, cost_micros(snapshot, usage))
+  end
+
+  def settlement_cost(pricing, _usage), do: {pricing, nil}
+
+  defp projectable_cost(pricing, amount) do
+    if Costing.projectable_micros?(amount), do: {pricing, ledger_precision(amount)}, else: {out_of_range(pricing), nil}
+  end
+
+  # Cache-write rates can have more fractional digits than the ledger. Put
+  # the same amount into the ledger, settlement details and request-log facts.
+  defp ledger_precision(%Decimal{exp: exponent} = amount) when exponent < -9, do: Decimal.round(amount, 9)
+  defp ledger_precision(amount), do: amount
+
+  defp out_of_range(pricing), do: %{pricing | snapshot: nil, status: "unpriced_cost_out_of_range"}
+
   @spec metadata(map()) :: map()
   def metadata(pricing) do
     snapshot = pricing.snapshot
@@ -526,6 +551,7 @@ defmodule CodexPooler.Accounting.PricingResolution do
       batch_usage: batch_usage?
     }
 
+    pricing = if Costing.projectable_micros?(snapshot.cached_input_token_micros), do: pricing, else: out_of_range(pricing)
     put_pricing_alias_metadata(pricing, alias_metadata)
   end
 

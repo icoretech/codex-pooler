@@ -603,7 +603,7 @@ msgid "%{cached} of %{input} input cached"
 msgid_plural "%{cached} of %{input} input cached"
 msgstr[0] "已缓存 %{cached} / %{input} 个输入 Token"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:119
+#: lib/codex_pooler_web/live/observatory/presentation.ex:120
 #, elixir-autogen, elixir-format
 msgid "%{cached} of %{input} input tokens served from cache"
 msgstr "输入 Token 中有 %{cached}/%{input} 来自缓存"
@@ -1281,7 +1281,7 @@ msgstr[0] "%{requests} 个请求 · %{tokens}"
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:1004
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:68
-#: lib/codex_pooler_web/live/observatory/presentation.ex:116
+#: lib/codex_pooler_web/live/observatory/presentation.ex:117
 #, elixir-autogen, elixir-format
 msgid "%{requests} request"
 msgid_plural "%{requests} requests"
@@ -1351,7 +1351,7 @@ msgstr "%{source}：剩余 %{remaining}，%{freshness}，已选中显示"
 msgid "%{status} (recorded as %{recorded})"
 msgstr "%{status}（记录为%{recorded}）"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:448
+#: lib/codex_pooler_web/live/observatory/presentation.ex:449
 #, elixir-autogen, elixir-format
 msgid "%{status} · %{reason}"
 msgstr "%{status} · %{reason}"
@@ -1361,12 +1361,12 @@ msgstr "%{status} · %{reason}"
 msgid "%{status}, rechecking every %{seconds}s"
 msgstr "%{status}，每 %{seconds}s 重新检查"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:137
+#: lib/codex_pooler_web/live/observatory/presentation.ex:138
 #, elixir-autogen, elixir-format
 msgid "%{succeeded} succeeded · %{failed} failed"
 msgstr "%{succeeded} 个成功 · %{failed} 个失败"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:135
+#: lib/codex_pooler_web/live/observatory/presentation.ex:136
 #, elixir-autogen, elixir-format
 msgid "%{succeeded} succeeded · %{failed} failed · %{cancelled} client cancelled"
 msgstr "%{succeeded} 个成功 · %{failed} 个失败 · %{cancelled} 个由客户端取消"
@@ -1544,7 +1544,7 @@ msgid "%{tokens} token"
 msgid_plural "%{tokens} tokens"
 msgstr[0] "%{tokens} 个 Token"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:459
+#: lib/codex_pooler_web/live/observatory/presentation.ex:460
 #, elixir-autogen, elixir-format
 msgid "%{tokens} token · %{cost}"
 msgid_plural "%{tokens} tokens · %{cost}"
@@ -1599,7 +1599,7 @@ msgstr "%{window}达到 %{threshold}"
 msgid "(%{cost} cached)"
 msgstr "（%{cost} 缓存费用）"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:443
+#: lib/codex_pooler_web/live/observatory/presentation.ex:444
 #, elixir-autogen, elixir-format
 msgid "+ %{label} estimated, awaiting settlement"
 msgstr "+ %{label}（预计，等待结算）"
@@ -1882,7 +1882,7 @@ msgstr "接受 CLI 客户端不带 Origin 标头的请求。浏览器请求中�
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:24
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:832
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:316
-#: lib/codex_pooler_web/live/observatory/presentation.ex:423
+#: lib/codex_pooler_web/live/observatory/presentation.ex:424
 #: lib/codex_pooler_web/live/onboarding_live/invite/components.ex:299
 #, elixir-autogen, elixir-format
 msgid "Accepted"
@@ -3694,7 +3694,7 @@ msgstr "客户端"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:438
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:827
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:314
-#: lib/codex_pooler_web/live/observatory/presentation.ex:426
+#: lib/codex_pooler_web/live/observatory/presentation.ex:427
 #, elixir-autogen, elixir-format
 msgid "Client cancelled"
 msgstr "客户端已取消"
@@ -4277,8 +4277,8 @@ msgstr "关联 ID 或记录 ID"
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:184
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:276
 #: lib/codex_pooler_web/live/observatory/components/telemetry.ex:97
-#: lib/codex_pooler_web/live/observatory/presentation.ex:179
-#: lib/codex_pooler_web/live/observatory/presentation.ex:186
+#: lib/codex_pooler_web/live/observatory/presentation.ex:180
+#: lib/codex_pooler_web/live/observatory/presentation.ex:187
 #, elixir-autogen, elixir-format
 msgid "Cost"
 msgstr "费用"
@@ -5370,8 +5370,8 @@ msgstr "证据来源"
 msgid "Exact bearer token required"
 msgstr "需要完全匹配的 Bearer Token"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:100
 #: lib/codex_pooler_web/live/observatory/presentation.ex:101
+#: lib/codex_pooler_web/live/observatory/presentation.ex:102
 #, elixir-autogen, elixir-format
 msgid "Excellent"
 msgstr "优秀"
@@ -5488,7 +5488,7 @@ msgstr "极高"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:437
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:100
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:830
-#: lib/codex_pooler_web/live/observatory/presentation.ex:420
+#: lib/codex_pooler_web/live/observatory/presentation.ex:421
 #, elixir-autogen, elixir-format
 msgid "Failed"
 msgstr "失败"
@@ -5540,8 +5540,8 @@ msgstr "失败率"
 msgid "Failure source"
 msgstr "失败来源"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:100
 #: lib/codex_pooler_web/live/observatory/presentation.ex:101
+#: lib/codex_pooler_web/live/observatory/presentation.ex:102
 #, elixir-autogen, elixir-format
 msgid "Fair"
 msgstr "一般"
@@ -5909,8 +5909,8 @@ msgstr "全局开关"
 msgid "Gone"
 msgstr "资源已不存在"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:100
 #: lib/codex_pooler_web/live/observatory/presentation.ex:101
+#: lib/codex_pooler_web/live/observatory/presentation.ex:102
 #, elixir-autogen, elixir-format
 msgid "Good"
 msgstr "良好"
@@ -6165,7 +6165,7 @@ msgstr "正在导入…"
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:94
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:833
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:315
-#: lib/codex_pooler_web/live/observatory/presentation.ex:424
+#: lib/codex_pooler_web/live/observatory/presentation.ex:425
 #, elixir-autogen, elixir-format
 msgid "In progress"
 msgstr "进行中"
@@ -7073,7 +7073,7 @@ msgstr "检测到循环"
 
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:226
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:665
-#: lib/codex_pooler_web/live/observatory/presentation.ex:107
+#: lib/codex_pooler_web/live/observatory/presentation.ex:108
 #, elixir-autogen, elixir-format
 msgid "Low"
 msgstr "低"
@@ -8267,7 +8267,7 @@ msgstr "未实现"
 
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:210
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:379
-#: lib/codex_pooler_web/live/observatory/presentation.ex:345
+#: lib/codex_pooler_web/live/observatory/presentation.ex:346
 #, elixir-autogen, elixir-format
 msgid "Not applicable"
 msgstr "不适用"
@@ -8946,7 +8946,7 @@ msgid "Original provider window slot, not selection priority"
 msgstr "服务商原始窗口槽位，并非选择优先级"
 
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:392
-#: lib/codex_pooler_web/live/observatory/presentation.ex:221
+#: lib/codex_pooler_web/live/observatory/presentation.ex:222
 #, elixir-autogen, elixir-format
 msgid "Other"
 msgstr "其他"
@@ -9588,7 +9588,7 @@ msgstr "池中的上游连接若空闲时间超过此值，会在下次使用时
 msgid "Pools"
 msgstr "Pool"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:106
+#: lib/codex_pooler_web/live/observatory/presentation.ex:107
 #, elixir-autogen, elixir-format
 msgid "Poor"
 msgstr "较差"
@@ -10365,7 +10365,7 @@ msgstr "重新发送邀请邮件"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:97
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:831
-#: lib/codex_pooler_web/live/observatory/presentation.ex:421
+#: lib/codex_pooler_web/live/observatory/presentation.ex:422
 #, elixir-autogen, elixir-format
 msgid "Rejected"
 msgstr "已拒绝"
@@ -12228,7 +12228,7 @@ msgstr "流式响应"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:442
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:829
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:313
-#: lib/codex_pooler_web/live/observatory/presentation.ex:419
+#: lib/codex_pooler_web/live/observatory/presentation.ex:420
 #, elixir-autogen, elixir-format
 msgid "Succeeded"
 msgstr "已成功"
@@ -12827,7 +12827,7 @@ msgstr "最近 5 分钟的 Token 用量"
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_distribution.ex:82
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:130
 #: lib/codex_pooler_web/live/observatory/components/telemetry.ex:112
-#: lib/codex_pooler_web/live/observatory/presentation.ex:205
+#: lib/codex_pooler_web/live/observatory/presentation.ex:206
 #, elixir-autogen, elixir-format
 msgid "Tokens"
 msgstr "Token"
@@ -13198,7 +13198,7 @@ msgstr "随时间变化的流量的底层区间值"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1042
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:104
 #: lib/codex_pooler_web/live/admin/read_models/open_ai_incidents_read_model.ex:90
-#: lib/codex_pooler_web/live/observatory/presentation.ex:428
+#: lib/codex_pooler_web/live/observatory/presentation.ex:429
 #: lib/codex_pooler_web/live/onboarding_live/invite/components.ex:303
 #, elixir-autogen, elixir-format
 msgid "Unknown"
@@ -13219,13 +13219,13 @@ msgid "Unknown browser"
 msgstr "未知浏览器"
 
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:329
-#: lib/codex_pooler_web/live/observatory/presentation.ex:373
+#: lib/codex_pooler_web/live/observatory/presentation.ex:374
 #, elixir-autogen, elixir-format
 msgid "Unknown client"
 msgstr "未知客户端"
 
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:379
-#: lib/codex_pooler_web/live/observatory/presentation.ex:367
+#: lib/codex_pooler_web/live/observatory/presentation.ex:368
 #, elixir-autogen, elixir-format
 msgid "Unknown model"
 msgstr "未知模型"
@@ -14449,7 +14449,7 @@ msgid "cooldown"
 msgstr "冷却中"
 
 #: lib/codex_pooler_web/live/admin/components/pages/stats/token_cost_chart.ex:57
-#: lib/codex_pooler_web/live/observatory/presentation.ex:186
+#: lib/codex_pooler_web/live/observatory/presentation.ex:187
 #, elixir-autogen, elixir-format
 msgid "cost"
 msgstr "成本"
@@ -15041,10 +15041,10 @@ msgstr "尚无已结算的成功请求"
 #: lib/codex_pooler_web/live/admin/components/pages/stats/kpi_strip.ex:142
 #: lib/codex_pooler_web/live/admin/components/pages/stats/kpi_strip.ex:145
 #: lib/codex_pooler_web/live/observatory/components/telemetry.ex:264
-#: lib/codex_pooler_web/live/observatory/presentation.ex:73
-#: lib/codex_pooler_web/live/observatory/presentation.ex:127
-#: lib/codex_pooler_web/live/observatory/presentation.ex:141
-#: lib/codex_pooler_web/live/observatory/presentation.ex:445
+#: lib/codex_pooler_web/live/observatory/presentation.ex:74
+#: lib/codex_pooler_web/live/observatory/presentation.ex:128
+#: lib/codex_pooler_web/live/observatory/presentation.ex:142
+#: lib/codex_pooler_web/live/observatory/presentation.ex:446
 #: lib/codex_pooler_web/live/observatory/presentation/safety.ex:55
 #, elixir-autogen, elixir-format
 msgid "not available"
@@ -15073,7 +15073,7 @@ msgstr "未配置"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:417
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:833
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:858
-#: lib/codex_pooler_web/live/observatory/presentation.ex:486
+#: lib/codex_pooler_web/live/observatory/presentation.ex:487
 #, elixir-autogen, elixir-format
 msgid "not recorded"
 msgstr "未记录"
@@ -15675,8 +15675,8 @@ msgstr "令牌刷新失败"
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:56
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:60
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:81
-#: lib/codex_pooler_web/live/observatory/presentation.ex:182
-#: lib/codex_pooler_web/live/observatory/presentation.ex:185
+#: lib/codex_pooler_web/live/observatory/presentation.ex:183
+#: lib/codex_pooler_web/live/observatory/presentation.ex:186
 #, elixir-autogen, elixir-format
 msgid "tokens"
 msgstr "Token"
@@ -16077,7 +16077,7 @@ msgstr[0] "%{remaining} / %{total} 额度"
 msgid "%{remaining} remaining"
 msgstr "剩余 %{remaining}"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:303
+#: lib/codex_pooler_web/live/observatory/presentation.ex:304
 #, elixir-autogen, elixir-format
 msgid "%{requests} req"
 msgid_plural "%{requests} reqs"

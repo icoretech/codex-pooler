@@ -9,6 +9,15 @@ defmodule CodexPooler.Accounting.PricingResolution.Costing do
   @default_output_reservation_tokens 512
   @opaque_context_output_reservation_tokens 2_048
 
+  # Request-log facts store rounded bigint micros. Ledger amounts round to nine
+  # decimal places first. At max_bigint + 0.4999999995 these two rounds
+  # carry into max_bigint + 1. Compare before quantizing a possibly large value.
+  @first_unsupported_micros Decimal.new("9223372036854775807.4999999995")
+
+  @spec projectable_micros?(Decimal.t() | nil) :: boolean()
+  def projectable_micros?(nil), do: true
+  def projectable_micros?(%Decimal{} = amount), do: Decimal.lt?(amount, @first_unsupported_micros)
+
   @spec reservation_estimate(map(), struct() | nil, term(), map() | nil, InputEstimate.context()) :: {:ok, map()}
   def reservation_estimate(payload, snapshot, policy, precomputed \\ nil, context \\ %{}) do
     input =
@@ -80,12 +89,6 @@ defmodule CodexPooler.Accounting.PricingResolution.Costing do
     )
     |> Decimal.add(
       Decimal.mult(
-        Decimal.new(billable_cache_write),
-        snapshot.cache_write_token_micros || Decimal.new(0)
-      )
-    )
-    |> Decimal.add(
-      Decimal.mult(
         Decimal.new(billable_standard_output),
         snapshot.output_token_micros || Decimal.new(0)
       )
@@ -97,6 +100,27 @@ defmodule CodexPooler.Accounting.PricingResolution.Costing do
       )
     )
     |> Decimal.add(snapshot.request_base_micros || Decimal.new(0))
+    |> add_cache_write_cost(billable_cache_write, snapshot.cache_write_token_micros)
+  end
+
+  defp add_cache_write_cost(amount, 0, _rate), do: amount
+  defp add_cache_write_cost(amount, _tokens, nil), do: amount
+
+  defp add_cache_write_cost(amount, tokens, rate) do
+    component = cache_write_cost(tokens, rate)
+    context = Decimal.Context.get()
+    # Other rates have nine fractional places. A reportable sum has at most
+    # 19 whole digits, but the cache-write rate keeps its entire stored scale.
+    precision = max(context.precision, 19 + max(9, Decimal.scale(component)))
+
+    Decimal.Context.with(%{context | precision: precision, emax: :infinity, emin: :infinity}, fn ->
+      Decimal.add(amount, component)
+    end)
+  end
+
+  @spec cache_write_cost(non_neg_integer(), Decimal.t()) :: Decimal.t()
+  def cache_write_cost(tokens, %Decimal{sign: sign, coef: coefficient, exp: exponent}) do
+    Decimal.new(sign, tokens * coefficient, exponent)
   end
 
   @spec input_estimate(map(), InputEstimate.context()) :: InputEstimate.t()

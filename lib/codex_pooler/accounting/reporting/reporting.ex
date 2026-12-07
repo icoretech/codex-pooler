@@ -6,6 +6,7 @@ defmodule CodexPooler.Accounting.Reporting do
   import Ecto.Query
 
   alias CodexPooler.Accounting.{DailyRollup, DailyRollupCoverage, LedgerEntry}
+  alias CodexPooler.Accounting.Reporting.Amount
   alias CodexPooler.Accounting.Reporting.ModelUsage
   alias CodexPooler.Accounting.Reporting.StatsUsage
   alias CodexPooler.Repo
@@ -779,7 +780,7 @@ defmodule CodexPooler.Accounting.Reporting do
   defp valid_bounds?(_started_at, _ended_at), do: false
 
   defp non_negative_integer(%Decimal{} = value),
-    do: value |> Decimal.round(0) |> Decimal.to_integer()
+    do: Amount.integer(value)
 
   defp non_negative_integer(value) when is_integer(value), do: max(value, 0)
   defp non_negative_integer(value) when is_float(value), do: max(round(value), 0)

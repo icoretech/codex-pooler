@@ -23,6 +23,37 @@ defmodule CodexPooler.Catalog.OpenAIPricingImporterTest do
     end
   end
 
+  test "preflight rejects unrepresentable snapshot rates before replacing a valid catalog" do
+    identifier = "sample-rate-range"
+    bucket = ["models", identifier, "prices", "standard", "default"]
+    limit = Integer.pow(10, 21)
+
+    payload =
+      valid_payload(identifier)
+      |> put_in(bucket ++ ["output"], limit - 1)
+      |> put_in(bucket ++ ["input"], 0.1234567896)
+      |> put_in(bucket ++ ["cache_write"], 0.1234567896)
+
+    assert {:ok, %{inserted: 1}} = OpenAIPricingImporter.import_file(write_json!(payload))
+    assert {:ok, %{inserted: 0}} = OpenAIPricingImporter.import_file(write_json!(payload))
+    original = Repo.get_by!(PricingSnapshot, model_identifier: identifier)
+    assert Decimal.equal?(original.output_token_micros, limit - 1)
+    assert Decimal.equal?(original.input_token_micros, Decimal.new("0.123456790"))
+    assert Decimal.equal?(original.cache_write_token_micros, Decimal.new("0.1234567896"))
+
+    next = payload_with_models("2026-07-29T00:00:00Z", ["sample-other-rate", identifier])
+
+    for field <- ~w(input cached_input output reasoning) do
+      candidate = put_in(next, bucket ++ [field], limit)
+      expected_path = Enum.join(bucket ++ [field], ".")
+      assert %{compatible?: false, errors: [%{code: :snapshot_rate_out_of_range, path: ^expected_path}]} = OpenAIPricingPreflight.validate_payload(candidate)
+      assert {:error, %{code: :incompatible_pricing_catalog}} = OpenAIPricingImporter.import_file(write_json!(candidate))
+    end
+
+    assert Repo.get_by!(PricingSnapshot, model_identifier: identifier) == original
+    refute Repo.get_by(PricingSnapshot, model_identifier: "sample-other-rate")
+  end
+
   test "duration-specific cache write rates are immutable and idempotent snapshot semantics" do
     identifier = "gpt-example-cache-writes"
     path = ["models", identifier, "prices", "standard", "default"]

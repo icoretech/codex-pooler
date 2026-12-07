@@ -1,6 +1,7 @@
 defmodule CodexPooler.Accounting.Reporting.ModelUsage do
   @moduledoc false
 
+  alias CodexPooler.Accounting.Reporting.Amount
   alias CodexPooler.Repo
 
   @unknown_model_code "Unknown model"
@@ -270,6 +271,6 @@ defmodule CodexPooler.Accounting.Reporting.ModelUsage do
   defp bucket(%DateTime{} = bucket, granularity) when granularity in [:five_minutes, :hour], do: bucket
   defp bucket(%DateTime{} = bucket, :day), do: DateTime.to_date(bucket)
 
-  defp integer(%Decimal{} = value), do: value |> Decimal.round(0) |> Decimal.to_integer()
+  defp integer(%Decimal{} = value), do: Amount.integer(value)
   defp integer(value) when is_integer(value), do: max(value, 0)
 end

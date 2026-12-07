@@ -4,6 +4,7 @@ defmodule CodexPooler.Accounting.RequestLogFacts do
   import Ecto.Query
 
   alias CodexPooler.Accounting.{Attempt, LedgerEntry, Request, RequestLogFact}
+  alias CodexPooler.Accounting.PricingResolution.Costing
   alias CodexPooler.Catalog.PricingSnapshot
   alias CodexPooler.Repo
 
@@ -221,12 +222,16 @@ defmodule CodexPooler.Accounting.RequestLogFacts do
   defp cached_input_cost_micros_for_known_usage(_entry), do: nil
 
   defp integer_micros(nil), do: nil
-  defp integer_micros(value) when is_integer(value), do: value
+  defp integer_micros(value) when is_integer(value), do: value |> Decimal.new() |> integer_micros()
 
   defp integer_micros(value) when is_binary(value),
     do: value |> Decimal.new() |> integer_micros()
 
-  defp integer_micros(%Decimal{} = value), do: value |> Decimal.round(0) |> Decimal.to_integer()
+  # Older reservations can already hold a decimal estimate outside bigint.
+  # Preserve the ledger and leave only its unavailable projection empty.
+  defp integer_micros(%Decimal{} = value) do
+    if Costing.projectable_micros?(value), do: value |> Decimal.round(0) |> Decimal.to_integer()
+  end
 
   defp now, do: DateTime.utc_now() |> DateTime.truncate(:microsecond)
 end

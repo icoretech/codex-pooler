@@ -5,7 +5,7 @@ defmodule CodexPooler.Accounting.RequestLifecycle.LedgerEntries do
   alias CodexPooler.Accounting.{Attempt, LedgerEntry, Request}
   alias CodexPooler.Accounting.PreAttemptRelease
   alias CodexPooler.Accounting.PricingResolution
-  alias CodexPooler.Accounting.PricingResolution.InputEstimate
+  alias CodexPooler.Accounting.PricingResolution.{Costing, InputEstimate}
   alias CodexPooler.Accounting.RequestLifecycle.ReferenceLocks
   alias CodexPooler.Accounting.RequestLifecycle.WindowUsage
   alias CodexPooler.Repo
@@ -407,12 +407,9 @@ defmodule CodexPooler.Accounting.RequestLifecycle.LedgerEntries do
          %{snapshot: %{cached_input_token_micros: %Decimal{} = token_micros}}
        )
        when is_integer(input_tokens) and is_integer(cached_input_tokens) do
-    cached_input_tokens
-    |> min(input_tokens)
-    |> max(0)
-    |> Decimal.new()
-    |> Decimal.mult(token_micros)
-    |> decimal_string_or_nil()
+    billable_tokens = cached_input_tokens |> min(input_tokens) |> max(0)
+    amount = Decimal.mult(Decimal.new(billable_tokens), token_micros)
+    if Costing.projectable_micros?(amount), do: decimal_string_or_nil(amount)
   end
 
   defp cached_input_cost_micros(_usage, _pricing), do: nil
@@ -440,7 +437,7 @@ defmodule CodexPooler.Accounting.RequestLifecycle.LedgerEntries do
          %{status: "priced", snapshot: %{cache_write_token_micros: %Decimal{} = rate}}
        )
        when is_integer(tokens) and tokens >= 0 do
-    tokens |> Decimal.new() |> Decimal.mult(rate) |> decimal_string_or_nil()
+    tokens |> Costing.cache_write_cost(rate) |> decimal_string_or_nil()
   end
 
   defp cache_write_cost_micros(%{status: "usage_known", cache_write_tokens: 0}, _pricing), do: "0"
