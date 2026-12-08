@@ -308,6 +308,8 @@ This does not expand general Responses parity or prove provider-live acceptance.
 
 Responses JSON, SSE item events and terminal output, and websocket events preserve an explicit provider `namespace` on `function_call` and `custom_tool_call` items. If it is absent or `null`, Codex Pooler restores it from the request's declared namespace only when the tool name identifies one declaration. A function name shared with a top-level function or another namespace stays unchanged rather than guessing. Names, argument strings and custom input remain unchanged in Full and Lite serving modes.
 
+On replay, Full and Lite preserve an explicit `status: "completed"` on `function_call` and `custom_tool_call` items. An omitted status stays absent. Pooler continues to remove `incomplete` from these replay items.
+
 ### Asynchronous tool flags
 
 Direct Responses requests accept optional boolean `async` on otherwise-valid

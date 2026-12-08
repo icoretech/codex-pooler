@@ -166,7 +166,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ResponsesConfigurationUpdateAs
         call = call(unquote(type)) |> Map.put("async", unquote(value)) |> Map.put("status", "completed")
         output = output(unquote(type))
         body = request([user("synthetic request"), update("high"), call, output])
-        expected = [user("synthetic request"), update("high"), Map.delete(call, "status"), output]
+        expected = [user("synthetic request"), update("high"), call, output]
 
         assert {:ok, validated} = Responses.validate(body)
         assert validated["input"] == expected

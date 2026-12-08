@@ -1353,7 +1353,7 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
       assert custom_call["namespace"] == "browser.search"
       assert custom_call["name"] == "lookup"
       assert custom_call["input"] == "{}"
-      refute Map.has_key?(custom_call, "status")
+      assert custom_call["status"] == "completed"
 
       assert custom_output["type"] == "custom_tool_call_output"
       assert custom_output["call_id"] == "call_v1_custom_namespaced"
@@ -5741,7 +5741,7 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
              "replay_context" => "custom-call-context"
            }
 
-    refute Map.has_key?(custom_call, "status")
+    assert custom_call["status"] == "completed"
 
     assert custom_output["type"] == "custom_tool_call_output"
     assert custom_output["call_id"] == "call_v1_custom_namespaced"
@@ -6918,7 +6918,7 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
            ]
 
     refute inspect(captured.json["input"]) =~ "synthetic-omp-encrypted-reasoning"
-    refute Map.has_key?(Enum.at(captured.json["input"], 1), "status")
+    assert Enum.at(captured.json["input"], 1)["status"] == "completed"
 
     assert [request] = Repo.all(from(r in Request, where: r.pool_id == ^setup.pool.id))
     assert request.endpoint == "/backend-api/codex/responses"

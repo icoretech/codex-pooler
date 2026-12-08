@@ -709,7 +709,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityContinuationTest do
     end
 
     @tag :tool_result_previous_response
-    test "v1 Responses drops OMP function-call replay status before dispatch", %{conn: conn} do
+    test "v1 Responses drops incomplete OMP function-call replay status before dispatch", %{conn: conn} do
       upstream =
         start_upstream(
           FakeUpstream.json_response(%{

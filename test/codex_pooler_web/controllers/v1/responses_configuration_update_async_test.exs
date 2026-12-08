@@ -145,7 +145,6 @@ defmodule CodexPoolerWeb.V1.ResponsesConfigurationUpdateAsyncTest do
 
       results = client_results(calls)
       replay = input ++ calls ++ results ++ [update("medium"), user("synthetic configuration follow-up")]
-      expected = input ++ Enum.map(calls, &Map.delete(&1, "status")) ++ results ++ [update("medium"), user("synthetic configuration follow-up")]
       extra = if websocket_upstream?(transport), do: %{"previous_response_id" => first_id}, else: %{}
       body = Map.merge(%{"input" => replay, "tools" => @tools}, extra)
       {_client, second} = successful_exchange!(client, transport, setup, body, session)
@@ -153,7 +152,7 @@ defmodule CodexPoolerWeb.V1.ResponsesConfigurationUpdateAsyncTest do
       assert second.response["output"] == []
 
       assert [first_capture, replay_capture] = FakeUpstream.requests(upstream)
-      assert_forwarded!(replay_capture, transport, mode, expected, @tools)
+      assert_forwarded!(replay_capture, transport, mode, replay, @tools)
       assert Enum.filter(replay_capture.json["input"], &(&1["type"] in ["function_call_output", "custom_tool_call_output"])) == results
       assert_physical_turns!(upstream, transport, [first_capture, replay_capture])
 

@@ -532,6 +532,9 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Validation do
   defp validate_program_output_replay_item(_item),
     do: {:error, Error.invalid_request("input item shape is not translatable", "input")}
 
+  defp validate_function_call_replay_item(%{"status" => "completed"} = item),
+    do: validate_function_call_replay_item(Map.delete(item, "status"))
+
   defp validate_function_call_replay_item(%{"call_id" => call_id, "name" => name, "arguments" => arguments} = item)
        when is_binary(call_id) and is_binary(name) and is_binary(arguments) do
     with :ok <-

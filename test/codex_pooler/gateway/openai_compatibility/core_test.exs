@@ -2054,7 +2054,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
                "turn_id" => "turn_custom"
              }
 
-      refute Map.has_key?(custom_call, "status")
+      assert custom_call["status"] == "completed"
 
       assert custom_output["name"] == "lookup"
       assert custom_output["output"] == "synthetic custom output"
@@ -2582,7 +2582,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
       refute inspect(coerced["input"]) =~ "synthetic-encrypted-reasoning"
     end
 
-    test "OMP stateless replay drops known function call status metadata" do
+    test "OMP stateless replay preserves completed function calls and omits incomplete status" do
       payload = %{
         "model" => "gpt-fixture-text",
         "store" => false,
@@ -2626,7 +2626,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
                %{"type" => "message", "role" => "user"}
              ] = coerced["input"]
 
-      refute Map.has_key?(completed_call, "status")
+      assert completed_call["status"] == "completed"
       refute Map.has_key?(incomplete_call, "status")
     end
 
