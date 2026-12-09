@@ -21,7 +21,7 @@ msgstr ""
 msgid "%{inviter} invited you to connect an OpenAI account to %{pool}."
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:311
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:321
 #, elixir-autogen, elixir-format
 msgid "- none"
 msgstr ""
@@ -51,7 +51,7 @@ msgstr ""
 msgid "An administrator created or updated Codex Pooler operator access for this email."
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:289
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:291
 #, elixir-autogen, elixir-format
 msgid "Channel id: %{id}"
 msgstr ""
@@ -67,12 +67,12 @@ msgstr ""
 msgid "Codex Pooler SMTP test email"
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:276
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:278
 #, elixir-autogen, elixir-format
 msgid "Codex Pooler alert"
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:286
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:288
 #, elixir-autogen, elixir-format
 msgid "Codex Pooler alert notification"
 msgstr ""
@@ -87,7 +87,7 @@ msgstr ""
 msgid "Codex Pooler temporary password"
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:298
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:300
 #, elixir-autogen, elixir-format
 msgid "First seen at: %{time}"
 msgstr ""
@@ -103,12 +103,12 @@ msgstr ""
 msgid "If you did not expect this email, do not sign in with this password. Contact your system administrator or ignore this email."
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:288
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:290
 #, elixir-autogen, elixir-format
 msgid "Incident id: %{id}"
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:293
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:295
 #, elixir-autogen, elixir-format
 msgid "Incident state: %{state}"
 msgstr ""
@@ -118,7 +118,7 @@ msgstr ""
 msgid "Invited by: %{email}"
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:299
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:301
 #, elixir-autogen, elixir-format
 msgid "Last seen at: %{time}"
 msgstr ""
@@ -133,7 +133,7 @@ msgstr ""
 msgid "Never forward this temporary password. Codex Pooler administrators will not ask you to send it back."
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:297
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:299
 #, elixir-autogen, elixir-format
 msgid "Occurrence count: %{count}"
 msgid_plural "Occurrence count: %{count}"
@@ -145,7 +145,7 @@ msgstr[1] ""
 msgid "Operator email: %{email}"
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:408
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:418
 #, elixir-autogen, elixir-format
 msgid "Pool id: %{id}"
 msgstr ""
@@ -155,22 +155,22 @@ msgstr ""
 msgid "Pool invite for %{pool}"
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:410
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:420
 #, elixir-autogen, elixir-format
 msgid "Reason code: %{code}"
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:291
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:293
 #, elixir-autogen, elixir-format
 msgid "Rule kind: %{kind}"
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:301
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:304
 #, elixir-autogen, elixir-format
 msgid "Safe evidence summary:"
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:290
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:292
 #, elixir-autogen, elixir-format
 msgid "Scope type: %{scope}"
 msgstr ""
@@ -180,7 +180,7 @@ msgstr ""
 msgid "Sent by %{inviter} from %{email}."
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:292
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:294
 #, elixir-autogen, elixir-format
 msgid "Severity: %{severity}"
 msgstr ""
@@ -190,7 +190,7 @@ msgstr ""
 msgid "Temporary password: %{password}"
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:304
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:307
 #, elixir-autogen, elixir-format
 msgid "This alert contains metadata only. Runtime content and credentials are never included."
 msgstr ""
@@ -205,7 +205,7 @@ msgstr ""
 msgid "This test email confirms Codex Pooler can send email with the current SMTP settings."
 msgstr ""
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:409
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:419
 #, elixir-autogen, elixir-format
 msgid "Upstream identity id: %{id}"
 msgstr ""
@@ -228,4 +228,9 @@ msgstr ""
 #: lib/codex_pooler/accounts/operators/operator_email.ex:102
 #, elixir-autogen, elixir-format
 msgid "You will be asked to change this password after sign in."
+msgstr ""
+
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:317
+#, elixir-autogen, elixir-format
+msgid "Relink upstream account: %{url}"
 msgstr ""

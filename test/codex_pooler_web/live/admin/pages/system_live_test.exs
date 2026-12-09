@@ -1591,7 +1591,7 @@ defmodule CodexPoolerWeb.Admin.SystemLiveTest do
     refute firewall_html =~ "198.51.100.10/32\\n203.0.113.0/24"
     refute gateway_html =~ "Operator login URL"
     assert gateway_html =~ "Public operator app URL"
-    assert gateway_html =~ "Operator emails append /login to this value."
+    assert gateway_html =~ "Used for sign-in and account recovery links in emails."
     assert has_element?(firewall_view, "#instance-settings-forwarded-client-ip-source")
     assert has_element?(firewall_view, "#instance-settings-forwarded-proxy-depth")
 

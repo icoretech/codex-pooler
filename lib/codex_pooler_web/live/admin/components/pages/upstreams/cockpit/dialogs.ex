@@ -10,6 +10,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Dialogs do
   @upstream_actions_docs_url "https://www.codex-pooler.com/docs/operators/upstreams/#card-action-menu"
 
   attr :account_label, :string, required: true
+  attr :return_focus_id, :string, required: true
   attr :oauth_relinking, :boolean, required: true
   attr :oauth_relink_form, :any, required: true
   attr :oauth_relink_flow, :map, default: nil
@@ -26,18 +27,23 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Dialogs do
     <dialog
       :if={@oauth_relinking}
       id="oauth-relink-dialog"
+      aria-labelledby="oauth-relink-dialog-title"
+      aria-describedby="oauth-relink-dialog-description"
+      aria-modal="true"
+      data-return-focus={@return_focus_id}
+      phx-hook="OAuthRelinkDialog"
       class="modal modal-bottom overflow-x-hidden sm:modal-middle"
       open
     >
-      <div class="modal-box sm:max-w-xl border border-base-300 bg-base-100 p-0 shadow-2xl">
+      <.focus_wrap id="oauth-relink-dialog-panel" class="modal-box sm:max-w-xl border border-base-300 bg-base-100 p-0 shadow-2xl">
         <div class="border-b border-base-300 px-5 py-4 sm:px-6 sm:py-5">
           <p class="text-xs font-semibold uppercase tracking-wide text-primary">
             OpenAI OAuth
           </p>
-          <h2 class="mt-1 text-xl font-bold text-base-content sm:text-2xl">
+          <h2 id="oauth-relink-dialog-title" tabindex="-1" autofocus class="mt-1 text-xl font-bold text-base-content sm:text-2xl">
             {oauth_relink_title(@account_label, @oauth_relink_flow)}
           </h2>
-          <p class="mt-1.5 max-w-xl text-sm leading-5 text-base-content/65">
+          <p id="oauth-relink-dialog-description" class="mt-1.5 max-w-xl text-sm leading-5 text-base-content/65">
             {oauth_relink_description(@oauth_relink_flow)}
           </p>
         </div>
@@ -90,6 +96,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Dialogs do
           <:actions>
             <AdminComponents.action_button
               id="oauth-relink-cancel"
+              data-role="dialog-dismiss"
               label={oauth_relink_dialog_dismiss_label(@oauth_relink_flow)}
               phx-click="cancel_oauth_relink"
               variant={:ghost}
@@ -105,9 +112,9 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Dialogs do
             />
           </:actions>
         </AdminComponents.dialog_footer>
-      </div>
+      </.focus_wrap>
       <form method="dialog" class="modal-backdrop">
-        <button type="button" phx-click="cancel_oauth_relink">{gettext("close")}</button>
+        <button type="button" tabindex="-1" phx-click="cancel_oauth_relink">{gettext("close")}</button>
       </form>
     </dialog>
     """

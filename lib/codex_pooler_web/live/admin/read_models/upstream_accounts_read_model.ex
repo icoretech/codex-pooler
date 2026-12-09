@@ -18,7 +18,6 @@ defmodule CodexPoolerWeb.Admin.UpstreamAccountsReadModel do
   alias CodexPooler.Upstreams.Assignments, as: UpstreamAssignments
   alias CodexPooler.Upstreams.Auth.{AccessTokenExpiry, TokenRefresh, TokenRefreshMetadata}
   alias CodexPooler.Upstreams.OAuth, as: UpstreamOAuth
-  alias CodexPooler.Upstreams.ProviderCreditsPolicy
   alias CodexPooler.Upstreams.Quota.RoutingQuotaSnapshot
   alias CodexPooler.Upstreams.SavedResets
   alias CodexPooler.Upstreams.Schemas.{PoolUpstreamAssignment, UpstreamIdentity}
@@ -142,6 +141,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamAccountsReadModel do
           required(:routing_readiness) => routing_readiness(),
           required(:provider_credits_policy) => %{allow_provider_credits: boolean()},
           required(:provider_credits_summary) => QuotaProjection.provider_credits_summary(),
+          required(:can_relink?) => boolean(),
           required(:can_manage_provider_credits?) => boolean(),
           required(:usage_cap_percent) => 1..99 | nil,
           required(:usage_cap_unmeasurable?) => boolean(),
@@ -211,7 +211,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamAccountsReadModel do
     identity_ids = Enum.map(identities, & &1.id)
     deletion_permissions = Upstreams.account_deletion_permissions(scope, identity_ids)
     deletion_states = Upstreams.account_deletion_states(identity_ids)
-    credit_policy_permissions = ProviderCreditsPolicy.management_permissions(scope, identity_ids)
+    access_by_identity = Upstreams.identity_assignment_access(scope, identity_ids)
     request_summaries = Jobs.saved_reset_request_summaries(scope, identity_ids, pool_ids: Enum.map(pools, & &1.id))
 
     snapshot_at = DateTime.utc_now()
@@ -224,10 +224,12 @@ defmodule CodexPoolerWeb.Admin.UpstreamAccountsReadModel do
     identities
     |> Enum.map(fn identity ->
       deletion_state = Map.get(deletion_states, identity.id)
+      access = Map.fetch!(access_by_identity, identity.id)
 
       identity
       |> account_snapshot(assignments, token_burns, datetime_preferences, Map.fetch!(quota_snapshots, identity.id), Map.get(request_summaries, identity.id))
-      |> Map.put(:can_manage_provider_credits?, Map.get(credit_policy_permissions, identity.id, false))
+      |> Map.put(:can_manage_provider_credits?, access.manage_lifecycle?)
+      |> Map.put(:can_relink?, access.replace_credentials?)
       |> Map.put(:deletion_state, deletion_state)
       |> Map.put(:can_delete?, Map.get(deletion_permissions, identity.id, false) and deletion_state != :in_progress)
     end)

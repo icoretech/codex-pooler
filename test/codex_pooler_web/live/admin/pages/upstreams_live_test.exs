@@ -6240,7 +6240,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLiveTest do
              "quota refresh authentication unavailable"
            )
 
-    refute has_element?(view, "##{prefix}-reconciliation-recovery")
+    assert has_element?(view, "##{prefix}-reconciliation-recovery", "Relink account")
     assert has_element?(view, "##{prefix}-last-successful-refresh")
     assert has_element?(view, "##{prefix}-quota-evidence-age")
     refute has_element?(view, "##{prefix}-reauth-warning")
@@ -8799,7 +8799,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLiveTest do
 
     reconciliation_selector = "#upstream-account-#{reauth_identity.id}-reconciliation-status"
     assert has_element?(view, reconciliation_selector, "Reauthentication required")
-    refute has_element?(view, "#upstream-account-#{reauth_identity.id}-reconciliation-recovery")
+    assert has_element?(view, "#upstream-account-#{reauth_identity.id}-reconciliation-recovery", "Relink account")
     refute has_element?(view, "#upstream-account-#{reauth_identity.id}-reauth-warning")
   end
 
@@ -8991,7 +8991,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLiveTest do
     assert has_element?(view, reconciliation_selector, "excluded from routing")
     assert has_element?(view, reconciliation_selector, "Refresh token was revoked or expired")
     assert has_element?(view, reconciliation_selector, "refresh_token_revoked")
-    refute has_element?(view, "#upstream-account-#{reauth.id}-reconciliation-recovery")
+    assert has_element?(view, "#upstream-account-#{reauth.id}-reconciliation-recovery", "Relink account")
     refute has_element?(view, "#upstream-account-#{reauth.id}-reauth-warning")
   end
 

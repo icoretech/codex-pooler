@@ -3,10 +3,14 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.ReconciliationStatus do
 
   use CodexPoolerWeb, :html
 
+  alias CodexPoolerWeb.Admin.Components, as: AdminComponents
+  alias CodexPoolerWeb.UpstreamRelinkLink
+
   attr :id_prefix, :string, required: true
   attr :identity_observability, :map, required: true
   attr :reauth_required?, :boolean, required: true
   attr :lifecycle_warning, :map, default: nil
+  attr :relink_identity_id, :string, default: nil
 
   @spec reconciliation_status(map()) :: Phoenix.LiveView.Rendered.t()
   def reconciliation_status(assigns) do
@@ -71,6 +75,14 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.ReconciliationStatus do
             </dd>
           </div>
         </dl>
+        <div :if={@reauth_required? && @relink_identity_id} class="mt-1">
+          <AdminComponents.action_button
+            id={"#{@id_prefix}-reconciliation-recovery"}
+            icon="hero-link"
+            label={gettext("Relink account")}
+            navigate={UpstreamRelinkLink.path(@relink_identity_id)}
+          />
+        </div>
       </div>
     </details>
     """

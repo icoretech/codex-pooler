@@ -28,7 +28,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
   @type cockpit :: UpstreamCockpitReadModel.t()
 
   @impl true
-  def mount(%{"id" => identity_id}, _session, socket) do
+  def mount(%{"id" => identity_id} = params, _session, socket) do
     socket =
       socket
       |> assign(
@@ -40,6 +40,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
         dialog_pool_options: [],
         importing_auth_json: false,
         oauth_relinking: false,
+        recovery_relink?: false,
         oauth_relink_form: OAuthRelinkWorkflow.form(),
         oauth_relink_flow: nil,
         oauth_relink_authorization_url: nil,
@@ -84,7 +85,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
            identity_id
          ) do
       {:ok, cockpit} ->
-        {:ok, socket |> assign_cockpit(cockpit) |> request_cockpit_metrics()}
+        {:ok, socket |> assign_cockpit(cockpit) |> maybe_open_recovery_link(params) |> request_cockpit_metrics()}
 
       :error ->
         {:ok,
@@ -256,6 +257,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
          |> SavedResetWorkflow.close_redemption_confirmation()
          |> ProviderCreditsWorkflow.close()
          |> UsageCapWorkflow.close()
+         |> assign(:recovery_relink?, false)
          |> OAuthRelinkWorkflow.open()}
 
       true ->
@@ -263,23 +265,11 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
     end
   end
 
-  def handle_event("start_oauth_relink_browser", _params, socket) do
-    {:noreply,
-     OAuthRelinkWorkflow.start_browser(
-       socket,
-       default_relink_pool(socket),
-       &refresh_oauth_flow_state/1
-     )}
-  end
+  def handle_event("start_oauth_relink_browser", _params, socket),
+    do: {:noreply, start_relink(socket, &OAuthRelinkWorkflow.start_browser/3)}
 
-  def handle_event("start_oauth_relink_device", _params, socket) do
-    {:noreply,
-     OAuthRelinkWorkflow.start_device(
-       socket,
-       default_relink_pool(socket),
-       &refresh_oauth_flow_state/1
-     )}
-  end
+  def handle_event("start_oauth_relink_device", _params, socket),
+    do: {:noreply, start_relink(socket, &OAuthRelinkWorkflow.start_device/3)}
 
   def handle_event("submit_oauth_relink_callback", %{"oauth_relink" => oauth_params}, socket) do
     {:noreply, OAuthRelinkWorkflow.submit_callback(socket, oauth_params, &load_cockpit/1)}
@@ -525,6 +515,43 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
     Accounting.get_request_log_for_scope(socket.assigns.current_scope, request_id, surface: :admin)
   end
 
+  defp maybe_open_recovery_link(socket, %{"action" => "relink"}) do
+    cockpit = socket.assigns.cockpit
+
+    cond do
+      not cockpit.actions.oauth_relink.available? ->
+        put_unavailable_action_error(socket, :oauth_relink)
+
+      not cockpit.can_relink? ->
+        put_flash(socket, :error, gettext("You must have access to every Pool using this upstream to relink the account."))
+
+      cockpit.flags.reauth_required? ->
+        socket |> assign(:recovery_relink?, true) |> OAuthRelinkWorkflow.open()
+
+      true ->
+        put_flash(socket, :info, gettext("This account no longer requires reauthentication."))
+    end
+  end
+
+  defp maybe_open_recovery_link(socket, _params), do: socket
+
+  defp start_relink(%{assigns: %{recovery_relink?: true, oauth_relinking: true, oauth_relink_flow: nil}} = socket, start) do
+    # The operator may have kept the chooser open while access, assignments or
+    # the account's credentials changed on another node. Re-read before starting.
+    socket = load_cockpit(socket)
+
+    if socket.assigns.oauth_relinking do
+      start.(socket, default_relink_pool(socket), &refresh_oauth_flow_state/1)
+    else
+      socket
+    end
+  end
+
+  defp start_relink(%{assigns: %{recovery_relink?: false, oauth_relinking: true}} = socket, start),
+    do: start.(socket, default_relink_pool(socket), &refresh_oauth_flow_state/1)
+
+  defp start_relink(socket, _start), do: socket
+
   defp default_relink_pool(socket) do
     selected_pool(socket.assigns.current_scope, default_pool_id(socket.assigns.cockpit))
   end
@@ -650,6 +677,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
     socket
     |> invalidate_saved_reset_status()
     |> assign(cockpit: nil, confirming_saved_reset_redemption: nil, quota_observations_open?: false, selected_request_log: nil, saved_reset_policy_dirty?: false)
+    |> OAuthRelinkWorkflow.close()
     |> ProviderCreditsWorkflow.close()
     |> UsageCapWorkflow.close()
     |> cancel_saved_reset_status_timer()
@@ -769,6 +797,21 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
     UpstreamCockpitReadModel.preserve_request_data(cockpit, socket.assigns.cockpit)
   end
 
+  defp close_unavailable_relink(%{assigns: %{recovery_relink?: true, oauth_relinking: true}} = socket, cockpit) do
+    cond do
+      not cockpit.can_relink? or not cockpit.actions.oauth_relink.available? ->
+        socket |> OAuthRelinkWorkflow.close() |> put_flash(:info, gettext("Your Pool access changed"))
+
+      is_nil(socket.assigns.oauth_relink_flow) and not cockpit.flags.reauth_required? ->
+        socket |> OAuthRelinkWorkflow.close() |> put_flash(:info, gettext("This account no longer requires reauthentication."))
+
+      true ->
+        socket
+    end
+  end
+
+  defp close_unavailable_relink(socket, _cockpit), do: socket
+
   # Event-driven cockpit reloads must not clobber policy edits in progress:
   # the form assign is rebuilt from the persisted policy only while the
   # operator hasn't touched it (dirty resets on save).
@@ -782,6 +825,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
 
   defp assign_cockpit(socket, cockpit) do
     socket
+    |> close_unavailable_relink(cockpit)
     |> maybe_subscribe_pool_events(cockpit)
     |> assign(
       cockpit: cockpit,

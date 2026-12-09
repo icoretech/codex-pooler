@@ -3,11 +3,8 @@ defmodule CodexPooler.Upstreams.ProviderCreditsPolicy do
   Identity-wide provider credits policy with scoped, transactional operator updates.
   """
 
-  import Ecto.Query
-
   alias CodexPooler.Accounts.{Scope, User}
   alias CodexPooler.Events
-  alias CodexPooler.Pools
   alias CodexPooler.Repo
   alias CodexPooler.Upstreams.Lifecycle.{AccountAudit, AccountLifecycle, IdentitySlotLock}
   alias CodexPooler.Upstreams.Quota.{CapacityAssessment, RoutingQuotaSnapshot}
@@ -31,24 +28,7 @@ defmodule CodexPooler.Upstreams.ProviderCreditsPolicy do
 
   @spec management_permissions(Scope.t(), [Ecto.UUID.t()]) :: %{Ecto.UUID.t() => boolean()}
   def management_permissions(scope, identity_ids) do
-    existing = Repo.all(from identity in UpstreamIdentity, where: identity.id in ^identity_ids, select: identity.id) |> MapSet.new()
-    owner? = Pools.owner?(scope)
-
-    operable_pools =
-      case Pools.list_pools(scope) do
-        {:ok, pools} -> pools
-        {:error, _reason} -> []
-      end
-
-    operable = MapSet.new(operable_pools, & &1.id)
-
-    assignments = Repo.all(from assignment in PoolUpstreamAssignment, where: assignment.upstream_identity_id in ^identity_ids and assignment.status != "deleted", select: %{upstream_identity_id: assignment.upstream_identity_id, pool_id: assignment.pool_id}) |> Enum.group_by(& &1.upstream_identity_id)
-
-    Map.new(identity_ids, fn id ->
-      pool_ids = Map.get(assignments, id, []) |> Enum.map(& &1.pool_id) |> Enum.uniq()
-      allowed? = if owner?, do: Enum.any?(pool_ids, &MapSet.member?(operable, &1)), else: pool_ids != [] and Enum.all?(pool_ids, &MapSet.member?(operable, &1))
-      {id, MapSet.member?(existing, id) and allowed?}
-    end)
+    Map.new(AccountLifecycle.identity_assignment_access(scope, identity_ids), fn {id, access} -> {id, access.manage_lifecycle?} end)
   end
 
   @type decision :: %{eligible?: boolean(), capacity_basis: CapacityAssessment.capacity_basis(), reason_codes: [String.t()], qualification: map(), eligibility: map(), credit_available?: boolean(), credit_ambiguous?: boolean()}

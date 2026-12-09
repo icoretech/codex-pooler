@@ -12,13 +12,17 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
   alias CodexPooler.Alerts.Schemas.AlertIncidentTarget
   alias CodexPooler.Pools.Pool
   alias CodexPooler.Repo
+  alias CodexPooler.Upstreams
+  alias CodexPooler.Upstreams.Schemas.UpstreamIdentity
 
   @page_size 50
 
   @type impacted_pool :: Alerts.pool_target()
+  @type relink_account :: %{id: Ecto.UUID.t(), label: String.t()}
   @type row :: %{
           required(:id) => Ecto.UUID.t(),
           required(:rule_kind) => String.t(),
+          required(:relink_account) => relink_account() | nil,
           required(:severity) => String.t(),
           required(:state) => String.t(),
           required(:impacted_pools) => [impacted_pool()],
@@ -39,17 +43,17 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
   def load(%Scope{user: %{id: operator_id}} = scope) when is_binary(operator_id) do
     case visible_pool_ids(scope) do
       {:ok, []} -> empty_page_state()
-      {:ok, pool_ids} -> load_visible_notifications(operator_id, pool_ids)
+      {:ok, pool_ids} -> load_visible_notifications(scope, pool_ids)
       {:error, _reason} -> empty_page_state()
     end
   end
 
   def load(_scope), do: empty_page_state()
 
-  @spec load_visible_notifications(Ecto.UUID.t(), [Ecto.UUID.t()]) :: page_state()
-  defp load_visible_notifications(operator_id, pool_ids) do
-    query = visible_notifications_query(operator_id, pool_ids)
-    rows = query |> load_rows() |> notification_rows(pool_ids)
+  @spec load_visible_notifications(Scope.t(), [Ecto.UUID.t()]) :: page_state()
+  defp load_visible_notifications(scope, pool_ids) do
+    query = visible_notifications_query(scope.user.id, pool_ids)
+    rows = query |> load_rows() |> notification_rows(pool_ids, scope)
     unread_count = unread_count(query)
 
     %{
@@ -109,10 +113,11 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
     ) || 0
   end
 
-  @spec notification_rows([query_row()], [Ecto.UUID.t()]) :: [row()]
-  defp notification_rows(rows, pool_ids) do
+  @spec notification_rows([query_row()], [Ecto.UUID.t()], Scope.t()) :: [row()]
+  defp notification_rows(rows, pool_ids, scope) do
     impacted_pools_by_incident = impacted_pools_by_incident(rows, pool_ids)
     impacted_pool_counts_by_incident = impacted_pool_counts_by_incident(rows, pool_ids)
+    accounts = relink_accounts(rows, scope)
 
     Enum.map(rows, fn {incident, receipt} ->
       counts =
@@ -121,6 +126,7 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
       %{
         id: incident.id,
         rule_kind: incident.rule_kind,
+        relink_account: accounts[Alerts.reauth_identity_id(incident)],
         severity: incident.severity,
         state: incident.state,
         impacted_pools: Map.get(impacted_pools_by_incident, incident.id, []),
@@ -131,6 +137,21 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
         unread?: Alerts.incident_notification_unread?(incident, receipt)
       }
     end)
+  end
+
+  defp relink_accounts(rows, scope) do
+    candidates = for {incident, _receipt} <- rows, id = Alerts.reauth_identity_id(incident), uniq: true, do: id
+    access = Upstreams.identity_assignment_access(scope, candidates)
+    permitted = for {id, %{replace_credentials?: true}} <- access, do: id
+    current_relink_accounts(permitted)
+  end
+
+  defp current_relink_accounts([]), do: %{}
+
+  defp current_relink_accounts(ids) do
+    from(identity in UpstreamIdentity, where: identity.id in ^ids and identity.status == "reauth_required", select: %{id: identity.id, label: identity.account_label})
+    |> Repo.all()
+    |> Map.new(&{&1.id, &1})
   end
 
   @spec impacted_pools_by_incident([query_row()], [Ecto.UUID.t()]) :: %{

@@ -320,6 +320,8 @@ the target identity before replacing encrypted credential material. When OpenAI
 returns a user subject, Codex Pooler also uses that subject to keep same-account,
 same-workspace upstream credentials distinct.
 
+When an upstream shows **Reauthentication required**, expand the warning on its card or in its cockpit and select **Relink account**. The dialog opens for that account. Choose **via OAuth (browser)** or **via Device Code** to start authorization.
+
 If OpenAI omits workspace evidence during relink, Codex Pooler keeps the selected
 cockpit slot only when stored account, email, or sanitized subject proof matches,
 incoming plan and seat evidence are both present, and that evidence is compatible

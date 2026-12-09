@@ -97,6 +97,9 @@ defmodule CodexPooler.Alerts do
           {:ok, non_neg_integer()} | {:error, Ecto.Changeset.t() | access_error()}
   defdelegate dismiss_all_visible_incident_notifications(scope), to: IncidentNotifications
 
+  @spec reauth_identity_id(AlertIncident.t()) :: Ecto.UUID.t() | nil
+  defdelegate reauth_identity_id(incident), to: AlertIncident
+
   @spec incident_notification_read?(AlertIncident.t(), AlertIncidentReceipt.t() | nil) ::
           boolean()
   defdelegate incident_notification_read?(incident, receipt), to: IncidentNotifications

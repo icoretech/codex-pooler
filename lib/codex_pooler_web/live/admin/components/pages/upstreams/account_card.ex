@@ -366,6 +366,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
             identity_observability={@account.identity_observability}
             reauth_required?={@account.reauth_required?}
             lifecycle_warning={@lifecycle_warning}
+            relink_identity_id={if Map.get(@account, :can_relink?, false) && oauth_relink_available?(@account), do: @account.identity.id}
           />
 
           <UsagePollPause.usage_poll_pause

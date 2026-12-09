@@ -97,7 +97,7 @@ defmodule CodexPoolerWeb.Admin.SystemPageComponents.Gateway do
           id="instance-settings-operator"
           eyebrow={gettext("Operator email")}
           title={gettext("Public operator app URL")}
-          description={gettext("Public browser URL for this operator app. Operator emails append /login to this value.")}
+          description={gettext("Used for sign-in and account recovery links in emails.")}
           hint={gettext("Store the app root URL, not the login path. Email links are generated from the current saved setting at send time.")}
         >
           <div class="max-w-xl">

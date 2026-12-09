@@ -9,6 +9,7 @@ defmodule CodexPoolerWeb.Admin.AlertNotificationsReadModel do
   @type row :: %{
           required(:id) => Ecto.UUID.t(),
           required(:anchor_id) => String.t(),
+          required(:relink_account) => AlertNotificationQuery.relink_account() | nil,
           required(:reason_title) => String.t(),
           required(:severity) => String.t(),
           required(:severity_label) => String.t(),
@@ -71,6 +72,7 @@ defmodule CodexPoolerWeb.Admin.AlertNotificationsReadModel do
     %{
       id: row.id,
       anchor_id: "alert-incident-#{row.id}",
+      relink_account: row.relink_account,
       reason_title: reason_title(row),
       severity: row.severity,
       severity_label: severity_label(row.severity),

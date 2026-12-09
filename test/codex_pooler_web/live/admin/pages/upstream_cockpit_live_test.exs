@@ -331,10 +331,15 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLiveTest do
         "quota refresh authentication unavailable"
       )
 
-      refute has_element?(view, "##{prefix}-reconciliation-recovery")
       assert has_element?(view, "##{prefix}-last-successful-refresh")
       assert has_element?(view, "##{prefix}-quota-evidence-age")
       refute has_element?(view, "##{prefix}-reauth-warning")
+
+      recovery_link = element(view, "##{prefix}-reconciliation-status a##{prefix}-reconciliation-recovery", "Relink account")
+      {:ok, relink_view, _html} = recovery_link |> render_click() |> follow_redirect(conn, ~p"/admin/upstreams/#{identity.id}?action=relink")
+      assert has_element?(relink_view, "#oauth-relink-dialog[open] h2", "Relink Projection Parity Codex")
+      assert has_element?(relink_view, "#oauth-relink-dialog [phx-click='start_oauth_relink_browser']")
+      assert has_element?(relink_view, "#oauth-relink-dialog [phx-click='start_oauth_relink_device']")
     end
 
     refute card_html =~ raw_provider_message
@@ -2000,6 +2005,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLiveTest do
         assignments: [],
         provider_credits_policy: %{allow_provider_credits: true},
         provider_credits_summary: unknown_provider_credits_summary(),
+        can_relink?: false,
         can_manage_provider_credits?: false,
         quota_limits: []
       })
@@ -2710,6 +2716,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLiveTest do
         assignments: [],
         provider_credits_policy: %{allow_provider_credits: true},
         provider_credits_summary: unknown_provider_credits_summary(),
+        can_relink?: false,
         can_manage_provider_credits?: false,
         quota_limits: []
       })

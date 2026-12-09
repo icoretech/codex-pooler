@@ -7,6 +7,7 @@ defmodule CodexPooler.Alerts.Delivery.EmailDeliveryTest do
   alias CodexPooler.Alerts.Delivery.AttemptLifecycle
   alias CodexPooler.Alerts.Delivery.EmailDelivery
   alias CodexPooler.Alerts.Schemas.AlertDeliveryAttempt
+  alias CodexPooler.InstanceSettings
   alias CodexPooler.Mailer
   alias CodexPooler.Repo
 
@@ -147,6 +148,26 @@ defmodule CodexPooler.Alerts.Delivery.EmailDeliveryTest do
     assert attempt.failure_code == "alert_email_delivery_exception"
     assert attempt.failure_message == "ArgumentError raised during alert email delivery"
     assert Repo.aggregate(from(a in AlertDeliveryAttempt, where: a.incident_id == ^incident.id), :count) == 1
+  end
+
+  test "reauthentication emails link to the affected account's admin relink dialog" do
+    pool = pool_fixture()
+    %{identity: identity} = upstream_assignment_fixture(pool, %{identity_status: "reauth_required"})
+    channel = alert_channel_fixture(locale: "en")
+    incident = alert_incident_fixture(upstream_identity_id: identity.id, rule_kind: "upstream_auth_state", safe_evidence_snapshot: %{"reason_code" => "reauth_required"})
+    assert {:ok, settings} = InstanceSettings.update_system_settings(InstanceSettings.ensure_singleton!(), %{"operator" => %{"login_base_url" => "https://operators.example.test:8443/pooler/"}})
+
+    email = EmailDelivery.alert_email(incident, channel)
+    assert "Relink upstream account: https://operators.example.test:8443/pooler/admin/upstreams/#{identity.id}?action=relink" in String.split(email.text_body, "\n")
+    assert is_nil(email.html_body)
+
+    refresh_incident = %{incident | safe_evidence_snapshot: %{"reason_code" => "refresh_failed"}}
+    refute EmailDelivery.alert_email(refresh_incident, channel).text_body =~ "?action=relink"
+
+    assert {:ok, _settings} = InstanceSettings.update_system_settings(settings, %{"operator" => %{"login_base_url" => "https://invalid host.example.test/"}})
+    body = EmailDelivery.alert_email(incident, channel).text_body
+    assert body =~ "Reason code: reauth_required"
+    refute body =~ "Relink upstream account"
   end
 
   test "alert delivery renders the channel language without changing stable severity and rule identifiers" do

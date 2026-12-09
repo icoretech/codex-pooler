@@ -9,6 +9,7 @@ defmodule CodexPoolerWeb.Admin.Components.Shell do
   alias CodexPooler.Status.Freshness
   alias CodexPoolerWeb.Admin.OperatorComponents.Identity
   alias CodexPoolerWeb.Admin.UpstreamAccountsReadModel.Formatting, as: RelativeTime
+  alias CodexPoolerWeb.UpstreamRelinkLink
 
   defp navigation_items do
     [
@@ -605,7 +606,7 @@ defmodule CodexPoolerWeb.Admin.Components.Shell do
     ~H"""
     <details
       id="admin-notifications-dropdown"
-      class="dropdown dropdown-end"
+      class="dropdown dropdown-end max-sm:static"
       data-preserve-open
       phx-click-away={JS.remove_attribute("open", to: "#admin-notifications-dropdown")}
     >
@@ -630,7 +631,7 @@ defmodule CodexPoolerWeb.Admin.Components.Shell do
 
       <section
         id="admin-notifications-popover"
-        class="dropdown-content z-50 mt-3 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-box border border-base-300 bg-base-100 text-left shadow-2xl"
+        class="dropdown-content z-50 mt-3 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-box border border-base-300 bg-base-100 text-left shadow-2xl max-sm:end-4 max-sm:top-full max-sm:mt-1"
         aria-label={gettext("Admin notifications")}
       >
         <div class="grid gap-2 px-4 pb-2 pt-3.5">
@@ -739,6 +740,15 @@ defmodule CodexPoolerWeb.Admin.Components.Shell do
                     </button>
                   </span>
                 </div>
+                <.link
+                  :if={account = notification_row_value(row, :relink_account)}
+                  id={"admin-notification-relink-#{notification_row_value(row, :id)}"}
+                  navigate={UpstreamRelinkLink.path(account.id)}
+                  class="link link-primary inline-flex min-h-8 min-w-0 max-w-full items-center justify-self-start text-xs"
+                  title={gettext("Relink %{label}", label: account.label)}
+                >
+                  <span class="truncate">{gettext("Relink %{label}", label: account.label)}</span>
+                </.link>
               </article>
             </li>
           </ul>

@@ -26,6 +26,7 @@ import { ClipboardCopy } from "./clipboard_copy.mjs";
 import { cumulativeChartSeries } from "./chart_series.mjs";
 import { attachChartWheelScroll } from "./chart_wheel_scroll.mjs";
 import { HoldToLaunch } from "./hold_to_launch.mjs";
+import { OAuthRelinkDialog } from "./relink_dialog.mjs";
 import { readHookLabels } from "./hook_labels.mjs";
 import { initLanguageDropdowns } from "./language_dropdown.mjs";
 import { classifyLiveSocketConnection } from "./live_socket_connection.mjs";
@@ -1045,8 +1046,9 @@ const dismissTopAdminDialogFromEscape = (event) => {
 		document.querySelectorAll("dialog.modal[open]"),
 	);
 	const dialog =
-		event.target.closest?.("#saved-reset-policy-dialog:modal") ||
-		openDialogs.at(-1);
+		event.target.closest?.(
+			"#saved-reset-policy-dialog:modal, #oauth-relink-dialog:modal",
+		) || openDialogs.at(-1);
 	const target = adminEscapeTarget({
 		key: event.key,
 		hasOpenPopover: openPopover !== null,
@@ -1126,6 +1128,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
 		PoolTrafficVisibility,
 		QuotaPressureChart,
 		RelativeCountdown,
+		OAuthRelinkDialog,
 		SavedResetBankDialog,
 		SavedResetConnection,
 		TotpSetupTools,

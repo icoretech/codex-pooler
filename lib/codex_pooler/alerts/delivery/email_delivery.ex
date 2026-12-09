@@ -4,6 +4,7 @@ defmodule CodexPooler.Alerts.Delivery.EmailDelivery do
   use Gettext, backend: CodexPoolerWeb.Gettext
 
   alias CodexPooler.Accounting
+  alias CodexPooler.Alerts
 
   alias CodexPooler.Alerts.Schemas.{
     AlertChannel,
@@ -18,6 +19,7 @@ defmodule CodexPooler.Alerts.Delivery.EmailDelivery do
   alias CodexPooler.Repo
   alias CodexPooler.RouteClass
   alias CodexPooler.SupportedLocales
+  alias CodexPoolerWeb.UpstreamRelinkLink
 
   @delivery_adapter "email"
   @retry_delays_seconds %{1 => 60, 2 => 300, 3 => 900, 4 => 1800}
@@ -297,6 +299,7 @@ defmodule CodexPooler.Alerts.Delivery.EmailDelivery do
       dngettext("emails", "Occurrence count: %{count}", "Occurrence count: %{count}", incident.occurrence_count, count: incident.occurrence_count),
       dgettext("emails", "First seen at: %{time}", time: DateTime.to_iso8601(incident.first_seen_at)),
       dgettext("emails", "Last seen at: %{time}", time: DateTime.to_iso8601(incident.last_seen_at)),
+      relink_line(incident),
       "",
       dgettext("emails", "Safe evidence summary:"),
       summary_lines(summary),
@@ -306,6 +309,13 @@ defmodule CodexPooler.Alerts.Delivery.EmailDelivery do
     |> List.flatten()
     |> Enum.reject(&is_nil/1)
     |> Enum.join("\n")
+  end
+
+  defp relink_line(incident) do
+    with identity_id when is_binary(identity_id) <- Alerts.reauth_identity_id(incident),
+         url when is_binary(url) <- UpstreamRelinkLink.url(identity_id) do
+      dgettext("emails", "Relink upstream account: %{url}", url: url)
+    end
   end
 
   defp summary_lines(summary) when map_size(summary) == 0, do: [dgettext("emails", "- none")]

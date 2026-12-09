@@ -283,6 +283,8 @@ defmodule CodexPoolerWeb.Dev.ComponentShowcaseLive do
       when event in ["open_quota_observations", "close_quota_observations"],
       do: {:noreply, socket}
 
+  def handle_event("cancel_oauth_relink", _params, socket), do: {:noreply, assign(socket, :dialog_case, nil)}
+
   def handle_event("close_request_log", _params, socket),
     do: {:noreply, select_review_state(socket, "catalog")}
 

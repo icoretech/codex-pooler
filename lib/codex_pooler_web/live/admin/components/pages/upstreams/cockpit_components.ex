@@ -74,6 +74,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents do
           />
 
           <Dialogs.oauth_relink_dialog
+            return_focus_id={"cockpit-oauth-relink-upstream-account-#{@cockpit.identity.id}"}
             account_label={@cockpit.header.title}
             oauth_relinking={@oauth_relinking}
             oauth_relink_form={@oauth_relink_form}
@@ -91,6 +92,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents do
             id_prefix="upstream-cockpit"
             identity_observability={@cockpit.header.identity_observability}
             reauth_required?={@cockpit.flags.reauth_required?}
+            relink_identity_id={if Map.get(@cockpit, :can_relink?, false) && @cockpit.actions.oauth_relink.available?, do: @cockpit.identity.id}
           />
 
           <UsagePollPause.usage_poll_pause id_prefix="upstream-cockpit" pause={Map.get(@cockpit, :usage_poll_pause)} />

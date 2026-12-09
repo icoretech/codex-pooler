@@ -227,6 +227,7 @@ defmodule CodexPoolerWeb.Dev.ComponentShowcaseDialogs do
 
     <UpstreamCockpitComponents.Dialogs.oauth_relink_dialog
       :if={@dialog == "cockpit-relink"}
+      return_focus_id="showcase-dialog-switcher-summary"
       account_label="design-review-account"
       oauth_relinking
       oauth_relink_form={fixture_form(%{"callback_url" => ""})}

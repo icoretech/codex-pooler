@@ -12,6 +12,7 @@ defmodule CodexPoolerWeb.Admin.AdminShellNotificationsTest do
   alias CodexPooler.Alerts.Schemas.AlertIncidentReceipt
   alias CodexPooler.Pools
   alias CodexPooler.Repo
+  alias CodexPooler.Upstreams.Assignments.PoolAssignments
   alias CodexPoolerWeb.Admin.AlertIncidentsReadModel
   alias CodexPoolerWeb.Admin.Components
 
@@ -226,6 +227,42 @@ defmodule CodexPoolerWeb.Admin.AdminShellNotificationsTest do
     {:ok, alerts_view, _html} = live(conn, ~p"/admin/alerts?tab=incidents")
     assert has_element?(alerts_view, "#alerts-tab-incidents[aria-selected='true']")
     assert has_element?(alerts_view, "#alert-incident-#{incident.id}")
+  end
+
+  test "the reauthentication notification links to the affected account for operators who manage its Pools", %{conn: conn, scope: scope} do
+    pool = pool_fixture()
+    other_pool = pool_fixture()
+    %{identity: identity} = upstream_assignment_fixture(pool, %{identity_status: "reauth_required", account_label: "Shared example account"})
+    %{identity: second} = upstream_assignment_fixture(pool, %{identity_status: "reauth_required", account_label: "Local example account"})
+    assert {:ok, _assignment} = PoolAssignments.create_pool_assignment(other_pool, identity)
+    auth_attrs = %{upstream_identity: identity, rule_kind: "upstream_auth_state"}
+
+    reauth = shell_incident_fixture(pool, Map.put(auth_attrs, :safe_evidence_snapshot, %{"reason_code" => "reauth_required", "target_state" => "reauth_required"}))
+    other_reauth = shell_incident_fixture(pool, %{upstream_identity: second, rule_kind: "upstream_auth_state", safe_evidence_snapshot: %{"reason_code" => "reauth_required"}})
+    refresh = shell_incident_fixture(pool, Map.put(auth_attrs, :safe_evidence_snapshot, %{"reason_code" => "refresh_failed", "target_state" => "refresh_failed"}))
+    aggregate = shell_incident_fixture(pool, %{rule_kind: "pool_all_assignments_in_state", safe_evidence_snapshot: %{"target_state" => "reauth_required"}})
+
+    {:ok, owner_view, _html} = live(conn, ~p"/admin/settings")
+    assert has_element?(owner_view, "#admin-notification-relink-#{reauth.id}[href='/admin/upstreams/#{identity.id}?action=relink']", "Relink Shared example account")
+    assert has_element?(owner_view, "#admin-notification-relink-#{other_reauth.id}[href='/admin/upstreams/#{second.id}?action=relink']", "Relink Local example account")
+    assert has_element?(owner_view, "#admin-notification-open-#{reauth.id}")
+    refute has_element?(owner_view, "#admin-notification-relink-#{refresh.id}")
+    refute has_element?(owner_view, "#admin-notification-relink-#{aggregate.id}")
+
+    %{user: admin, temporary_password: password} = operator_fixture(scope, %{"email" => unique_user_email(), "role" => "instance_admin", "password_change_required" => "false"})
+    operator_pool_assignment_fixture(admin, pool, created_by_user_id: scope.user.id)
+    assert {:ok, %{token: token}} = Accounts.login_user(%{"email" => admin.email, "password" => password})
+    {:ok, admin_view, _html} = live(log_in_user(build_conn(), admin, token), ~p"/admin/settings")
+    assert has_element?(admin_view, "#admin-notification-open-#{reauth.id}")
+    refute has_element?(admin_view, "#admin-notification-relink-#{reauth.id}")
+    refute has_element?(admin_view, "#admin-notification-row-#{reauth.id}", identity.account_label)
+    assert has_element?(admin_view, "#admin-notification-relink-#{other_reauth.id}", "Relink Local example account")
+
+    Repo.update!(Ecto.Changeset.change(second, status: "active"))
+    {:ok, fresh_view, _html} = live(conn, ~p"/admin/settings")
+    assert has_element?(fresh_view, "#admin-notification-open-#{other_reauth.id}")
+    refute has_element?(fresh_view, "#admin-notification-relink-#{other_reauth.id}")
+    assert has_element?(fresh_view, "#admin-notification-relink-#{reauth.id}")
   end
 
   test "primary notification action reveals an incident beyond the newest 50 incidents", %{conn: conn, scope: scope} do

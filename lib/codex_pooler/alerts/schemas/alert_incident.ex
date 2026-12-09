@@ -97,6 +97,11 @@ defmodule CodexPooler.Alerts.Schemas.AlertIncident do
     )
   end
 
+  @doc "The upstream identity on an unresolved incident raised specifically for reauthentication."
+  @spec reauth_identity_id(t()) :: Ecto.UUID.t() | nil
+  def reauth_identity_id(%__MODULE__{scope_type: "upstream_identity", rule_kind: "upstream_auth_state", state: state, upstream_identity_id: id, safe_evidence_snapshot: %{"reason_code" => "reauth_required"}}) when state in ["open", "acknowledged"] and is_binary(id), do: id
+  def reauth_identity_id(%__MODULE__{}), do: nil
+
   @spec scope_types() :: [scope_type()]
   defdelegate scope_types(), to: IncidentStatus
 

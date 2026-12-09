@@ -21,7 +21,7 @@ msgstr ""
 msgid "%{inviter} invited you to connect an OpenAI account to %{pool}."
 msgstr "%{inviter} 邀请您将 OpenAI 账号连接到 %{pool}。"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:311
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:321
 #, elixir-autogen, elixir-format
 msgid "- none"
 msgstr "- 无"
@@ -51,7 +51,7 @@ msgstr "接受并关联 OpenAI 账号后，该账号将加入 %{pool}，并可�
 msgid "An administrator created or updated Codex Pooler operator access for this email."
 msgstr "管理员已为此邮箱创建或更新 Codex Pooler 运营者访问权限。"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:289
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:291
 #, elixir-autogen, elixir-format
 msgid "Channel id: %{id}"
 msgstr "渠道 ID：%{id}"
@@ -67,12 +67,12 @@ msgstr "Codex Pooler Pool 邀请"
 msgid "Codex Pooler SMTP test email"
 msgstr "Codex Pooler SMTP 测试邮件"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:276
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:278
 #, elixir-autogen, elixir-format
 msgid "Codex Pooler alert"
 msgstr "Codex Pooler 告警"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:286
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:288
 #, elixir-autogen, elixir-format
 msgid "Codex Pooler alert notification"
 msgstr "Codex Pooler 告警通知"
@@ -87,7 +87,7 @@ msgstr "Codex Pooler 运营者访问权限"
 msgid "Codex Pooler temporary password"
 msgstr "Codex Pooler 临时密码"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:298
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:300
 #, elixir-autogen, elixir-format
 msgid "First seen at: %{time}"
 msgstr "首次出现时间：%{time}"
@@ -103,12 +103,12 @@ msgstr "如果您未预期收到此邀请，请在打开前向系统管理员核
 msgid "If you did not expect this email, do not sign in with this password. Contact your system administrator or ignore this email."
 msgstr "如果您未预期收到此邮件，请勿使用此密码登录。请联系系统管理员或忽略此邮件。"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:288
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:290
 #, elixir-autogen, elixir-format
 msgid "Incident id: %{id}"
 msgstr "告警事件 ID：%{id}"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:293
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:295
 #, elixir-autogen, elixir-format
 msgid "Incident state: %{state}"
 msgstr "告警事件状态：%{state}"
@@ -118,7 +118,7 @@ msgstr "告警事件状态：%{state}"
 msgid "Invited by: %{email}"
 msgstr "邀请人：%{email}"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:299
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:301
 #, elixir-autogen, elixir-format
 msgid "Last seen at: %{time}"
 msgstr "最近出现时间：%{time}"
@@ -133,7 +133,7 @@ msgstr "登录地址：%{url}"
 msgid "Never forward this temporary password. Codex Pooler administrators will not ask you to send it back."
 msgstr "切勿转发此临时密码。Codex Pooler 管理员不会要求您将其发回。"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:297
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:299
 #, elixir-autogen, elixir-format
 msgid "Occurrence count: %{count}"
 msgid_plural "Occurrence count: %{count}"
@@ -144,7 +144,7 @@ msgstr[0] "发生次数：%{count}"
 msgid "Operator email: %{email}"
 msgstr "运营者邮箱：%{email}"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:408
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:418
 #, elixir-autogen, elixir-format
 msgid "Pool id: %{id}"
 msgstr "Pool ID：%{id}"
@@ -154,22 +154,22 @@ msgstr "Pool ID：%{id}"
 msgid "Pool invite for %{pool}"
 msgstr "%{pool} 的 Pool 邀请"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:410
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:420
 #, elixir-autogen, elixir-format
 msgid "Reason code: %{code}"
 msgstr "原因代码：%{code}"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:291
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:293
 #, elixir-autogen, elixir-format
 msgid "Rule kind: %{kind}"
 msgstr "规则类型：%{kind}"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:301
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:304
 #, elixir-autogen, elixir-format
 msgid "Safe evidence summary:"
 msgstr "安全证据摘要："
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:290
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:292
 #, elixir-autogen, elixir-format
 msgid "Scope type: %{scope}"
 msgstr "作用域类型：%{scope}"
@@ -179,7 +179,7 @@ msgstr "作用域类型：%{scope}"
 msgid "Sent by %{inviter} from %{email}."
 msgstr "由 %{inviter} 通过 %{email} 发送。"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:292
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:294
 #, elixir-autogen, elixir-format
 msgid "Severity: %{severity}"
 msgstr "严重程度：%{severity}"
@@ -189,7 +189,7 @@ msgstr "严重程度：%{severity}"
 msgid "Temporary password: %{password}"
 msgstr "临时密码：%{password}"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:304
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:307
 #, elixir-autogen, elixir-format
 msgid "This alert contains metadata only. Runtime content and credentials are never included."
 msgstr "此告警仅包含元数据。绝不会包含运行时内容和凭据。"
@@ -204,7 +204,7 @@ msgstr "此邀请仅供收到邮件的 Codex 账号使用。请勿转发此链�
 msgid "This test email confirms Codex Pooler can send email with the current SMTP settings."
 msgstr "这封测试邮件确认 Codex Pooler 可以使用当前 SMTP 设置发送邮件。"
 
-#: lib/codex_pooler/alerts/delivery/email_delivery.ex:409
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:419
 #, elixir-autogen, elixir-format
 msgid "Upstream identity id: %{id}"
 msgstr "上游身份 ID：%{id}"
@@ -228,3 +228,8 @@ msgstr "接下来会发生什么："
 #, elixir-autogen, elixir-format
 msgid "You will be asked to change this password after sign in."
 msgstr "登录后，系统会要求您更改此密码。"
+
+#: lib/codex_pooler/alerts/delivery/email_delivery.ex:317
+#, elixir-autogen, elixir-format
+msgid "Relink upstream account: %{url}"
+msgstr "重新关联上游账号：%{url}"

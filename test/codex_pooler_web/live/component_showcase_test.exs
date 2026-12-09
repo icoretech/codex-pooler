@@ -235,6 +235,14 @@ defmodule CodexPoolerWeb.Dev.ComponentShowcaseTest do
     end
   end
 
+  test "dismissing the cockpit relink fixture returns to the gallery switcher" do
+    {:ok, view, _html} = mount_showcase("light", "dialogs", nil, "cockpit-relink")
+    assert has_element?(view, "#oauth-relink-dialog[data-return-focus='showcase-dialog-switcher-summary']")
+    view |> element("#oauth-relink-cancel") |> render_click()
+    refute has_element?(view, "#oauth-relink-dialog")
+    assert has_element?(view, "#showcase-dialog-switcher-summary")
+  end
+
   test "dialog footers carry the marker the touch-target floor is keyed to" do
     # `app.css` raises every footer control to 44px at touch widths through
     # `[data-role="admin-dialog-footer"]`. Dropping the attribute would leave

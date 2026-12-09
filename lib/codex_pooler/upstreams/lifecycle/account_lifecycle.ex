@@ -292,6 +292,28 @@ defmodule CodexPooler.Upstreams.Lifecycle.AccountLifecycle do
   def soft_delete_account_for_scope(_scope, _identity_or_id, _attrs),
     do: {:error, lifecycle_error(:invalid_request, "user scope is required")}
 
+  @type assignment_access :: %{manage_lifecycle?: boolean(), replace_credentials?: boolean()}
+
+  @doc "Projects lifecycle access and the credential writer’s all-served-Pools requirement."
+  @spec identity_assignment_access(Scope.t(), [Ecto.UUID.t()]) :: %{Ecto.UUID.t() => assignment_access()}
+  def identity_assignment_access(_scope, []), do: %{}
+
+  def identity_assignment_access(scope, identity_ids) do
+    operable = scope |> Pools.list_visible_pools() |> MapSet.new(& &1.id)
+    owner? = Pools.owner?(scope)
+
+    pools_by_identity =
+      Repo.all(from assignment in PoolUpstreamAssignment, where: assignment.upstream_identity_id in ^identity_ids and assignment.status != @assignment_deleted, select: {assignment.upstream_identity_id, assignment.pool_id})
+      |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+
+    Map.new(identity_ids, fn id ->
+      pools = Map.get(pools_by_identity, id, [])
+      all_operable? = pools != [] and Enum.all?(pools, &MapSet.member?(operable, &1))
+      manage_lifecycle? = all_operable? or (owner? and Enum.any?(pools, &MapSet.member?(operable, &1)))
+      {id, %{manage_lifecycle?: manage_lifecycle?, replace_credentials?: all_operable?}}
+    end)
+  end
+
   @spec authorize(Scope.t(), identity_ref()) ::
           {:ok, UpstreamIdentity.t()} | {:error, lifecycle_error()}
   def authorize(%Scope{} = scope, identity_or_id) do
