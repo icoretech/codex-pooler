@@ -232,22 +232,31 @@ defmodule CodexPooler.Accounting.NativeWebsocketSizeRecoveryTest do
   test "bounded lookup uses the existing scope and time index on representative history", %{auth: auth} do
     unboxed(fn ->
       assert {:ok, :native_websocket_size_recovery} = Denials.record_native_websocket_size_recovery(context(auth), @limit + 1)
-      old = DateTime.add(DateTime.utc_now(), -120, :second)
-      rows = for _ <- 1..3_000, do: %{id: Ecto.UUID.generate(), pool_id: auth.pool.id, api_key_id: auth.api_key.id, endpoint: @endpoint, requested_model: "synthetic", transport: "websocket", status: "rejected", usage_status: "not_applicable", correlation_id: Ecto.UUID.generate(), admitted_at: old, completed_at: old, request_metadata: %{}}
-      Repo.insert_all(Request, rows)
-      Repo.query!("ANALYZE requests")
-      query = RecoveryMarker.query(auth, marker()["window_digest"])
-      {sql, params} = SQL.to_sql(:all, Repo, query)
-      assert [[[%{"Plan" => plan}]]] = Repo.query!("EXPLAIN (FORMAT JSON) " <> sql, params).rows
-      nodes = plan_nodes(plan)
-      assert Enum.any?(nodes, &(&1["Index Name"] in ["requests_api_key_pool_admitted_idx", "requests_api_key_pool_admitted_id_idx"]))
-      refute Enum.any?(nodes, &(&1["Node Type"] == "Aggregate"))
-      assert plan["Node Type"] == "Limit"
-      assert {:ok, true} = lookup(auth)
     end)
+
+    owner = Sandbox.start_owner!(Repo, shared: true)
+    on_exit(fn -> Sandbox.stop_owner(owner) end)
+    other_key = api_key_fixture(auth.pool, %{created_by_user_id: auth.api_key.created_by_user_id}).api_key
+    now = DateTime.utc_now()
+    # Time alone matches the other key's traffic. Key alone matches expired history.
+    for {key, age, count} <- [{other_key, 10, 3_000}, {auth.api_key, 120, 300}] do
+      time = DateTime.add(now, -age, :second)
+      rows = for _ <- 1..count, do: %{id: Ecto.UUID.generate(), pool_id: auth.pool.id, api_key_id: key.id, endpoint: @endpoint, requested_model: "synthetic", transport: "websocket", status: "rejected", usage_status: "not_applicable", last_error_code: "native_websocket_message_too_large", correlation_id: Ecto.UUID.generate(), admitted_at: time, completed_at: time, request_metadata: %{}}
+      Repo.insert_all(Request, rows)
+    end
+
+    CodexPooler.PlannerStatistics.analyze!(~w(requests api_keys pools))
+    query = RecoveryMarker.query(auth, marker()["window_digest"])
+    {sql, params} = SQL.to_sql(:all, Repo, query)
+    assert [[[%{"Plan" => plan}]]] = Repo.query!("EXPLAIN (ANALYZE, FORMAT JSON) " <> sql, params).rows
+    nodes = plan_nodes(plan)
+    assert Enum.any?(nodes, &(&1["Index Name"] in ["requests_api_key_pool_admitted_idx", "requests_api_key_pool_admitted_id_idx"] and &1["Actual Rows"] == 1 and &1["Actual Loops"] == 1)), inspect(nodes)
+    refute Enum.any?(nodes, &(&1["Node Type"] == "Aggregate"))
+    assert plan["Node Type"] == "Limit"
+    assert {:ok, true} = lookup(auth)
   end
 
-  defp plan_nodes(plan), do: [Map.take(plan, ["Node Type", "Index Name"]) | Enum.flat_map(Map.get(plan, "Plans", []), &plan_nodes/1)]
+  defp plan_nodes(plan), do: [Map.take(plan, ["Node Type", "Index Name", "Index Cond", "Actual Rows", "Actual Loops"]) | Enum.flat_map(Map.get(plan, "Plans", []), &plan_nodes/1)]
 
   test "canonical window requires exactly one nonblank window header and never substitutes session identity", %{auth: auth} do
     assert NativeWebsocketSizeRecovery.window_digest([{"x-codex-window-id", " synthetic-window "}]) == NativeWebsocketSizeRecovery.window_digest(context(auth).opts)
