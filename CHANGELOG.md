@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.17.9](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.8...codex-pooler-v0.17.9) (2026-12-09)
+
+
+### Features
+
+* **admin:** open account relinking from reauthentication warnings and alerts ([b04a81d](https://github.com/icoretech/codex-pooler/commit/b04a81d3d4216767afb51be379e560cfef9e0741))
+
+
+### Bug Fixes
+
+* **quotas:** match pinned account resets to their provider credit receipt ([267b208](https://github.com/icoretech/codex-pooler/commit/267b20877d75948a5b3cf7fd136b6b227cbbad9d))
+
 ## [0.17.8](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.7...codex-pooler-v0.17.8) (2026-12-09)
 
 
