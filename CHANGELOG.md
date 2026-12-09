@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.17.8](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.7...codex-pooler-v0.17.8) (2026-12-09)
+
+
+### Features
+
+* **auth:** remember the operator session on a private device ([cf861e7](https://github.com/icoretech/codex-pooler/commit/cf861e7a9403db09685a6fe4597db4dd0deb4009))
+
+
+### Bug Fixes
+
+* **responses:** preserve completed status on replayed tool calls ([37f4a91](https://github.com/icoretech/codex-pooler/commit/37f4a91e6a2da2f05a574b6f14aabec843b6470e))
+
+
+### Dependencies
+
+* qualify the Codex 0.175.0 client identity and catalog decoder ([895b86e](https://github.com/icoretech/codex-pooler/commit/895b86eee532691e8006f2c4d77e65e16bd61289))
+* update helm release codex-pooler to v0.18.6 ([#690](https://github.com/icoretech/codex-pooler/issues/690)) ([df8d0d1](https://github.com/icoretech/codex-pooler/commit/df8d0d1e64c6748ee0ecd491f87a854e4113bdda))
+
+
+### Tests
+
+* **accounting:** exercise scoped recovery lookup against recent sibling-key traffic ([e8d6544](https://github.com/icoretech/codex-pooler/commit/e8d6544973acb37ba2668512d4f2c99ebe90b778))
+* **accounting:** verify recovery index predicates across equivalent plans ([b828561](https://github.com/icoretech/codex-pooler/commit/b828561873a58ecf7a880f16af9e559ec3c8a39c))
+
 ## [0.17.7](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.6...codex-pooler-v0.17.7) (2026-12-07)
 
 
