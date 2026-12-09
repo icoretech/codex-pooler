@@ -1078,7 +1078,7 @@ msgid "%{failed} of %{count} request failed in the last 24h (%{rate}); %{cancell
 msgid_plural "%{failed} of %{count} requests failed in the last 24h (%{rate}); %{cancelled} cancelled by the client not counted"
 msgstr[0] "最近 24h 的 %{count} 个请求中有 %{failed} 个失败（%{rate}）；%{cancelled} 个由客户端取消的请求未计入"
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:215
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:222
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:38
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:425
 #: lib/codex_pooler_web/live/admin/pages/operators_live.ex:619
@@ -2948,7 +2948,7 @@ msgid "Authentication issue"
 msgstr "身份验证问题"
 
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:46
-#: lib/codex_pooler_web/live/auth_live/login.ex:99
+#: lib/codex_pooler_web/live/auth_live/login.ex:100
 #, elixir-autogen, elixir-format
 msgid "Authenticator app"
 msgstr "身份验证器应用"
@@ -2963,13 +2963,13 @@ msgstr "身份验证器应用二维码"
 msgid "Authenticator app enrolled"
 msgstr "身份验证器应用已注册"
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:74
+#: lib/codex_pooler_web/live/auth_live/login.ex:75
 #, elixir-autogen, elixir-format
 msgid "Authenticator code"
 msgstr "身份验证器代码"
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:63
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:89
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:64
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:90
 #, elixir-autogen, elixir-format
 msgid "Authenticator code is invalid."
 msgstr "身份验证器代码无效。"
@@ -4059,7 +4059,7 @@ msgid "Context"
 msgstr "上下文"
 
 #: lib/codex_pooler_web/controllers/observatory/login_html/new.html.heex:55
-#: lib/codex_pooler_web/live/auth_live/login.ex:55
+#: lib/codex_pooler_web/live/auth_live/login.ex:56
 #, elixir-autogen, elixir-format
 msgid "Continue"
 msgstr "继续"
@@ -4905,7 +4905,7 @@ msgstr "忽略当前状态事件"
 msgid "Dismiss notification"
 msgstr "忽略通知"
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:226
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:233
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:117
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:61
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:47
@@ -5092,7 +5092,7 @@ msgstr "上游尝试耗时 %{duration} ms"
 msgid "Eligible"
 msgstr "符合条件"
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:225
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:232
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:239
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:128
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:40
@@ -5277,7 +5277,7 @@ msgstr "请输入并确认今后登录时使用的密码。"
 msgid "Enter the code below to approve. This dialog updates when the account is ready."
 msgstr "输入下方代码以批准。账号就绪后，此对话框将自动更新。"
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:109
+#: lib/codex_pooler_web/live/auth_live/login.ex:110
 #, elixir-autogen, elixir-format
 msgid "Enter the six digits from your authenticator app."
 msgstr "请输入身份验证器应用中的六位数字。"
@@ -5297,7 +5297,7 @@ msgstr "在服务商的验证页面输入此代码，以完成账号关联。"
 msgid "Enter valid email address"
 msgstr "请输入有效的电子邮箱地址"
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:59
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:60
 #, elixir-autogen, elixir-format
 msgid "Enter your authenticator code to finish signing in."
 msgstr "请输入身份验证器代码以完成登录。"
@@ -6365,13 +6365,13 @@ msgstr "下游 SSE 心跳事件的间隔；设为 0 可禁用心跳。"
 msgid "Invalid"
 msgstr "无效"
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:221
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:228
 #, elixir-autogen, elixir-format
 msgid "Invalid bootstrap details."
 msgstr "引导信息无效。"
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:69
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:102
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:70
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:101
 #, elixir-autogen, elixir-format
 msgid "Invalid email or password."
 msgstr "电子邮件或密码无效。"
@@ -7021,7 +7021,7 @@ msgstr "退出登录"
 msgid "Log out other sessions"
 msgstr "退出其他会话"
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:108
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:107
 #, elixir-autogen, elixir-format
 msgid "Logged out successfully."
 msgstr "已成功退出登录。"
@@ -8472,7 +8472,7 @@ msgstr "无法重新进行 OAuth 关联：已删除的账号无法重新关联"
 msgid "OAuth token exchange failed"
 msgstr "OAuth Token 交换失败"
 
-#: lib/codex_pooler_web/controllers/observatory/login_controller.ex:87
+#: lib/codex_pooler_web/controllers/observatory/login_controller.ex:90
 #: lib/codex_pooler_web/controllers/observatory/login_html/new.html.heex:20
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:300
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:307
@@ -9063,7 +9063,7 @@ msgstr "页面指标"
 msgid "Partial"
 msgstr "部分完成"
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:227
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:234
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:168
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:520
 #: lib/codex_pooler_web/live/admin/pages/settings_live.ex:454
@@ -10213,15 +10213,15 @@ msgid "Recording:"
 msgstr "记录："
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:102
-#: lib/codex_pooler_web/live/auth_live/login.ex:83
-#: lib/codex_pooler_web/live/auth_live/login.ex:130
-#: lib/codex_pooler_web/live/auth_live/login.ex:139
+#: lib/codex_pooler_web/live/auth_live/login.ex:84
+#: lib/codex_pooler_web/live/auth_live/login.ex:131
+#: lib/codex_pooler_web/live/auth_live/login.ex:140
 #, elixir-autogen, elixir-format
 msgid "Recovery code"
 msgstr "恢复码"
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:66
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:92
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:67
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:93
 #, elixir-autogen, elixir-format
 msgid "Recovery code is invalid."
 msgstr "恢复码无效。"
@@ -11513,12 +11513,12 @@ msgstr "搜索上游..."
 
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:44
 #: lib/codex_pooler_web/live/auth_live/login.ex:28
-#: lib/codex_pooler_web/live/auth_live/login.ex:178
+#: lib/codex_pooler_web/live/auth_live/login.ex:179
 #, elixir-autogen, elixir-format
 msgid "Second factor"
 msgstr "第二重验证"
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:65
+#: lib/codex_pooler_web/live/auth_live/login.ex:66
 #, elixir-autogen, elixir-format
 msgid "Second factor method"
 msgstr "第二重验证方式"
@@ -11528,7 +11528,7 @@ msgstr "第二重验证方式"
 msgid "Second factor required"
 msgstr "需要第二重验证"
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:95
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:96
 #, elixir-autogen, elixir-format
 msgid "Second factor required."
 msgstr "需要第二重验证。"
@@ -11924,7 +11924,7 @@ msgid "Showing the last known usage."
 msgstr "显示最近已知的用量。"
 
 #: lib/codex_pooler_web/live/auth_live/login.ex:17
-#: lib/codex_pooler_web/live/auth_live/login.ex:178
+#: lib/codex_pooler_web/live/auth_live/login.ex:179
 #, elixir-autogen, elixir-format
 msgid "Sign in"
 msgstr "登录"
@@ -11944,7 +11944,7 @@ msgstr "SMTP 测试邮件需要已登录运营者的邮箱地址"
 msgid "Signing in as %{email}."
 msgstr "正在以 %{email} 身份登录。"
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:54
+#: lib/codex_pooler_web/live/auth_live/login.ex:55
 #, elixir-autogen, elixir-format
 msgid "Signing in..."
 msgstr "正在登录…"
@@ -11964,7 +11964,7 @@ msgstr "签名密钥%{status}"
 msgid "Singleton"
 msgstr "单例"
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:108
+#: lib/codex_pooler_web/live/auth_live/login.ex:109
 #, elixir-autogen, elixir-format
 msgid "Six-digit code"
 msgstr "六位代码"
@@ -12429,7 +12429,7 @@ msgstr "测试邮件已发送至 %{recipient}"
 msgid "Text frame count"
 msgstr "文本帧数"
 
-#: lib/codex_pooler_web/controllers/observatory/login_controller.ex:89
+#: lib/codex_pooler_web/controllers/observatory/login_controller.ex:92
 #, elixir-autogen, elixir-format
 msgid "The API key is invalid or unavailable."
 msgstr "API 密钥无效或不可用。"
@@ -13796,7 +13796,7 @@ msgstr "请在账号设置中管理自己的账号"
 msgid "Use account settings to change your own password."
 msgstr "请在账号设置中更改您自己的密码。"
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:151
+#: lib/codex_pooler_web/live/auth_live/login.ex:152
 #, elixir-autogen, elixir-format
 msgid "Use another account"
 msgstr "使用其他账号"
@@ -13816,7 +13816,7 @@ msgstr "请粘贴 JSON 或上传一个文件，不可同时使用两者"
 msgid "Use manual password"
 msgstr "使用手动密码"
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:132
+#: lib/codex_pooler_web/live/auth_live/login.ex:133
 #, elixir-autogen, elixir-format
 msgid "Use one unused recovery code if your authenticator is unavailable."
 msgstr "如果无法使用身份验证器，请使用一个未使用的恢复码。"
@@ -13826,7 +13826,7 @@ msgstr "如果无法使用身份验证器，请使用一个未使用的恢复码
 msgid "Use provider credits"
 msgstr "使用服务商额度"
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:101
+#: lib/codex_pooler_web/live/auth_live/login.ex:102
 #, elixir-autogen, elixir-format
 msgid "Use the current six-digit code for this operator account."
 msgstr "使用此运营者账号当前的六位验证码。"
@@ -13902,12 +13902,12 @@ msgstr "变换起始上游"
 msgid "Verification page"
 msgstr "验证页面"
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:147
+#: lib/codex_pooler_web/live/auth_live/login.ex:148
 #, elixir-autogen, elixir-format
 msgid "Verify and sign in"
 msgstr "验证并登录"
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:146
+#: lib/codex_pooler_web/live/auth_live/login.ex:147
 #, elixir-autogen, elixir-format
 msgid "Verifying..."
 msgstr "正在验证…"
@@ -14042,7 +14042,7 @@ msgid "Weekly-only quota evidence"
 msgstr "仅有每周配额证据"
 
 #: lib/codex_pooler_web/controllers/user_session_controller.ex:49
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:85
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:86
 #, elixir-autogen, elixir-format
 msgid "Welcome back."
 msgstr "欢迎回来。"
@@ -14132,9 +14132,9 @@ msgstr "你没有永久删除此账号的权限。"
 msgid "You must have access to every Pool using this upstream to change provider credits"
 msgstr "要更改服务商额度，你必须拥有使用此上游的所有 Pool 的访问权限"
 
-#: lib/codex_pooler_web/user_auth.ex:105
-#: lib/codex_pooler_web/user_auth.ex:119
-#: lib/codex_pooler_web/user_auth.ex:140
+#: lib/codex_pooler_web/user_auth.ex:117
+#: lib/codex_pooler_web/user_auth.ex:131
+#: lib/codex_pooler_web/user_auth.ex:152
 #, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
 msgstr "请先登录以访问此页面。"
@@ -15644,7 +15644,7 @@ msgstr "已登录的运营者"
 msgid "this capability requires a Pool scope"
 msgstr "此操作需要 Pool 作用域"
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:182
+#: lib/codex_pooler_web/live/auth_live/login.ex:183
 #, elixir-autogen, elixir-format
 msgid "this operator"
 msgstr "此运营者"
@@ -18720,3 +18720,8 @@ msgstr "%{window}剩余配额：已核实 %{verified}。%{time} 上报的 %{repo
 #, elixir-autogen, elixir-format
 msgid "30-day"
 msgstr "30 天"
+
+#: lib/codex_pooler_web/live/auth_live/login.ex:54
+#, elixir-autogen, elixir-format
+msgid "Remember this device"
+msgstr "记住此设备"

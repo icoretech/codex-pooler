@@ -8,12 +8,12 @@ defmodule CodexPoolerWeb.UserAuth do
 
   alias CodexPooler.Accounts
   alias CodexPooler.Accounts.{Scope, SessionNotifier}
-  alias CodexPoolerWeb.{Locale, Plugs.TrustedProxyRemoteIp, SafeRedirect}
+  alias CodexPoolerWeb.{Locale, Plugs.TrustedProxyRemoteIp, RememberDevice, SafeRedirect}
 
   @session_key :user_token
 
-  @spec log_in_user(Plug.Conn.t(), Accounts.User.t(), binary()) :: Plug.Conn.t()
-  def log_in_user(conn, user, token) when is_binary(token) do
+  @spec log_in_user(Plug.Conn.t(), Accounts.User.t(), binary(), DateTime.t() | nil) :: Plug.Conn.t()
+  def log_in_user(conn, user, token, remember_until \\ nil) when is_binary(token) do
     user_return_to = get_session(conn, :user_return_to)
 
     redirect_to =
@@ -23,12 +23,13 @@ defmodule CodexPoolerWeb.UserAuth do
 
     conn
     |> put_user_session(user, token)
+    |> RememberDevice.put(token, remember_until)
     |> mirror_locale_cookie(user)
     |> redirect(to: redirect_to)
   end
 
   def replace_user_session(conn, user, token) when is_binary(token) do
-    put_user_session(conn, user, token)
+    conn |> put_user_session(user, token) |> RememberDevice.forget()
   end
 
   def log_out_user(conn) do
@@ -50,6 +51,7 @@ defmodule CodexPoolerWeb.UserAuth do
 
     conn
     |> renew_session()
+    |> RememberDevice.forget()
     |> redirect(to: ~p"/login")
   end
 
@@ -63,7 +65,17 @@ defmodule CodexPoolerWeb.UserAuth do
           assign(conn, :current_scope, Scope.for_user(nil))
       end
     else
-      assign(conn, :current_scope, Scope.for_user(nil))
+      restore_remembered_session(conn)
+    end
+  end
+
+  # Restore only a still-active server session; never issue a token or renew the deadline.
+  defp restore_remembered_session(conn) do
+    with token when is_binary(token) <- RememberDevice.fetch(conn),
+         {user, _inserted_at} <- Accounts.authenticate_session_token(token) do
+      put_user_session(conn, user, token)
+    else
+      _ -> conn |> RememberDevice.forget() |> assign(:current_scope, Scope.for_user(nil))
     end
   end
 

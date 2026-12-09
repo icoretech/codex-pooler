@@ -1139,7 +1139,7 @@ msgid_plural "%{failed} of %{count} requests failed in the last 24h (%{rate}); %
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:215
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:222
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:38
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:425
 #: lib/codex_pooler_web/live/admin/pages/operators_live.ex:619
@@ -3042,7 +3042,7 @@ msgid "Authentication issue"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:46
-#: lib/codex_pooler_web/live/auth_live/login.ex:99
+#: lib/codex_pooler_web/live/auth_live/login.ex:100
 #, elixir-autogen, elixir-format
 msgid "Authenticator app"
 msgstr ""
@@ -3057,13 +3057,13 @@ msgstr ""
 msgid "Authenticator app enrolled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:74
+#: lib/codex_pooler_web/live/auth_live/login.ex:75
 #, elixir-autogen, elixir-format
 msgid "Authenticator code"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:63
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:89
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:64
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:90
 #, elixir-autogen, elixir-format
 msgid "Authenticator code is invalid."
 msgstr ""
@@ -4153,7 +4153,7 @@ msgid "Context"
 msgstr ""
 
 #: lib/codex_pooler_web/controllers/observatory/login_html/new.html.heex:55
-#: lib/codex_pooler_web/live/auth_live/login.ex:55
+#: lib/codex_pooler_web/live/auth_live/login.ex:56
 #, elixir-autogen, elixir-format
 msgid "Continue"
 msgstr ""
@@ -5001,7 +5001,7 @@ msgstr ""
 msgid "Dismiss notification"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:226
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:233
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:117
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:61
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:47
@@ -5188,7 +5188,7 @@ msgstr ""
 msgid "Eligible"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:225
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:232
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:239
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:128
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:40
@@ -5373,7 +5373,7 @@ msgstr ""
 msgid "Enter the code below to approve. This dialog updates when the account is ready."
 msgstr ""
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:109
+#: lib/codex_pooler_web/live/auth_live/login.ex:110
 #, elixir-autogen, elixir-format
 msgid "Enter the six digits from your authenticator app."
 msgstr ""
@@ -5393,7 +5393,7 @@ msgstr ""
 msgid "Enter valid email address"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:59
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:60
 #, elixir-autogen, elixir-format
 msgid "Enter your authenticator code to finish signing in."
 msgstr ""
@@ -6465,13 +6465,13 @@ msgstr ""
 msgid "Invalid"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:221
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:228
 #, elixir-autogen, elixir-format
 msgid "Invalid bootstrap details."
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:69
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:102
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:70
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:101
 #, elixir-autogen, elixir-format
 msgid "Invalid email or password."
 msgstr ""
@@ -7123,7 +7123,7 @@ msgstr ""
 msgid "Log out other sessions"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:108
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:107
 #, elixir-autogen, elixir-format
 msgid "Logged out successfully."
 msgstr ""
@@ -8578,7 +8578,7 @@ msgstr ""
 msgid "OAuth token exchange failed"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/observatory/login_controller.ex:87
+#: lib/codex_pooler_web/controllers/observatory/login_controller.ex:90
 #: lib/codex_pooler_web/controllers/observatory/login_html/new.html.heex:20
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:300
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:307
@@ -9170,7 +9170,7 @@ msgstr ""
 msgid "Partial"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:227
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:234
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:168
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:520
 #: lib/codex_pooler_web/live/admin/pages/settings_live.ex:454
@@ -10323,15 +10323,15 @@ msgid "Recording:"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:102
-#: lib/codex_pooler_web/live/auth_live/login.ex:83
-#: lib/codex_pooler_web/live/auth_live/login.ex:130
-#: lib/codex_pooler_web/live/auth_live/login.ex:139
+#: lib/codex_pooler_web/live/auth_live/login.ex:84
+#: lib/codex_pooler_web/live/auth_live/login.ex:131
+#: lib/codex_pooler_web/live/auth_live/login.ex:140
 #, elixir-autogen, elixir-format
 msgid "Recovery code"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:66
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:92
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:67
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:93
 #, elixir-autogen, elixir-format
 msgid "Recovery code is invalid."
 msgstr ""
@@ -11626,12 +11626,12 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:44
 #: lib/codex_pooler_web/live/auth_live/login.ex:28
-#: lib/codex_pooler_web/live/auth_live/login.ex:178
+#: lib/codex_pooler_web/live/auth_live/login.ex:179
 #, elixir-autogen, elixir-format
 msgid "Second factor"
 msgstr ""
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:65
+#: lib/codex_pooler_web/live/auth_live/login.ex:66
 #, elixir-autogen, elixir-format
 msgid "Second factor method"
 msgstr ""
@@ -11641,7 +11641,7 @@ msgstr ""
 msgid "Second factor required"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:95
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:96
 #, elixir-autogen, elixir-format
 msgid "Second factor required."
 msgstr ""
@@ -12038,7 +12038,7 @@ msgid "Showing the last known usage."
 msgstr ""
 
 #: lib/codex_pooler_web/live/auth_live/login.ex:17
-#: lib/codex_pooler_web/live/auth_live/login.ex:178
+#: lib/codex_pooler_web/live/auth_live/login.ex:179
 #, elixir-autogen, elixir-format
 msgid "Sign in"
 msgstr ""
@@ -12058,7 +12058,7 @@ msgstr ""
 msgid "Signing in as %{email}."
 msgstr ""
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:54
+#: lib/codex_pooler_web/live/auth_live/login.ex:55
 #, elixir-autogen, elixir-format
 msgid "Signing in..."
 msgstr ""
@@ -12078,7 +12078,7 @@ msgstr ""
 msgid "Singleton"
 msgstr ""
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:108
+#: lib/codex_pooler_web/live/auth_live/login.ex:109
 #, elixir-autogen, elixir-format
 msgid "Six-digit code"
 msgstr ""
@@ -12543,7 +12543,7 @@ msgstr ""
 msgid "Text frame count"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/observatory/login_controller.ex:89
+#: lib/codex_pooler_web/controllers/observatory/login_controller.ex:92
 #, elixir-autogen, elixir-format
 msgid "The API key is invalid or unavailable."
 msgstr ""
@@ -13911,7 +13911,7 @@ msgstr ""
 msgid "Use account settings to change your own password."
 msgstr ""
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:151
+#: lib/codex_pooler_web/live/auth_live/login.ex:152
 #, elixir-autogen, elixir-format
 msgid "Use another account"
 msgstr ""
@@ -13931,7 +13931,7 @@ msgstr ""
 msgid "Use manual password"
 msgstr ""
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:132
+#: lib/codex_pooler_web/live/auth_live/login.ex:133
 #, elixir-autogen, elixir-format
 msgid "Use one unused recovery code if your authenticator is unavailable."
 msgstr ""
@@ -13941,7 +13941,7 @@ msgstr ""
 msgid "Use provider credits"
 msgstr ""
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:101
+#: lib/codex_pooler_web/live/auth_live/login.ex:102
 #, elixir-autogen, elixir-format
 msgid "Use the current six-digit code for this operator account."
 msgstr ""
@@ -14017,12 +14017,12 @@ msgstr ""
 msgid "Verification page"
 msgstr ""
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:147
+#: lib/codex_pooler_web/live/auth_live/login.ex:148
 #, elixir-autogen, elixir-format
 msgid "Verify and sign in"
 msgstr ""
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:146
+#: lib/codex_pooler_web/live/auth_live/login.ex:147
 #, elixir-autogen, elixir-format
 msgid "Verifying..."
 msgstr ""
@@ -14157,7 +14157,7 @@ msgid "Weekly-only quota evidence"
 msgstr ""
 
 #: lib/codex_pooler_web/controllers/user_session_controller.ex:49
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:85
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:86
 #, elixir-autogen, elixir-format
 msgid "Welcome back."
 msgstr ""
@@ -14247,9 +14247,9 @@ msgstr ""
 msgid "You must have access to every Pool using this upstream to change provider credits"
 msgstr ""
 
-#: lib/codex_pooler_web/user_auth.ex:105
-#: lib/codex_pooler_web/user_auth.ex:119
-#: lib/codex_pooler_web/user_auth.ex:140
+#: lib/codex_pooler_web/user_auth.ex:117
+#: lib/codex_pooler_web/user_auth.ex:131
+#: lib/codex_pooler_web/user_auth.ex:152
 #, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
 msgstr ""
@@ -15765,7 +15765,7 @@ msgstr ""
 msgid "this capability requires a Pool scope"
 msgstr ""
 
-#: lib/codex_pooler_web/live/auth_live/login.ex:182
+#: lib/codex_pooler_web/live/auth_live/login.ex:183
 #, elixir-autogen, elixir-format
 msgid "this operator"
 msgstr ""
@@ -18850,4 +18850,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_observations.ex:119
 #, elixir-autogen, elixir-format
 msgid "30-day"
+msgstr ""
+
+#: lib/codex_pooler_web/live/auth_live/login.ex:54
+#, elixir-autogen, elixir-format
+msgid "Remember this device"
 msgstr ""

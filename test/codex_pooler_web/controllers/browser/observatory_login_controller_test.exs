@@ -182,14 +182,17 @@ defmodule CodexPoolerWeb.Browser.ObservatoryLoginControllerTest do
   end
 
   test "operator browser state is irrelevant to the Observatory exchange", %{conn: conn} do
-    %{user: user, token: operator_token} = bootstrap_owner_fixture()
+    %{user: user} = bootstrap_owner_fixture()
     %{api_key: api_key, raw_key: raw_key} = active_api_key_fixture()
     enable_dashboard_access!(api_key)
 
     conn =
       conn
-      |> log_in_user(user, operator_token)
-      |> get(@login_path)
+      |> post(~p"/login", %{"user" => %{"email" => user.email, "password" => valid_user_password(), "remember_device" => "true"}})
+
+    operator_token = get_session(conn, :user_token)
+    assert conn.resp_cookies["_codex_pooler_remember_device"].max_age > 0
+    conn = get(conn, @login_path)
 
     refute Map.has_key?(conn.assigns, :current_scope)
 
@@ -202,6 +205,7 @@ defmodule CodexPoolerWeb.Browser.ObservatoryLoginControllerTest do
     assert redirected_to(conn) == "/observatory"
     assert get_session(conn, :user_token) == nil
     assert get_session(conn, :live_socket_id) == nil
+    assert conn.resp_cookies["_codex_pooler_remember_device"].max_age == 0
     assert Accounts.get_user_by_session_token(operator_token)
   end
 end

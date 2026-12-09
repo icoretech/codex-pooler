@@ -7,6 +7,10 @@ Codex Pooler's admin UI is the browser workspace for people who run a self-hoste
 
 The admin UI is metadata-only. Operators can see route names, Pool labels, upstream labels, model names, statuses, timings, token counts, safe error codes, and audit summaries. They don't see raw prompt text, generated content, payload contents, file contents, media contents, credentials, session material, provider secrets, or raw Pool API keys.
 
+## Staying signed in
+
+On a private device, select **Remember this device** before signing in to keep your operator session across browser restarts. You still need to complete any required second factor. Reopening the browser resumes the same session; it does not extend its expiry. Signing out, session revocation, or expiry ends access. Leave the box unchecked on a shared device.
+
 ## Roles and visibility
 
 The first account created during bootstrap is an instance owner. Owners can manage the whole instance, including Pools, operators, global jobs, and system settings.

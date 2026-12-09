@@ -10,6 +10,8 @@ defmodule CodexPoolerWeb.AuthControllerTest do
   import Phoenix.LiveViewTest
   import CodexPooler.AccountsFixtures
 
+  @remember_cookie "_codex_pooler_remember_device"
+
   setup do
     reset_bootstrap_state_fixture!()
     :ok
@@ -43,6 +45,7 @@ defmodule CodexPoolerWeb.AuthControllerTest do
     assert login_html =~ ~s(id="login-form")
     assert login_html =~ ~s(name="user[email]")
     assert login_html =~ ~s(name="user[password]")
+    assert [_] = login_html |> LazyHTML.from_document() |> LazyHTML.query("#user_remember_device[type=checkbox]:not([checked])") |> Enum.to_list()
     refute login_html =~ ~s(name="user[totp_code]")
     refute login_html =~ ~s(name="user[recovery_code]")
   end
@@ -56,6 +59,7 @@ defmodule CodexPoolerWeb.AuthControllerTest do
       |> get(~p"/login")
       |> html_response(200)
 
+    assert html =~ "记住此设备"
     assert html =~ "登录"
     assert html =~ "电子邮件"
   end
@@ -152,6 +156,9 @@ defmodule CodexPoolerWeb.AuthControllerTest do
     assert token = get_session(conn, :user_token)
     assert Accounts.get_user_by_session_token(token)
 
+    refute conn.resp_cookies[@remember_cookie]
+    refute conn.resp_cookies["_codex_pooler_key"][:max_age]
+
     authed = get(conn, ~p"/session?optional=1")
 
     assert %{"authenticated" => true, "user" => %{"email" => "owner@example.com"}} =
@@ -160,6 +167,58 @@ defmodule CodexPoolerWeb.AuthControllerTest do
     conn = delete(conn, ~p"/logout")
     assert redirected_to(conn) == ~p"/login"
     refute Accounts.get_user_by_session_token(token)
+  end
+
+  test "a remembered browser restores the same session and logout invalidates its saved cookie" do
+    %{user: user} = bootstrap_owner_fixture()
+    conn = post(build_conn(), "https://www.example.com/login", %{"user" => %{"email" => user.email, "password" => valid_user_password(), "remember_device" => "true"}})
+    token = get_session(conn, :user_token)
+    session = Repo.get!(Session, Accounts.session_id_for_token(token))
+    cookie = conn.resp_cookies[@remember_cookie]
+    assert %{secure: true, http_only: true, same_site: "Lax", path: "/"} = Map.drop(cookie, [:value])
+    assert cookie.max_age > 0 and cookie.max_age <= DateTime.diff(session.expires_at, session.created_at)
+
+    # A new browser process has only its persistent cookie, not the Plug session or CSRF token.
+    restart = fn -> put_req_cookie(build_conn(), @remember_cookie, cookie.value) end
+    restored = get(restart.(), ~p"/session")
+    assert json_response(restored, 200)["user"]["id"] == user.id
+    assert get_session(restored, :user_token) == token
+    assert get_session(restored, :live_socket_id) == CodexPoolerWeb.UserAuth.live_socket_id_for_token(token)
+    refute restored.resp_cookies[@remember_cookie]
+    assert Repo.get!(Session, session.id).expires_at == session.expires_at
+
+    logged_out = delete(restart.(), ~p"/logout")
+    assert logged_out.resp_cookies[@remember_cookie].max_age == 0
+    assert json_response(get(restart.(), ~p"/session"), 401)
+  end
+
+  test "expired, revoked, and invalid remember cookies cannot restore access" do
+    %{user: user} = bootstrap_owner_fixture()
+
+    for reason <- [:expired, :revoked, :invalid] do
+      conn = post(build_conn(), ~p"/login", %{"user" => %{"email" => user.email, "password" => valid_user_password(), "remember_device" => "true"}})
+      session = Repo.get!(Session, Accounts.session_id_for_token(get_session(conn, :user_token)))
+      cookie = conn.resp_cookies[@remember_cookie].value
+
+      value =
+        case reason do
+          :expired ->
+            session |> Ecto.Changeset.change(expires_at: DateTime.add(DateTime.utc_now(), -1)) |> Repo.update!()
+            cookie
+
+          :revoked ->
+            {:ok, _} = Accounts.revoke_user_session(user, session.id, nil)
+            cookie
+
+          :invalid ->
+            "invalid"
+        end
+
+      denied = build_conn() |> put_req_cookie(@remember_cookie, value) |> get(~p"/session")
+      assert json_response(denied, 401)
+      assert denied.resp_cookies[@remember_cookie].max_age == 0
+      refute get_session(denied, :user_token)
+    end
   end
 
   test "browser login records the forwarded IP and bounded peer provenance when the peer is a trusted proxy",
@@ -272,13 +331,14 @@ defmodule CodexPoolerWeb.AuthControllerTest do
 
     pending_mfa =
       post(conn, ~p"/login", %{
-        "user" => %{"email" => user.email, "password" => valid_user_password()}
+        "user" => %{"email" => user.email, "password" => valid_user_password(), "remember_device" => "true"}
       })
 
     assert redirected_to(pending_mfa) == ~p"/login?mfa=1"
     assert get_session(pending_mfa, :pending_mfa_user_id) == user.id
     assert get_session(pending_mfa, :pending_mfa_email) == user.email
     refute get_session(pending_mfa, :user_token)
+    refute pending_mfa.resp_cookies[@remember_cookie]
 
     mfa_page = pending_mfa |> recycle() |> get(~p"/login?mfa=1")
     html = html_response(mfa_page, 200)
@@ -314,8 +374,12 @@ defmodule CodexPoolerWeb.AuthControllerTest do
     refute html =~ ~s(name="user[password]")
     refute html =~ ~s(name="user[recovery_code]")
 
+    failed = post(recycle(pending_mfa), ~p"/login", %{"user" => %{"totp_code" => "invalid"}})
+    refute failed.resp_cookies[@remember_cookie]
+    refute get_session(failed, :user_token)
+
     conn =
-      post(recycle(pending_mfa), ~p"/login", %{
+      post(recycle(failed), ~p"/login", %{
         "user" => %{"totp_code" => Accounts.current_totp_code(secret)}
       })
 
@@ -323,6 +387,8 @@ defmodule CodexPoolerWeb.AuthControllerTest do
     assert get_session(conn, :user_token)
     refute get_session(conn, :pending_mfa_user_id)
     refute get_session(conn, :pending_mfa_email)
+    refute get_session(conn, :pending_mfa_remember_device)
+    assert conn.resp_cookies[@remember_cookie].max_age > 0
   end
 
   test "TOTP-required login can finish with an unused recovery code", %{conn: conn} do
@@ -347,12 +413,15 @@ defmodule CodexPoolerWeb.AuthControllerTest do
     conn =
       post(recycle(missing_totp), ~p"/login", %{
         "user" => %{
-          "recovery_code" => recovery_code
+          "recovery_code" => recovery_code,
+          "remember_device" => "true"
         }
       })
 
     assert redirected_to(conn) == ~p"/admin/pools"
     assert get_session(conn, :user_token)
+
+    refute conn.resp_cookies[@remember_cookie]
 
     reused =
       post(build_conn() |> init_test_session(%{pending_mfa_user_id: user.id, pending_mfa_password_version: Accounts.password_credential_version(Accounts.get_user!(user.id))}), ~p"/login", %{

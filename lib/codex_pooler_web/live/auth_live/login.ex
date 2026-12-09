@@ -51,6 +51,7 @@ defmodule CodexPoolerWeb.AuthLive.Login do
                 autocomplete="current-password"
                 required
               />
+              <.input field={@form[:remember_device]} type="checkbox" label={gettext("Remember this device")} />
               <.button class="btn btn-primary w-full gap-2 sm:w-fit" phx-disable-with={gettext("Signing in...")}>
                 <span>{gettext("Continue")}</span>
                 <.icon name="hero-arrow-right" class="size-4" />

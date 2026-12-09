@@ -2,6 +2,7 @@ defmodule CodexPoolerWeb.Observatory.LoginController do
   use CodexPoolerWeb, :controller
 
   alias CodexPooler.Access
+  alias CodexPoolerWeb.RememberDevice
 
   import Phoenix.Component, only: [to_form: 2]
 
@@ -21,6 +22,7 @@ defmodule CodexPoolerWeb.Observatory.LoginController do
     case Access.issue_dashboard_session(raw_api_key) do
       {:ok, %{token: token}} ->
         conn
+        |> RememberDevice.forget()
         |> delete_session(:user_token)
         |> delete_session(:live_socket_id)
         |> configure_session(renew: true)
@@ -47,6 +49,7 @@ defmodule CodexPoolerWeb.Observatory.LoginController do
     conn
     |> configure_session(renew: true)
     |> clear_session()
+    |> RememberDevice.forget()
     |> discard_params()
     |> delete_resp_cookie(@cookie_name,
       http_only: true,

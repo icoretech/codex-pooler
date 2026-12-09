@@ -35,25 +35,26 @@ defmodule CodexPoolerWeb.UserSessionController do
       complete_second_factor_login(conn, pending_mfa_user_id, user_params)
     else
       conn
-      |> delete_session(:pending_mfa_user_id)
-      |> delete_session(:pending_mfa_email)
-      |> delete_session(:pending_mfa_password_version)
+      |> clear_pending_mfa()
       |> start_login(user_params)
     end
   end
 
   defp start_login(conn, user_params) do
+    remember? = user_params["remember_device"] == "true"
+
     case Accounts.login_user(user_params, UserAuth.request_metadata(conn)) do
-      {:ok, %{user: user, token: token}} ->
+      {:ok, %{user: user, token: token, session: session}} ->
         conn
         |> put_flash(:info, gettext("Welcome back."))
-        |> UserAuth.log_in_user(user, token)
+        |> UserAuth.log_in_user(user, token, if(remember?, do: session.expires_at))
 
       {:error, :totp_required} ->
         user = Accounts.get_user_by_email(user_params["email"])
 
         conn
         |> put_session(:pending_mfa_user_id, user.id)
+        |> put_session(:pending_mfa_remember_device, remember?)
         |> put_session(:pending_mfa_email, user.email)
         |> put_session(:pending_mfa_password_version, Accounts.password_credential_version(user))
         |> put_flash(:info, gettext("Enter your authenticator code to finish signing in."))
@@ -71,19 +72,19 @@ defmodule CodexPoolerWeb.UserSessionController do
   end
 
   defp complete_second_factor_login(conn, user_id, user_params) do
+    remember? = get_session(conn, :pending_mfa_remember_device) == true
+
     case Accounts.complete_second_factor_login(
            user_id,
            user_params,
            UserAuth.request_metadata(conn),
            password_version: get_session(conn, :pending_mfa_password_version)
          ) do
-      {:ok, %{user: user, token: token}} ->
+      {:ok, %{user: user, token: token, session: session}} ->
         conn
-        |> delete_session(:pending_mfa_user_id)
-        |> delete_session(:pending_mfa_email)
-        |> delete_session(:pending_mfa_password_version)
+        |> clear_pending_mfa()
         |> put_flash(:info, gettext("Welcome back."))
-        |> UserAuth.log_in_user(user, token)
+        |> UserAuth.log_in_user(user, token, if(remember?, do: session.expires_at))
 
       {:error, :invalid_totp_code} ->
         redirect_mfa_failure(conn, gettext("Authenticator code is invalid."))
@@ -96,9 +97,7 @@ defmodule CodexPoolerWeb.UserSessionController do
 
       {:error, _reason} ->
         conn
-        |> delete_session(:pending_mfa_user_id)
-        |> delete_session(:pending_mfa_email)
-        |> delete_session(:pending_mfa_password_version)
+        |> clear_pending_mfa()
         |> redirect_login_failure(%{}, gettext("Invalid email or password."), false)
     end
   end
@@ -201,6 +200,14 @@ defmodule CodexPoolerWeb.UserSessionController do
     conn
     |> put_flash(:error, message)
     |> redirect(to: ~p"/login?mfa=1")
+  end
+
+  defp clear_pending_mfa(conn) do
+    conn
+    |> delete_session(:pending_mfa_user_id)
+    |> delete_session(:pending_mfa_email)
+    |> delete_session(:pending_mfa_password_version)
+    |> delete_session(:pending_mfa_remember_device)
   end
 
   defp pending_mfa_user_id(conn, user_params) do
