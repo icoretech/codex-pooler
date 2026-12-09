@@ -84,6 +84,53 @@ defmodule CodexPooler.Gateway.Runtime.ProviderCreditsBoundaryTest do
     end
   end
 
+  for {state, mode, credits, resources} <- [
+        {:weekly_credit_only, "full", :fractional, [{"secondary", 10_080, 86_400}]},
+        {:weekly_credit_only, "full", :full, [{"secondary", 10_080, 86_400}]},
+        {:mixed_credit_only, "lite", :full, [{"primary", 300, 3_600}, {"secondary", 10_080, 86_400}]}
+      ] do
+    test "#{state} WHAM permission with #{credits} credits admits public Responses in #{mode} when the stored resets are pinned six seconds later", %{conn: conn} do
+      observed_at = DateTime.utc_now() |> DateTime.truncate(:second)
+      previous_at = DateTime.add(observed_at, -60, :second)
+      canonical = Map.new(unquote(Macro.escape(resources)), fn {kind, minutes, seconds} -> {{kind, minutes}, DateTime.to_unix(observed_at) + seconds} end)
+      incoming = Map.new(canonical, fn {resource, reset} -> {resource, reset - 6} end)
+      previous = exhausted_usage_at(unquote(state), previous_at, canonical, unquote(credits))
+      current = exhausted_usage_at(unquote(state), observed_at, incoming, unquote(credits))
+
+      {upstream, setup} = reconciled_setup(previous, unquote(mode), true, true, source: :wham_usage, observed_at: previous_at, exposed_model_id: "gpt-6.2-sol", upstream_model_id: "gpt-6.2-sol")
+      FakeUpstream.set_mode(upstream, upstream_routes(current, true, :wham_usage))
+      assert {:ok, identity} = PoolReconciliation.refresh_quota_from_usage(setup.identity, setup.assignment, observed_at: observed_at)
+
+      snapshot = Map.fetch!(RoutingQuotaSnapshot.load_by_identity_ids([identity.id], DateTime.utc_now()), identity.id)
+      facts = snapshot.capacity_facts
+      assert %{included_permission: :exhausted, credit_permission: :available, denial_category: :included_limit, source_kind: :wham_usage, has_credits: true, unlimited: false} = facts
+      assert facts.balance == current["credits"]["balance"]
+      assert DateTime.compare(facts.observed_at, observed_at) == :eq
+      assert Enum.all?(facts.account_windows, &(&1.used_percent == "100"))
+      assert resets_by_resource(facts.account_windows) == incoming
+
+      windows = RoutingQuotaSnapshot.effective_windows(snapshot)
+      assert resets_by_resource(windows) == canonical
+
+      for window <- windows do
+        assert window.source == "codex_usage_api"
+        assert window.credits == unquote(if credits == :fractional, do: 0, else: 25)
+        assert window.metadata["credential_epoch"] == facts.credential_epoch
+        assert DateTime.compare(window.observed_at, observed_at) == :eq
+        assert Decimal.equal?(window.used_percent, 100)
+      end
+
+      response = request(conn, setup, "/v1/responses", true)
+      assert response.status == 200
+      assert response.resp_body =~ "response.completed"
+      assert %{http_generation: 1, websocket_generation: 0, consume: 0} = FakeUpstream.physical_counts(upstream)
+      assert [%Request{status: "succeeded", transport: "http_sse"}] = Repo.all(Request)
+      assert [%Attempt{status: "succeeded", response_metadata: metadata}] = Repo.all(Attempt)
+      assert metadata["provider_credits_admission"]["capacity_basis"] == "provider_credits"
+      assert metadata["routing"]["model_serving_mode"] == unquote(mode)
+    end
+  end
+
   @tag credits_negative: true
   @tag provider_credit_cases: ["C20", "B3"]
   test "credential replacement cannot inherit the prior credit permission", %{conn: conn} do
@@ -217,6 +264,16 @@ defmodule CodexPooler.Gateway.Runtime.ProviderCreditsBoundaryTest do
     end
   end
 
+  defp exhausted_usage_at(state, observed_at, resets, credits) do
+    Enum.reduce(resets, ProviderCreditsFixtures.usage_payload(state, now: observed_at, credits: credits), fn {{kind, _minutes}, reset_at}, payload ->
+      update_in(payload, ["rate_limit", kind <> "_window"], &Map.merge(&1, %{"reset_at" => reset_at, "reset_after_seconds" => reset_at - DateTime.to_unix(observed_at)}))
+    end)
+  end
+
+  defp resets_by_resource(windows) do
+    Map.new(windows, fn window -> {{window.window_kind, window.window_minutes}, DateTime.to_unix(window.reset_at)} end)
+  end
+
   defp luna_setup(usage, mode, enabled, stream, opts \\ []) do
     source = Keyword.get(opts, :source, :wham_usage)
     opts = Keyword.merge(opts, exposed_model_id: "gpt-6-luna", upstream_model_id: Keyword.get(opts, :upstream_model_id, "gpt-6-luna"), source: source)
@@ -224,16 +281,7 @@ defmodule CodexPooler.Gateway.Runtime.ProviderCreditsBoundaryTest do
   end
 
   defp reconciled_setup(usage, mode, enabled, stream, opts \\ []) do
-    {:path_json, routes} = upstream_routes(usage, stream)
-
-    routes =
-      case opts[:source] do
-        :wham_usage -> routes |> Map.put("/api/codex/usage", {404, %{}}) |> Map.put("/backend-api/codex/usage", {404, %{}})
-        :codex_usage -> routes |> Map.put("/api/codex/usage", {404, %{}}) |> Map.put("/backend-api/wham/usage", {404, %{}})
-        nil -> routes
-      end
-
-    upstream = start_upstream({:path_json, routes})
+    upstream = start_upstream(upstream_routes(usage, stream, opts[:source]))
 
     setup =
       gateway_setup(upstream,
@@ -245,7 +293,7 @@ defmodule CodexPooler.Gateway.Runtime.ProviderCreditsBoundaryTest do
     now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
     Repo.insert!(%ModelServingOverride{pool_id: setup.pool.id, exposed_model_id: setup.model.exposed_model_id, mode: mode, created_at: now, updated_at: now})
     identity = Repo.update!(Ecto.Changeset.change(setup.identity, metadata: Map.put(setup.identity.metadata, "usage_base_url", FakeUpstream.url(upstream)), allow_provider_credits: enabled))
-    assert {:ok, identity} = PoolReconciliation.refresh_quota_from_usage(identity, setup.assignment)
+    assert {:ok, identity} = PoolReconciliation.refresh_quota_from_usage(identity, setup.assignment, Keyword.take(opts, [:observed_at]))
     {upstream, %{setup | identity: identity}}
   end
 
@@ -253,7 +301,7 @@ defmodule CodexPooler.Gateway.Runtime.ProviderCreditsBoundaryTest do
     conn |> auth(setup) |> post(endpoint, %{"model" => setup.model.exposed_model_id, "input" => native_text_input("synthetic provider credit boundary"), "stream" => stream})
   end
 
-  defp upstream_routes(usage, stream) do
+  defp upstream_routes(usage, stream, source \\ nil) do
     completed = %{"id" => "resp_synthetic_boundary", "object" => "response", "status" => "completed", "output" => [], "usage" => %{"input_tokens" => 10, "output_tokens" => 2, "total_tokens" => 12}}
 
     generation =
@@ -261,6 +309,15 @@ defmodule CodexPooler.Gateway.Runtime.ProviderCreditsBoundaryTest do
         do: FakeUpstream.sse_stream([{"response.completed", %{"type" => "response.completed", "response" => completed}}], headers: [{"x-synthetic-boundary", "true"}]),
         else: FakeUpstream.json_response(completed)
 
-    {:path_json, Map.put(ProviderCreditsFixtures.usage_routes(usage), @upstream_path, generation)}
+    routes = ProviderCreditsFixtures.usage_routes(usage)
+
+    routes =
+      case source do
+        :wham_usage -> routes |> Map.put("/api/codex/usage", {404, %{}}) |> Map.put("/backend-api/codex/usage", {404, %{}})
+        :codex_usage -> routes |> Map.put("/api/codex/usage", {404, %{}}) |> Map.put("/backend-api/wham/usage", {404, %{}})
+        nil -> routes
+      end
+
+    {:path_json, Map.put(routes, @upstream_path, generation)}
   end
 end

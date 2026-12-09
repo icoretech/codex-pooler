@@ -13,6 +13,7 @@ defmodule CodexPooler.Upstreams.Reconciliation.UsageProbe do
   alias CodexPooler.Upstreams.EndpointMetadata
   alias CodexPooler.Upstreams.Lifecycle.CredentialFencing
   alias CodexPooler.Upstreams.Quota
+  alias CodexPooler.Upstreams.Quota.Windows.PinnedCreditReset
   alias CodexPooler.Upstreams.Reconciliation.SavedResetUsageEnrichment
   alias CodexPooler.Upstreams.Reconciliation.UsagePollCooldown
   alias CodexPooler.Upstreams.Schemas.PoolUpstreamAssignment
@@ -701,7 +702,7 @@ defmodule CodexPooler.Upstreams.Reconciliation.UsageProbe do
     case CodexParsers.parse_codex_usage_result(body, observed_at) do
       {:ok, %{windows: windows, account_availability: availability, capacity_facts: facts}} ->
         facts = %{facts | source_kind: CapacityFacts.source_for_path(URI.parse(url).path), credential_epoch: CredentialFencing.credential_epoch(identity)}
-        windows = suppress_conflicted_account_windows(windows, availability)
+        windows = windows |> suppress_conflicted_account_windows(availability) |> PinnedCreditReset.bind_receipt(facts)
 
         windows =
           if windows == [] and is_nil(availability) and not CapacityFacts.authority_observed?(facts),

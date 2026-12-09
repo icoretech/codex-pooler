@@ -11,6 +11,7 @@ defmodule CodexPooler.Upstreams.Quota.Windows.EvidenceStore do
   alias CodexPooler.Upstreams.Quota
   alias CodexPooler.Upstreams.Quota.Windows.AppliedResetProgress
   alias CodexPooler.Upstreams.Quota.Windows.CycleConfirmation
+  alias CodexPooler.Upstreams.Quota.Windows.PinnedCreditReset
   alias CodexPooler.Upstreams.Quota.Windows.RelativeLiveness
   alias CodexPooler.Upstreams.Quota.Windows.RuntimeCoherence
   alias CodexPooler.Upstreams.Quota.Windows.UsageCoherence
@@ -59,7 +60,7 @@ defmodule CodexPooler.Upstreams.Quota.Windows.EvidenceStore do
       |> Quota.AccountQuotaWindow.changeset(
         evidence
         |> Evidence.to_window_attrs()
-        |> Map.update!(:metadata, &AppliedResetProgress.clear/1)
+        |> Map.update!(:metadata, &(AppliedResetProgress.clear(&1) |> PinnedCreditReset.clear_input()))
         |> Map.put(:upstream_identity_id, identity_id)
         |> put_timestamps()
       )
@@ -111,13 +112,15 @@ defmodule CodexPooler.Upstreams.Quota.Windows.EvidenceStore do
       attrs =
         evidence
         |> Evidence.to_window_attrs()
-        |> Map.update!(:metadata, &AppliedResetProgress.clear/1)
+        |> Map.update!(:metadata, &(AppliedResetProgress.clear(&1) |> PinnedCreditReset.clear_input()))
         |> Map.put(:upstream_identity_id, identity_id)
+        |> PinnedCreditReset.prepare(evidence, reset_context, timestamp)
 
       with {:ok, existing} <- get_existing_evidence(identity_id, evidence),
            :ok <- validate_initial_relative_weekly_observation(existing, evidence, timestamp) do
         timestamped_attrs =
           merge_attrs(existing, attrs, evidence, timestamp, reset_context)
+          |> Map.delete(:credit_receipt)
           |> retain_spark_permission_observation(existing, evidence)
           |> AutomaticConfirmation.retain(existing)
           |> UsageCoherence.observe(evidence, timestamp)
@@ -1412,11 +1415,22 @@ defmodule CodexPooler.Upstreams.Quota.Windows.EvidenceStore do
 
   defp merge_attrs_by_decision(existing, attrs, evidence, timestamp) do
     case confirmed_snapshot_decision(evidence, existing, timestamp) do
-      :incoming -> accepted_snapshot_attrs(existing, attrs, timestamp)
-      :same_cycle -> same_cycle_snapshot_attrs(existing, attrs, evidence, timestamp)
-      {:candidate, metadata} -> candidate_snapshot_attrs(existing, metadata, timestamp)
-      :existing -> rejected_snapshot_attrs(existing, evidence, timestamp)
-      :continue -> merge_attrs_by_quality(existing, attrs, evidence, timestamp)
+      :incoming ->
+        accepted_snapshot_attrs(existing, attrs, timestamp)
+
+      :same_cycle ->
+        existing
+        |> same_cycle_snapshot_attrs(attrs, evidence, timestamp)
+        |> PinnedCreditReset.record(existing, evidence, @usage_reset_reanchor_min_shift_seconds)
+
+      {:candidate, metadata} ->
+        candidate_snapshot_attrs(existing, metadata, timestamp)
+
+      :existing ->
+        rejected_snapshot_attrs(existing, evidence, timestamp)
+
+      :continue ->
+        merge_attrs_by_quality(existing, attrs, evidence, timestamp)
     end
   end
 
@@ -1437,7 +1451,7 @@ defmodule CodexPooler.Upstreams.Quota.Windows.EvidenceStore do
         merge_usage_with_existing_reset_attrs(existing, attrs, evidence, timestamp)
 
       incoming_updates_usage_with_existing_capacity?(evidence, existing) ->
-        merge_usage_with_existing_capacity_attrs(existing, attrs, evidence, timestamp)
+        merge_ordinary_usage_capacity(existing, attrs, evidence, timestamp)
 
       incoming_relative_usage_extends_existing_reset?(evidence, existing, timestamp) ->
         merge_weak_usage_with_existing_reset_attrs(existing, attrs, timestamp)
@@ -2729,6 +2743,16 @@ defmodule CodexPooler.Upstreams.Quota.Windows.EvidenceStore do
     |> accepted_snapshot_attrs(attrs, timestamp)
     |> Map.put(:active_limit, active_limit)
     |> Map.put(:credits, credits)
+  end
+
+  defp merge_ordinary_usage_capacity(existing, attrs, evidence, timestamp) do
+    if PinnedCreditReset.older_than_pin?(attrs, existing) do
+      window_attrs(existing)
+    else
+      existing
+      |> merge_usage_with_existing_capacity_attrs(attrs, evidence, timestamp)
+      |> PinnedCreditReset.record(existing, evidence, @usage_reset_reanchor_min_shift_seconds)
+    end
   end
 
   defp merge_usage_with_existing_capacity_attrs(

@@ -9,6 +9,7 @@ defmodule CodexPooler.Upstreams.Quota.CapacityAssessment do
   alias CodexPooler.Quotas.CapacityFacts
   alias CodexPooler.Upstreams.Quota.{CapacityFactsStore, RoutingQuotaSnapshot}
   alias CodexPooler.Upstreams.Quota.Windows.AccountDenial
+  alias CodexPooler.Upstreams.Quota.Windows.PinnedCreditReset
   alias CodexPooler.Upstreams.Quota.Windows.Routing
   alias CodexPooler.Upstreams.SavedResets.ProbeLease
   alias CodexPooler.Upstreams.SavedResets.RedemptionLifecycle
@@ -253,17 +254,24 @@ defmodule CodexPooler.Upstreams.Quota.CapacityAssessment do
         Routing.window_reason_codes(%{window | credits: nil}, snapshot.as_of) == ["exhausted"] and
         Enum.any?(facts.account_windows, fn descriptor ->
           descriptor.window_kind == window.window_kind and descriptor.window_minutes == window.window_minutes and
-            matching_credit_reset?(window, descriptor, facts)
+            matching_credit_reset?(window, descriptor, facts, snapshot.as_of)
         end)
     end)
   end
 
-  defp matching_credit_reset?(window, descriptor, facts) do
-    bounded? = abs(DateTime.diff(window.reset_at, descriptor.reset_at, :microsecond)) <= @pinned_reset_tolerance_seconds * 1_000_000
-    same_receipt? = window.source == "codex_usage_api" and DateTime.compare(window.observed_at, facts.observed_at) == :eq and window.metadata["credential_epoch"] == facts.credential_epoch
-    ordinary_runtime? = window.source in ["codex_response_headers", "codex_rate_limit_event"] and not explicit_window_denial?(window, window.metadata || %{})
-    DateTime.compare(descriptor.reset_at, window.reset_at) == :eq or (bounded? and (same_receipt? or ordinary_runtime?))
+  defp matching_credit_reset?(window, descriptor, facts, as_of) do
+    difference = abs(DateTime.diff(window.reset_at, descriptor.reset_at, :microsecond))
+    bounded? = difference <= @pinned_reset_tolerance_seconds * 1_000_000
+
+    cond do
+      difference == 0 -> true
+      window.source == "codex_usage_api" -> same_usage_receipt?(window, facts) and (bounded? or PinnedCreditReset.matches?(window, descriptor, facts, as_of))
+      window.source in ["codex_response_headers", "codex_rate_limit_event"] -> bounded? and not explicit_window_denial?(window, window.metadata || %{})
+      true -> false
+    end
   end
+
+  defp same_usage_receipt?(window, facts), do: DateTime.compare(window.observed_at, facts.observed_at) == :eq and window.metadata["credential_epoch"] == facts.credential_epoch
 
   defp reason_codes(eligibility),
     do: eligibility.exclusions |> Enum.flat_map(&Map.get(&1, :reason_codes, [])) |> Enum.uniq()

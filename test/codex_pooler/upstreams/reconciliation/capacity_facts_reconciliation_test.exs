@@ -43,6 +43,144 @@ defmodule CodexPooler.Upstreams.Reconciliation.CapacityFactsReconciliationTest d
     end
   end
 
+  test "a pinned credit receipt expires at its provider reset and cannot be replayed as generic window metadata" do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    previous_at = DateTime.add(now, -60)
+    provider_reset = DateTime.add(now, 30)
+    canonical_reset = DateTime.add(provider_reset, 361)
+    payload = put_in(credit_payload(), ["credits", "balance"], 25)
+    previous = put_in(payload, ["rate_limit", "primary_window"], team_window(previous_at, 604_800, {100, canonical_reset}))
+    current = put_in(payload, ["rate_limit", "primary_window"], team_window(now, 604_800, {100, provider_reset}))
+    {fake, identity, assignment} = setup_upstream(routes_for(:wham_usage, previous))
+    assert {:ok, identity} = refresh_at(identity, assignment, previous_at)
+    FakeUpstream.set_mode(fake, {:path_json, routes_for(:wham_usage, current)})
+    assert {:ok, identity} = refresh_at(identity, assignment, now)
+
+    snapshot = Map.fetch!(RoutingQuotaSnapshot.load_by_identity_ids([identity.id], now), identity.id)
+    assert [window] = snapshot.raw_windows
+    assert DateTime.compare(window.reset_at, canonical_reset) == :eq
+    assert [%{reset_at: ^provider_reset} = descriptor] = snapshot.capacity_facts.account_windows
+    assert public_decision(identity, DateTime.add(provider_reset, -1)).capacity_basis == :provider_credits
+
+    facts = snapshot.capacity_facts
+    context = %{model: "gpt-6-luna", serving_mode: :full, transport: :http_sse}
+
+    for changed <- [
+          %{snapshot | as_of: provider_reset},
+          %{snapshot | capacity_facts: %{facts | source_kind: :codex_usage}},
+          %{snapshot | raw_windows: [%{window | reset_at: DateTime.add(canonical_reset, 1)}]},
+          %{snapshot | capacity_facts: %{facts | account_windows: [%{descriptor | reset_at: DateTime.add(provider_reset, -1)}]}},
+          %{snapshot | raw_windows: [%{window | metadata: Map.put(window.metadata, "credential_epoch", facts.credential_epoch + 1)}]}
+        ] do
+      decision = Upstreams.provider_credits_decision(changed, context)
+      refute decision.eligible?
+      assert "provider_credit_window_mismatch" in decision.reason_codes
+    end
+
+    %{identity: other} = active_upstream_assignment_fixture()
+    key = "__pinned_credit_reset_v1"
+    marker = Map.fetch!(window.metadata, key)
+    attrs = Map.from_struct(window)
+
+    for forged_key <- [key, :__pinned_credit_reset_v1] do
+      metadata = %{forged_key => marker, "credential_epoch" => facts.credential_epoch, "usage_receipt_source" => "wham_usage", usage_receipt_source: :wham_usage}
+      assert {:ok, row} = EvidenceStore.record_evidence(other, %{attrs | metadata: metadata}, now, now)
+      stored = Repo.reload!(row)
+      refute Map.has_key?(stored.metadata, key)
+      refute Map.has_key?(stored.metadata, "usage_receipt_source")
+    end
+  end
+
+  test "an identical or older credit poll preserves an established pin, but an equal-clock poll cannot create one" do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    previous_at = DateTime.add(now, -60)
+    canonical_reset = DateTime.add(now, 1_000)
+    provider_reset = DateTime.add(canonical_reset, -6)
+    payload = put_in(credit_payload(), ["credits", "balance"], 25)
+    poll = fn observed, reset -> put_in(payload, ["rate_limit", "primary_window"], team_window(observed, 604_800, {100, reset})) end
+    {fake, identity, assignment} = setup_upstream(routes_for(:wham_usage, poll.(previous_at, canonical_reset)))
+    assert {:ok, identity} = refresh_at(identity, assignment, previous_at)
+
+    for {at, reset} <- [{now, provider_reset}, {now, provider_reset}, {DateTime.add(now, -1), canonical_reset}] do
+      FakeUpstream.set_mode(fake, {:path_json, routes_for(:wham_usage, poll.(at, reset))})
+      assert {:ok, _refreshed} = refresh_at(Repo.reload!(identity), assignment, at)
+      snapshot = Map.fetch!(RoutingQuotaSnapshot.load_by_identity_ids([identity.id], now), identity.id)
+      assert [window] = snapshot.raw_windows
+      assert DateTime.compare(window.observed_at, now) == :eq
+      assert DateTime.compare(window.reset_at, canonical_reset) == :eq
+      assert public_decision(identity, now).capacity_basis == :provider_credits
+    end
+
+    [window] = EvidenceStore.list_evidence(identity)
+    Repo.update!(Ecto.Changeset.change(window, metadata: Map.delete(window.metadata, "__pinned_credit_reset_v1")))
+    FakeUpstream.set_mode(fake, {:path_json, routes_for(:wham_usage, poll.(now, provider_reset))})
+    assert {:ok, _refreshed} = refresh_at(Repo.reload!(identity), assignment, now)
+    assert "provider_credit_window_mismatch" in public_decision(identity, now).reason_codes
+  end
+
+  for balance <- [25, "0.024"] do
+    test "a divergent exhausted reset grants no pin with credit balance #{balance}" do
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+      previous_at = DateTime.add(now, -60)
+      canonical_reset = DateTime.add(now, 8_000)
+      provider_reset = DateTime.add(canonical_reset, -3_601)
+      payload = put_in(credit_payload(), ["credits", "balance"], unquote(balance))
+      previous = put_in(payload, ["rate_limit", "primary_window"], team_window(previous_at, 604_800, {100, canonical_reset}))
+      candidate = put_in(payload, ["rate_limit", "primary_window"], team_window(now, 604_800, {100, provider_reset}))
+      {fake, identity, assignment} = setup_upstream(routes_for(:wham_usage, previous))
+      assert {:ok, identity} = refresh_at(identity, assignment, previous_at)
+      FakeUpstream.set_mode(fake, {:path_json, routes_for(:wham_usage, candidate)})
+      assert {:ok, identity} = refresh_at(identity, assignment, now)
+
+      snapshot = Map.fetch!(RoutingQuotaSnapshot.load_by_identity_ids([identity.id], now), identity.id)
+      assert [window] = snapshot.raw_windows
+      assert DateTime.compare(window.reset_at, canonical_reset) == :eq
+      assert [%{reset_at: ^provider_reset}] = snapshot.capacity_facts.account_windows
+
+      if unquote(balance == 25) do
+        assert {:ok, %{reset_at: ^provider_reset}} = EvidenceStore.parse_candidate(window.metadata)
+      else
+        assert DateTime.compare(window.observed_at, now) == :eq
+        assert window.credits == 0
+      end
+
+      refute Map.has_key?(window.metadata, "__pinned_credit_reset_v1")
+      assert "provider_credit_window_mismatch" in public_decision(identity, now).reason_codes
+    end
+  end
+
+  @tag credits_multi_path: true
+  @tag credits_negative: true
+  test "a pinned weekly window from one endpoint cannot use another endpoint's credit grant for the same reported reset" do
+    observed_at = DateTime.utc_now() |> DateTime.truncate(:second)
+    previous_at = DateTime.add(observed_at, -60)
+    pinned_reset = DateTime.add(previous_at, 3_600)
+    reported_reset = DateTime.add(pinned_reset, -6)
+    previous = credit_payload() |> put_in(["credits", "balance"], 25) |> put_account_window(604_800, 100, previous_at)
+    {fake, identity, assignment} = setup_upstream(routes_for(:wham_usage, previous))
+    assert {:ok, identity} = refresh_at(identity, assignment, previous_at)
+
+    wham = put_in(previous, ["rate_limit", "primary_window"], team_window(observed_at, 604_800, {100, reported_reset}))
+    codex_countdown = DateTime.diff(reported_reset, observed_at) + 1
+    codex = wham |> Map.delete("spend_control") |> put_in(["rate_limit", "primary_window", "reset_after_seconds"], codex_countdown)
+    [wham_path, codex_path] = @paths
+    FakeUpstream.set_mode(fake, {:path_json, %{codex_path => {200, codex}, "/api/codex/usage" => {404, %{}}, wham_path => {200, wham}}})
+    assignment = Repo.update!(Ecto.Changeset.change(assignment, metadata: Map.put(assignment.metadata, "usage_path", codex_path)))
+
+    assert {:ok, refreshed, result} = PoolReconciliation.refresh_quota_and_probe_from_usage(identity, assignment, observed_at: observed_at)
+    assert [%{credit_permission: :unknown, source_kind: :codex_usage}, %{credit_permission: :available, source_kind: :wham_usage}] = result.capacity_observations
+    assert result.usage_path == codex_path
+    assert [%{credits: 25, reset_at: ^reported_reset, metadata: %{"reset_after_seconds" => ^codex_countdown}}] = result.windows
+    snapshot = Map.fetch!(RoutingQuotaSnapshot.load_by_identity_ids([refreshed.id], observed_at), refreshed.id)
+    assert %{credit_permission: :available, source_kind: :wham_usage, balance: "25", observed_at: ^observed_at, credential_epoch: epoch, account_windows: [%{reset_at: ^reported_reset}]} = snapshot.capacity_facts
+    assert [%{metadata: %{"credential_epoch" => ^epoch}} = weekly] = RoutingQuotaSnapshot.effective_windows(snapshot)
+    assert DateTime.compare(weekly.reset_at, pinned_reset) == :eq
+    assert DateTime.compare(weekly.observed_at, observed_at) == :eq
+    decision = public_decision(refreshed, observed_at)
+    refute decision.eligible?
+    assert "provider_credit_window_mismatch" in decision.reason_codes
+  end
+
   @tag credits_multi_path: true
   @tag credits_negative: true
   test "queried spend and workspace blockers beat coherent credit grants in either response order" do
