@@ -18,6 +18,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
   alias CodexPooler.Gateway.Transports.Streaming.RetainedBody
   alias CodexPooler.Gateway.Transports.Streaming.RuntimeAdmissionProof
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol
+  alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.CompactionAudioError
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.ErrorCodes
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponses
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponsesToolCompletion
@@ -2444,6 +2445,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
         websocket_frame_headers: receive_state.websocket_frame_headers
       }
       |> maybe_put_success_response_id(terminal, receive_state.response_id)
+      |> put_compaction_audio_error(receive_state.compaction_audio_error_kind)
 
     {result, state} = retain_native_steering_terminal(state, receive_state, result)
 
@@ -3399,6 +3401,16 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
   defp mark_terminal_seen(%ReceiveState{} = receive_state),
     do: %{receive_state | terminal_seen?: true}
 
+  defp put_compaction_audio_error(result, nil), do: result
+  defp put_compaction_audio_error(result, kind), do: Map.put(result, :compaction_audio_error_kind, kind)
+
+  defp compaction_audio_error(%ReceiveState{delivery: %Delivery{mode: mode}, message_mapper: mapper}, decoded)
+       when mode in [:collect_compaction, :collect_full_history] do
+    if mapper == (&StreamProtocol.canonicalize_native_codex_responses_json_message/1), do: CompactionAudioError.classify(decoded)
+  end
+
+  defp compaction_audio_error(_state, _decoded), do: nil
+
   defp maybe_put_terminal_upstream_error(%{} = decoded, %ReceiveState{} = receive_state) do
     case Map.get(decoded, "type") do
       type when type in ["response.failed", "response.incomplete", "error"] ->
@@ -3408,6 +3420,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
               receive_state.terminal_upstream_error_code ||
                 StreamProtocol.upstream_error_code(decoded),
             terminal_upstream_error_param: receive_state.terminal_upstream_error_param || UpstreamErrorParam.extract(decoded),
+            compaction_audio_error_kind: compaction_audio_error(receive_state, decoded),
             request_local_terminal?: ErrorCodes.request_local_terminal?(type, decoded),
             provider_refusal?: receive_state.provider_refusal? or provider_refusal_frame?(decoded)
         }

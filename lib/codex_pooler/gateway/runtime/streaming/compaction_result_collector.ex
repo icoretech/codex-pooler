@@ -11,6 +11,7 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.CompactionResultCollector do
   alias CodexPooler.Gateway.Runtime.RateLimitObserver
   alias CodexPooler.Gateway.Runtime.Streaming.StreamUsageObserver
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol
+  alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.CompactionAudioError
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.UpstreamErrorParam
   alias CodexPooler.Gateway.Transports.Streaming.StreamRelay
   alias CodexPooler.Gateway.Transports.Websocket.DiagnosticTaxonomy
@@ -106,11 +107,17 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.CompactionResultCollector do
   end
 
   @spec provider_failure_websocket_event(StreamProtocol.terminal_failure()) :: map()
-  def provider_failure_websocket_event(%{
-        event_type: "response.incomplete",
-        code: code,
-        upstream_code: upstream_code
-      }) do
+  @spec provider_failure_websocket_event(StreamProtocol.terminal_failure(), CompactionAudioError.kind() | nil) :: map()
+  def provider_failure_websocket_event(failure, audio_kind \\ nil)
+
+  def provider_failure_websocket_event(
+        %{
+          event_type: "response.incomplete",
+          code: code,
+          upstream_code: upstream_code
+        },
+        _audio_kind
+      ) do
     reason = client_incomplete_reason(DiagnosticTaxonomy.identifier(upstream_code || code))
 
     %{
@@ -122,7 +129,7 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.CompactionResultCollector do
     }
   end
 
-  def provider_failure_websocket_event(%{} = failure) do
+  def provider_failure_websocket_event(%{} = failure, audio_kind) do
     code =
       DiagnosticTaxonomy.identifier(failure.upstream_code || failure.code) ||
         "upstream_terminal_failure"
@@ -130,7 +137,7 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.CompactionResultCollector do
     error =
       %{
         "code" => code,
-        "message" => "upstream rejected the compact request"
+        "message" => CompactionAudioError.message(code, audio_kind)
       }
       |> maybe_put_provider_failure_param(failure.upstream_error_param)
 

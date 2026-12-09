@@ -4,6 +4,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketCompactionFailureTest do
   import Ecto.Query
   import ExUnit.CaptureLog
   import CodexPoolerWeb.Runtime.BackendCodexTestSupport
+  import CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwardingSupport, only: [await_forwarding_persistence!: 3]
 
   alias CodexPooler.Access
   alias CodexPooler.Accounting.{Attempt, LedgerEntry, Request, RequestClientRetryLink}
@@ -487,6 +488,77 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketCompactionFailureTest do
       assert :ok = FakeUpstream.verify!(upstream)
     end
   end
+
+  # Codex uses the code and complete message together to decide whether to trim audio history.
+  @combined_audio "The combined audio input is too large."
+  @generic_compact_error "upstream rejected the compact request"
+  for {name, code, message, expected} <- [
+        {:combined, "audio_too_large", @combined_audio, @combined_audio},
+        {:recording, "audio_too_large", "The audio input is too large.", "The audio input is too large."},
+        {:recording_too_long, "audio_too_large", "The audio input is too long.", "The audio input is too long."},
+        {:measured_duration, "audio_too_large", "Audio duration 1260.01 exceeds maximum duration of 1200.0.", "The audio input is too long."},
+        {:measured_file_size, "audio_too_large", "Audio must be less than 100.0 MB in size.", "The audio input is too large."},
+        {:unrecognized, "audio_too_large", @combined_audio <> " " <> @raw_sentinel, @generic_compact_error},
+        {:different_code, "invalid_audio", @combined_audio, @generic_compact_error},
+        {:wrapped, "audio_too_large", "  " <> @combined_audio <> "  ", @combined_audio},
+        {:split_carrier, "audio_too_large", @combined_audio, @generic_compact_error}
+      ] do
+    @tag :compaction_audio_limit
+    test "anchored native compaction reports #{name} audio limit on the client websocket" do
+      code = unquote(code)
+      anchor = "resp_audio_compact_anchor"
+      error = %{"code" => code, "param" => "input", "message" => unquote(message)}
+      terminal = audio_limit_terminal(unquote(name), error)
+
+      upstream =
+        start_upstream(
+          # provenance: synthetic; both frames use the connection that produced the anchor
+          FakeUpstream.strict_sequence([
+            FakeUpstream.expect_request(method: "WEBSOCKET", websocket_connection_ordinal: 1, json: [valid: true, forbidden: ["previous_response_id"]], respond: completed_websocket_frames(anchor)),
+            FakeUpstream.expect_request(method: "WEBSOCKET", websocket_connection_ordinal: 1, json: [valid: true, equals: %{"previous_response_id" => anchor, "input.1.type" => "compaction_trigger"}], respond: FakeUpstream.websocket_text_frames([CodexPooler.JSON.encode!(terminal)]))
+          ])
+        )
+
+      setup = gateway_setup(upstream, compact?: true)
+      {conn, ws, ref} = public_websocket_connect!(start_public_endpoint!(), setup, "audio-limit", "/backend-api/codex/responses")
+
+      try do
+        turn = %{"request_kind" => "turn", "turn_id" => "audio-anchor-turn", "window_id" => "native-window-#{setup.pool.id}", "context_window_id" => setup.pool.id, "window_number" => 1}
+        opener = ordinary_payload(setup, anchor) |> CodexPooler.JSON.decode!() |> put_in(["client_metadata", "x-codex-turn-metadata"], CodexPooler.JSON.encode!(turn)) |> CodexPooler.JSON.encode!()
+        {conn, ws} = public_websocket_send_text!(conn, ws, ref, opener)
+        {conn, ws, frame} = public_websocket_receive_text!(conn, ws, ref)
+        assert %{"type" => "response.completed", "response" => %{"id" => ^anchor}} = CodexPooler.JSON.decode!(frame)
+
+        {conn, ws} = public_websocket_send_text!(conn, ws, ref, compact_payload(setup, anchor))
+        {_conn, _ws, frame} = public_websocket_receive_text!(conn, ws, ref)
+        expected_error = %{"code" => code, "param" => "input", "message" => unquote(expected)}
+        assert %{"type" => "response.failed", "response" => %{"status" => "failed", "error" => ^expected_error}, "error" => ^expected_error} = CodexPooler.JSON.decode!(frame)
+        refute frame =~ @raw_sentinel
+        assert %{websocket_generation: 2, http_generation: 0} = FakeUpstream.physical_counts(upstream)
+        assert FakeUpstream.websocket_connection_count(upstream) == 1
+        assert :ok = FakeUpstream.verify!(upstream)
+
+        compact_id = Repo.one!(from r in Request, where: r.pool_id == ^setup.pool.id and r.endpoint == "/backend-api/codex/responses/compact", select: r.id)
+        {compact, attempt, _turn, _settlement, _fact} = await_forwarding_persistence!(compact_id, nil, "failed")
+        assert compact.retry_count == 0
+        refute attempt.retryable
+        metadata = CodexPooler.JSON.encode!([compact.request_metadata, attempt.response_metadata])
+        refute metadata =~ @raw_sentinel
+        refute metadata =~ unquote(message)
+      after
+        Mint.HTTP.close(conn)
+      end
+    end
+  end
+
+  defp audio_limit_terminal(:wrapped, error), do: %{"type" => "error", "status" => 400, "error" => error}
+
+  defp audio_limit_terminal(:split_carrier, error) do
+    {message, nested} = Map.pop!(error, "message")
+    %{"type" => "error", "status" => 400, "error" => nested, "message" => message}
+  end
+
+  defp audio_limit_terminal(_name, error), do: %{"type" => "response.failed", "response" => %{"status" => "failed", "error" => error}}
 
   test "connection-bound compact suppresses pre-visible close reconnect" do
     anchor = "resp_connection_bound_close_anchor"

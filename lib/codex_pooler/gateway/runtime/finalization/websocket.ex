@@ -191,7 +191,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Websocket do
           Map.put(
             finalization,
             :collected_provider_failure_event,
-            CompactionResultCollector.provider_failure_websocket_event(failure)
+            CompactionResultCollector.provider_failure_websocket_event(failure, Map.get(finalization, :compaction_audio_error_kind))
           )
 
         true ->

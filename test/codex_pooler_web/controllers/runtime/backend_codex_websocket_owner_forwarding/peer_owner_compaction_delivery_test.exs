@@ -103,14 +103,12 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.PeerOwnerC
   # socket waited for an owner `:complete` after it whenever it forwarded,
   # which the owner sends only on its output-commit probe path, so the next
   # turn of the connection could queue behind the failed compaction on either
-  # topology (findings#206 row 206-399). Both collected deliveries, the owner
-  # on this node (forwarding on, one node) and on a peer VM. Two provider
-  # answers, neither a transport failure: a `response.failed` terminal
-  # (`server_error`, relayed to the client as the provider's terminal) and a
-  # completed response without the compaction item (`invalid_compaction_response`,
-  # answered by the gateway). The next turn is a new ordinary turn on the same
-  # connection.
-  for {delivery, failures} <- [collect_compaction: [:provider_failed, :invalid_result, :quota_after_reasoning], collect_full_history: [:provider_failed, :invalid_result, :quota_after_tool]],
+  # topology (findings#206 row 206-399). Both collected deliveries run with
+  # the owner on this node and on a peer VM. After a provider terminal or an
+  # invalid result, a new ordinary turn must still use the same connection.
+  # A connection-bound combined-audio limit must carry its discriminator
+  # from that owner to the client.
+  for {delivery, failures} <- [collect_compaction: [:provider_failed, :combined_audio, :invalid_result, :quota_after_reasoning], collect_full_history: [:provider_failed, :invalid_result, :quota_after_tool]],
       failure <- failures,
       topology <- [:local_owner, :peer_owner] do
     @tag failure: failure, delivery: delivery, topology: topology
@@ -230,6 +228,11 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.PeerOwnerC
     ])
   end
 
+  defp failed_frames(:combined_audio) do
+    error = %{"code" => "audio_too_large", "message" => "The combined audio input is too large."}
+    FakeUpstream.websocket_text_frames([CodexPooler.JSON.encode!(%{"type" => "response.failed", "response" => %{"id" => @compact_response, "status" => "failed", "error" => error}})])
+  end
+
   defp failed_frames(:invalid_result) do
     FakeUpstream.websocket_text_frames([
       CodexPooler.JSON.encode!(%{"type" => "response.completed", "response" => %{"id" => @compact_response, "status" => "completed", "output" => [], "usage" => usage()}})
@@ -250,6 +253,10 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.PeerOwnerC
   defp assert_failure_terminal!(:provider_failed, frames) do
     assert Enum.map(frames, & &1["type"]) == ["response.failed"]
     assert get_in(List.last(frames), ["response", "error", "code"]) == "server_error"
+  end
+
+  defp assert_failure_terminal!(:combined_audio, frames) do
+    assert [%{"type" => "response.failed", "response" => %{"error" => %{"code" => "audio_too_large", "message" => "The combined audio input is too large."}}}] = frames
   end
 
   defp assert_failure_terminal!(:invalid_result, frames) do
