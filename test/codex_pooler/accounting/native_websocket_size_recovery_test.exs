@@ -250,7 +250,14 @@ defmodule CodexPooler.Accounting.NativeWebsocketSizeRecoveryTest do
     {sql, params} = SQL.to_sql(:all, Repo, query)
     assert [[[%{"Plan" => plan}]]] = Repo.query!("EXPLAIN (ANALYZE, FORMAT JSON) " <> sql, params).rows
     nodes = plan_nodes(plan)
-    assert Enum.any?(nodes, &(&1["Index Name"] in ["requests_api_key_pool_admitted_idx", "requests_api_key_pool_admitted_id_idx"] and &1["Actual Rows"] == 1 and &1["Actual Loops"] == 1)), inspect(nodes)
+    request_indexes = Enum.filter(nodes, &String.starts_with?(&1["Index Name"] || "", "requests_"))
+
+    assert Enum.any?(request_indexes, fn node ->
+             condition = node["Index Cond"] || ""
+             condition =~ "api_key_id =" and condition =~ "admitted_at >" and condition =~ "admitted_at <=" and node["Actual Rows"] == 1 and node["Actual Loops"] == 1
+           end),
+           inspect(nodes)
+
     refute Enum.any?(nodes, &(&1["Node Type"] == "Aggregate"))
     assert plan["Node Type"] == "Limit"
     assert {:ok, true} = lookup(auth)
