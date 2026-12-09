@@ -260,6 +260,8 @@ Use `http://localhost:4000/mcp` only for local setup.
 
 Codex CLI keeps its app server running in the background after you quit, with the environment and sign-in state it started with. After you change `CODEX_POOLER_API_KEY` or sign in, run `codex app-server daemon restart` from a terminal that has the new value, or `codex app-server daemon stop` to let the next `codex` start a fresh one; changes to the provider block in `config.toml`, such as `base_url`, apply to the next session without a restart.
 
+Codex CLI 0.175.0 can show custom-provider spending limits in `/status` when `usage_url` returns a monthly USD budget. Leave `usage_url` unset for Pooler. Its `/api/codex/usage` route reports quota windows, and `/v1/usage` reports usage for the API key. [Codex provider usage format](https://github.com/openai/codex/blob/rust-v0.175.0/codex-rs/codex-api/src/endpoint/usage.rs)
+
 When every account in the Pool has used up its quota, Codex CLI names the time the Pool resets in its usage-limit message. Codex Desktop shows Codex Pooler's own message instead, for example `The Pool's usage limit is reached. Try again at 01:28 UTC (in about 1 h 24 min).`, because its built-in usage-limit screen reads the ChatGPT account and cannot know the Pool's reset. See [When every upstream account is exhausted](/clients/openai-compatible/#when-every-upstream-account-is-exhausted).
 
 If one account runs out of quota while your Pool still has capacity, Codex can reconnect and continue the conversation using another account.

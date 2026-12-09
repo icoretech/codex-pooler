@@ -46,6 +46,17 @@ defmodule CodexPooler.Gateway.Metadata.CodexModelDecodeContractTest do
   end
 
   describe "violations/1" do
+    test "the checked catalog preserves code mode and async tool metadata introduced in 0.175" do
+      slug = "sample-async-tool-model"
+      source = CodexCatalogShapes.synced_source(slug)
+
+      for {flag, message} <- [{true, %{"description" => "Synthetic message"}}, {"unrecognized", %{"description" => 7}}, {false, nil}] do
+        entry = source |> Map.put("code_mode_all_tools_schema", flag) |> put_in(["model_messages", "tools"], %{"send_message_to_user_async" => message})
+        assert {:ok, catalog} = build([{model(slug), entry}], :decode_checked)
+        assert [%{"code_mode_all_tools_schema" => ^flag, "model_messages" => %{"tools" => %{"send_message_to_user_async" => ^message}}}] = catalog.body["models"]
+      end
+    end
+
     test "the checked catalog preserves optional collaboration guidance and stop-agent metadata" do
       slug = "sample-collaboration-model"
       source = CodexCatalogShapes.synced_source(slug)
