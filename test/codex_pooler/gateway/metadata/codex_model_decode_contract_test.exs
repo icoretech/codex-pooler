@@ -46,6 +46,17 @@ defmodule CodexPooler.Gateway.Metadata.CodexModelDecodeContractTest do
   end
 
   describe "violations/1" do
+    test "the checked catalog preserves optional metadata first interpreted by 0.176" do
+      slug = "sample-catalog-options"
+      source = CodexCatalogShapes.synced_source(slug)
+
+      for {deferred, compress, threshold} <- [{true, false, 500}, {nil, nil, nil}, {nil, "unknown", -1}] do
+        entry = source |> Map.put("deferred_message_user_tools", deferred) |> Map.put("compress_skill_paths", compress) |> put_in(["model_messages", "auto_review"], %{"deny_threshold_basis_points" => threshold})
+        assert {:ok, catalog} = build([{model(slug), entry}], :decode_checked)
+        assert [%{"deferred_message_user_tools" => ^deferred, "compress_skill_paths" => ^compress, "model_messages" => %{"auto_review" => %{"deny_threshold_basis_points" => ^threshold}}}] = catalog.body["models"]
+      end
+    end
+
     test "the checked catalog preserves code mode and async tool metadata introduced in 0.175" do
       slug = "sample-async-tool-model"
       source = CodexCatalogShapes.synced_source(slug)
