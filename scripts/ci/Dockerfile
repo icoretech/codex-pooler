@@ -1,4 +1,4 @@
-FROM node:26.14.0-bookworm-slim AS node
+FROM node:26.15.0-bookworm-slim AS node
 FROM elixir:1.20.5-otp-29-slim@sha256:85b39770dd49e943ce86f2a8dcf7fc64c909c8df902d7dc8e69f405ecaab3769
 
 ARG HELM_VERSION=v4.3.3
