@@ -46,6 +46,18 @@ defmodule CodexPooler.Gateway.Metadata.CodexModelDecodeContractTest do
   end
 
   describe "violations/1" do
+    test "the checked catalog preserves the persistent turn budget first decoded by 0.177" do
+      slug = "sample-persistent-model"
+      source = CodexCatalogShapes.synced_source(slug)
+      budget = %{"instructions" => "Synthetic instructions", "deadline_template" => "Finish by {{ deadline }}", "budget_seconds" => 60, "refresh_interval_seconds" => 0}
+
+      for value <- [nil, budget, %{budget | "budget_seconds" => -1}, Map.delete(budget, "deadline_template")] do
+        entry = put_in(source, ["model_messages", "persistent_turn_budget"], value)
+        assert {:ok, catalog} = build([{model(slug), entry}], :decode_checked)
+        assert [%{"model_messages" => %{"persistent_turn_budget" => ^value}}] = catalog.body["models"]
+      end
+    end
+
     test "the checked catalog preserves optional metadata first interpreted by 0.176" do
       slug = "sample-catalog-options"
       source = CodexCatalogShapes.synced_source(slug)
