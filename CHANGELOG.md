@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.17.10](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.9...codex-pooler-v0.17.10) (2026-12-11)
+
+
+### Bug Fixes
+
+* **websocket:** distinguish combined and per-recording audio limits during compaction ([32c6ab5](https://github.com/icoretech/codex-pooler/commit/32c6ab58ba8926f97bb9e8a150209ed73e8da202))
+
+
+### Dependencies
+
+* align release and CI builds on Erlang/OTP 29.2 and Node 26.15.0 ([36a0fd7](https://github.com/icoretech/codex-pooler/commit/36a0fd7a0b7ee2b8cbdb661d0710c12a6f9b8663))
+* qualify the Codex 0.176.0 catalog decoder and client identity ([8696c1a](https://github.com/icoretech/codex-pooler/commit/8696c1afec312feba6b9ef27322f5f0c58a31b42))
+* update dependency phoenix_ecto to v4.7.1 ([#697](https://github.com/icoretech/codex-pooler/issues/697)) ([961fba9](https://github.com/icoretech/codex-pooler/commit/961fba96fcb90113236c6f5f6725c12755edf2fe))
+* update helm release codex-pooler to v0.18.7 ([#696](https://github.com/icoretech/codex-pooler/issues/696)) ([494e05f](https://github.com/icoretech/codex-pooler/commit/494e05fd5b883fe7256eb2d289113fb51affe62a))
+* update Phoenix, LiveView, Plug and Ranch ([6f03b84](https://github.com/icoretech/codex-pooler/commit/6f03b84bf0440d36cf5da3a5e9a854f947ba5935))
+* update the AI SDK contract probe to 7.1.4 ([3b2de22](https://github.com/icoretech/codex-pooler/commit/3b2de2251205c6ab3517d2557500af9c1ca3e6f7))
+* update the documentation site to Astro 7.5.0 ([431564c](https://github.com/icoretech/codex-pooler/commit/431564c55110435886d1a05207fb4bedd730a04f))
+
+
+### Tests
+
+* **ingress:** count JSON decoder calls in parser workers ([bbf1789](https://github.com/icoretech/codex-pooler/commit/bbf1789840c30f2ed81da7a9e03bd764a0be3f8e))
+
 ## [0.17.9](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.8...codex-pooler-v0.17.9) (2026-12-09)
 
 
