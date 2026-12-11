@@ -157,7 +157,7 @@ de la instancia trabajan solo con los Pools que tienen asignados.
 
 Necesitas una instancia de Codex Pooler en funcionamiento, una clave API de Pool
 y un cliente instalado. Los ejemplos incluyen `gpt-6-luna`, `gpt-6.2-sol` y
-`gpt-6.2-astra`, con Sol seleccionado de forma predeterminada. Conserva los modelos
+`gpt-6.3-astra`, con Sol seleccionado de forma predeterminada. Conserva los modelos
 disponibles para tu Pool. Sustituye `<pool-api-key>` por tu clave y ejecuta el
 comando correspondiente a tu terminal antes de iniciar el cliente.
 
@@ -304,8 +304,8 @@ configuración de tu versión de OpenCode que aparece a continuación.
             "reasoningSummary": "auto"
           }
         },
-        "gpt-6.2-astra": {
-          "modelID": "gpt-6.2-astra",
+        "gpt-6.3-astra": {
+          "modelID": "gpt-6.3-astra",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -379,9 +379,9 @@ configuración de tu versión de OpenCode que aparece a continuación.
           },
           "limit": { "context": 828400, "input": 828400, "output": 64000 }
         },
-        "gpt-6.2-astra": {
-          "id": "gpt-6.2-astra",
-          "name": "GPT-6.2 Astra",
+        "gpt-6.3-astra": {
+          "id": "gpt-6.3-astra",
+          "name": "GPT-6.3 Astra",
           "family": "gpt",
           "attachment": true,
           "reasoning": true,
@@ -462,8 +462,8 @@ Abre `openclaw.json` en la ruta correspondiente a tu sistema y añade esta confi
             maxTokens: 128000,
           },
           {
-            id: "gpt-6.2-astra",
-            name: "GPT-6.2 Astra via Codex Pooler",
+            id: "gpt-6.3-astra",
+            name: "GPT-6.3 Astra via Codex Pooler",
             reasoning: true,
             input: ["text", "image"],
             contextWindow: 828400,
@@ -591,8 +591,8 @@ Abre `models.json` en la ruta correspondiente a tu sistema y añade esta configu
           "thinkingLevelMap": { "xhigh": "xhigh" }
         },
         {
-          "id": "gpt-6.2-astra",
-          "name": "GPT-6.2 Astra via Codex Pooler",
+          "id": "gpt-6.3-astra",
+          "name": "GPT-6.3 Astra via Codex Pooler",
           "reasoning": true,
           "input": ["text", "image"],
           "contextWindow": 828400,
@@ -614,7 +614,7 @@ Añade estos valores predeterminados a `settings.json` en la misma carpeta:
   "enabledModels": [
     "codex-pooler/gpt-6-luna",
     "codex-pooler/gpt-6.2-sol",
-    "codex-pooler/gpt-6.2-astra"
+    "codex-pooler/gpt-6.3-astra"
   ],
   "compaction": { "reserveTokens": 128000 }
 }
@@ -674,8 +674,8 @@ providers:
           streamIdleTimeoutMs: 300000
         contextWindow: 828400
         maxTokens: 128000
-      - id: gpt-6.2-astra
-        name: GPT-6.2 Astra via Codex Pooler
+      - id: gpt-6.3-astra
+        name: GPT-6.3 Astra via Codex Pooler
         reasoning: true
         input: [text, image]
         compat:
@@ -692,20 +692,20 @@ startup:
 enabledModels:
   - codex-pooler/gpt-6-luna
   - codex-pooler/gpt-6.2-sol
-  - codex-pooler/gpt-6.2-astra
+  - codex-pooler/gpt-6.3-astra
 modelProviderOrder:
   - codex-pooler
 modelRoles:
   default: codex-pooler/gpt-6.2-sol:high
   smol: codex-pooler/gpt-6-luna:low
   tiny: codex-pooler/gpt-6-luna:minimal
-  slow: codex-pooler/gpt-6.2-astra:xhigh
-  plan: codex-pooler/gpt-6.2-astra:xhigh
+  slow: codex-pooler/gpt-6.3-astra:xhigh
+  plan: codex-pooler/gpt-6.3-astra:xhigh
   task: codex-pooler/gpt-6.2-sol:high
   vision: codex-pooler/gpt-6.2-sol:high
   advisor: codex-pooler/gpt-6.2-sol:medium
   commit: codex-pooler/gpt-6-luna:minimal
-  designer: codex-pooler/gpt-6.2-astra:high
+  designer: codex-pooler/gpt-6.3-astra:high
 compaction:
   enabled: true
   thresholdPercent: 80
@@ -754,7 +754,7 @@ Integra este proveedor en `models.json`, conservando los proveedores existentes:
       "models": [
         { "id": "gpt-6.2-sol", "reasoning": true, "defaultThinkingLevel": "medium", "input": ["text"] },
         { "id": "gpt-6-luna", "reasoning": true, "defaultThinkingLevel": "low", "input": ["text"] },
-        { "id": "gpt-6.2-astra", "reasoning": true, "defaultThinkingLevel": "high", "input": ["text"] }
+        { "id": "gpt-6.3-astra", "reasoning": true, "defaultThinkingLevel": "high", "input": ["text"] }
       ]
     }
   }
@@ -845,8 +845,8 @@ Abre `kilo.jsonc` en la ruta correspondiente a tu sistema y añade esta configur
           },
           "limit": { "context": 828400, "input": 828400, "output": 64000 }
         },
-        "gpt-6.2-astra": {
-          "name": "GPT-6.2 Astra via Codex Pooler",
+        "gpt-6.3-astra": {
+          "name": "GPT-6.3 Astra via Codex Pooler",
           "tool_call": true,
           "reasoning": true,
           "temperature": false,
@@ -981,9 +981,9 @@ models:
       maxTokens: 128000
     roles: [chat, edit, apply, summarize]
     capabilities: [tool_use, image_input]
-  - name: GPT-6.2 Astra via Codex Pooler
+  - name: GPT-6.3 Astra via Codex Pooler
     provider: openai
-    model: gpt-6.2-astra
+    model: gpt-6.3-astra
     apiBase: http://localhost:4000/v1
     apiKey: "${{ secrets.CODEX_POOLER_API_KEY }}"
     contextLength: 828400
@@ -1107,7 +1107,7 @@ sistema y añade lo siguiente. Si has definido `DSH_HOME`, usa su carpeta `profi
             contextWindow: 828400
           - id: gpt-6.2-sol
             contextWindow: 828400
-          - id: gpt-6.2-astra
+          - id: gpt-6.3-astra
             contextWindow: 828400
 - id: agent-default-model
   config:
@@ -1135,7 +1135,7 @@ En Freehand Desktop, añade un **Custom compatible service** en **Settings → M
   "api_base": "https://codex-pooler.example.com/v1",
   "api_key_env": "CODEX_POOLER_API_KEY",
   "auth": "api_key",
-  "model": "gpt-6.2-astra",
+  "model": "gpt-6.3-astra",
   "reasoning_effort": "low"
 }
 ```
@@ -1173,7 +1173,7 @@ providers:
     models:
       - gpt-6-luna
       - gpt-6.2-sol
-      - gpt-6.2-astra
+      - gpt-6.3-astra
 default_model:
   provider: customai
   model: gpt-6.2-sol

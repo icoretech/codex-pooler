@@ -201,7 +201,7 @@ defmodule CodexPooler.Dev.SeedsTest do
     assert Enum.map(result.models, & &1.exposed_model_id) == [
              "gpt-6-luna",
              "gpt-6.2-sol",
-             "gpt-6.2-astra"
+             "gpt-6.3-astra"
            ]
 
     assert Enum.all?(result.models, fn model ->
@@ -218,7 +218,7 @@ defmodule CodexPooler.Dev.SeedsTest do
              from(state in RoutingCircuitState,
                where:
                  state.status == "closed" and is_nil(state.api_key_id) and
-                   state.model_identifier == "gpt-6.2-astra"
+                   state.model_identifier == "gpt-6.3-astra"
              ),
              :count
            ) == 12
@@ -657,6 +657,8 @@ defmodule CodexPooler.Dev.SeedsTest do
     %{items: logs} = Accounting.list_request_logs_for_scope(scope, limit: 12)
 
     assert logs |> Enum.map(& &1.requested_model) |> Enum.uniq() |> length() >= 3
+    ultrafast_models = for %{service_tier: "ultrafast", requested_model: model} <- result.request_logs, uniq: true, do: model
+    assert ultrafast_models == ["gpt-6.2-sol"]
     assert Enum.all?(logs, &(&1.token_counts.cached_input_tokens / &1.token_counts.input_tokens >= 0.95))
     assert Enum.any?(logs, &(&1.transport == "websocket"))
     # The rotation follows recency, not the clock: in an hour's first seconds
@@ -804,8 +806,8 @@ defmodule CodexPooler.Dev.SeedsTest do
                row.available?
              }
            end) == [
+             {"gpt-6.3-astra", "auto", "full", true},
              {"gpt-6.2-sol", "full", "full", true},
-             {"gpt-6.2-astra", "auto", "full", true},
              {"gpt-6-luna", "auto", "lite", true},
              {"gpt-5.5-pro", "lite", "lite", false}
            ]

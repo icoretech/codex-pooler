@@ -869,7 +869,7 @@ defmodule CodexPooler.Dev.ResponsesToolCompatSmoke do
       model.supports_responses and model.supports_streaming and model.supports_tools
   end
 
-  defp certification_family?(id), do: id in ["gpt-6", "gpt-6.1-sol", "gpt-6.2-sol", "gpt-6.2-astra"] or String.starts_with?(id, "gpt-6-")
+  defp certification_family?(id), do: id in ["gpt-6", "gpt-6.1-sol", "gpt-6.2-sol", "gpt-6.3-astra"] or String.starts_with?(id, "gpt-6-")
 
   defp optional_model_id?(:error, _id), do: true
   defp optional_model_id?({:ok, value}, id), do: is_binary(value) and value == id

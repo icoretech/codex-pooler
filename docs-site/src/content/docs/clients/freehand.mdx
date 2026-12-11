@@ -9,7 +9,7 @@ description: "Set up Freehand Desktop or CLI with a Pool API key and OpenAI Resp
 
 ## Set up Freehand Desktop
 
-Create a [Pool API key](/getting-started/quick-start/) and have your Pooler address and model ID ready. This example uses `gpt-6.2-astra`. Choose an ID available to your key.
+Create a [Pool API key](/getting-started/quick-start/) and have your Pooler address and model ID ready. This example uses `gpt-6.3-astra`. Choose an ID available to your key.
 
 1. On the welcome screen choose **More services**. If you already have a connection, open **Settings → Models → Add connection** instead. Choose **Custom compatible service**.
 
@@ -19,13 +19,13 @@ Create a [Pool API key](/getting-started/quick-start/) and have your Pooler addr
 
    ![Custom connection form showing an example Pooler address, OpenAI compatible selected, and the empty API key field.](/freehand-desktop-connection.webp)
 
-3. Select **Codex Pooler → Advanced settings**. Enter `gpt-6.2-astra` in **Model**. Expand **Endpoint and authentication**, change **Protocol** from **OpenAI Chat Completions** to **OpenAI Responses**, and keep **Authentication** on **API key**. Click **Save**. **Check again** retrieves the model catalog for the saved connection.
+3. Select **Codex Pooler → Advanced settings**. Enter `gpt-6.3-astra` in **Model**. Expand **Endpoint and authentication**, change **Protocol** from **OpenAI Chat Completions** to **OpenAI Responses**, and keep **Authentication** on **API key**. Click **Save**. **Check again** retrieves the model catalog for the saved connection.
 
    ![Endpoint and authentication expanded with OpenAI Responses selected.](/freehand-desktop-protocol.webp)
 
-4. Click **Make default** if the connection still offers it. Under **Back to Models**, confirm **New conversations use** shows **GPT-6.2 Astra** and **Codex Pooler · Ready**. Start a new conversation to use the connection. Existing conversations keep their original connection.
+4. Click **Make default** if the connection still offers it. Under **Back to Models**, confirm **New conversations use** shows **GPT-6.3 Astra** and **Codex Pooler · Ready**. Start a new conversation to use the connection. Existing conversations keep their original connection.
 
-   ![Freehand Models showing GPT-6.2 Astra, Codex Pooler Ready, and the Default badge on the saved connection.](/freehand-desktop-models.webp)
+   ![Freehand Models showing GPT-6.3 Astra, Codex Pooler Ready, and the Default badge on the saved connection.](/freehand-desktop-models.webp)
 
 ### Match the model limits
 
@@ -34,7 +34,7 @@ In **Advanced settings**, Freehand can fill **Context window** and **Output toke
 ```bash
 curl -fsS -H "Authorization: Bearer $CODEX_POOLER_API_KEY" \
   https://codex-pooler.example.com/v1/models |
-  jq '.data[] | select(.id == "gpt-6.2-astra") | {id, context_length}'
+  jq '.data[] | select(.id == "gpt-6.3-astra") | {id, context_length}'
 ```
 
 ## Configure the CLI
@@ -50,7 +50,7 @@ curl -fsS -H "Authorization: Bearer $CODEX_POOLER_API_KEY" \
   "api_base": "https://codex-pooler.example.com/v1",
   "api_key_env": "CODEX_POOLER_API_KEY",
   "auth": "api_key",
-  "model": "gpt-6.2-astra",
+  "model": "gpt-6.3-astra",
   "reasoning_effort": "low"
 }
 ```

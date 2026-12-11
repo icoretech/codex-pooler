@@ -42,7 +42,7 @@ defmodule CodexPooler.Dev.Seeds.Full do
   @provider_service_tiers %{
     "gpt-6-luna" => %{"id" => "priority", "name" => "Fast", "description" => "1.5x speed"},
     "gpt-6.2-sol" => %{"id" => "priority", "name" => "Fast", "description" => "2x speed, increased usage"},
-    "gpt-6.2-astra" => %{"id" => "priority", "name" => "Fast", "description" => "2x speed, increased usage"}
+    "gpt-6.3-astra" => %{"id" => "priority", "name" => "Fast", "description" => "2x speed, increased usage"}
   }
 
   @spec run(%{
@@ -506,7 +506,7 @@ defmodule CodexPooler.Dev.Seeds.Full do
         },
         missing_sync_assignment_ids: [active_id]
       ),
-      model_attrs(pool, "gpt-6.2-astra", "GPT 6.2 Astra", "active", source_assignment_models: %{active_id => observed_source_metadata("gpt-6.2-astra")}),
+      model_attrs(pool, "gpt-6.3-astra", "GPT 6.3 Astra", "active", source_assignment_models: %{active_id => observed_source_metadata("gpt-6.3-astra")}),
       model_attrs(pool, "gpt-5.5-pro", "GPT 5.5 Pro", "stale", stale_at: minutes_ago(45)),
       model_attrs(pool, "codex-image", "Codex Image", "suppressed", suppressed_at: minutes_ago(15))
     ]

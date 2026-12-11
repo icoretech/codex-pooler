@@ -121,7 +121,7 @@ Codex Pooler は、固定の Pool API キーを使って Codex 互換のエー�
 
 ## クライアント設定
 
-稼働中の Codex Pooler インスタンス、Pool API キー、インストール済みのクライアントを用意してください。以下の例には `gpt-6-luna`、`gpt-6.2-sol`、`gpt-6.2-astra` が含まれ、デフォルトでは Sol を選択しています。利用する Pool で提供されているモデルを残してください。`<pool-api-key>` を自分のキーに置き換え、クライアントを起動する前に、使用するターミナルに合ったコマンドを実行します。
+稼働中の Codex Pooler インスタンス、Pool API キー、インストール済みのクライアントを用意してください。以下の例には `gpt-6-luna`、`gpt-6.2-sol`、`gpt-6.3-astra` が含まれ、デフォルトでは Sol を選択しています。利用する Pool で提供されているモデルを残してください。`<pool-api-key>` を自分のキーに置き換え、クライアントを起動する前に、使用するターミナルに合ったコマンドを実行します。
 
 **macOS / Linux / Windows WSL（bash または zsh）**
 
@@ -247,8 +247,8 @@ Codex を再起動し、Pool で利用できるモデルを選択してくださ
             "reasoningSummary": "auto"
           }
         },
-        "gpt-6.2-astra": {
-          "modelID": "gpt-6.2-astra",
+        "gpt-6.3-astra": {
+          "modelID": "gpt-6.3-astra",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -322,9 +322,9 @@ Codex を再起動し、Pool で利用できるモデルを選択してくださ
           },
           "limit": { "context": 828400, "input": 828400, "output": 64000 }
         },
-        "gpt-6.2-astra": {
-          "id": "gpt-6.2-astra",
-          "name": "GPT-6.2 Astra",
+        "gpt-6.3-astra": {
+          "id": "gpt-6.3-astra",
+          "name": "GPT-6.3 Astra",
           "family": "gpt",
           "attachment": true,
           "reasoning": true,
@@ -405,8 +405,8 @@ Codex を再起動し、Pool で利用できるモデルを選択してくださ
             maxTokens: 128000,
           },
           {
-            id: "gpt-6.2-astra",
-            name: "GPT-6.2 Astra via Codex Pooler",
+            id: "gpt-6.3-astra",
+            name: "GPT-6.3 Astra via Codex Pooler",
             reasoning: true,
             input: ["text", "image"],
             contextWindow: 828400,
@@ -530,8 +530,8 @@ auxiliary:
           "thinkingLevelMap": { "xhigh": "xhigh" }
         },
         {
-          "id": "gpt-6.2-astra",
-          "name": "GPT-6.2 Astra via Codex Pooler",
+          "id": "gpt-6.3-astra",
+          "name": "GPT-6.3 Astra via Codex Pooler",
           "reasoning": true,
           "input": ["text", "image"],
           "contextWindow": 828400,
@@ -553,7 +553,7 @@ auxiliary:
   "enabledModels": [
     "codex-pooler/gpt-6-luna",
     "codex-pooler/gpt-6.2-sol",
-    "codex-pooler/gpt-6.2-astra"
+    "codex-pooler/gpt-6.3-astra"
   ],
   "compaction": { "reserveTokens": 128000 }
 }
@@ -613,8 +613,8 @@ providers:
           streamIdleTimeoutMs: 300000
         contextWindow: 828400
         maxTokens: 128000
-      - id: gpt-6.2-astra
-        name: GPT-6.2 Astra via Codex Pooler
+      - id: gpt-6.3-astra
+        name: GPT-6.3 Astra via Codex Pooler
         reasoning: true
         input: [text, image]
         compat:
@@ -631,20 +631,20 @@ startup:
 enabledModels:
   - codex-pooler/gpt-6-luna
   - codex-pooler/gpt-6.2-sol
-  - codex-pooler/gpt-6.2-astra
+  - codex-pooler/gpt-6.3-astra
 modelProviderOrder:
   - codex-pooler
 modelRoles:
   default: codex-pooler/gpt-6.2-sol:high
   smol: codex-pooler/gpt-6-luna:low
   tiny: codex-pooler/gpt-6-luna:minimal
-  slow: codex-pooler/gpt-6.2-astra:xhigh
-  plan: codex-pooler/gpt-6.2-astra:xhigh
+  slow: codex-pooler/gpt-6.3-astra:xhigh
+  plan: codex-pooler/gpt-6.3-astra:xhigh
   task: codex-pooler/gpt-6.2-sol:high
   vision: codex-pooler/gpt-6.2-sol:high
   advisor: codex-pooler/gpt-6.2-sol:medium
   commit: codex-pooler/gpt-6-luna:minimal
-  designer: codex-pooler/gpt-6.2-astra:high
+  designer: codex-pooler/gpt-6.3-astra:high
 compaction:
   enabled: true
   thresholdPercent: 80
@@ -692,7 +692,7 @@ omp
       "models": [
         { "id": "gpt-6.2-sol", "reasoning": true, "defaultThinkingLevel": "medium", "input": ["text"] },
         { "id": "gpt-6-luna", "reasoning": true, "defaultThinkingLevel": "low", "input": ["text"] },
-        { "id": "gpt-6.2-astra", "reasoning": true, "defaultThinkingLevel": "high", "input": ["text"] }
+        { "id": "gpt-6.3-astra", "reasoning": true, "defaultThinkingLevel": "high", "input": ["text"] }
       ]
     }
   }
@@ -776,8 +776,8 @@ Cursor の BYOK には **Pro 以上**が必要です。リクエストは Cursor
           },
           "limit": { "context": 828400, "input": 828400, "output": 64000 }
         },
-        "gpt-6.2-astra": {
-          "name": "GPT-6.2 Astra via Codex Pooler",
+        "gpt-6.3-astra": {
+          "name": "GPT-6.3 Astra via Codex Pooler",
           "tool_call": true,
           "reasoning": true,
           "temperature": false,
@@ -907,9 +907,9 @@ models:
       maxTokens: 128000
     roles: [chat, edit, apply, summarize]
     capabilities: [tool_use, image_input]
-  - name: GPT-6.2 Astra via Codex Pooler
+  - name: GPT-6.3 Astra via Codex Pooler
     provider: openai
-    model: gpt-6.2-astra
+    model: gpt-6.3-astra
     apiBase: http://localhost:4000/v1
     apiKey: "${{ secrets.CODEX_POOLER_API_KEY }}"
     contextLength: 828400
@@ -1030,7 +1030,7 @@ $env:OPENAI_API_KEY = $env:CODEX_POOLER_API_KEY
             contextWindow: 828400
           - id: gpt-6.2-sol
             contextWindow: 828400
-          - id: gpt-6.2-astra
+          - id: gpt-6.3-astra
             contextWindow: 828400
 - id: agent-default-model
   config:
@@ -1057,7 +1057,7 @@ Freehand Desktop では **Settings → Models** で **Custom compatible service*
   "api_base": "https://codex-pooler.example.com/v1",
   "api_key_env": "CODEX_POOLER_API_KEY",
   "auth": "api_key",
-  "model": "gpt-6.2-astra",
+  "model": "gpt-6.3-astra",
   "reasoning_effort": "low"
 }
 ```
@@ -1093,7 +1093,7 @@ providers:
     models:
       - gpt-6-luna
       - gpt-6.2-sol
-      - gpt-6.2-astra
+      - gpt-6.3-astra
 default_model:
   provider: customai
   model: gpt-6.2-sol

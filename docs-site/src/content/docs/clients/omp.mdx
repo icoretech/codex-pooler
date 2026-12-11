@@ -95,8 +95,8 @@ providers:
           streamIdleTimeoutMs: 300000
         contextWindow: 828400
         maxTokens: 128000
-      - id: gpt-6.2-astra
-        name: GPT-6.2 Astra via Codex Pooler
+      - id: gpt-6.3-astra
+        name: GPT-6.3 Astra via Codex Pooler
         reasoning: true
         input:
           - text
@@ -128,20 +128,20 @@ defaultThinkingLevel: xhigh
 enabledModels:
   - codex-pooler/gpt-6-luna
   - codex-pooler/gpt-6.2-sol
-  - codex-pooler/gpt-6.2-astra
+  - codex-pooler/gpt-6.3-astra
 modelProviderOrder:
   - codex-pooler
 modelRoles:
   default: codex-pooler/gpt-6.2-sol:xhigh
   smol: codex-pooler/gpt-6-luna:low
   tiny: codex-pooler/gpt-6-luna:minimal
-  slow: codex-pooler/gpt-6.2-astra:xhigh
-  plan: codex-pooler/gpt-6.2-astra:xhigh
+  slow: codex-pooler/gpt-6.3-astra:xhigh
+  plan: codex-pooler/gpt-6.3-astra:xhigh
   task: codex-pooler/gpt-6.2-sol:high
   vision: codex-pooler/gpt-6.2-sol:high
   advisor: codex-pooler/gpt-6.2-sol:medium
   commit: codex-pooler/gpt-6-luna:minimal
-  designer: codex-pooler/gpt-6.2-astra:high
+  designer: codex-pooler/gpt-6.3-astra:high
 compaction:
   thresholdPercent: 80
   reserveTokens: 128000
