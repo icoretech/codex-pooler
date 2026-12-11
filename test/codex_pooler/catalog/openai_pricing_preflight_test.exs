@@ -8,6 +8,32 @@ defmodule CodexPooler.Catalog.OpenAIPricingPreflightTest do
   @fixture Path.expand("../../fixtures/pricing/openai/2026-07-28.json", __DIR__)
   @target Path.expand("../../../priv/pricing/openai/pricing.json", __DIR__)
 
+  test "video understanding uses model input rates without a separate tool charge" do
+    rate = %{"tool" => "Video understanding", "details" => "Frames and audio", "pricing" => "Model input rates No additional fee per call", "amounts" => []}
+    tool = Map.merge(rate, %{"price" => nil, "price_semantics" => "first listed rate; consult rates for billing conditions", "rates" => [rate]})
+    payload = context_payload()
+    candidate = Map.put(payload, "tools", %{"video-understanding" => tool})
+
+    assert %{compatible?: true, rows: rows} = OpenAIPricingFormat.classify(candidate)
+    assert rows == OpenAIPricingFormat.classify(payload).rows
+
+    for changed <- [
+          Map.put(tool, "price", 0),
+          Map.put(tool, "amounts", [0]),
+          Map.put(tool, "pricing", "Unknown"),
+          Map.put(tool, "price_semantics", "unknown"),
+          Map.put(tool, "rates", []),
+          Map.put(tool, "rates", [rate, rate]),
+          Map.put(tool, "rates", [%{rate | "amounts" => [1]}]),
+          Map.put(tool, "extra", true)
+        ] do
+      refute OpenAIPricingPreflight.validate_payload(put_in(candidate, ["tools", "video-understanding"], changed)).compatible?
+    end
+
+    refute OpenAIPricingPreflight.validate_payload(Map.put(payload, "tools", %{"other" => tool})).compatible?
+    refute OpenAIPricingPreflight.validate_payload(Map.put(valid_payload(), "tools", candidate["tools"])).compatible?
+  end
+
   test "expanded tool rates reject malformed or inconsistent billing metadata" do
     payload = @target |> File.read!() |> CodexPooler.JSON.decode!()
     tool = payload["tools"]["file-search"]
@@ -29,6 +55,21 @@ defmodule CodexPooler.Catalog.OpenAIPricingPreflightTest do
 
       refute result.compatible?
       assert Enum.any?(result.errors, &(&1.code == :invalid_tool_rates))
+    end
+  end
+
+  test "input-only audio pricing is validated separately from ordinary token rates" do
+    payload = context_payload()
+    path = ["models", "future-model", "prices", "standard", "audio"]
+    audio = %{"input" => 8, "cached_input" => 0.4}
+    result = OpenAIPricingFormat.classify(put_in(payload, path, audio))
+
+    assert result.compatible?
+    assert result.rows == OpenAIPricingFormat.classify(payload).rows
+    assert [%{code: :unsupported_price_bucket, path: "models.future-model.prices.standard.audio"}] = result.warnings
+
+    for invalid <- [Map.delete(audio, "cached_input"), Map.delete(audio, "input"), %{audio | "input" => -1}, %{audio | "cached_input" => "0.4"}, Map.put(audio, "extra", 1)] do
+      assert %{compatible?: false, errors: [%{code: :invalid_bucket_descriptor}]} = OpenAIPricingPreflight.validate_payload(put_in(payload, path, invalid))
     end
   end
 
@@ -103,14 +144,16 @@ defmodule CodexPooler.Catalog.OpenAIPricingPreflightTest do
   end
 
   test "pricing applicability metadata is versioned and exact" do
-    payload = @target |> File.read!() |> CodexPooler.JSON.decode!()
-    path = ["models", "gpt-6.2-astra", "pricing_applicability"]
+    path = ["models", "future-model", "pricing_applicability"]
+    rule = %{"status" => "supported", "mode" => "effective", "reason" => "time_conditioned", "timezone" => "UTC", "effective_at" => "2026-07-28T00:00:00Z", "effective_until" => nil}
+    payload = put_in(context_payload(), path, %{"version" => 1, "tiers" => %{"standard" => rule}})
+    assert OpenAIPricingPreflight.validate_payload(payload).compatible?
 
     for candidate <- [
           put_in(payload, path ++ ["version"], 2),
-          put_in(payload, path ++ ["tiers", "ultrafast_list", "mode"], "select"),
-          put_in(payload, path ++ ["tiers", "ultrafast_list", "extra"], true),
-          put_in(payload, path ++ ["tiers", "ultrafast_list", "reason"], " ")
+          put_in(payload, path ++ ["tiers", "standard", "mode"], "select"),
+          put_in(payload, path ++ ["tiers", "standard", "extra"], true),
+          put_in(payload, path ++ ["tiers", "standard", "reason"], " ")
         ] do
       refute OpenAIPricingPreflight.validate_payload(candidate).compatible?
     end

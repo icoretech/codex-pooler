@@ -9,6 +9,9 @@ defmodule CodexPooler.Catalog.OpenAIPricingFormat do
   @tool_fields ~w(details price pricing tool)
   @expanded_tool_fields @tool_fields ++ ~w(amounts price_semantics rates)
   @tool_rate_fields ~w(amounts details pricing tool)
+  @tool_price_semantics "first listed rate; consult rates for billing conditions"
+  @video_input_rate %{"tool" => "Video understanding", "details" => "Frames and audio", "pricing" => "Model input rates No additional fee per call", "amounts" => []}
+  @video_input_tool Map.merge(@video_input_rate, %{"price" => nil, "price_semantics" => @tool_price_semantics, "rates" => [@video_input_rate]})
   @snapshot_buckets ~w(default short_context long_context)
   @price_fields ~w(input cached_input cache_write cache_write_30m cache_write_12h output reasoning)
   # PostgreSQL rounds numeric(30,9) to nine fractional places before checking its range.
@@ -170,6 +173,9 @@ defmodule CodexPooler.Catalog.OpenAIPricingFormat do
 
   defp validate_tools(_tools, state), do: {:error, state}
 
+  # Frames and audio use model input rates. Only this complete descriptor has no separate fee.
+  defp validate_tool(%{catalog_schema_version: 2} = state, "video-understanding", tool) when tool === @video_input_tool, do: state
+
   defp validate_tool(state, key, tool) do
     path = "tools.#{key}"
     state = validate_trimmed_key(state, key, "tools")
@@ -197,7 +203,7 @@ defmodule CodexPooler.Catalog.OpenAIPricingFormat do
     valid? = is_list(rates) and rates != [] and Enum.all?(rates, &valid_tool_rate?/1)
 
     if valid? and valid_amounts?(tool["amounts"]) and
-         tool["price_semantics"] == "first listed rate; consult rates for billing conditions" and
+         tool["price_semantics"] == @tool_price_semantics and
          tool["price"] == hd(tool["amounts"]) and
          Map.take(tool, @tool_rate_fields) == hd(rates) do
       state
@@ -721,7 +727,7 @@ defmodule CodexPooler.Catalog.OpenAIPricingFormat do
   end
 
   defp descriptor_valid?("audio", values),
-    do: numeric_key_set?(values, [~w(cached_input input output), ~w(input output), ~w(output)])
+    do: numeric_key_set?(values, [~w(cached_input input output), ~w(cached_input input), ~w(input output), ~w(output)])
 
   defp descriptor_valid?("image", values),
     do: numeric_key_set?(values, [~w(cached_input input), ~w(cached_input input output)])

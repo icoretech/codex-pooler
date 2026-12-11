@@ -524,6 +524,10 @@ defmodule CodexPooler.Catalog.OpenAIPricingImporterTest do
     assert_imported_target_settles("gpt-6.1-sol", default: "3240", priority: "6480")
   end
 
+  test "the vendored target prices gpt-6.3-astra requests at its standard and priority rates" do
+    assert_imported_target_settles("gpt-6.3-astra", default: "12960", priority: "25920")
+  end
+
   test "the vendored target imports every ultrafast context bucket including cache writes" do
     payload = @target |> File.read!() |> CodexPooler.JSON.decode!()
     assert {:ok, imported} = OpenAIPricingImporter.import_file(@target)
