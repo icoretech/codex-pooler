@@ -12049,10 +12049,18 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexControllerTest do
         "response" => body
       }
 
+      metadata_event = fn metadata -> {"response.metadata", %{"type" => "response.metadata", "response_id" => body["id"], "metadata" => metadata}} end
+
+      stream_events = [
+        metadata_event.(%{"type" => "safety_buffering", "use_cases" => [], "reasons" => ["synthetic"]}),
+        metadata_event.(%{"type" => "safety_buffering_released"}),
+        {"response.completed", event}
+      ]
+
       upstream_mode =
         if stream? do
           FakeUpstream.sse_stream(
-            [{"response.completed", event}],
+            stream_events,
             headers: [{"x-codex-turn-state", response_turn_state} | response_headers]
           )
         else
@@ -12097,11 +12105,13 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexControllerTest do
         assert get_resp_header(response, "cache-control") == ["no-cache"]
         assert ["text/event-stream" <> _suffix] = get_resp_header(response, "content-type")
 
-        assert {"response.completed", ^event} =
-                 response.resp_body
-                 |> String.split("\n\n", trim: true)
-                 |> Enum.map(&SSEParser.stream_block_event/1)
-                 |> Enum.find(fn {event_type, _decoded} -> event_type == "response.completed" end)
+        relayed_events =
+          response.resp_body
+          |> String.split("\n\n", trim: true)
+          |> Enum.map(&SSEParser.stream_block_event/1)
+          |> Enum.filter(fn {event_type, _decoded} -> event_type in ["response.metadata", "response.completed"] end)
+
+        assert relayed_events == stream_events
       else
         assert get_resp_header(response, "x-models-etag") == []
         assert ["application/json" <> _suffix] = get_resp_header(response, "content-type")
