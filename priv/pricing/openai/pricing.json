@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T19:57:40.852668Z",
+  "generated_at": "2026-12-11T21:50:31.780444Z",
   "models": {
     "chat-latest": {
       "categories": [
@@ -2104,6 +2104,90 @@
         "per_1m_tokens"
       ]
     },
+    "gpt-6-luna-healthcare": {
+      "categories": [
+        "healthcare_model_configurations"
+      ],
+      "category": "healthcare_model_configurations",
+      "context_pricing": {
+        "tiers": {
+          "fast": {
+            "long_context_input_tokens_gt": 272000,
+            "provenance": {
+              "evidence_sha256": "6fb1df76276364b9c4b2723f4920430fdc761f694659737adbd7e1e3b712e36d",
+              "locator": "gpt-6-luna-healthcare/fast/context"
+            },
+            "status": "known"
+          },
+          "standard": {
+            "long_context_input_tokens_gt": 272000,
+            "provenance": {
+              "evidence_sha256": "49946ba9438cf21bb25d54a74e1b44400d63f65ed64d562ca129d3cc9334517e",
+              "locator": "gpt-6-luna-healthcare/standard/context"
+            },
+            "status": "known"
+          }
+        },
+        "version": 1
+      },
+      "model": "gpt-6-luna-healthcare",
+      "prices": {
+        "fast": {
+          "default": {
+            "cached_input": 0.02,
+            "input": 0.2,
+            "output": 1.0
+          },
+          "long_context": {
+            "cached_input": 0.04,
+            "input": 0.4,
+            "output": 1.5
+          },
+          "short_context": {
+            "cached_input": 0.02,
+            "input": 0.2,
+            "output": 1.0
+          }
+        },
+        "standard": {
+          "default": {
+            "cache_write_12h": 0.25,
+            "cache_write_30m": 0.125,
+            "cached_input": 0.01,
+            "input": 0.1,
+            "output": 0.5
+          },
+          "long_context": {
+            "cache_write_12h": 0.5,
+            "cache_write_30m": 0.25,
+            "cached_input": 0.02,
+            "input": 0.2,
+            "output": 0.75
+          },
+          "short_context": {
+            "cache_write_12h": 0.25,
+            "cache_write_30m": 0.125,
+            "cached_input": 0.01,
+            "input": 0.1,
+            "output": 0.5
+          }
+        }
+      },
+      "pricing_applicability": {
+        "tiers": {
+          "standard": {
+            "mode": "unavailable",
+            "reason": "promotional_at_least_through_2026-12-31",
+            "status": "unsupported"
+          }
+        },
+        "version": 1
+      },
+      "pricing_type": "per_1m_tokens",
+      "pricing_types": [
+        "per_1m_tokens"
+      ]
+    },
     "gpt-6-rosalind": {
       "categories": [
         "life_sciences"
@@ -2672,6 +2756,90 @@
           "background_8h": {
             "mode": "skip",
             "reason": "standard_background_8h_40_percent_off",
+            "status": "unsupported"
+          }
+        },
+        "version": 1
+      },
+      "pricing_type": "per_1m_tokens",
+      "pricing_types": [
+        "per_1m_tokens"
+      ]
+    },
+    "gpt-6.1-terra-healthcare": {
+      "categories": [
+        "healthcare_model_configurations"
+      ],
+      "category": "healthcare_model_configurations",
+      "context_pricing": {
+        "tiers": {
+          "fast": {
+            "long_context_input_tokens_gt": 272000,
+            "provenance": {
+              "evidence_sha256": "6fb1df76276364b9c4b2723f4920430fdc761f694659737adbd7e1e3b712e36d",
+              "locator": "gpt-6.1-terra-healthcare/fast/context"
+            },
+            "status": "known"
+          },
+          "standard": {
+            "long_context_input_tokens_gt": 272000,
+            "provenance": {
+              "evidence_sha256": "49946ba9438cf21bb25d54a74e1b44400d63f65ed64d562ca129d3cc9334517e",
+              "locator": "gpt-6.1-terra-healthcare/standard/context"
+            },
+            "status": "known"
+          }
+        },
+        "version": 1
+      },
+      "model": "gpt-6.1-terra-healthcare",
+      "prices": {
+        "fast": {
+          "default": {
+            "cached_input": 0.1,
+            "input": 2.0,
+            "output": 10.0
+          },
+          "long_context": {
+            "cached_input": 0.2,
+            "input": 4.0,
+            "output": 15.0
+          },
+          "short_context": {
+            "cached_input": 0.1,
+            "input": 2.0,
+            "output": 10.0
+          }
+        },
+        "standard": {
+          "default": {
+            "cache_write_12h": 2.5,
+            "cache_write_30m": 1.25,
+            "cached_input": 0.05,
+            "input": 1.0,
+            "output": 5.0
+          },
+          "long_context": {
+            "cache_write_12h": 5.0,
+            "cache_write_30m": 2.5,
+            "cached_input": 0.1,
+            "input": 2.0,
+            "output": 7.5
+          },
+          "short_context": {
+            "cache_write_12h": 2.5,
+            "cache_write_30m": 1.25,
+            "cached_input": 0.05,
+            "input": 1.0,
+            "output": 5.0
+          }
+        }
+      },
+      "pricing_applicability": {
+        "tiers": {
+          "standard": {
+            "mode": "unavailable",
+            "reason": "promotional_at_least_through_2026-12-31",
             "status": "unsupported"
           }
         },
@@ -3634,6 +3802,90 @@
         "per_1m_tokens"
       ]
     },
+    "gpt-6.3-astra-healthcare": {
+      "categories": [
+        "healthcare_model_configurations"
+      ],
+      "category": "healthcare_model_configurations",
+      "context_pricing": {
+        "tiers": {
+          "fast": {
+            "long_context_input_tokens_gt": 272000,
+            "provenance": {
+              "evidence_sha256": "6fb1df76276364b9c4b2723f4920430fdc761f694659737adbd7e1e3b712e36d",
+              "locator": "gpt-6.3-astra-healthcare/fast/context"
+            },
+            "status": "known"
+          },
+          "standard": {
+            "long_context_input_tokens_gt": 272000,
+            "provenance": {
+              "evidence_sha256": "49946ba9438cf21bb25d54a74e1b44400d63f65ed64d562ca129d3cc9334517e",
+              "locator": "gpt-6.3-astra-healthcare/standard/context"
+            },
+            "status": "known"
+          }
+        },
+        "version": 1
+      },
+      "model": "gpt-6.3-astra-healthcare",
+      "prices": {
+        "fast": {
+          "default": {
+            "cached_input": 0.8,
+            "input": 16.0,
+            "output": 80.0
+          },
+          "long_context": {
+            "cached_input": 1.6,
+            "input": 32.0,
+            "output": 120.0
+          },
+          "short_context": {
+            "cached_input": 0.8,
+            "input": 16.0,
+            "output": 80.0
+          }
+        },
+        "standard": {
+          "default": {
+            "cache_write_12h": 20.0,
+            "cache_write_30m": 10.0,
+            "cached_input": 0.4,
+            "input": 8.0,
+            "output": 40.0
+          },
+          "long_context": {
+            "cache_write_12h": 40.0,
+            "cache_write_30m": 20.0,
+            "cached_input": 0.8,
+            "input": 16.0,
+            "output": 60.0
+          },
+          "short_context": {
+            "cache_write_12h": 20.0,
+            "cache_write_30m": 10.0,
+            "cached_input": 0.4,
+            "input": 8.0,
+            "output": 40.0
+          }
+        }
+      },
+      "pricing_applicability": {
+        "tiers": {
+          "standard": {
+            "mode": "unavailable",
+            "reason": "promotional_at_least_through_2026-12-31",
+            "status": "unsupported"
+          }
+        },
+        "version": 1
+      },
+      "pricing_type": "per_1m_tokens",
+      "pricing_types": [
+        "per_1m_tokens"
+      ]
+    },
     "gpt-audio": {
       "categories": [
         "realtime_audio"
@@ -4413,7 +4665,7 @@
       ]
     }
   },
-  "models_count": 74,
+  "models_count": 77,
   "schema_version": 2,
   "source": "openai_official_pricing_page",
   "source_url": "https://developers.openai.com/api/docs/pricing",

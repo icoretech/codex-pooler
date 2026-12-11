@@ -572,7 +572,11 @@ defmodule CodexPooler.Catalog.OpenAIPricingImporterTest do
     {:ok, auth} = CodexPooler.Access.authenticate_authorization_header(authorization)
     %{assignment: assignment} = upstream_assignment_fixture(pool)
 
-    for identifier <- ~w(gpt-6-astra-healthcare gpt-6.1-sol-healthcare gpt-6.2-astra-healthcare gpt-6.2-sol-healthcare) do
+    payload = @target |> File.read!() |> CodexPooler.JSON.decode!()
+    healthcare = for {id, %{"category" => "healthcare_model_configurations"}} <- payload["models"], do: id
+    assert healthcare != []
+
+    for identifier <- healthcare do
       model = model_fixture(pool, %{exposed_model_id: identifier, upstream_model_id: identifier, pricing_ref: "openai/#{identifier}"})
 
       for tier <- ~w(default fast), {input, bucket} <- [{272_000, "default"}, {272_001, "long_context"}] do
