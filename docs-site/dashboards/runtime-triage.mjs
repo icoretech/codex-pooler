@@ -69,62 +69,59 @@ function buildPanel(spec) {
   return panel;
 }
 
-function withVariables(builder) {
-  return builder
-    .withVariable(
-      new dashboard.QueryVariableBuilder("cluster")
-        .label("Cluster")
-        .datasource(DATASOURCE)
-        .query("label_values(kube_node_info, cluster)")
-        .refresh(dashboard.VariableRefresh.OnDashboardLoad),
-    )
-    .withVariable(
-      new dashboard.QueryVariableBuilder("namespace")
-        .label("Namespace")
-        .datasource(DATASOURCE)
-        .query('label_values(up{job="codex-pooler-app"}, namespace)')
-        .refresh(dashboard.VariableRefresh.OnDashboardLoad),
-    )
-    .withVariable(
-      new dashboard.QueryVariableBuilder("pod")
-        .label("Pod")
-        .datasource(DATASOURCE)
-        .query('label_values(up{job="codex-pooler-app", namespace="$namespace"}, pod)')
-        .refresh(dashboard.VariableRefresh.OnDashboardLoad)
-        .multi(true)
-        .includeAll(true),
-    );
+function buildVariables() {
+  return [
+    new dashboard.QueryVariableBuilder("cluster")
+      .label("Cluster")
+      .datasource(DATASOURCE)
+      .query("label_values(kube_node_info, cluster)")
+      .refresh(dashboard.VariableRefresh.OnDashboardLoad)
+      .build(),
+    new dashboard.QueryVariableBuilder("namespace")
+      .label("Namespace")
+      .datasource(DATASOURCE)
+      .query('label_values(up{job="codex-pooler-app"}, namespace)')
+      .refresh(dashboard.VariableRefresh.OnDashboardLoad)
+      .build(),
+    new dashboard.QueryVariableBuilder("pod")
+      .label("Pod")
+      .datasource(DATASOURCE)
+      .query('label_values(up{job="codex-pooler-app", namespace="$namespace"}, pod)')
+      .refresh(dashboard.VariableRefresh.OnDashboardLoad)
+      .multi(true)
+      .includeAll(true)
+      .build(),
+  ];
 }
 
-export function buildDashboard() {
-  const builder = new dashboard.DashboardBuilder("Codex Pooler / Runtime Triage")
-    .description(
-      "Starter triage view for Codex Pooler runtime health: memory pressure, gateway admission, HTTP traffic, database query pressure, and gateway outcomes.",
-    )
-    .tags(["codex-pooler", "kubernetes"])
-    .editable()
-    .tooltip(dashboard.DashboardCursorSync.Crosshair)
-    .refresh("1m")
-    .time({ from: "now-6h", to: "now" })
-    .timezone("browser");
+function buildPanels() {
+  const columns = 24;
+  let x = 0;
+  let y = 0;
+  let bottom = 0;
 
-  withVariables(builder);
+  return PANELS.map((spec) => {
+    const w = spec.row ? columns : spec.w;
+    const h = spec.row ? 1 : spec.h;
 
-  for (const spec of PANELS) {
-    if (spec.row) {
-      builder.withRow(new dashboard.RowBuilder(spec.row));
-      continue;
+    // Wrap before placing a wide panel. The tallest panel sets the next line.
+    if (x + w > columns) {
+      x = 0;
+      y = bottom;
     }
-    builder.withPanel(buildPanel(spec).height(spec.h).span(spec.w));
-  }
 
-  return builder;
+    const panel = spec.row
+      ? new dashboard.RowBuilder(spec.row).gridPos({ x, y, h, w })
+      : buildPanel(spec).gridPos({ h, w, x, y });
+
+    x += w;
+    bottom = Math.max(bottom, y + h);
+    return panel.build();
+  });
 }
 
-// __inputs/__requires are the classic import contract: they make Grafana ask
-// the reader which Prometheus to bind, instead of silently pointing at a UID
-// that only exists in our cluster. The SDK models the dashboard, not the
-// import envelope, so they are attached to the built object.
+// Grafana's classic JSON import reads a flat panel list and prompts for the
+// Prometheus datasource through __inputs. Keep those fields on the root object.
 export function buildPublicDashboard() {
   return {
     __inputs: [
@@ -141,6 +138,17 @@ export function buildPublicDashboard() {
       { type: "grafana", id: "grafana", name: "Grafana", version: "11.0.0" },
       { type: "datasource", id: "prometheus", name: "Prometheus", version: "1.0.0" },
     ],
-    ...buildDashboard().build(),
+    ...dashboard.defaultDashboard(),
+    title: "Codex Pooler / Runtime Triage",
+    description:
+      "Starter triage view for Codex Pooler runtime health: memory pressure, gateway admission, HTTP traffic, database query pressure, and gateway outcomes.",
+    tags: ["codex-pooler", "kubernetes"],
+    editable: true,
+    graphTooltip: dashboard.DashboardCursorSync.Crosshair,
+    refresh: "1m",
+    time: { from: "now-6h", to: "now" },
+    timezone: "browser",
+    templating: { list: buildVariables() },
+    panels: buildPanels(),
   };
 }
