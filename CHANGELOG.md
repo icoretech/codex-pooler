@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.17.12](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.11...codex-pooler-v0.17.12) (2026-12-11)
+
+
+### Features
+
+* **models:** use GPT-6.3 Astra in client examples and development fixtures ([add8972](https://github.com/icoretech/codex-pooler/commit/add8972558ebb87ed70be501ce0c721ec5b2f2f9))
+
+
+### Bug Fixes
+
+* **dashboard:** lay out classic Grafana panels within the 24-column grid ([982de7b](https://github.com/icoretech/codex-pooler/commit/982de7bbd6cb106a785d42459374e2022082928b))
+* **pricing:** import GPT-6.3 Astra rates and validate media descriptors ([7ff6f39](https://github.com/icoretech/codex-pooler/commit/7ff6f3929aea6a0850055a4c21803e6ad4f9172b))
+
 ## [0.17.11](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.10...codex-pooler-v0.17.11) (2026-12-11)
 
 
