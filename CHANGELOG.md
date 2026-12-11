@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.17.11](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.10...codex-pooler-v0.17.11) (2026-12-11)
+
+
+### Dependencies
+
+* qualify the Codex 0.177.0 catalog decoder and client identity ([30d5e6c](https://github.com/icoretech/codex-pooler/commit/30d5e6c063ef9ded3359a4f91ff2ad858203c21e))
+* qualify the Codex 0.177.1 catalog and buffering release event ([20b7ed4](https://github.com/icoretech/codex-pooler/commit/20b7ed439a18b3f8c2e80651d5b262979aabe713))
+
 ## [0.17.10](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.9...codex-pooler-v0.17.10) (2026-12-11)
 
 
