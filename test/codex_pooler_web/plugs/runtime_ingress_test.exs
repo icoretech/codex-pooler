@@ -2189,35 +2189,38 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
   defp start_parser_scope_endpoint! do
     observer = self()
     functions = [{Plug.Conn, :read_body, 2}, {Plug.Conn, :read_part_body, 2}, {CodexPooler.JSON, :decode, 2}, {CompressedBody, :decode, 2}, {Plug.Upload, :random_file, 1}]
-    on_exit(fn -> for mfa <- functions, do: :erlang.trace_pattern(mfa, false, [:local]) end)
-
-    for {module, _function, _arity} = mfa <- functions do
-      Code.ensure_loaded!(module)
-      assert :erlang.trace_pattern(mfa, true, [:local]) == 1
-    end
+    for {module, _function, _arity} <- functions, do: Code.ensure_loaded!(module)
 
     probe = fn conn, _opts ->
-      :erlang.trace(self(), true, [:call, :arity, {:tracer, observer}])
+      ref = make_ref()
+      session = :trace.session_create(:parser_scope, observer, [])
 
-      conn =
-        register_before_send(conn, fn result ->
-          :erlang.trace(self(), false, [:call])
-          delivered = :erlang.trace_delivered(self())
+      try do
+        # Plug can decode a large JSON body in a short-lived worker. Tag calls
+        # with this request so the worker and the request handler count together.
+        for mfa <- functions do
+          assert :trace.function(session, mfa, [{:_, [], [{:message, {:const, ref}}]}], [:local]) == 1
+        end
+
+        :trace.process(session, self(), true, [:call, :arity, :set_on_spawn])
+
+        conn
+        |> register_before_send(fn result ->
+          :trace.process(session, self(), false, [:call, :set_on_spawn])
+          delivered = :trace.delivered(session, :all)
 
           receive do
-            {:trace_delivered, _pid, ^delivered} -> :ok
+            {:trace_delivered, :all, ^delivered} -> :ok
           after
             5_000 -> raise "parser trace barrier timed out"
           end
 
-          send(observer, {:parser_scope_finished, self(), result.status, not match?(%Plug.Conn.Unfetched{}, result.body_params)})
+          send(observer, {:parser_scope_finished, ref, result.status, not match?(%Plug.Conn.Unfetched{}, result.body_params)})
           result
         end)
-
-      try do
-        @endpoint.call(conn, @endpoint.init([]))
+        |> @endpoint.call(@endpoint.init([]))
       after
-        :erlang.trace(self(), false, [:call])
+        :trace.session_destroy(session)
       end
     end
 
@@ -2241,8 +2244,8 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
   end
 
   defp parser_scope_observation! do
-    assert_receive {:parser_scope_finished, pid, status, parsed}, 10_000
-    calls = drain_parser_scope_calls(pid, %{})
+    assert_receive {:parser_scope_finished, ref, status, parsed}, 10_000
+    calls = drain_parser_scope_calls(ref, %{})
 
     %{
       status: status,
@@ -2255,9 +2258,9 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
     }
   end
 
-  defp drain_parser_scope_calls(pid, counts) do
+  defp drain_parser_scope_calls(ref, counts) do
     receive do
-      {:trace, ^pid, :call, mfa} -> drain_parser_scope_calls(pid, Map.update(counts, mfa, 1, &(&1 + 1)))
+      {:trace, _pid, :call, mfa, ^ref} -> drain_parser_scope_calls(ref, Map.update(counts, mfa, 1, &(&1 + 1)))
     after
       0 -> counts
     end
