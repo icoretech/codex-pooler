@@ -11057,6 +11057,63 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
     assert Repo.aggregate(Attempt, :count) == 0
   end
 
+  for {mime, metadata} <- [{"audio/wav", %{}}, {"audio/mp4", %{}}, {"audio/wav", %{"format" => %{"type" => "audio/wav"}}}] do
+    @tag :inline_audio
+    test "POST /v1/responses canonicalizes inline #{mime} with #{inspect(metadata)}", %{conn: conn} do
+      mime = unquote(mime)
+      source = if mime == "audio/wav", do: "wav response baseline", else: "m4a response fixture"
+      data = Base.encode64(source)
+      url = "data:" <> mime <> ";base64," <> with_ascii_whitespace(data)
+      part = Map.merge(%{"type" => "input_audio", "audio_url" => url}, unquote(Macro.escape(metadata)))
+      upstream = start_upstream(FakeUpstream.json_response(%{"id" => "resp_inline_audio"}))
+      setup = gateway_setup(upstream)
+      response = conn |> auth(setup) |> post("/v1/responses", %{"model" => setup.model.exposed_model_id, "input" => [%{"role" => "user", "content" => [part]}]})
+      assert %{"id" => "resp_inline_audio"} = json_response(response, 200)
+      assert FakeUpstream.count(upstream) == 1
+      assert_captured_audio_summary!(upstream, expected_audio_summary(mime, source))
+      assert_audio_accounting_metadata_only!(setup.pool, [source, data, url])
+    end
+  end
+
+  @tag :inline_audio
+  test "inline audio reaches model resolution for Responses input including Chat fallback", %{conn: conn} do
+    upstream = start_upstream(FakeUpstream.json_response(%{"id" => "must_not_dispatch"}))
+    setup = gateway_setup(upstream)
+    part = %{"type" => "input_audio", "audio_url" => "data:audio/wav;base64," <> Base.encode64("synthetic audio")}
+    payload = %{"model" => "unknown-audio-model", "input" => [%{"role" => "user", "content" => [part]}]}
+
+    for path <- ["/v1/responses", "/v1/chat/completions"] do
+      response = conn |> auth(setup) |> post(path, payload)
+      assert %{"error" => %{"code" => "invalid_model", "param" => "model"}} = json_response(response, 400)
+    end
+
+    assert FakeUpstream.count(upstream) == 0
+  end
+
+  @tag :inline_audio
+  test "POST /v1/responses rejects ambiguous or invalid inline audio before accounting", %{conn: conn} do
+    upstream = start_upstream(FakeUpstream.json_response(%{"id" => "must_not_dispatch"}))
+    setup = gateway_setup(upstream)
+    url = "data:audio/wav;base64," <> Base.encode64("synthetic audio")
+
+    for fields <- [
+          %{"audio_url" => "https://example.com/audio.wav"},
+          %{"audio_url" => "data:audio/pcm;base64,AAAA"},
+          %{"audio_url" => "data:audio/wav;base64,"},
+          %{"audio_url" => "data:audio/wav;base64,%%%"},
+          %{"audio_url" => url, "format" => %{"type" => "audio/ogg"}},
+          %{"audio_url" => url, "format" => %{"type" => "audio/wav", "sample_rate" => 16_000}},
+          %{"audio_url" => url, "input_audio" => %{"data" => "AAAA", "format" => "wav"}},
+          %{"audio_url" => url, "file_id" => "file_example"}
+        ] do
+      part = Map.put(fields, "type", "input_audio")
+      response = conn |> auth(setup) |> post("/v1/responses", %{"model" => setup.model.exposed_model_id, "input" => [%{"role" => "user", "content" => [part]}]})
+      assert %{"error" => %{"param" => "input"}} = json_response(response, 400)
+      refute response.resp_body =~ fields["audio_url"]
+      assert_no_audio_side_effects!(upstream)
+    end
+  end
+
   @tag :input_audio_responses_baseline
   test "POST /v1/responses dispatches WAV input audio with metadata-only accounting", %{
     conn: conn

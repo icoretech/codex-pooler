@@ -7321,6 +7321,9 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
       ]
 
       for {format, mime} <- formats do
+        inline = %{"type" => "input_audio", "audio_url" => "data:" <> mime <> ";base64," <> Base.encode64(source)}
+        assert_responses_audio_summary(responses_payload([user_audio_message(inline)]), expected_audio_summary(mime, source), "expected canonical inline #{format}")
+
         assert_responses_audio_summary(
           responses_audio_payload(format, Base.encode64(source)),
           expected_audio_summary(mime, source),

@@ -31,10 +31,31 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Audio do
         "type" => "input_audio",
         "input_audio" => %{"data" => data, "format" => format}
       }) do
+    normalize_data(data, Map.fetch!(@canonical_mimes, format))
+  end
+
+  def normalize_part(%{"type" => "input_audio", "audio_url" => url} = part) do
+    with {mime, data} <- inline_data(url),
+         expected = %{"type" => mime},
+         ^expected <- Map.get(part, "format", expected) do
+      normalize_data(data, mime)
+    else
+      _ ->
+        {:error, Error.invalid_request("message content part is not translatable", "input")}
+    end
+  end
+
+  @spec inline_data(binary()) :: {binary(), binary()} | :error
+  for mime <- Map.values(@canonical_mimes) do
+    defp inline_data(unquote("data:" <> mime <> ";base64,") <> data), do: {unquote(mime), data}
+  end
+
+  defp inline_data(_url), do: :error
+
+  @spec normalize_data(binary(), binary()) :: result()
+  defp normalize_data(data, mime) do
     with {:ok, whitespace?} <- precheck_encoded(data),
          {:ok, decoded} <- decode_audio(data, whitespace?) do
-      mime = Map.fetch!(@canonical_mimes, format)
-
       {:ok,
        %{
          "type" => "input_audio",

@@ -1819,6 +1819,7 @@ defmodule CodexPooler.CompatibilityMatrix do
     },
     responses_chat: %{
       routes: ["/v1/responses", "/v1/chat/completions"],
+      responses_user_audio: %{sources: ["input_audio", "audio_url"], inline_format: :optional_matching_mime, remote_urls: false},
       public_format_to_mime: %{
         "wav" => "audio/wav",
         "mp3" => "audio/mpeg",

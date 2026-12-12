@@ -897,6 +897,9 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Validation do
   defp validate_message_content_part(%{"prompt_cache_breakpoint" => _breakpoint} = part, "tool"),
     do: validate_cacheable_content_part(part, :tool)
 
+  defp validate_message_content_part(%{"type" => "input_audio", "audio_url" => url} = part, "user") when is_binary(url),
+    do: validate_content_part_keys(part, ["type", "audio_url", "format"])
+
   defp validate_message_content_part(part, _role),
     do: validate_unmarked_message_content_part(part)
 
