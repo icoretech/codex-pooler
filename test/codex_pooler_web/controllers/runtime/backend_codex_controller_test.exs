@@ -13183,6 +13183,30 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexControllerTest do
              "weekly_only_probe"
   end
 
+  for days <- [30, 31] do
+    @tag :monthly_duration
+    test "reconciles a #{days}-day primary before ordinary generation", %{conn: conn} do
+      days = unquote(days)
+      minutes = days * 1440
+      primary = %{"used_percent" => 25, "limit_window_seconds" => minutes * 60, "reset_at" => System.system_time(:second) + 3600}
+      usage = %{"rate_limit" => %{"allowed" => true, "limit_reached" => false, "primary_window" => primary}}
+      upstream = start_windowless_lifecycle_upstream(usage, "resp_duration")
+      setup = gateway_setup(upstream, quota?: false)
+      assert {:ok, identity} = PoolReconciliation.refresh_quota_from_usage(setup.identity, setup.assignment)
+      assert [%{window_minutes: ^minutes, source: "codex_usage_api", reset_at: %DateTime{}}] = QuotaWindows.list_quota_windows(identity)
+      assert Enum.map(FakeUpstream.requests(upstream), &{&1.method, &1.path}) == [{"GET", "/backend-api/wham/usage"}, {"GET", "/backend-api/codex/usage"}]
+      response = conn |> auth(setup) |> post("/backend-api/codex/responses", %{"model" => setup.model.exposed_model_id, "input" => native_text_input("synthetic")})
+
+      if days == 30 do
+        assert %{"id" => "resp_duration"} = json_response(response, 200)
+        assert model_dispatch_count(upstream) == 1
+      else
+        assert %{"error" => %{"code" => "quota_evidence_unavailable"}} = json_response(response, 503)
+        assert model_dispatch_count(upstream) == 0
+      end
+    end
+  end
+
   test "POST /backend-api/codex/responses routes monthly-only account primary quota evidence",
        %{conn: conn} do
     upstream =
