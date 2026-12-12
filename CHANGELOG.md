@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.17.13](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.12...codex-pooler-v0.17.13) (2026-12-12)
+
+
+### Bug Fixes
+
+* **pricing:** bundle the new Astra, Terra and Luna Healthcare rates ([941b600](https://github.com/icoretech/codex-pooler/commit/941b600f5df6770ceb33741049e8add990f3d238))
+
+
+### Dependencies
+
+* update dependency swoosh to v1.31.1 ([#705](https://github.com/icoretech/codex-pooler/issues/705)) ([f643886](https://github.com/icoretech/codex-pooler/commit/f643886e065edad5dd4b9652412d194ef47f3c54))
+* update ghcr.io/icoretech/codex-docker docker tag to v0.177.3 ([#706](https://github.com/icoretech/codex-pooler/issues/706)) ([4ceb313](https://github.com/icoretech/codex-pooler/commit/4ceb313a8ed4aa9a53c4bfe38d07ec4d896ea783))
+
 ## [0.17.12](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.11...codex-pooler-v0.17.12) (2026-12-11)
 
 
