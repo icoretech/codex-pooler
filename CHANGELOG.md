@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.17.13](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.12...codex-pooler-v0.17.13) (2026-12-13)
+
+
+### Bug Fixes
+
+* **gateway:** stop copying large requests for digests, sizing and idle streams ([4398479](https://github.com/icoretech/codex-pooler/commit/439847974e1c9c3e9ab62736476cf9e79b1a1e22))
+* **pricing:** bundle the new Astra, Terra and Luna Healthcare rates ([941b600](https://github.com/icoretech/codex-pooler/commit/941b600f5df6770ceb33741049e8add990f3d238))
+* **responses:** accept inline audio data URLs in user messages ([8ff9e35](https://github.com/icoretech/codex-pooler/commit/8ff9e352bca3b999163e394d1815fc3a8cee964c))
+* **responses:** preserve leading developer messages on GPT-6.2 and GPT-6.3 ([0d88349](https://github.com/icoretech/codex-pooler/commit/0d88349d6a81f50fc01259d550ac82984a0796f6))
+* **routing:** retain account reset deadlines from websocket usage refusals ([bd26ecc](https://github.com/icoretech/codex-pooler/commit/bd26eccb6afccf20bd407292ad3f07a942c763c4))
+* **websocket:** release a large request's dead data on idle connections ([709f91a](https://github.com/icoretech/codex-pooler/commit/709f91ad69469e8f23801d285f5c25cb1494a804))
+
+
+### Dependencies
+
+* update astro monorepo ([#708](https://github.com/icoretech/codex-pooler/issues/708)) ([921b59f](https://github.com/icoretech/codex-pooler/commit/921b59fa588ed2db4d3e992b7cbd1deefced744e))
+* update Codex to 0.177.3 and extend catalog decoding checks ([25d41e0](https://github.com/icoretech/codex-pooler/commit/25d41e0d56c0a1053798c7492c234b0cf599390a))
+* update Codex to 0.177.4 and extend catalog decoding checks ([e97b069](https://github.com/icoretech/codex-pooler/commit/e97b069f11c4c46cd2be0c10abd0bb3326fbdb88))
+* update dependency @astrojs/starlight to v0.43.3 ([#707](https://github.com/icoretech/codex-pooler/issues/707)) ([ba61029](https://github.com/icoretech/codex-pooler/commit/ba61029f38c5c9cdb8718e71e23704c8ffd49054))
+* update dependency swoosh to v1.31.1 ([#705](https://github.com/icoretech/codex-pooler/issues/705)) ([f643886](https://github.com/icoretech/codex-pooler/commit/f643886e065edad5dd4b9652412d194ef47f3c54))
+* update dependency websock to v0.5.4 ([#709](https://github.com/icoretech/codex-pooler/issues/709)) ([df1a015](https://github.com/icoretech/codex-pooler/commit/df1a01583ad84ee8145b912c639ab99aa67a6389))
+* update ghcr.io/icoretech/codex-docker docker tag to v0.177.3 ([#706](https://github.com/icoretech/codex-pooler/issues/706)) ([4ceb313](https://github.com/icoretech/codex-pooler/commit/4ceb313a8ed4aa9a53c4bfe38d07ec4d896ea783))
+* update ghcr.io/icoretech/codex-docker docker tag to v0.177.4 ([#711](https://github.com/icoretech/codex-pooler/issues/711)) ([4cdd975](https://github.com/icoretech/codex-pooler/commit/4cdd975b2469242dd0442dda409b63c0092914c1))
+* update helm release codex-pooler to v0.18.12 ([#698](https://github.com/icoretech/codex-pooler/issues/698)) ([0d1ae65](https://github.com/icoretech/codex-pooler/commit/0d1ae65f16d7894bc5fce97f8ed87c10d4747302))
+* update Mint, Bandit, Plug, ApexCharts and AI SDK packages ([e0f1a30](https://github.com/icoretech/codex-pooler/commit/e0f1a3099bc7bec8511b7ea1e0d4f7d3237a69f0))
+
+
+### Tests
+
+* **quota:** verify dispatch after 30-day and 31-day primary usage polls ([e2e52ce](https://github.com/icoretech/codex-pooler/commit/e2e52ce1f21571e0e16a6880eeb1bfeb9f5baeae))
+* **websocket:** order late settlements by their correction relationship ([4e94b5c](https://github.com/icoretech/codex-pooler/commit/4e94b5c14a49c7610abd22a97a09c68642aad595))
+
 ## [0.17.12](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.11...codex-pooler-v0.17.12) (2026-12-11)
 
 
