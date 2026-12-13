@@ -171,9 +171,9 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.PrevisibleDirectLateAnswe
     assert Repo.get_by!(CodexTurn, request_id: request_id).status == "interrupted"
 
     settlements =
-      Repo.all(from(l in LedgerEntry, where: l.request_id == ^request_id and l.entry_kind == "settlement", order_by: l.created_at, select: %{id: l.id, amount_status: l.amount_status, usage_status: l.usage_status, correction_of_entry_id: l.correction_of_entry_id}))
+      Repo.all(from(l in LedgerEntry, where: l.request_id == ^request_id and l.entry_kind == "settlement", order_by: [asc_nulls_first: l.correction_of_entry_id], select: %{id: l.id, amount_status: l.amount_status, usage_status: l.usage_status, correction_of_entry_id: l.correction_of_entry_id}))
 
-    assert [%{amount_status: "voided", usage_status: "usage_unknown", id: voided_id}, %{amount_status: "recorded", usage_status: "usage_known", correction_of_entry_id: voided_id}] = settlements
+    assert [%{amount_status: "voided", usage_status: "usage_unknown", id: voided_id, correction_of_entry_id: nil}, %{amount_status: "recorded", usage_status: "usage_known", correction_of_entry_id: voided_id}] = settlements
 
     rollups = Repo.all(from(d in DailyRollup, where: d.pool_id == ^setup.pool.id and d.dimension_kind == "pool", select: {d.request_count, d.success_count, d.failure_count, d.total_tokens}))
     assert rollups == [{1, 0, 1, 5}]
