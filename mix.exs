@@ -99,7 +99,7 @@ defmodule CodexPooler.MixProject do
       {:six, "== 0.4.3", only: :test},
       {:gettext, "== 1.1.0"},
       {:dns_cluster, "== 0.3.1"},
-      {:websock, "== 0.5.3"},
+      {:websock, "== 0.5.4"},
       {:websock_adapter, "== 0.7.2"},
       {:bandit, "== 1.15.0"}
     ]
