@@ -66,6 +66,7 @@ defmodule CodexPooler.Upstreams.Quota.Windows.AccountDenial do
     windows
     |> Enum.filter(&account_denial_window?/1)
     |> Enum.reject(&superseded?(&1, snapshot))
+    |> include_deadline(snapshot)
     |> latest_observation()
     |> in_force(as_of)
     |> put_hint_reset_at(windows, as_of)
@@ -81,12 +82,25 @@ defmodule CodexPooler.Upstreams.Quota.Windows.AccountDenial do
     windows
     |> Enum.filter(&account_denial_window?/1)
     |> Enum.reject(&(superseded?(&1, snapshot) or ordinary_weekly_credit_superseded?(&1, snapshot)))
+    |> include_deadline(snapshot)
     |> latest_observation()
     |> in_force(as_of)
     |> put_hint_reset_at(windows, as_of)
   end
 
   def active_for_credits(_snapshot), do: nil
+
+  # Compare observations before applying expiry so an older, longer
+  # refusal cannot reappear when a newer deadline passes.
+  defp include_deadline(denials, %RoutingQuotaSnapshot{account_deadline: {observed, reset}, as_of: now} = snapshot) do
+    denial = %{observed_at: observed, reset_at: reset, metadata: %{}, source: "codex_rate_limit_error"}
+
+    if DateTime.compare(observed, now) == :gt or superseded?(denial, snapshot),
+      do: denials,
+      else: [denial | denials]
+  end
+
+  defp include_deadline(denials, _snapshot), do: denials
 
   defp ordinary_weekly_credit_superseded?(%AccountQuotaWindow{quota_scope: "account", quota_family: "account", window_kind: "secondary", window_minutes: 10_080, metadata: metadata, observed_at: denied_at, reset_at: %DateTime{} = reset_at}, %RoutingQuotaSnapshot{capacity_facts: %CapacityFacts{} = facts} = snapshot) do
     ordinary_refusal?(metadata) and observed_weekly_credits?(facts) and
@@ -112,7 +126,7 @@ defmodule CodexPooler.Upstreams.Quota.Windows.AccountDenial do
 
   # A later provider-attested `available` reading for the current credential
   # epoch is newer evidence about the same account while it remains fresh.
-  defp superseded?(%AccountQuotaWindow{observed_at: denied_at}, %RoutingQuotaSnapshot{
+  defp superseded?(%{observed_at: denied_at}, %RoutingQuotaSnapshot{
          availability: %AccountAvailabilityStore.Snapshot{observed_at: available_at} = availability,
          credential_epoch: epoch,
          as_of: as_of
@@ -121,7 +135,7 @@ defmodule CodexPooler.Upstreams.Quota.Windows.AccountDenial do
       DateTime.compare(available_at, denied_at) == :gt and DateTime.compare(available_at, as_of) != :gt
   end
 
-  defp superseded?(%AccountQuotaWindow{}, %RoutingQuotaSnapshot{}), do: false
+  defp superseded?(_observation, %RoutingQuotaSnapshot{}), do: false
 
   defp latest_observation([]), do: []
 

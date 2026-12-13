@@ -100,7 +100,8 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.WebsocketAttempt do
   # A usage limit before any output completes the refusing candidate's circuit
   # admission as its HTTP `429` twin does, whether the turn fails over, hops
   # to a held-back partition or settles here: neutral when the frame's headers
-  # exclude the account, the `429` route failure otherwise. The failover and
+  # exclude the account or its body-only deadline was recorded, the
+  # `429` route failure otherwise. The failover and
   # the hop used to record no health, so a half-open probe the attempt claimed
   # stayed counted in flight until the staleness self-heal (findings#325 row
   # 325-5).
@@ -108,7 +109,12 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.WebsocketAttempt do
     SideEffects.observe_websocket_response(context, response)
 
     retry_reason = quota_first_event_retry_reason(context, failure)
-    route_health = fn -> Finalization.record_websocket_usage_limit_route_health(context, Map.get(response, :websocket_frame_headers, %{}), failure.code) end
+    headers = Map.get(response, :websocket_frame_headers, %{})
+    denied? = SideEffects.observe_account_deadline(context, headers, failure)
+
+    route_health = fn ->
+      if denied?, do: DispatchLifecycle.neutral_completion(context), else: Finalization.record_websocket_usage_limit_route_health(context, headers, failure.code)
+    end
 
     if retry_reason do
       response_context = retryable_websocket_response_context(context, response)

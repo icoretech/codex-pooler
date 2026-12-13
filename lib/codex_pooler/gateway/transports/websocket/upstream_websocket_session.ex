@@ -7,6 +7,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
 
   alias CodexPooler.Accounting.ClientRetry
   alias CodexPooler.Gateway.OpenAICompatibility.DeploymentPolicyDenial
+  alias CodexPooler.Gateway.Runtime.Finalization.ProviderUsageLimit
   alias CodexPooler.Gateway.Runtime.Finalization.ResponseUsage
   alias CodexPooler.Gateway.Runtime.NativeResponseSteering
   alias CodexPooler.Gateway.Runtime.Streaming.BufferTelemetry
@@ -3275,7 +3276,8 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
     with {:ok, %{code: code} = failure} <- StreamProtocol.terminal_failure_event(event),
          true <- code in ["usage_limit_reached", "usage_limit_exceeded"],
          true <- quota_envelopes_empty?(decoded) do
-      {:ok, Map.merge(failure, %{quota_rejection_before_output?: true, quota_rejection_proof_version: 2})}
+      failure = Map.merge(failure, %{quota_rejection_before_output?: true, quota_rejection_proof_version: 2})
+      {:ok, ProviderUsageLimit.capture_deadline(failure, decoded, DateTime.utc_now())}
     else
       _other -> :error
     end

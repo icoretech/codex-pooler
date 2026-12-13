@@ -82,6 +82,24 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.ProviderUsageLimit do
 
   def frame_error(_frame, _now), do: :unknown
 
+  # Freeze the account's own deadline before owner forwarding or Pool advice
+  # can delay or replace it. A scoped refusal cannot deny unrelated models.
+  @scope_fields ~w(model model_id model_identifier limit_id limit_name metered_feature metered_limit_name quota_scope)
+  @spec capture_deadline(map(), map(), DateTime.t()) :: map()
+  def capture_deadline(failure, %{"error" => %{} = error} = frame, now) do
+    with true <- Map.get(frame, "status", frame["status_code"]) == 429,
+         true <- error["type"] in @usage_limit_tokens or error["code"] in @usage_limit_tokens,
+         false <- Enum.any?(@scope_fields, &(Map.has_key?(error, &1) or Map.has_key?(frame, &1))),
+         %DateTime{} = deadline <- reset_at(error, now),
+         :gt <- DateTime.compare(deadline, now) do
+      Map.put(failure, :account_deadline, {now, deadline})
+    else
+      _ -> failure
+    end
+  end
+
+  def capture_deadline(failure, _frame, _now), do: failure
+
   @doc "True for a provider `429` whose error or headers name a usage limit, whatever its reset."
   @spec usage_limit_refusal?(Req.Response.t()) :: boolean()
   def usage_limit_refusal?(%Req.Response{status: 429} = response),
@@ -208,16 +226,21 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.ProviderUsageLimit do
       is_binary(RateLimitReachedType.parse_header(headers))
   end
 
-  defp reset(%{"resets_at" => resets_at}, now) when is_integer(resets_at) and resets_at > 0 do
-    if resets_at - DateTime.to_unix(now) <= @max_reset_seconds,
-      do: resets_at |> DateTime.from_unix!() |> usage_limit(now),
-      else: :unknown
+  defp reset(error, now) do
+    case reset_at(error, now) do
+      %DateTime{} = deadline -> usage_limit(deadline, now)
+      nil -> :unknown
+    end
   end
 
-  defp reset(%{"resets_in_seconds" => seconds}, now) when is_integer(seconds) and seconds > 0 and seconds <= @max_reset_seconds,
-    do: now |> DateTime.add(seconds, :second) |> usage_limit(now)
+  defp reset_at(%{"resets_at" => seconds}, now) when is_integer(seconds) and seconds > 0 do
+    if seconds - DateTime.to_unix(now) <= @max_reset_seconds, do: DateTime.from_unix!(seconds)
+  end
 
-  defp reset(_error, _now), do: :unknown
+  defp reset_at(%{"resets_in_seconds" => seconds}, now) when is_integer(seconds) and seconds > 0 and seconds <= @max_reset_seconds,
+    do: DateTime.add(now, seconds, :second)
+
+  defp reset_at(_error, _now), do: nil
 
   # Rounded up like routing's answer (`UsageLimit`): whole seconds, never zero.
   defp usage_limit(reset_at, now) do

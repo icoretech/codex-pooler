@@ -62,6 +62,21 @@ defmodule CodexPooler.Upstreams.Quota.Windows.AccountDenialTest do
     assert AccountDenial.active(snapshot(denied_windows("workspace_member_credits_depleted"), at: at, availability: availability))
   end
 
+  test "a body deadline follows observation order, expiry and fresh account recovery on both channels" do
+    later = DateTime.add(@denied_at, 60)
+    snapshot = %{snapshot([], at: later) | account_deadline: {@denied_at, @primary_reset}}
+
+    for active <- [&AccountDenial.active/1, &AccountDenial.active_for_credits/1] do
+      assert %{reset_at: @primary_reset} = active.(snapshot)
+      refute active.(%{snapshot | as_of: DateTime.add(@denied_at, -1)})
+      refute active.(%{snapshot | as_of: @primary_reset})
+      refute active.(%{snapshot | availability: availability(:available, later, 1)})
+      assert active.(%{snapshot | availability: availability(:available, later, 2)})
+      windows = denied_windows("workspace_member_credits_depleted")
+      refute active.(%{snapshot | raw_windows: windows, account_deadline: {later, DateTime.add(later, 10)}, as_of: DateTime.add(later, 11)})
+    end
+  end
+
   test "only the latest marked observation decides the deadline" do
     [primary, secondary] = denied_windows("workspace_member_credits_depleted")
     older = %{primary | observed_at: DateTime.add(@denied_at, -3_600, :second), reset_at: DateTime.add(@denied_at, -60, :second)}

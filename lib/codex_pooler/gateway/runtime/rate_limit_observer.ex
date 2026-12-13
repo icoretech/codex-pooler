@@ -9,6 +9,7 @@ defmodule CodexPooler.Gateway.Runtime.RateLimitObserver do
   alias CodexPooler.Accounting.{Attempt, Request}
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol
   alias CodexPooler.Quotas.Evidence
+  alias CodexPooler.Upstreams.Quota.AccountDeadline
   alias CodexPooler.Upstreams.Quota.Windows, as: QuotaWindows
   alias CodexPooler.Upstreams.SavedResets.Convergence
   alias CodexPooler.Upstreams.Schemas.UpstreamIdentity
@@ -128,6 +129,22 @@ defmodule CodexPooler.Gateway.Runtime.RateLimitObserver do
 
   def record_websocket_frame_headers(_identity, _headers, _dispatched_model, _denial_code),
     do: :ok
+
+  @spec record_account_deadline(UpstreamIdentity.t(), AccountDeadline.t()) :: boolean()
+  def record_account_deadline(identity, deadline) do
+    case AccountDeadline.record(identity, deadline) do
+      :ok ->
+        QuotaWindows.broadcast_quota_update(identity)
+        true
+
+      :superseded ->
+        false
+
+      {:error, reason} ->
+        log_failure("websocket_account_deadline", identity_metadata(identity), reason)
+        false
+    end
+  end
 
   @spec event_state() :: event_state()
   def event_state, do: StreamProtocol.new_sse_block_state()

@@ -8,6 +8,7 @@ defmodule CodexPooler.Upstreams.Quota.RoutingQuotaSnapshot do
 
   alias CodexPooler.Upstreams.Quota.{
     AccountAvailabilityStore,
+    AccountDeadline,
     AccountQuotaWindow,
     CapacityFactsStore,
     CreditBalanceStore,
@@ -26,11 +27,12 @@ defmodule CodexPooler.Upstreams.Quota.RoutingQuotaSnapshot do
     :credential_epoch,
     :as_of
   ]
-  defstruct @enforce_keys ++ [credit_balance: nil, credit_balance_reported?: false, capacity_facts: nil, capacity_facts_reported?: false, capacity_blockers: [], capacity_blockers_overflowed?: false, capacity_blocker_reported?: false, allow_provider_credits: true, usage_cap_percent: nil, redemption: nil]
+  defstruct @enforce_keys ++ [account_deadline: nil, credit_balance: nil, credit_balance_reported?: false, capacity_facts: nil, capacity_facts_reported?: false, capacity_blockers: [], capacity_blockers_overflowed?: false, capacity_blocker_reported?: false, allow_provider_credits: true, usage_cap_percent: nil, redemption: nil]
 
   @type t :: %__MODULE__{
           upstream_identity_id: Ecto.UUID.t(),
           raw_windows: [AccountQuotaWindow.t()],
+          account_deadline: {DateTime.t(), DateTime.t()} | nil,
           availability: AccountAvailabilityStore.Snapshot.t() | nil,
           credential_epoch: pos_integer(),
           credit_balance: CreditBalanceStore.snapshot() | nil,
@@ -63,6 +65,7 @@ defmodule CodexPooler.Upstreams.Quota.RoutingQuotaSnapshot do
     %__MODULE__{
       upstream_identity_id: identity.id,
       raw_windows: raw_windows,
+      account_deadline: AccountDeadline.load(identity.metadata, epoch),
       availability: decode_availability(identity.metadata),
       credit_balance: credit_balance(identity.metadata, as_of),
       credit_balance_reported?: CreditBalanceStore.reported?(identity.metadata),
@@ -152,6 +155,7 @@ defmodule CodexPooler.Upstreams.Quota.RoutingQuotaSnapshot do
        %__MODULE__{
          upstream_identity_id: identity_id,
          raw_windows: Enum.flat_map(identity_rows, &present_window/1),
+         account_deadline: AccountDeadline.load(metadata, epoch),
          availability: decode_availability(metadata),
          credit_balance: credit_balance(metadata, as_of),
          credit_balance_reported?: CreditBalanceStore.reported?(metadata),

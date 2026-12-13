@@ -13,11 +13,10 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.UsageLimitRefusal do
   Pool's terminal advice (rows 206-592, 206-593) and the account came back
   only after a circuit probe instead of with its window.
 
-  A usage limit whose headers carry no window records nothing new: no window,
-  duration or percentage is ever inferred from the body's reset. It keeps the
-  circuit rule, which is then the only thing that stops the Pool from sending
-  the account more requests. A plain throttle is not a usage limit and keeps
-  the circuit rule too.
+  No window, duration or percentage is inferred from a body reset. An HTTP
+  refusal without windows keeps the circuit rule. A websocket first-event
+  refusal can separately record a bounded account deadline before this
+  header-only decision. Plain throttles keep the circuit rule.
 
   A `429` is a usage limit when its drained body names `usage_limit_reached`
   or `usage_limit_exceeded` (as `type` or `code`), or it carries a

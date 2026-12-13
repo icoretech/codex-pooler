@@ -10,7 +10,7 @@ defmodule CodexPoolerWeb.Runtime.WebsocketUsageLimitRouteHealthTest do
   #   reset still ahead), the refusal completes the route neutrally: a probe it
   #   claimed on a half-open circuit is released, and nothing is demoted or
   #   counted;
-  # - a usage limit whose headers carry no window keeps the circuit rule: a
+  # - a usage limit with neither a window nor a deadline keeps the circuit rule: a
   #   route failure under `upstream_rate_limited`, with its demotion.
   #
   # The failover used to complete nothing, so a probe it claimed stayed counted
@@ -30,7 +30,10 @@ defmodule CodexPoolerWeb.Runtime.WebsocketUsageLimitRouteHealthTest do
   alias CodexPooler.Accounting.Request
   alias CodexPooler.FakeUpstream
   alias CodexPooler.Gateway.Persistence.{BridgeDemotion, RoutingCircuitState}
+  alias CodexPooler.Gateway.Runtime.Finalization.ProviderUsageLimit
   alias CodexPooler.Repo
+  alias CodexPooler.Upstreams.Quota.{AccountDeadline, RoutingQuotaSnapshot}
+  alias CodexPooler.Upstreams.Quota.Windows.AccountDenial
   alias CodexPoolerWeb.CodexResponsesSocket
 
   @moduletag capture_log: true
@@ -68,6 +71,84 @@ defmodule CodexPoolerWeb.Runtime.WebsocketUsageLimitRouteHealthTest do
       assert :ok = FakeUpstream.verify!(refusing)
       assert_route_health!(setup, refusing_circuit, @circuit, @headers)
     end
+  end
+
+  for mode <- ~w(full lite), path <- [:direct, :owner] do
+    @tag :body_deadline
+    test "#{mode} #{path} skips a refused account on a fresh turn until its relative reset" do
+      if unquote(path) == :owner do
+        CodexPooler.TestAppEnv.restore_on_exit(:websocket_owner_forwarding_enabled)
+        Application.put_env(:codex_pooler, :websocket_owner_forwarding_enabled, true)
+      end
+
+      refusal = CodexPooler.JSON.encode!(%{"type" => "error", "status" => 429, "error" => %{"type" => "usage_limit_reached", "resets_in_seconds" => 3600}})
+      refusing = start_upstream(FakeUpstream.websocket_text_frames([refusal]))
+      served = start_upstream(FakeUpstream.websocket_text_frames([CodexPooler.JSON.encode!(%{"id" => "resp_sibling", "object" => "response", "usage" => %{"input_tokens" => 4, "output_tokens" => 3, "total_tokens" => 7}})]))
+      {setup, second} = websocket_failover_candidates!(refusing, served, unquote(mode))
+      {:ok, auth} = Access.authenticate_authorization_header(setup.authorization)
+      assert run_turn!(unquote(path), auth, setup, "first")["id"] == "resp_sibling"
+      assert FakeUpstream.count(refusing) == 1
+      assert route_circuit_failures(setup.assignment.id) == []
+      refute_demoted!(setup)
+      at = DateTime.utc_now()
+      snapshot = RoutingQuotaSnapshot.load_by_identity_ids([setup.identity.id], at)[setup.identity.id]
+      assert {observed, reset} = snapshot.account_deadline
+      assert DateTime.diff(reset, observed) == 3600
+      assert AccountDenial.active(%{snapshot | as_of: DateTime.add(reset, -1)})
+      refute AccountDenial.active(%{snapshot | as_of: reset})
+      assert run_turn!(unquote(path), auth, setup, "second")["id"] == "resp_sibling"
+      assert FakeUpstream.count(refusing) == 1
+      assert FakeUpstream.count(served) == 2
+      assert Enum.map(pool_attempts(setup.pool.id), & &1.pool_upstream_assignment_id) |> Enum.frequencies() == %{setup.assignment.id => 1, second.assignment.id => 2}
+    end
+  end
+
+  @tag :body_deadline
+  test "deadline capture freezes relative time and rejects unbounded, expired, scoped and plain throttle errors" do
+    now = ~U[2026-01-01 10:00:00.250000Z]
+    error = %{"type" => "usage_limit_reached", "resets_in_seconds" => 60}
+    capture = fn fields -> ProviderUsageLimit.capture_deadline(%{}, %{"status" => 429, "error" => fields}, now) end
+    assert capture.(error).account_deadline == {now, DateTime.add(now, 60)}
+
+    for invalid <- [%{"type" => "rate_limit_exceeded"}, %{"resets_at" => DateTime.to_unix(now) - 1}, %{"resets_in_seconds" => 0}, %{"resets_in_seconds" => 33 * 86_400}, %{"model" => "sample-model"}] do
+      assert capture.(Map.merge(error, invalid)) == %{}
+    end
+  end
+
+  @tag :body_deadline
+  test "an older observation cannot replace a newer deadline or cross a credential epoch" do
+    setup = gateway_setup(start_upstream(FakeUpstream.json_response(%{})))
+    now = DateTime.utc_now()
+    deadline = {now, DateTime.add(now, 90)}
+    assert :ok = AccountDeadline.record(setup.identity, deadline)
+    assert :ok = AccountDeadline.record(setup.identity, {DateTime.add(now, -1), DateTime.add(now, 1000)})
+    snapshot = RoutingQuotaSnapshot.from_identity(Repo.reload!(setup.identity), [], now)
+    assert snapshot.account_deadline == deadline
+    refute AccountDeadline.load(Repo.reload!(setup.identity).metadata, snapshot.credential_epoch + 1)
+  end
+
+  @tag :body_deadline
+  test "a partial scoped window never turns a body reset into an account-wide denial" do
+    frame = usage_limit_frame(:body_only) |> CodexPooler.JSON.decode!() |> Map.put("headers", %{"x-codex-bengalfox-primary-reset-at" => System.system_time(:second) + 60}) |> CodexPooler.JSON.encode!()
+    refusing = start_upstream(FakeUpstream.websocket_text_frames([frame]))
+    {setup, nil} = candidates!(:last_candidate, refusing, "full")
+    {:ok, auth} = Access.authenticate_authorization_header(setup.authorization)
+    assert run_turn!(:direct, auth, setup, "scoped")["status"] == 429
+    refute RoutingQuotaSnapshot.from_identity(Repo.reload!(setup.identity), [], DateTime.utc_now()).account_deadline
+    assert route_circuit_failures(setup.assignment.id) == [{"upstream_rate_limited", 1}]
+  end
+
+  @tag :body_deadline
+  test "a body-only deadline excludes the last candidate independently of circuit state" do
+    refusing = start_upstream(FakeUpstream.websocket_text_frames([usage_limit_frame(:body_only)]))
+    {setup, nil} = candidates!(:last_candidate, refusing, "full")
+    {:ok, auth} = Access.authenticate_authorization_header(setup.authorization)
+    assert run_turn!(:direct, auth, setup, "initial")["status"] == 429
+    assert route_circuit_failures(setup.assignment.id) == []
+    refute_demoted!(setup)
+    result = execute_websocket_response(auth, turn_payload(setup, "repeat"), %{request_id: "ws-usage-repeat"}, fn _ -> :ok end)
+    assert FakeUpstream.count(refusing) == 1
+    assert {:error, %{code: "quota_exhausted"}} = result
   end
 
   # A failover is served by the second candidate after the refusing one's
@@ -168,7 +249,8 @@ defmodule CodexPoolerWeb.Runtime.WebsocketUsageLimitRouteHealthTest do
     |> CodexPooler.JSON.encode!()
   end
 
-  defp put_frame_headers(frame, :no_window, _resets_at), do: frame
+  defp put_frame_headers(frame, :body_only, _resets_at), do: frame
+  defp put_frame_headers(frame, :no_window, _resets_at), do: update_in(frame, ["error"], &Map.delete(&1, "resets_at"))
 
   defp put_frame_headers(frame, :exhausted_window, resets_at) do
     Map.put(frame, "headers", %{

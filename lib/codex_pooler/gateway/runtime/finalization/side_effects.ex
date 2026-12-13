@@ -155,6 +155,16 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.SideEffects do
     :ok
   end
 
+  @spec observe_account_deadline(SelectedCandidateContext.t(), map(), map()) :: boolean()
+  def observe_account_deadline(context, headers, %{account_deadline: deadline}) do
+    # Even partial scoped window headers prevent account-wide inference.
+    context.model.upstream_model_id != "gpt-5.3-codex-spark" and
+      not Enum.any?(Map.keys(headers), &String.contains?(&1, ["-primary-", "-secondary-"])) and
+      RateLimitObserver.record_account_deadline(context.identity, deadline)
+  end
+
+  def observe_account_deadline(_context, _headers, _failure), do: false
+
   @spec observe_websocket_response(SelectedCandidateContext.t(), map()) :: :ok
   def observe_websocket_response(
         %SelectedCandidateContext{identity: identity} = context,
