@@ -30,6 +30,7 @@
     "typescript": "6.0.3"
   },
   "overrides": {
+    "css-what": "8.1.0",
     "volar-service-yaml": "0.0.72",
     "yaml-language-server": "2.0.0"
   },

@@ -86,7 +86,7 @@ defmodule CodexPooler.MixProject do
       # Mint 1.11 no longer closes one after a receive timeout, so an older Finch would pool it with the
       # abandoned response still pending and write the next request behind it. Keep Finch >= 0.24 with Mint >= 1.11.
       {:finch, "== 0.25.0"},
-      {:mint, "== 1.11.0"},
+      {:mint, "== 1.12.0"},
       {:mint_web_socket, "== 1.0.6"},
       {:telemetry_metrics, "== 1.2.0"},
       {:telemetry_metrics_prometheus_core, "== 1.2.1"},
@@ -101,7 +101,7 @@ defmodule CodexPooler.MixProject do
       {:dns_cluster, "== 0.3.1"},
       {:websock, "== 0.5.4"},
       {:websock_adapter, "== 0.7.2"},
-      {:bandit, "== 1.15.0"}
+      {:bandit, "== 1.16.0"}
     ]
   end
 
