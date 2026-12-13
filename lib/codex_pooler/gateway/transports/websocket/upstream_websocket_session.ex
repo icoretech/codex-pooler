@@ -490,7 +490,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
       case NativeResponseSteering.select_request(lane, request.request_id, request.attempt_id, self(), owner) do
         :ok ->
           {:ok, result, state} = request_on_connection(state, key, request, {caller_pid, caller_monitor})
-          {:reply, result, maybe_schedule_keepalive(state)}
+          reply_releasing_request(request, result, maybe_schedule_keepalive(state))
 
         {:error, reason} ->
           {:reply, {:error, %{reason: reason, body: "", headers: [], started: false}}, state}
@@ -905,6 +905,17 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
   end
 
   def handle_info(_message, state), do: {:noreply, state}
+
+  # The session keeps a provider connection open between turns and may sit
+  # idle for minutes. The request it just carried, its encoded frame and the
+  # decodings made of it are dead once the reply is sent, but an idle process
+  # does not collect: after one synthetic 44 MiB turn it still held about
+  # 87 MiB. Hibernating after a large request collects them and shrinks the
+  # heap; the keepalive timer or the next request wakes the process.
+  @request_garbage_release_bytes 1_048_576
+
+  defp reply_releasing_request(%Request{payload: payload}, result, state) when is_binary(payload) and byte_size(payload) >= @request_garbage_release_bytes, do: {:reply, result, state, :hibernate}
+  defp reply_releasing_request(%Request{}, result, state), do: {:reply, result, state}
 
   @impl GenServer
   def terminate(_reason, state) do

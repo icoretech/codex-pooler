@@ -210,11 +210,31 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
     :ok = record_written_error_frame_receipts(state)
     :ok = confirm_written_delivery_evidence(state)
 
+    :ok = schedule_request_garbage_release(frame)
+
     case WebsocketControlPath.run(:serve, fn -> handle_socket_frame(frame, state) end) do
       {:ok, result} -> result |> schedule_first_downstream_progress(state) |> mark_stopped()
       {:error, _reason} -> mark_stopped({:stop, :normal, {1011, "websocket control unavailable"}, state})
     end
   end
+
+  # This process decodes a request frame several times before it hands the turn
+  # to a response task, and then only relays small frames or waits for the next
+  # request. The frame and those decodings are dead once the callback returns,
+  # but a process that only relays or idles has little reason to collect: after
+  # one synthetic 44 MiB turn an idle connection still held 130 to 175 MiB of
+  # dead binaries and up to 136 MiB of heap, for as long as it stayed open.
+  # The collection runs from the mailbox, after the callback has returned and
+  # the server no longer references the frame; a small frame leaves nothing
+  # worth a sweep.
+  @request_garbage_release_bytes 1_048_576
+
+  defp schedule_request_garbage_release({payload, [opcode: :text]}) when byte_size(payload) >= @request_garbage_release_bytes do
+    send(self(), :release_request_garbage)
+    :ok
+  end
+
+  defp schedule_request_garbage_release(_frame), do: :ok
 
   defp handle_socket_frame({payload, [opcode: opcode]} = frame, state)
        when opcode in [:text, :binary] do
@@ -390,6 +410,11 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
 
   @impl WebSock
   def handle_info(_message, %{socket_stopped?: true} = state), do: {:ok, state}
+
+  def handle_info(:release_request_garbage, state) do
+    :erlang.garbage_collect()
+    {:ok, state}
+  end
 
   def handle_info(message, state) do
     :ok = record_written_error_frame_receipts(state)
