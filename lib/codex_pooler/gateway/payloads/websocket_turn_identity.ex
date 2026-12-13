@@ -2,7 +2,7 @@ defmodule CodexPooler.Gateway.Payloads.WebsocketTurnIdentity do
   @moduledoc false
 
   alias CodexPooler.Gateway.OpenAICompatibility.Error
-  alias CodexPooler.Gateway.Payloads.CompactionTrigger
+  alias CodexPooler.Gateway.Payloads.{CompactionTrigger, DeterministicDigest}
 
   @direct_turn_param "client_metadata.turn_id"
   @canonical_metadata_key "x-codex-turn-metadata"
@@ -281,16 +281,7 @@ defmodule CodexPooler.Gateway.Payloads.WebsocketTurnIdentity do
              is_binary(window_digest) and byte_size(window_digest) == 32 and is_map(payload) do
     projection = request_claim_projection(Map.drop(payload, ["input", "previous_response_id" | CompactionTrigger.client_fields()]))
 
-    digest =
-      :crypto.mac(
-        :hmac,
-        :sha256,
-        request_claim_hmac_key(),
-        :erlang.term_to_binary(
-          {@remote_compaction_claim_domain, semantic_turn_key, window_digest, projection},
-          [:deterministic]
-        )
-      )
+    digest = DeterministicDigest.hmac_sha256(request_claim_hmac_key(), {@remote_compaction_claim_domain, semantic_turn_key, window_digest, projection})
 
     @request_claim_prefix <> Base.url_encode64(digest, padding: false)
   end
@@ -374,16 +365,7 @@ defmodule CodexPooler.Gateway.Payloads.WebsocketTurnIdentity do
   defp scoped_claim_key(semantic_turn_key, payload, domain, prefix) do
     projection = request_claim_projection(payload)
 
-    digest =
-      :crypto.mac(
-        :hmac,
-        :sha256,
-        request_claim_hmac_key(),
-        :erlang.term_to_binary(
-          {domain, semantic_turn_key, projection},
-          [:deterministic]
-        )
-      )
+    digest = DeterministicDigest.hmac_sha256(request_claim_hmac_key(), {domain, semantic_turn_key, projection})
 
     prefix <> Base.url_encode64(digest, padding: false)
   end
@@ -395,13 +377,7 @@ defmodule CodexPooler.Gateway.Payloads.WebsocketTurnIdentity do
              is_map(payload) do
     with {:ok, projection} <- replay_claim_projection(payload),
          {:ok, key} <- replay_claim_hmac_key() do
-      input =
-        :erlang.term_to_binary(
-          {@replay_claim_domain, semantic_turn_key, projection},
-          [:deterministic]
-        )
-
-      {:ok, :crypto.mac(:hmac, :sha256, key, input)}
+      {:ok, DeterministicDigest.hmac_sha256(key, {@replay_claim_domain, semantic_turn_key, projection})}
     end
   end
 
@@ -559,13 +535,7 @@ defmodule CodexPooler.Gateway.Payloads.WebsocketTurnIdentity do
       key = :crypto.hash(:sha256, secret <> <<0>> <> @replay_tail_domain)
       projection = Map.drop(projection, ["input", "previous_response_id"])
 
-      base =
-        :crypto.mac(
-          :hmac,
-          :sha256,
-          key,
-          :erlang.term_to_binary({@replay_tail_domain, semantic_turn_key, projection}, [:deterministic])
-        )
+      base = DeterministicDigest.hmac_sha256(key, {@replay_tail_domain, semantic_turn_key, projection})
 
       {:ok, key, base}
     end
@@ -574,7 +544,7 @@ defmodule CodexPooler.Gateway.Payloads.WebsocketTurnIdentity do
   defp replay_tail_link(key, item, tail),
     do: replay_tail_chain_link(key, replay_tail_item_digest(item), tail)
 
-  defp replay_tail_item_digest(item), do: :crypto.hash(:sha256, :erlang.term_to_binary(item, [:deterministic]))
+  defp replay_tail_item_digest(item), do: DeterministicDigest.sha256(item)
 
   defp replay_tail_chain_link(key, item_digest, tail), do: :crypto.mac(:hmac, :sha256, key, item_digest <> tail)
 
@@ -604,7 +574,7 @@ defmodule CodexPooler.Gateway.Payloads.WebsocketTurnIdentity do
   def completed_item_digest(%{"type" => type} = item) when is_binary(type) do
     case completed_item_hmac_key() do
       {:ok, key} ->
-        digest = :crypto.mac(:hmac, :sha256, key, :erlang.term_to_binary(completed_item_identity(item), [:deterministic]))
+        digest = DeterministicDigest.hmac_sha256(key, completed_item_identity(item))
         {:ok, digest |> Base.encode16(case: :lower) |> String.slice(0, 12)}
 
       {:error, _reason} ->
@@ -821,16 +791,7 @@ defmodule CodexPooler.Gateway.Payloads.WebsocketTurnIdentity do
     with {:ok, key} <- replay_claim_hmac_key() do
       normalized_input = Enum.map(input, &normalize_http_resume_input_item/1)
 
-      {:ok,
-       :crypto.mac(
-         :hmac,
-         :sha256,
-         key,
-         :erlang.term_to_binary(
-           {@http_resume_input_domain, semantic_turn_key, normalized_input},
-           [:deterministic]
-         )
-       )}
+      {:ok, DeterministicDigest.hmac_sha256(key, {@http_resume_input_domain, semantic_turn_key, normalized_input})}
     end
   end
 

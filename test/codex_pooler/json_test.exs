@@ -139,4 +139,37 @@ defmodule CodexPooler.JSONTest do
     assert IO.iodata_to_binary(Codec.encode_to_iodata!(value)) == Codec.encode!(value)
     assert IO.iodata_to_binary(Codec.encode_to_iodata!(value, pretty: true)) == pretty
   end
+
+  test "the encoded byte size equals the encoding's size without building the encoding" do
+    large = :binary.copy("synthetic ", 400_000)
+
+    for value <- [%{}, [], "plain", "escaped \"quote\" and\nnewline", "unicode \u00e9 \u{1F600}", %{"rows" => [%{"text" => large}, %{"text" => "tab\t" <> large}], "n" => 1.5, "d" => Decimal.new("1.50"), "none" => nil}] do
+      assert Codec.encoded_byte_size!(value) == byte_size(Codec.encode!(value))
+    end
+
+    assert_raise Protocol.UndefinedError, fn -> Codec.encoded_byte_size!(%{"pid" => self()}) end
+
+    # A process that never collects keeps the handle of every binary it
+    # created: sizing a string that needs no escaping creates none of its size.
+    parent = self()
+
+    {pid, monitor} =
+      :erlang.spawn_opt(
+        fn ->
+          {:binary, before} = Process.info(self(), :binary)
+          size = Codec.encoded_byte_size!(%{"text" => large})
+          {:binary, afterwards} = Process.info(self(), :binary)
+          known = MapSet.new(before, &elem(&1, 0))
+          created = for {id, bytes, _references} <- afterwards, not MapSet.member?(known, id), bytes >= div(byte_size(large), 2), uniq: true, do: bytes
+          send(parent, {:sized, size, created, Process.info(self(), :garbage_collection) |> elem(1) |> Keyword.fetch!(:minor_gcs)})
+        end,
+        [:monitor, min_heap_size: 2_000_000, min_bin_vheap_size: 64_000_000]
+      )
+
+    assert_receive {:sized, size, created, collections}, 30_000
+    assert_receive {:DOWN, ^monitor, :process, ^pid, :normal}, 30_000
+    assert size == byte_size(large) + byte_size(~s({"text":""}))
+    assert collections == 0
+    assert created == []
+  end
 end

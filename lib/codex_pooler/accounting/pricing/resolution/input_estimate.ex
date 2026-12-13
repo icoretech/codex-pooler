@@ -73,6 +73,6 @@ defmodule CodexPooler.Accounting.PricingResolution.InputEstimate do
 
   defp text_tokens(payload) do
     prompt = Map.drop(payload, ["model", :model, "stream", :stream, "max_tokens", :max_tokens, "max_output_tokens", :max_output_tokens])
-    if map_size(prompt) == 0, do: 0, else: div(byte_size(CodexPooler.JSON.encode!(prompt)) + 3, 4)
+    if map_size(prompt) == 0, do: 0, else: div(CodexPooler.JSON.encoded_byte_size!(prompt) + 3, 4)
   end
 end

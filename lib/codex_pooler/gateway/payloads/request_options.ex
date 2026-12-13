@@ -1023,10 +1023,9 @@ defmodule CodexPooler.Gateway.Payloads.RequestOptions do
 
   @spec json_request_bytes(term()) :: non_neg_integer() | nil
   def json_request_bytes(payload) when is_map(payload) do
-    case CodexPooler.JSON.encode(payload) do
-      {:ok, encoded} -> byte_size(encoded)
-      {:error, _reason} -> nil
-    end
+    CodexPooler.JSON.encoded_byte_size!(payload)
+  rescue
+    _error in [ArgumentError, ErlangError, Protocol.UndefinedError] -> nil
   end
 
   def json_request_bytes(_payload), do: nil

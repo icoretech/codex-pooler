@@ -71,6 +71,14 @@ defmodule CodexPooler.JSON do
   def encode!(value, options \\ []),
     do: value |> encode_to_iodata!(options) |> IO.iodata_to_binary()
 
+  @doc """
+  The byte size of `encode!/1` of the value, measured on the encoder's I/O
+  data. Strings that need no escaping are referenced rather than copied, so
+  sizing a request of tens of megabytes does not allocate a second copy of it.
+  """
+  @spec encoded_byte_size!(term()) :: non_neg_integer()
+  def encoded_byte_size!(value), do: value |> encode_to_iodata!() |> IO.iodata_length()
+
   @spec encode_to_iodata!(term(), encode_options()) :: iodata()
   def encode_to_iodata!(value, options \\ []) do
     options = Keyword.validate!(options, pretty: false, escape: nil)

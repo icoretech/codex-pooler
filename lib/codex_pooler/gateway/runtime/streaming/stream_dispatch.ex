@@ -54,12 +54,15 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.StreamDispatch do
 
     cond do
       CompactionTrigger.streaming_result?(context.request_options) ->
+        release_request_garbage(context.request_options)
         CompactionResultCollector.collect(response, context, finalization_callbacks)
 
       OpenAIStreamCollector.collect_image?(context.request_options) ->
+        release_request_garbage(context.request_options)
         OpenAIStreamCollector.collect_image(response, context, finalization_callbacks)
 
       OpenAIStreamCollector.collect_response?(context.request_options) ->
+        release_request_garbage(context.request_options)
         OpenAIStreamCollector.collect_response(response, context, finalization_callbacks)
 
       true ->
@@ -100,6 +103,8 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.StreamDispatch do
           attempt_id: attempt_id(context.attempt)
         })
 
+      release_request_garbage(context.request_options)
+
       try do
         result =
           StreamRelay.run(
@@ -124,6 +129,26 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.StreamDispatch do
       end
     end
   end
+
+  # The connection process read, decoded, digested and re-encoded the request
+  # before it got here, and from here on it only relays upstream parts. The
+  # request body, the chunks it was read in and the intermediate serializations
+  # are dead by now, but they are reference-counted binaries that stay
+  # allocated until this process collects, and a process that only relays has
+  # little reason to: with eight synthetic 44 MB requests streaming at once,
+  # two to four of the eight connection processes still held a dead copy of
+  # their request for as long as the stream stayed open. One collection at
+  # this phase change releases them; a small request has nothing worth a sweep.
+  # A response collected for a non-streaming client waits in this process just
+  # as long, so the collectors release at the same point.
+  @request_garbage_release_bytes 1_048_576
+
+  defp release_request_garbage(%RequestOptions{request_metadata: %{request_bytes: bytes}}) when is_integer(bytes) and bytes >= @request_garbage_release_bytes do
+    :erlang.garbage_collect()
+    :ok
+  end
+
+  defp release_request_garbage(_request_options), do: :ok
 
   defp put_drain_token(handlers, nil), do: handlers
   defp put_drain_token(handlers, drain_token), do: Map.put(handlers, :drain_token, drain_token)
