@@ -100,7 +100,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses do
            payload
            |> Map.take(Matrix.forwarded_fields(:responses))
            |> normalize_forwarded_enums()
-           |> Input.finalize_normalized_input() do
+           |> finalize_input(original_input, surface(opts)) do
       payload =
         maybe_force_backend_streaming(payload, opts)
 
@@ -114,6 +114,14 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses do
       {:ok, %{endpoint: @endpoint, payload: payload, request_options: request_options}}
     end
   end
+
+  # Inspect the original role because normalization also maps system to
+  # developer. Lifting later guidance over the prefix would invert its order.
+  defp finalize_input(%{"model" => model, "input" => [%{"type" => "message", "role" => "developer"} | _]} = payload, [%{"role" => "developer"} | _], :responses) do
+    if Regex.match?(~r/^gpt-6\.[23](?:-|$)/, model), do: {:ok, payload}, else: Input.finalize_normalized_input(payload)
+  end
+
+  defp finalize_input(payload, _original, _surface), do: Input.finalize_normalized_input(payload)
 
   # Adapter removals can occur at any position (reasoning replay and lifted
   # instruction messages). The upstream length proof cannot reconstruct those

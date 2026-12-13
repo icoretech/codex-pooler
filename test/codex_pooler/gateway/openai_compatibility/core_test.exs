@@ -330,6 +330,29 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
     end
   end
 
+  @tag :developer_prefix
+  test "Chat, system-first input and older models retain instruction lifting" do
+    for {adapter, model, role} <- [{Chat, "gpt-6.3-astra", "developer"}, {Responses, "gpt-6.3-astra", "system"}, {Responses, "gpt-6.1-sol", "developer"}] do
+      input = [%{"role" => role, "content" => "synthetic guidance"}, %{"role" => "user", "content" => "synthetic input"}]
+      assert {:ok, result} = adapter.coerce(%{"model" => model, "input" => input})
+      assert result.payload["instructions"] == "synthetic guidance"
+      assert [%{"role" => "user"}] = result.payload["input"]
+    end
+  end
+
+  @tag :developer_prefix
+  test "Responses keeps explicit guidance and the order of developer-prefixed history" do
+    for model <- ["gpt-6.2-sol", "gpt-6.3-astra"], later <- ["system", "developer"] do
+      roles = ["developer", "developer", "user", later, "user"]
+      input = Enum.with_index(roles, fn role, n -> %{"role" => role, "content" => "synthetic #{n}"} end)
+      payload = %{"model" => model, "instructions" => "explicit", "input" => input}
+      assert {:ok, result} = Responses.coerce(payload)
+      assert result.payload["instructions"] == "explicit"
+      assert Enum.map(result.payload["input"], & &1["role"]) == ["developer", "developer", "user", "developer", "user"]
+      assert Enum.map(result.payload["input"], &get_in(&1, ["content", Access.at(0), "text"])) == Enum.map(input, & &1["content"])
+    end
+  end
+
   @tag :instructions_type_contract
   test "Responses and Chat preserve valid instructions and lifted ordering" do
     for surface <- [:responses, :chat_messages, :chat_fallback], lifted? <- [false, true], instructions <- [:absent, nil, "", "synthetic top"] do

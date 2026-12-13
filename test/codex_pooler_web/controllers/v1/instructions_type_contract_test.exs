@@ -2,12 +2,45 @@ defmodule CodexPoolerWeb.V1.InstructionsTypeContractTest do
   use CodexPoolerWeb.ConnCase, async: false
 
   import CodexPoolerWeb.Runtime.BackendCodexTestSupport,
-    only: [curl_json_request!: 4, gateway_setup: 1, public_websocket_connect_with_request_headers!: 5, public_websocket_receive_text!: 3, public_websocket_send_text!: 4, start_public_endpoint!: 0, start_upstream: 1]
+    only: [auth: 2, curl_json_request!: 4, gateway_setup: 1, gateway_setup: 2, public_websocket_connect_with_request_headers!: 5, public_websocket_receive_text!: 3, public_websocket_send_text!: 4, start_public_endpoint!: 0, start_upstream: 1]
 
   alias CodexPooler.Accounting.{Attempt, LedgerEntry, Request}
   alias CodexPooler.FakeUpstream
   alias CodexPooler.Pools.ModelServingOverride
   alias CodexPooler.Repo
+
+  for mode <- ~w(full lite), placement <- [:prefix, :explicit] do
+    @tag :developer_prefix
+    test "#{mode} Responses dispatch preserves #{placement} guidance on GPT-6.3", %{conn: conn} do
+      upstream = start_upstream(FakeUpstream.json_response(%{"id" => "resp_guidance"}))
+      setup = gateway_setup(upstream, exposed_model_id: "gpt-6.3-astra", upstream_model_id: "gpt-6.3-astra")
+      now = DateTime.utc_now()
+      mode = unquote(mode)
+      Repo.insert!(%ModelServingOverride{pool_id: setup.pool.id, exposed_model_id: setup.model.exposed_model_id, mode: mode, created_at: now, updated_at: now})
+      user = %{"role" => "user", "content" => "synthetic input"}
+      developer = %{"role" => "developer", "content" => "synthetic guidance"}
+      payload = if unquote(placement) == :prefix, do: %{"input" => [developer, user]}, else: %{"instructions" => developer["content"], "input" => [user]}
+      response = conn |> auth(setup) |> post("/v1/responses", Map.put(payload, "model", setup.model.exposed_model_id))
+      assert response.status == 200
+      assert [%{path: "/backend-api/codex/responses", json: body}] = FakeUpstream.requests(upstream)
+      assert Repo.one!(Request).request_metadata["routing"]["model_serving_mode"] == mode
+
+      if mode == "full" and unquote(placement) == :explicit do
+        assert body["instructions"] == developer["content"]
+        assert [%{"role" => "user"}] = body["input"]
+      else
+        assert body["instructions"] in [nil, ""]
+
+        messages =
+          case {mode, body["input"]} do
+            {"lite", [%{"type" => "additional_tools"} | messages]} -> messages
+            {"full", messages} -> messages
+          end
+
+        assert [%{"role" => "developer", "content" => [%{"text" => "synthetic guidance"}]}, %{"role" => "user"}] = messages
+      end
+    end
+  end
 
   for mode <- ~w(full lite), surface <- [:responses, :chat_messages, :chat_fallback], transport <- [:json, :sse, :websocket], transport != :websocket or surface == :responses do
     @tag :instructions_type_contract
