@@ -7403,32 +7403,59 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
     end
 
     @tag :input_audio_backport
-    test "Responses rejects audio in function and custom tool outputs" do
-      part = input_audio_part("wav", Base.encode64("tool output audio"))
+    test "Responses canonicalizes audio in direct tool parts without interpreting nested JSON" do
+      source = "synthetic tool audio"
+      data = with_ascii_whitespace(Base.encode64(source))
+      opaque = %{"content" => [%{"type" => "input_audio", "audio_url" => "opaque"}]}
 
-      inputs = [
-        {"function tool output",
-         %{
-           "type" => "function_call_output",
-           "call_id" => "call_function_audio",
-           "output" => [part]
-         }},
-        {"custom tool output",
-         %{
-           "type" => "custom_tool_call_output",
-           "call_id" => "call_custom_audio",
-           "name" => "custom_audio",
-           "output" => [part]
-         }}
-      ]
+      for {format, mime} <- [{"wav", "audio/wav"}, {"mp3", "audio/mpeg"}, {"m4a", "audio/mp4"}, {"webm", "audio/webm"}, {"ogg", "audio/ogg"}],
+          type <- ~w(function_call_output custom_tool_call_output) do
+        inline = %{"type" => "input_audio", "audio_url" => "data:#{mime};base64," <> data, "format" => %{"type" => mime}}
+        output = [inline, opaque, input_audio_part(format, data)]
+        item = %{"type" => type, "call_id" => "call_media", "output" => output}
+        expected = expected_audio_summary(mime, source)
 
-      expected = adapter_audio_error("message content part is not translatable")
+        case Responses.coerce(responses_payload([item])) do
+          {:ok, %{payload: %{"input" => [%{"output" => [first, ^opaque, last]}]}}} ->
+            assert safe_audio_part_summary(first) == {:ok, expected}
+            assert safe_audio_part_summary(last) == {:ok, expected}
 
-      for {_label, input} <- inputs do
-        assert_adapter_audio_error!(
-          Responses.coerce(responses_payload([input])),
-          expected
-        )
+          _other ->
+            flunk("expected both #{format} parts in #{type} and unchanged opaque output")
+        end
+      end
+    end
+
+    @tag :input_audio_backport
+    test "Responses role tool audio survives conversion and Chat input fallback" do
+      source = "synthetic role tool audio"
+      part = %{"type" => "input_audio", "audio_url" => "data:audio/wav;base64," <> with_ascii_whitespace(Base.encode64(source))}
+      payload = responses_payload([%{"role" => "tool", "tool_call_id" => "call_media", "content" => [part]}])
+
+      for adapter <- [Responses, Chat] do
+        case adapter.coerce(payload) do
+          {:ok, %{payload: %{"input" => [%{"type" => "function_call_output", "call_id" => "call_media", "output" => [audio]}]}}} ->
+            assert safe_audio_part_summary(audio) == {:ok, expected_audio_summary("audio/wav", source)}
+
+          _other ->
+            flunk("expected canonical audio in the converted tool output")
+        end
+      end
+    end
+
+    @tag :input_audio_backport
+    test "Responses keeps the original tool audio coordinates across assistant expansion" do
+      calls = for id <- ~w(call_one call_two), do: %{"id" => id, "type" => "function", "function" => %{"name" => "sample", "arguments" => "{}"}}
+      assistant = %{"role" => "assistant", "tool_calls" => calls}
+      parts = [%{"type" => "input_text", "text" => "done"}, input_audio_part("wav", "%%%")]
+
+      for {item, field} <- [
+            {%{"type" => "function_call_output", "call_id" => "call_one", "output" => parts}, "output"},
+            {%{"type" => "custom_tool_call_output", "call_id" => "call_one", "output" => parts}, "output"},
+            {%{"role" => "tool", "tool_call_id" => "call_one", "content" => parts}, "content"}
+          ] do
+        expected = %{adapter_audio_error("input_audio data must be base64") | param: "input[1].#{field}[1]"}
+        assert_adapter_audio_error!(Responses.coerce(responses_payload([assistant, item])), expected)
       end
     end
 
@@ -8541,13 +8568,13 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
             ]
           }
         ] do
-      assert {:error,
-              %{
-                status: 400,
-                code: "invalid_request",
-                message: "message content part is not translatable",
-                param: "input"
-              }} = Responses.coerce(%{"model" => "gpt-6.1-sol", "input" => [item]})
+      expected =
+        case hd(item["output"])["type"] do
+          "input_audio" -> %{adapter_audio_error("invalid input_audio part") | param: "input[0].output[0]"}
+          "text" -> adapter_audio_error("message content part is not translatable")
+        end
+
+      assert_adapter_audio_error!(Responses.coerce(%{"model" => "gpt-6.1-sol", "input" => [item]}), expected)
     end
   end
 

@@ -16,34 +16,39 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Audio do
   @encoded_count_chunk_bytes 65_536
   @ascii_whitespace [" ", "\t", "\r", "\n"]
 
-  @type public_audio :: %{required(String.t()) => binary()}
-  @type public_part :: %{required(String.t()) => binary() | public_audio()}
   @type canonical_part :: %{required(String.t()) => binary()}
   @type result :: {:ok, canonical_part()} | {:error, Error.reason()}
   @typep encoded_scan_result :: {boolean(), boolean()}
 
-  @spec supported_format?(term()) :: boolean()
-  def supported_format?(format) when is_binary(format), do: Map.has_key?(@canonical_mimes, format)
-  def supported_format?(_format), do: false
+  @spec valid_shape?(map()) :: boolean()
+  def valid_shape?(part), do: source(part) != :error
 
-  @spec normalize_part(public_part()) :: result()
-  def normalize_part(%{
-        "type" => "input_audio",
-        "input_audio" => %{"data" => data, "format" => format}
-      }) do
-    normalize_data(data, Map.fetch!(@canonical_mimes, format))
+  @spec normalize_part(map()) :: result() | :invalid_shape
+  def normalize_part(part) do
+    case source(part) do
+      {mime, data} -> normalize_data(data, mime)
+      :error -> :invalid_shape
+    end
   end
 
-  def normalize_part(%{"type" => "input_audio", "audio_url" => url} = part) do
+  # Match exact keys before canonicalization so a second source, a cache
+  # breakpoint or unknown metadata cannot disappear during the rewrite.
+  defp source(%{"type" => "input_audio", "input_audio" => %{"data" => data, "format" => format} = audio} = part)
+       when map_size(part) == 2 and map_size(audio) == 2 and is_binary(data) and is_map_key(@canonical_mimes, format),
+       do: {Map.fetch!(@canonical_mimes, format), data}
+
+  defp source(%{"type" => "input_audio", "audio_url" => url} = part)
+       when is_binary(url) and (map_size(part) == 2 or (map_size(part) == 3 and is_map_key(part, "format"))) do
     with {mime, data} <- inline_data(url),
          expected = %{"type" => mime},
          ^expected <- Map.get(part, "format", expected) do
-      normalize_data(data, mime)
+      {mime, data}
     else
-      _ ->
-        {:error, Error.invalid_request("message content part is not translatable", "input")}
+      _other -> :error
     end
   end
+
+  defp source(_part), do: :error
 
   @spec inline_data(binary()) :: {binary(), binary()} | :error
   for mime <- Map.values(@canonical_mimes) do

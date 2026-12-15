@@ -727,8 +727,11 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Validation do
 
   defp validate_function_call_output(output), do: validate_json_value(output)
 
+  defp validate_function_call_output_value(%{"type" => "input_audio"} = part),
+    do: validate_audio_part(part)
+
   defp validate_function_call_output_value(%{"type" => type} = part)
-       when type in ["input_text", "text", "input_image", "input_file", "input_audio"],
+       when type in ["input_text", "text", "input_image", "input_file"],
        do: validate_cacheable_content_part(part, :tool_output)
 
   defp validate_function_call_output_value(value), do: validate_json_value(value)
@@ -897,8 +900,8 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Validation do
   defp validate_message_content_part(%{"prompt_cache_breakpoint" => _breakpoint} = part, "tool"),
     do: validate_cacheable_content_part(part, :tool)
 
-  defp validate_message_content_part(%{"type" => "input_audio", "audio_url" => url} = part, "user") when is_binary(url),
-    do: validate_content_part_keys(part, ["type", "audio_url", "format"])
+  defp validate_message_content_part(%{"type" => "input_audio"} = part, "user"),
+    do: validate_audio_part(part)
 
   defp validate_message_content_part(part, _role),
     do: validate_unmarked_message_content_part(part)
@@ -934,28 +937,14 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Validation do
        when is_binary(filename) and filename != "" and is_binary(file_data),
        do: :ok
 
-  defp validate_unmarked_message_content_part(
-         %{
-           "type" => "input_audio",
-           "input_audio" => %{"data" => data, "format" => format} = input_audio
-         } = part
-       )
-       when is_binary(data) and is_binary(format) do
-    with :ok <- validate_content_part_keys(part, ["type", "input_audio"]),
-         :ok <- validate_content_part_keys(input_audio, ["data", "format"]),
-         true <- Audio.supported_format?(format) do
-      :ok
-    else
-      false ->
-        {:error, Error.invalid_request("message content part is not translatable", "input")}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  end
-
   defp validate_unmarked_message_content_part(_part),
     do: {:error, Error.invalid_request("message content part is not translatable", "input")}
+
+  defp validate_audio_part(part) do
+    if Audio.valid_shape?(part),
+      do: :ok,
+      else: {:error, Error.invalid_request("message content part is not translatable", "input")}
+  end
 
   defp validate_cacheable_content_part(%{"type" => "input_text", "text" => text} = part, context)
        when is_binary(text) and context in [:instruction, :user, :tool, :tool_output] do

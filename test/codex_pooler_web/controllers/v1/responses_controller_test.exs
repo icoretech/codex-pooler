@@ -13,8 +13,11 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
       expected_audio_summary: 2,
       input_audio_part: 2,
       public_audio_error: 1,
+      safe_audio_part_summary: 1,
       with_ascii_whitespace: 1
     ]
+
+  import CodexPoolerWeb.Runtime.BackendCodexWebsocketSupport, only: [await_succeeded_pool_requests!: 2, receive_public_websocket_until_terminal: 4]
 
   import CodexPoolerWeb.Runtime.BackendCodexTestSupport,
     only: [
@@ -11055,6 +11058,111 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
     assert FakeUpstream.count(upstream) == 0
     assert Repo.aggregate(Request, :count) == 0
     assert Repo.aggregate(Attempt, :count) == 0
+  end
+
+  for mode <- ~w(full lite), transport <- [:json, :sse, :websocket] do
+    @tag :tool_audio
+    @tag transport: transport
+    test "#{transport} Responses forwards replayed custom and function audio in #{mode}", %{conn: conn, transport: transport} do
+      terminal = %{"type" => "response.completed", "response" => %{"id" => "resp_tool_audio", "object" => "response", "status" => "completed", "output" => [], "usage" => %{"input_tokens" => 2, "output_tokens" => 1, "total_tokens" => 3}}}
+      upstream = start_upstream(if transport == :websocket, do: FakeUpstream.websocket_text_frames([CodexPooler.JSON.encode!(terminal)]), else: FakeUpstream.sse_stream([terminal]))
+      setup = gateway_setup(upstream, model_metadata: %{"input_modalities" => ["text", "audio"]})
+      put_public_model_serving_mode!(setup, unquote(mode))
+      source = "synthetic audio replay"
+      data = Base.encode64(source)
+      url = "data:audio/wav;base64," <> data
+      inline = %{"type" => "input_audio", "audio_url" => url}
+      other_source = "second synthetic clip"
+      other_data = Base.encode64(other_source)
+      nested = input_audio_part("ogg", with_ascii_whitespace(other_data))
+      text = %{"type" => "input_text", "text" => "done"}
+
+      payload = %{
+        "model" => setup.model.exposed_model_id,
+        "stream" => transport != :json,
+        "store" => false,
+        "tools" => [%{"type" => "custom", "name" => "exec", "description" => "sample"}, %{"type" => "function", "name" => "sample", "parameters" => %{"type" => "object", "properties" => %{}}}],
+        "input" => [
+          %{"role" => "user", "content" => [text]},
+          %{"type" => "custom_tool_call", "id" => "ctc_1", "call_id" => "call_1", "name" => "exec", "input" => "sample"},
+          %{"type" => "custom_tool_call_output", "id" => "ctco_1", "call_id" => "call_1", "output" => [text, inline]},
+          %{"type" => "function_call", "call_id" => "call_2", "name" => "sample", "arguments" => "{}"},
+          %{"type" => "function_call_output", "call_id" => "call_2", "output" => [nested, text]},
+          %{"role" => "user", "content" => "followup"}
+        ]
+      }
+
+      assert_tool_audio_completed!(transport, conn, setup, payload)
+      assert FakeUpstream.count(upstream) == 1
+      captured = hd(FakeUpstream.requests(upstream)).json
+      assert Map.has_key?(captured, "tools") == (unquote(mode) == "full")
+      outputs = Enum.filter(captured["input"], &Map.has_key?(&1, "output"))
+
+      case outputs do
+        [%{"type" => "custom_tool_call_output", "call_id" => "call_1", "output" => [^text, first]}, %{"type" => "function_call_output", "call_id" => "call_2", "output" => [second, ^text]}] ->
+          assert safe_audio_part_summary(first) == {:ok, expected_audio_summary("audio/wav", source)}
+          assert safe_audio_part_summary(second) == {:ok, expected_audio_summary("audio/ogg", other_source)}
+
+        _other ->
+          flunk("expected both tool results and their ordered parts")
+      end
+
+      assert_audio_accounting_metadata_only!(setup.pool, [source, data, url, other_source, other_data])
+    end
+  end
+
+  defp assert_tool_audio_completed!(:websocket, _conn, setup, payload) do
+    port = start_public_endpoint!()
+    {conn, websocket, ref, _headers} = public_v1_websocket_connect!(port, setup, "audio-#{System.unique_integer([:positive])}", [{"openai-beta", "responses_websockets=2026-02-06"}])
+
+    try do
+      frame = CodexPooler.JSON.encode!(Map.put(payload, "type", "response.create"))
+      {conn, websocket} = public_websocket_send_text!(conn, websocket, ref, frame)
+      {_conn, _websocket, _events, terminal} = receive_public_websocket_until_terminal(conn, websocket, ref, [])
+      assert terminal["type"] == "response.completed"
+      await_succeeded_pool_requests!(setup.pool.id, 1)
+    after
+      Mint.HTTP.close(conn)
+    end
+  end
+
+  defp assert_tool_audio_completed!(transport, conn, setup, payload) do
+    response = conn |> auth(setup) |> post("/v1/responses", payload)
+    assert response.status == 200
+
+    case transport do
+      :json -> assert json_response(response, 200)["status"] == "completed"
+      :sse -> assert response.resp_body =~ "response.completed"
+    end
+  end
+
+  @tag :tool_audio
+  test "Responses identifies invalid tool audio without dispatch, accounting or content disclosure", %{conn: conn} do
+    upstream = start_upstream(FakeUpstream.json_response(%{"id" => "must_not_dispatch"}))
+    setup = gateway_setup(upstream)
+    url = "data:audio/wav;base64," <> Base.encode64("synthetic audio")
+
+    for type <- ~w(function_call_output custom_tool_call_output),
+        fields <- [
+          %{"audio_url" => "https://example.com/audio.wav"},
+          %{"audio_url" => "data:audio/wav;base64,%%%"},
+          %{"audio_url" => "data:audio/wav;base64,"},
+          %{"audio_url" => url, "format" => %{"type" => "audio/ogg"}},
+          %{"audio_url" => url, "format" => %{"type" => "audio/wav", "extra" => true}},
+          %{"audio_url" => url, "input_audio" => %{"data" => "AAAA", "format" => "wav"}},
+          %{"audio_url" => url, "file_id" => "file_example"},
+          %{"input_audio" => %{"data" => "AAAA", "format" => "flac"}}
+        ] do
+      part = Map.put(fields, "type", "input_audio")
+      item = %{"type" => type, "call_id" => "call_media", "output" => [%{"type" => "input_text", "text" => "done"}, part]}
+      payload = %{"model" => setup.model.exposed_model_id, "input" => [%{"role" => "user", "content" => "sample"}, item]}
+      response = conn |> auth(setup) |> post("/v1/responses", payload)
+      assert %{"error" => %{"code" => "invalid_request", "param" => "input[1].output[1]", "message" => message}} = json_response(response, 400)
+      assert message =~ "input_audio"
+      refute response.resp_body =~ "data:"
+      refute response.resp_body =~ "example.com"
+      assert_no_audio_side_effects!(upstream)
+    end
   end
 
   for {mime, metadata} <- [{"audio/wav", %{}}, {"audio/mp4", %{}}, {"audio/wav", %{"format" => %{"type" => "audio/wav"}}}] do

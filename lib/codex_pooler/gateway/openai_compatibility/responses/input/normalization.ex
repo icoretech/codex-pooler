@@ -233,16 +233,33 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Normalization 
   end
 
   defp normalize_valid_input_items(input) do
-    Enum.reduce_while(input, {:ok, []}, fn item, {:ok, acc} ->
-      case item |> drop_public_fallback_item_id() |> normalize_input_item() do
-        {:ok, items} when is_list(items) -> {:cont, {:ok, Enum.reverse(items) ++ acc}}
-        {:ok, item} -> {:cont, {:ok, [item | acc]}}
+    Enum.reduce_while(input, {:ok, [], 0}, fn item, {:ok, acc, index} ->
+      case normalize_indexed_item(drop_public_fallback_item_id(item), index) do
+        {:ok, items} when is_list(items) -> {:cont, {:ok, Enum.reverse(items, acc), index + 1}}
+        {:ok, item} -> {:cont, {:ok, [item | acc], index + 1}}
         {:error, reason} -> {:halt, {:error, reason}}
       end
     end)
     |> case do
-      {:ok, input} -> {:ok, Enum.reverse(input)}
+      {:ok, input, _index} -> {:ok, Enum.reverse(input)}
       {:error, reason} -> {:error, reason}
+    end
+  end
+
+  # Resolve audio against the client item before assistant calls expand or
+  # stateless reasoning drops out. Only direct parts of a typed output are
+  # attachments. Structured tool JSON and result fields remain opaque.
+  defp normalize_indexed_item(item, index) do
+    with {:ok, %{"type" => type, "output" => parts} = output} when type in ["function_call_output", "custom_tool_call_output"] and is_list(parts) <- normalize_input_item(item),
+         {:ok, normalized} <- normalize_audio_content_parts(parts, "invalid input_audio part") do
+      {:ok, Map.put(output, "output", normalized)}
+    else
+      {:error, message, part_index} ->
+        field = if item["role"] == "tool", do: "content", else: "output"
+        {:error, Error.invalid_request(message, "input[#{index}].#{field}[#{part_index}]")}
+
+      other ->
+        other
     end
   end
 
@@ -327,22 +344,29 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Normalization 
 
   @spec normalize_audio_input_item(map()) :: {:ok, map()} | {:error, Error.reason()}
   defp normalize_audio_input_item(%{"content" => content} = item) when is_list(content) do
-    with {:ok, content} <- normalize_audio_content_parts(content) do
-      {:ok, Map.put(item, "content", content)}
+    case normalize_audio_content_parts(content, "message content part is not translatable") do
+      {:ok, content} -> {:ok, Map.put(item, "content", content)}
+      {:error, message, _index} -> {:error, Error.invalid_request(message, "input")}
     end
   end
 
   defp normalize_audio_input_item(item), do: {:ok, item}
 
-  @spec normalize_audio_content_parts([map()]) ::
-          {:ok, [map()]} | {:error, Error.reason()}
-  defp normalize_audio_content_parts(content) do
+  @spec normalize_audio_content_parts([term()], String.t()) :: {:ok, [term()]} | {:error, String.t(), non_neg_integer()}
+  defp normalize_audio_content_parts(content, shape_error) do
+    if Enum.any?(content, &match?(%{"type" => "input_audio"}, &1)),
+      do: rewrite_audio_parts(content, shape_error),
+      else: {:ok, content}
+  end
+
+  defp rewrite_audio_parts(content, shape_error) do
     content
     |> Enum.reduce_while({:ok, []}, fn
       %{"type" => "input_audio"} = part, {:ok, acc} ->
         case Audio.normalize_part(part) do
           {:ok, part} -> {:cont, {:ok, [part | acc]}}
-          {:error, reason} -> {:halt, {:error, reason}}
+          :invalid_shape -> {:halt, {:error, shape_error, length(acc)}}
+          {:error, reason} -> {:halt, {:error, reason.message, length(acc)}}
         end
 
       part, {:ok, acc} ->
@@ -350,7 +374,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Normalization 
     end)
     |> case do
       {:ok, content} -> {:ok, Enum.reverse(content)}
-      {:error, reason} -> {:error, reason}
+      error -> error
     end
   end
 
@@ -699,6 +723,8 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Normalization 
      %{"type" => "input_text", "text" => text}
      |> maybe_put_prompt_cache_breakpoint(part)}
   end
+
+  defp normalize_tool_output_part(%{"type" => "input_audio"} = part), do: {:ok, part}
 
   defp normalize_tool_output_part(%{"type" => "input_image", "image_url" => image_url} = part)
        when is_binary(image_url) do
