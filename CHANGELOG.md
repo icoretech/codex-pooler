@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.17.14](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.13...codex-pooler-v0.17.14) (2026-12-15)
+
+
+### Bug Fixes
+
+* **responses:** forward inline audio in function and custom tool outputs ([3a5069d](https://github.com/icoretech/codex-pooler/commit/3a5069d9de15b079826aadd1bbfdb157a05a0d52))
+
+
+### Dependencies
+
+* update helm release codex-pooler to v0.18.13 ([#714](https://github.com/icoretech/codex-pooler/issues/714)) ([74d865b](https://github.com/icoretech/codex-pooler/commit/74d865be573ef45703c2ef2000e5926761097794))
+
 ## [0.17.13](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.12...codex-pooler-v0.17.13) (2026-12-13)
 
 
