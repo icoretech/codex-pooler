@@ -175,17 +175,8 @@ defmodule CodexPooler.Dev.CodexCompactionSmokeFixtureTest do
     assert {:ok, %{status: "released"}} = CodexCompactionSmokeFixture.release(options)
   end
 
-  # The service tier the released Codex client sends for the fixture model when
-  # nothing configures one: `default_service_tier` of `gpt-6-sol` in the
-  # client's bundled `codex-rs/models-manager/models.json` (0.156.1). The
-  # Pooler's runtime filter refuses a non-default tier the assignment's model
-  # metadata does not declare, so a fixture without it answers `503
-  # no_compatible_backend` to every such turn (findings#203/#206, after the
-  # e4ac10ffb move from gpt-5.5, whose bundled entry has no default tier).
-  @bundled_client_default_service_tier "priority"
-
   @tag :unix_integration
-  test "the fixture model admits the service tier the released client sends by default", context do
+  test "the fixture model admits explicit priority without selecting a default tier", context do
     options = fixture_options(context)
     assert {:ok, acquired} = CodexCompactionSmokeFixture.acquire(options)
     assert {:ok, secret} = Journal.read_secret(Journal.paths(context.root, context.run_id), context.run_id)
@@ -195,7 +186,10 @@ defmodule CodexPooler.Dev.CodexCompactionSmokeFixtureTest do
     identity = Repo.get!(UpstreamIdentity, acquired.identity_id)
     source_model = get_in(model.metadata, ["source_assignment_models", assignment.id])
 
-    payload = %{"model" => model.exposed_model_id, "service_tier" => @bundled_client_default_service_tier}
+    assert model.exposed_model_id == "gpt-6.2-sol"
+    assert %{"default_service_tier" => nil} = source_model
+
+    payload = %{"model" => model.exposed_model_id, "service_tier" => "priority"}
     request_options = RequestOptions.build(%{}, "/backend-api/codex/responses", payload)
 
     assert {:ok, [{%PoolUpstreamAssignment{id: assignment_id}, _identity}]} =
@@ -209,7 +203,7 @@ defmodule CodexPooler.Dev.CodexCompactionSmokeFixtureTest do
              |> CandidateEligibility.filter_runtime_compatible_candidates()
 
     assert assignment_id == assignment.id
-    assert Enum.map(source_model["service_tiers"], & &1["id"]) == [@bundled_client_default_service_tier]
+    assert Enum.map(source_model["service_tiers"], & &1["id"]) == ["priority"]
     assert {:ok, %{status: "released"}} = CodexCompactionSmokeFixture.release(options)
   end
 
