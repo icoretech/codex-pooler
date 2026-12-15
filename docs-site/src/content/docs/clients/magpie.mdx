@@ -120,9 +120,9 @@ Magpie decides per request whether to relay Codex's Responses body or to rebuild
 
 | Magpie provider | Codex request | What reaches Codex Pooler | Serves |
 | --- | --- | --- | --- |
-| `responses=` alias, `search=yes` | Full-shaped, from Magpie's catalog entry | Codex's body; `tool_search` becomes a plain function; `web_search`, `apply_patch` and sealed reasoning items stay | Plain and tool turns |
-| `responses=` alias | Lite-shaped, from a native or bundled Lite model entry | The `additional_tools` manifest moved into `tools` with the `functions` namespace opened; namespaces such as `collaboration` and the `x-openai-internal-codex-responses-lite` header kept | Plain turns and the lead turns of a multi-agent run |
-| `responses=` alias, without `search=yes` | Full-shaped, from Magpie's catalog entry | A rebuilt request: developer messages folded into `instructions`, every tool a plain function (namespaces flattened to `namespace__name`), hosted `web_search` removed, sealed reasoning not replayed | Plain and tool turns, without hosted search or sealed reasoning |
+| `responses=` alias, `search=yes` | Full-shaped with hosted search | Codex's body; `tool_search` becomes a plain function; `web_search`, `apply_patch` and sealed reasoning items stay | Plain and tool turns |
+| `responses=` alias | Lite-shaped, from a native or bundled Lite model entry | Tools move from `additional_tools` into `tools`. Magpie preserves the `collaboration` namespace and removes the Lite header and `reasoning.context` | Plain turns and the lead turns of a multi-agent run |
+| `responses=` alias, without `search=yes` | Full-shaped with hosted search | Magpie keeps developer messages in `input`, adds `max_output_tokens`, flattens tools to functions such as `namespace__name` and removes hosted `web_search` | Plain and tool turns, without hosted search or sealed reasoning |
 | `responses=` at `/v1` | Full-shaped | A rebuilt request as for the alias without `search=yes`, sent to `POST /v1/responses` | Plain and tool turns, without hosted search or sealed reasoning |
 | `responses=` at `/v1` | Lite-shaped | Codex's body with the manifest lifted | Plain turns and replayed multi-agent history |
 | `url=` without `responses=` | Full-shaped | A rebuilt Chat Completions request on `POST /v1/chat/completions` | Plain and tool turns, without reasoning continuity or hosted search |
@@ -131,7 +131,7 @@ The alias recipes answer on `POST /backend-api/codex/v1/responses` and the `/v1`
 
 Codex can send Lite-shaped requests with either the native Lite entry exposed by Magpie or its own bundled Lite entry. They carry no hosted tools, so Magpie relays them with or without `search=yes`. Codex's identification and continuity headers (`originator`, `session-id`, `thread-id`, `x-client-request-id`, `x-codex-turn-metadata`, `x-codex-window-id` and `x-codex-beta-features`) reach the Pooler on every route above.
 
-Use `search=yes`: it keeps Codex's request, including the sealed reasoning items and the freeform `apply_patch` tool, as Codex sent it. Without it Magpie rebuilds every default Full request, because Codex's default request carries the hosted `web_search` tool.
+Use `search=yes` to keep hosted search and the freeform `apply_patch` tool when Codex offers them. The flag does not add a tool that the client omitted. The Pool selects its own serving mode for the upstream request.
 
 ### Hosted web search
 
