@@ -72,7 +72,7 @@ defmodule CodexPooler.MixProject do
       {:postgrex, "== 0.23.0"},
       {:phoenix_html, "== 4.4.0"},
       {:phoenix_live_reload, "== 1.7.0", only: :dev},
-      {:phoenix_live_view, "== 1.2.16"},
+      {:phoenix_live_view, "== 1.2.17"},
       {:lazy_html, "== 0.1.16", only: :test},
       {:oban, "== 2.24.3"},
       {:phoenix_live_dashboard, "== 0.9.1", only: :dev},
