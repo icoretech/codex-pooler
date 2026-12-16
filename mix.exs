@@ -66,7 +66,7 @@ defmodule CodexPooler.MixProject do
   defp deps do
     [
       {:argon2_elixir, "== 5.0.0"},
-      {:phoenix, "== 1.8.18"},
+      {:phoenix, "== 1.8.19"},
       {:phoenix_ecto, "== 4.7.1"},
       {:ecto_sql, "== 3.15.0"},
       {:postgrex, "== 0.23.0"},
