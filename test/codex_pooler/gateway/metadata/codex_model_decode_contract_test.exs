@@ -46,6 +46,18 @@ defmodule CodexPooler.Gateway.Metadata.CodexModelDecodeContractTest do
   end
 
   describe "violations/1" do
+    test "the checked catalog preserves skill layout and deferred tool headers first decoded by 0.178" do
+      slug = "sample-skill-catalog"
+      source = CodexCatalogShapes.synced_source(slug)
+
+      for {layout, pathless, exec, search} <- [{"descriptions_and_names", true, "", "Search"}, {"legacy", false, "Exec", ""}, {nil, nil, nil, nil}, {"unknown", "yes", false, 7}] do
+        headers = %{"deferred_tools_exec_header" => exec, "deferred_tools_search_header" => search}
+        entry = source |> Map.put("skill_catalog_layout", layout) |> Map.put("pathless_host_skills", pathless) |> put_in(["model_messages", "tools"], %{"incremental_tools" => headers})
+        assert {:ok, catalog} = build([{model(slug), entry}], :decode_checked)
+        assert [%{"skill_catalog_layout" => ^layout, "pathless_host_skills" => ^pathless, "model_messages" => %{"tools" => %{"incremental_tools" => ^headers}}}] = catalog.body["models"]
+      end
+    end
+
     test "the checked catalog preserves the persistent turn budget first decoded by 0.177" do
       slug = "sample-persistent-model"
       source = CodexCatalogShapes.synced_source(slug)
