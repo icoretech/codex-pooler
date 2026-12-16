@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.17.15](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.14...codex-pooler-v0.17.15) (2026-12-16)
+
+
+### Dependencies
+
+* update Codex to 0.178.0 and extend catalog decoding checks ([d5ea539](https://github.com/icoretech/codex-pooler/commit/d5ea5394974c0349b8f095714d9e4a4af84b2561))
+* update dependency mint to v1.12.1 ([#719](https://github.com/icoretech/codex-pooler/issues/719)) ([437db30](https://github.com/icoretech/codex-pooler/commit/437db303bc1d3374d367d7fed517fdaecf18cfcc))
+* update dependency oban to v2.24.3 ([#717](https://github.com/icoretech/codex-pooler/issues/717)) ([11549f6](https://github.com/icoretech/codex-pooler/commit/11549f65920c121c53e7b3012fedb959607c0628))
+* update dependency phoenix to v1.8.19 ([#718](https://github.com/icoretech/codex-pooler/issues/718)) ([fc1fc3e](https://github.com/icoretech/codex-pooler/commit/fc1fc3e7e2edbe862c5536467b5bdc47265c9105))
+* update ghcr.io/icoretech/codex-docker docker tag to v0.178.0 ([#720](https://github.com/icoretech/codex-pooler/issues/720)) ([094d047](https://github.com/icoretech/codex-pooler/commit/094d0474c49e80be2f3d3c5f0aadbac3b63e686b))
+* update helm release codex-pooler to v0.18.14 ([#721](https://github.com/icoretech/codex-pooler/issues/721)) ([40ff698](https://github.com/icoretech/codex-pooler/commit/40ff69825ef68ae97a2508e5ae4fc539f0d19a56))
+* update Postgrex to 0.23.1, LiveView to 1.2.18, Astro and the AI SDK probe ([85865bd](https://github.com/icoretech/codex-pooler/commit/85865bd7d65e397e81353710ef39534ddfed2a2c))
+
+
+### Tests
+
+* **smoke:** verify explicit priority on the GPT-6.2 Sol fixture ([6e4c628](https://github.com/icoretech/codex-pooler/commit/6e4c6281a94f89a56c89a6f55ba578f44044cb72))
+
 ## [0.17.14](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.13...codex-pooler-v0.17.14) (2026-12-15)
 
 
