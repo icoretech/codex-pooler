@@ -85,6 +85,34 @@ defmodule CodexPooler.Gateway.Payloads.DebugPayloadSummaryTest do
     end
   end
 
+  test "measuring both JSON shapes does not allocate another copy of a large string", context do
+    enable_gateway_debug(context.previous_config)
+    owner = self()
+    size = 2 * 1024 * 1024
+
+    # A worker with enough heap to avoid collection retains every binary
+    # allocated while the debug summary runs. Count new large binaries only.
+    {pid, ref} =
+      :erlang.spawn_opt(
+        fn ->
+          payload = %{"input" => [%{"type" => "message", "content" => :binary.copy("x", size)}]}
+          {:binary, before} = Process.info(self(), :binary)
+          summary = DebugPayloadSummary.record("/backend-api/codex/responses", payload, payload, %{}, "http_sse")
+          {:binary, after_summary} = Process.info(self(), :binary)
+          {:garbage_collection, gc} = Process.info(self(), :garbage_collection)
+          known = MapSet.new(before, &elem(&1, 0))
+          copies = for {id, bytes, _} <- after_summary, bytes >= size, not MapSet.member?(known, id), do: bytes
+          lengths = for side <- ["client", "upstream"], do: get_in(summary, ["shape", side, "json", "bytes"])
+          send(owner, {:measured, lengths, byte_size(CodexPooler.JSON.encode!(payload)), copies, gc[:minor_gcs]})
+        end,
+        [:monitor, min_heap_size: 500_000, min_bin_vheap_size: 8_000_000]
+      )
+
+    assert_receive {:measured, [bytes, bytes], bytes, [], 0}, 15_000
+    assert bytes > size
+    assert_receive {:DOWN, ^ref, :process, ^pid, :normal}, 15_000
+  end
+
   defp record_with_log(response_id) do
     with_log([level: :info], fn ->
       payload = %{

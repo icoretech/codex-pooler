@@ -14,7 +14,7 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress.CompressedBody do
               compressed_size: 0,
               pending: <<>>,
               decompressed_size: 0,
-              acc: []
+              body: <<>>
   end
 
   alias __MODULE__.DecompressionState
@@ -326,7 +326,7 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress.CompressedBody do
         %DecompressionState{
           state
           | decompressed_size: decompressed_size,
-            acc: [output | state.acc]
+            body: append_output(state.body, output)
         }
       )
     end
@@ -338,7 +338,7 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress.CompressedBody do
 
     with :ok <- validate_decompressed_size(decompressed_size, settings),
          :ok <- validate_decompression_ratio(state.compressed_size, decompressed_size, settings) do
-      {:ok, IO.iodata_to_binary(Enum.reverse([output | state.acc]))}
+      {:ok, append_output(state.body, output)}
     end
   end
 
@@ -352,7 +352,7 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress.CompressedBody do
          %DecompressionState{offset: offset} = state
        )
        when offset >= byte_size(compressed) do
-    {:ok, IO.iodata_to_binary(Enum.reverse(state.acc))}
+    {:ok, state.body}
   end
 
   defp inflate_chunks(zstream, compressed, settings, %DecompressionState{} = state) do
@@ -374,29 +374,18 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress.CompressedBody do
 
   defp inflate_chunk_outputs(zstream, input, settings, %DecompressionState{} = state) do
     case :zlib.safeInflate(zstream, input) do
+      {:continue, output} when output in [[], ""] ->
+        {:ok, state}
+
       {:continue, output} ->
-        continue_inflate_chunk_outputs(
-          zstream,
-          settings,
-          append_inflate_output(output, settings, state)
-        )
+        with {:ok, state} <- append_inflate_output(output, settings, state) do
+          inflate_chunk_outputs(zstream, <<>>, settings, state)
+        end
 
       {:finished, output} ->
         append_inflate_output(output, settings, state)
     end
   end
-
-  defp continue_inflate_chunk_outputs(zstream, settings, {:ok, state}) do
-    case state.acc do
-      [latest_output | _rest] when latest_output in [[], ""] ->
-        {:ok, state}
-
-      _non_empty_output ->
-        inflate_chunk_outputs(zstream, <<>>, settings, state)
-    end
-  end
-
-  defp continue_inflate_chunk_outputs(_zstream, _settings, {:error, reason}), do: {:error, reason}
 
   defp append_inflate_output(output, settings, %DecompressionState{} = state) do
     output_size = IO.iodata_length(output)
@@ -408,10 +397,15 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress.CompressedBody do
        %DecompressionState{
          state
          | decompressed_size: decompressed_size,
-           acc: [output | state.acc]
+           body: append_output(state.body, output)
        }}
     end
   end
+
+  # Append to one private binary. Retaining all decoder chunks until a
+  # final flatten used another complete decompressed body at the peak.
+  defp append_output(body, output) when is_binary(output), do: <<body::binary, output::binary>>
+  defp append_output(body, output), do: <<body::binary, IO.iodata_to_binary(output)::binary>>
 
   defp initial_decompression_state, do: %DecompressionState{}
 

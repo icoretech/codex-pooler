@@ -14,6 +14,24 @@ defmodule CodexPooler.Gateway.Payloads.PayloadNormalizerTest do
   alias CodexPooler.Gateway.Transports.UpstreamDispatch
   alias CodexPooler.Upstreams.Schemas.UpstreamIdentity
 
+  test "the HTTP vector and cached binary encode identical Full and Lite JSON, including escaped fields" do
+    endpoint = "/backend-api/codex/responses"
+    model = %Model{upstream_model_id: "provider-model"}
+    image = "data:image/png;base64," <> :binary.copy("A", 1_100_000)
+    input = native_text_input("synthetic \"quoted\" text\n") ++ [%{"type" => "function_call_output", "call_id" => "call_large", "output" => [%{"type" => "input_image", "image_url" => image}]}]
+    payload = %{"model" => "sample-model", "stream" => true, "input" => input, "service_tier" => "fast"}
+
+    for mode <- ["full", "lite"] do
+      options = RequestOptions.build(serving_mode_opts(mode), endpoint, payload)
+      {:ok, cached} = PayloadNormalizer.prepare_json_payload(payload, model, endpoint, options, [])
+      {:ok, vector, _options} = PayloadNormalizer.prepare_upstream_payload(payload, model, endpoint, options, http_iodata: true)
+      assert is_binary(cached.encoded)
+      assert Enum.any?(vector.chunks, &(byte_size(&1) >= byte_size(image)))
+      assert :crypto.hash(:sha256, vector.chunks) == :crypto.hash(:sha256, cached.encoded)
+      assert vector.routing == Map.take(CodexPooler.JSON.decode!(cached.encoded), ["model", "service_tier"])
+    end
+  end
+
   describe "upstream_payload/4" do
     test "preserves numeric reasoning budgets through Full and Lite HTTP and websocket serialization" do
       endpoint = "/backend-api/codex/responses"

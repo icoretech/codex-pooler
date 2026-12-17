@@ -14,6 +14,7 @@ defmodule CodexPooler.Gateway.Transports.UpstreamDispatch do
     RequestOptions
   }
 
+  alias CodexPooler.Gateway.Payloads.PayloadNormalizer.HTTPBody
   alias CodexPooler.Gateway.Payloads.RequestOptions.{ResetProbe, TimeoutConfig}
   alias CodexPooler.Gateway.Payloads.TransportEnvelope
   alias CodexPooler.Gateway.Persistence.{CodexSession, CodexTurn}
@@ -136,7 +137,7 @@ defmodule CodexPooler.Gateway.Transports.UpstreamDispatch do
     @type t :: %__MODULE__{
             url: String.t(),
             token: String.t(),
-            upstream_payload: binary() | {:multipart, list()},
+            upstream_payload: binary() | CodexPooler.Gateway.Payloads.PayloadNormalizer.HTTPBody.t() | {:multipart, list()},
             original_payload: map() | nil,
             identity: UpstreamIdentity.t(),
             provider_credits_context: ProviderCreditsAdmission.Context.t() | nil,
@@ -477,7 +478,7 @@ defmodule CodexPooler.Gateway.Transports.UpstreamDispatch do
 
     request_options =
       [
-        body: body,
+        body: http_body(body),
         decode_body: false,
         retry: false,
         headers: upstream_header_list
@@ -1990,6 +1991,9 @@ defmodule CodexPooler.Gateway.Transports.UpstreamDispatch do
   # the final upstream body (effective model after aliasing, effective tier
   # after policy and `fast` canonicalization). A caller-supplied header is never
   # the source.
+  defp routing_hint_header(%HTTPBody{routing: routing}, authorized?, request_options),
+    do: routing_hint_header({:ok, routing}, authorized?, request_options)
+
   defp routing_hint_header(body, routing_hint_authorized?, %RequestOptions{} = request_options)
        when is_binary(body) do
     routing_hint_header(
@@ -2029,6 +2033,9 @@ defmodule CodexPooler.Gateway.Transports.UpstreamDispatch do
   end
 
   defp decoded_upstream_payload(_body), do: :error
+
+  defp http_body(%HTTPBody{chunks: chunks}), do: chunks
+  defp http_body(body), do: body
 
   defp routing_hint_service_tier(payload) do
     case Map.fetch(payload, "service_tier") do

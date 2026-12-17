@@ -124,12 +124,8 @@ defmodule CodexPooler.Gateway.Payloads.DebugPayloadSummary do
     }
   end
 
-  defp json_bytes(payload) do
-    case CodexPooler.JSON.encode(payload) do
-      {:ok, encoded} -> byte_size(encoded)
-      {:error, _reason} -> 0
-    end
-  end
+  # Sizing both sides of a large request must not flatten either one.
+  defp json_bytes(payload), do: RequestOptions.json_request_bytes(payload) || 0
 
   defp sequence_shape(value) when is_list(value) do
     %{

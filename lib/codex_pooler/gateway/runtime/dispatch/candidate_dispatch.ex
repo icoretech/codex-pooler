@@ -215,8 +215,21 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.CandidateDispatch do
   end
 
   defp prepare_payload(%SelectedCandidateContext{prepared_native_payloads: nil} = context) do
-    PayloadNormalizer.prepare_upstream_payload(context.payload, context.model, context.endpoint, context.request_options, assignment_id: context.assignment.id)
+    PayloadNormalizer.prepare_upstream_payload(context.payload, context.model, context.endpoint, context.request_options, assignment_id: context.assignment.id, http_iodata: large_native_http?(context))
   end
+
+  defp large_native_http?(%SelectedCandidateContext{
+         endpoint: "/backend-api/codex/responses",
+         request_options: %{
+           request_metadata: %{request_bytes: bytes},
+           transport: %{transport: "http_sse"},
+           openai_compatibility: %{source_endpoint: nil},
+           payload_context: %{compaction_trigger_bridge?: false}
+         }
+       })
+       when is_integer(bytes) and bytes >= 1_048_576, do: true
+
+  defp large_native_http?(_context), do: false
 
   defp log_compact_transport_failure(
          {:error, %{code: "upstream_request_failed"}} = result,

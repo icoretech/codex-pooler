@@ -15,7 +15,7 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.PreparedContext do
           context: SelectedCandidateContext.t(),
           url: String.t(),
           token: String.t(),
-          upstream_payload: binary() | {:multipart, list()},
+          upstream_payload: binary() | CodexPooler.Gateway.Payloads.PayloadNormalizer.HTTPBody.t() | {:multipart, list()},
           routing_hint_authorized?: boolean()
         }
 end

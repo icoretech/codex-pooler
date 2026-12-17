@@ -19,7 +19,7 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress.BodyReader do
   @spec read(Plug.Conn.t(), pos_integer(), non_neg_integer(), keyword()) :: read_result()
   def read(conn, limit, timeout_ms, opts \\ []) do
     started_at = System.monotonic_time(:millisecond)
-    read_chunks(conn, limit, timeout_ms, opts, started_at, [], 0)
+    read_chunks(conn, limit, timeout_ms, opts, started_at, <<>>, 0)
   end
 
   @spec timeout_error() :: %{status: pos_integer(), code: String.t(), message: String.t()}
@@ -41,12 +41,15 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress.BodyReader do
     case read_chunk(conn, read_opts) do
       {result, chunk, conn} when result in [:ok, :more] ->
         completed_bytes = completed_bytes + byte_size(chunk)
-        acc = [chunk | acc]
+
+        # Append while this process still owns the accumulator. Holding
+        # every read chunk until a final flatten doubles peak body storage.
+        body = if acc == <<>> and result == :ok, do: chunk, else: <<acc::binary, chunk::binary>>
 
         cond do
-          completed_bytes > limit -> {:more, body(acc), put_resp_header(conn, "connection", "close")}
-          result == :ok -> {:ok, body(acc), conn}
-          true -> read_chunks(conn, limit, timeout_ms, opts, started_at, acc, completed_bytes)
+          completed_bytes > limit -> {:more, body, put_resp_header(conn, "connection", "close")}
+          result == :ok -> {:ok, body, conn}
+          true -> read_chunks(conn, limit, timeout_ms, opts, started_at, body, completed_bytes)
         end
 
       {:error, :timeout} ->
@@ -74,8 +77,6 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress.BodyReader do
         reraise error, __STACKTRACE__
       end
   end
-
-  defp body(acc), do: acc |> Enum.reverse() |> IO.iodata_to_binary()
 
   defp log_timeout(conn, timeout_ms, started_at, completed_bytes) do
     request_id = conn |> get_resp_header("x-request-id") |> List.first() |> DiagnosticTaxonomy.safe_correlator()

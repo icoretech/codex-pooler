@@ -15,14 +15,24 @@ defmodule CodexPooler.Gateway.Payloads.PayloadNormalizer do
   alias CodexPooler.Gateway.Payloads.ToolSchemaLowering
   alias CodexPooler.Gateway.Routing.ModelMetadata
 
+  defmodule HTTPBody do
+    @moduledoc false
+    @derive {Inspect, only: []}
+    @enforce_keys [:chunks, :routing]
+    defstruct @enforce_keys
+
+    @type t :: %__MODULE__{chunks: [binary()], routing: map()}
+  end
+
   defmodule PreparedJSON do
     @moduledoc false
     @derive {Inspect, only: []}
     @enforce_keys [:encoded, :upstream_previous_response_id?, :reasoning_effort_snapshot, :prompt_cache_controls_downgraded, :upstream_input_index_map, :compaction_projection]
     defstruct @enforce_keys
 
-    @type t :: %__MODULE__{
-            encoded: binary(),
+    @type t :: t(binary())
+    @type t(body) :: %__MODULE__{
+            encoded: body,
             upstream_previous_response_id?: boolean(),
             reasoning_effort_snapshot: map(),
             prompt_cache_controls_downgraded: boolean(),
@@ -85,9 +95,9 @@ defmodule CodexPooler.Gateway.Payloads.PayloadNormalizer do
   @type prepare_option :: {:assignment_id, Ecto.UUID.t() | nil}
 
   @spec prepare_upstream_payload(map(), Model.t(), String.t(), RequestOptions.t(), [
-          prepare_option()
+          prepare_option() | {:http_iodata, boolean()}
         ]) ::
-          {:ok, binary() | {:multipart, list()}, RequestOptions.t()}
+          {:ok, binary() | HTTPBody.t() | {:multipart, list()}, RequestOptions.t()}
           | {:error, CodexPooler.JSON.encode_error() | Error.reason()}
   def prepare_upstream_payload(
         payload,
@@ -291,7 +301,9 @@ defmodule CodexPooler.Gateway.Payloads.PayloadNormalizer do
   defp named_function_choice?(_choice), do: false
 
   defp json_payload(payload, model, endpoint, request_options, opts) do
-    with {:ok, prepared, debug_input, upstream_payload} <- normalize_json_payload(payload, model, endpoint, request_options, opts) do
+    format = if Keyword.get(opts, :http_iodata, false), do: :http_iodata, else: :binary
+
+    with {:ok, prepared, debug_input, upstream_payload} <- normalize_json_payload(payload, model, endpoint, request_options, opts[:assignment_id], format) do
       debug_payload = maybe_record_gateway_debug_payload(endpoint, debug_input, upstream_payload, request_options)
       {:ok, prepared.encoded, apply_prepared_json_options(prepared, request_options, debug_payload)}
     end
@@ -301,16 +313,16 @@ defmodule CodexPooler.Gateway.Payloads.PayloadNormalizer do
   @spec prepare_json_payload(map(), Model.t(), String.t(), RequestOptions.t(), [prepare_option()]) ::
           {:ok, PreparedJSON.t()} | {:error, CodexPooler.JSON.encode_error() | Error.reason()}
   def prepare_json_payload(payload, model, endpoint, %RequestOptions{} = request_options, opts) do
-    with {:ok, prepared, _debug_input, _upstream_payload} <- normalize_json_payload(payload, model, endpoint, request_options, opts) do
+    with {:ok, prepared, _debug_input, _upstream_payload} <- normalize_json_payload(payload, model, endpoint, request_options, opts[:assignment_id], :binary) do
       {:ok, prepared}
     end
   end
 
   # The ordinary path already owns these maps. Only the encoded result and
   # derived metadata escape into a candidate cache; decoded variants do not.
-  @spec normalize_json_payload(map(), Model.t(), String.t(), RequestOptions.t(), [prepare_option()]) ::
-          {:ok, PreparedJSON.t(), map(), map()} | {:error, CodexPooler.JSON.encode_error() | Error.reason()}
-  defp normalize_json_payload(payload, model, endpoint, request_options, opts) do
+  @spec normalize_json_payload(map(), Model.t(), String.t(), RequestOptions.t(), Ecto.UUID.t() | nil, :binary | :http_iodata) ::
+          {:ok, PreparedJSON.t(binary() | HTTPBody.t()), map(), map()} | {:error, CodexPooler.JSON.encode_error() | Error.reason()}
+  defp normalize_json_payload(payload, model, endpoint, request_options, assignment_id, format) do
     payload =
       payload
       |> Map.new(fn {key, value} -> {to_string(key), value} end)
@@ -333,7 +345,7 @@ defmodule CodexPooler.Gateway.Payloads.PayloadNormalizer do
     # rewrite must land on a level this assignment's model advertises
     # (findings#221).
     catalog_reasoning_levels =
-      ModelMetadata.selected_reasoning_levels(model, Keyword.get(opts, :assignment_id))
+      ModelMetadata.selected_reasoning_levels(model, assignment_id)
 
     upstream_payload =
       payload
@@ -368,7 +380,7 @@ defmodule CodexPooler.Gateway.Payloads.PayloadNormalizer do
       )
 
     with :ok <- validate(payload, request_options),
-         {:ok, encoded} <- CodexPooler.JSON.encode(upstream_payload) do
+         {:ok, encoded} <- encode_upstream(upstream_payload, format) do
       {_compaction_projection, request_options} =
         CompactionProjectionContext.finalize(request_options, upstream_payload)
 
@@ -382,6 +394,19 @@ defmodule CodexPooler.Gateway.Payloads.PayloadNormalizer do
          compaction_projection: request_options.payload_context.compaction_projection
        }, payload, upstream_payload}
     end
+  end
+
+  # Keep large unescaped strings (in particular base64 tool results) shared
+  # with the decoded request. Coalesce small fragments before handing the
+  # vector to Finch. Derive routing from the very same normalized map so
+  # reading the two header fields never needs to flatten and decode the body.
+  defp encode_upstream(payload, :binary), do: CodexPooler.JSON.encode(payload)
+
+  defp encode_upstream(payload, :http_iodata) do
+    chunks = payload |> CodexPooler.JSON.encode_to_iodata!() |> :erlang.iolist_to_iovec()
+    {:ok, %HTTPBody{chunks: chunks, routing: Map.take(payload, ["model", "service_tier"])}}
+  rescue
+    error in [ArgumentError, ErlangError, Protocol.UndefinedError] -> {:error, error}
   end
 
   @doc false

@@ -71,6 +71,8 @@ Compare snapshots with the [Grafana memory panels](/monitoring/grafana/#compare-
 - Container memory rising independently of BEAM warrants checking other processes and cgroup memory categories.
 - A restart with an OOM termination reason is stronger evidence of a limit breach than a missing final application log.
 
+If binary memory rises after a WebSocket disconnect, compare request sizes before and after the client switched to HTTP. A client can resend the entire conversation, including earlier tool images, on each HTTP request. Check how many large requests overlapped on each web instance. The memory sampler is diagnostic only. Its limit does not control admission or change the configured body size limits.
+
 Worker and scheduler roles do not run the application Prometheus reporter. Use their own sampler logs together with Kubernetes container memory, resource-limit, restart and termination metrics.
 
 ## Share a bounded report

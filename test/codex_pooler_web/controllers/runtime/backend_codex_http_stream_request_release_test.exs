@@ -1,7 +1,8 @@
 defmodule CodexPoolerWeb.Runtime.BackendCodexHttpStreamRequestReleaseTest do
   use CodexPoolerWeb.ConnCase, async: false
 
-  import CodexPoolerWeb.Runtime.BackendCodexTestSupport, only: [gateway_setup: 2, register_unboxed_pool_cleanup!: 1, start_public_endpoint!: 0, start_upstream: 1]
+  import CodexPoolerWeb.Runtime.BackendCodexTestSupport, only: [auth: 2, gateway_setup: 2, register_unboxed_pool_cleanup!: 1, start_public_endpoint!: 0, start_upstream: 1, stream_success_sse: 0]
+  import CodexPoolerWeb.Runtime.BackendCodexWebsocketSupport, only: [model_serving_scope: 0, set_model_serving_mode!: 3]
 
   alias CodexPooler.FakeUpstream
   alias CodexPooler.Gateway.Transports.Streaming.StreamRelay
@@ -12,6 +13,59 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexHttpStreamRequestReleaseTest do
   @budget 30_000
   @body_bytes 6 * 1024 * 1024
   @requests 2
+
+  for {mode, provenance} <- [{"full", :codex_chatgpt}, {"lite", :codex_chatgpt}, {"lite", :unclassified}] do
+    test "large #{mode} HTTP history reaches Finch in parts with the final #{provenance} routing headers", %{conn: conn} do
+      check_large_history(conn, unquote(mode), unquote(provenance))
+    end
+  end
+
+  defp check_large_history(conn, mode, provenance) do
+    upstream = start_upstream(stream_success_sse())
+    fixture = gateway_setup(upstream, credential_provenance: provenance, model_metadata: %{"input_modalities" => ["text", "image"], "service_tiers" => [%{"id" => "priority", "name" => "Priority"}]})
+    set_model_serving_mode!(model_serving_scope(), fixture, mode)
+    port = URI.parse(FakeUpstream.url(upstream)).port
+    handler = {__MODULE__, make_ref()}
+    on_exit(fn -> :telemetry.detach(handler) end)
+    :ok = :telemetry.attach(handler, [:finch, :send, :start], &__MODULE__.observe_body/4, {port, self()})
+
+    image = "data:image/png;base64," <> :binary.copy("A", 1_100_000)
+    input = [%{"type" => "function_call_output", "call_id" => "call_large", "output" => [%{"type" => "input_image", "image_url" => image}]}]
+    payload = %{"model" => fixture.model.exposed_model_id, "input" => input, "service_tier" => "fast", "stream" => true}
+
+    result =
+      conn
+      |> auth(fixture)
+      |> put_req_header("content-type", "application/json")
+      |> put_req_header("x-codex-routing-hint", "model=untrusted")
+      |> then(&if mode == "lite", do: put_req_header(&1, "x-openai-internal-codex-responses-lite", "true"), else: &1)
+      |> post("/backend-api/codex/responses", CodexPooler.JSON.encode!(payload))
+
+    assert response(result, 200) =~ "response.completed"
+    assert_receive {:upstream_body, true, bytes, digest}, 5_000
+    [sent] = FakeUpstream.requests(upstream)
+    assert byte_size(sent.body) == bytes
+    assert :crypto.hash(:sha256, sent.body) == digest
+    assert sent.json["service_tier"] == "priority"
+    assert sent.json["model"] == fixture.model.upstream_model_id
+    assert :binary.match(sent.body, image) != :nomatch
+    headers = Map.new(sent.headers)
+    assert headers["content-length"] == Integer.to_string(bytes)
+    refute Map.has_key?(headers, "transfer-encoding")
+
+    if provenance == :codex_chatgpt do
+      assert headers["x-codex-routing-hint"] == "model=#{fixture.model.upstream_model_id};tier=priority"
+    else
+      refute Map.has_key?(headers, "x-codex-routing-hint")
+    end
+  end
+
+  @doc false
+  def observe_body(_event, _measurements, %{request: %{port: port, body: body}}, {port, owner}) do
+    send(owner, {:upstream_body, is_list(body) and length(body) > 1, IO.iodata_length(body), :crypto.hash(:sha256, body)})
+  end
+
+  def observe_body(_event, _measurements, _metadata, _config), do: :ok
 
   # The connection process reads, decodes, digests and re-encodes the request
   # and then only relays the response, so whatever it still references of the
