@@ -386,10 +386,13 @@ defmodule CodexPooler.Accounting.RequestLifecycle.FailedPredecessorResend do
        when status in @live_request_statuses and arm in ["opening", "steered_continuation", "tool_continuation"] do
     with true <- authorization_scoped?(request, scope),
          %CodexTurn{status: "in_progress", first_visible_output_at: nil, final_attempt_id: nil, completed_at: nil, transport_kind: "http_sse"} = turn <- lock_turn(request.id),
-         true <- exact_http_retry?(request, turn, scope) do
-      DeadExecutionResendRecovery.recover_restarted_http(request, now)
+         true <- exact_http_retry?(request, turn, scope),
+         {:ok, _, _} = recovered <- DeadExecutionResendRecovery.recover_restarted_http(request, now) do
+      recovered
     else
-      _unproved -> {:error, :active_predecessor}
+      # This early refusal precedes validate_chain_node/4. Keep the proof
+      # already established on the edge leading to this live successor.
+      _unproved -> {:error, mailbox_refusal(:active_predecessor, scope)}
     end
   end
 
