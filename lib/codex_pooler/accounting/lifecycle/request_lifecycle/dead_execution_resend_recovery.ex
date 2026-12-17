@@ -50,6 +50,17 @@ defmodule CodexPooler.Accounting.RequestLifecycle.DeadExecutionResendRecovery do
 
   def recover(%Request{} = request, _scoped?, _now), do: {:ok, request, nil}
 
+  @spec recover_restarted_http(Request.t(), DateTime.t()) ::
+          {:ok, Request.t(), marker()} | {:error, :active_predecessor}
+  def recover_restarted_http(request, now) do
+    with %Attempt{} = attempt <- lock_latest_attempt(request.id),
+         {:ok, :recovered} <- RequestLifecycle.recover_restarted_http_execution(request, attempt, now) do
+      {:ok, Repo.reload!(request), recovery_marker(request, attempt)}
+    else
+      _unproven -> {:error, :active_predecessor}
+    end
+  end
+
   @spec markers(map() | nil) :: [marker()]
   def markers(%{recovery_markers: markers}) when is_list(markers), do: markers
   def markers(_client_resend), do: []

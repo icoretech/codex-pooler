@@ -178,6 +178,29 @@ defmodule CodexPooler.Platform.InstancePresence do
 
   def superseded?(_identity), do: false
 
+  @doc """
+  A fresh replacement in the same exclusive slot can prove a restart before
+  the old heartbeat expires. Require publication after both the dispatch and
+  the old VM's last heartbeat. A reused node name alone is insufficient here.
+  """
+  @spec slot_restarted_after?(Identity.t() | nil, DateTime.t(), DateTime.t()) :: boolean()
+  def slot_restarted_after?(%Identity{} = owner, %DateTime{} = dispatched_at, %DateTime{} = now) do
+    cutoff = absent_cutoff(now)
+
+    owner != local_identity() and
+      Repo.exists?(
+        from older in Instance,
+          join: newer in Instance,
+          on: newer.slot_id == older.slot_id,
+          where:
+            older.instance_id == ^owner.instance_id and older.node_name == ^owner.node_name and older.boot_id == ^owner.boot_id and
+              older.slot_id != "" and newer.boot_id != older.boot_id and
+              newer.started_at > older.last_seen_at and newer.started_at > ^dispatched_at and newer.last_seen_at > ^cutoff
+      )
+  end
+
+  def slot_restarted_after?(_owner, _dispatched_at, _now), do: false
+
   @doc "A stale observer cannot authorize another incarnation's absence recovery."
   @spec observer_fresh?(DateTime.t(), keyword()) :: boolean()
   def observer_fresh?(now, opts \\ []) do

@@ -670,6 +670,9 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Reservation do
     :ok = retire_forwarded_chain!(predecessor)
 
     cond do
+      restart_resend?(predecessor, context) ->
+        resolve_native_turn_resend!(session, context, claim)
+
       unfinished_http_predecessor?(predecessor, context) ->
         Repo.rollback(duplicate_request_error(:active_predecessor))
 
@@ -693,7 +696,10 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Reservation do
           nil ->
             {derived, %{predecessor_request_id: predecessor.id, reason: :failed_predecessor, predecessor_shape: :zero_output_http_failure, recovery_markers: markers}}
 
-          %Request{} ->
+          %Request{id: successor_id} ->
+            # Only the deterministic successor of this verified admission
+            # may count the incoming link as part of its own retry chain.
+            context = if links == [successor_id], do: Map.put(context, :admission_edge, {successor_id, predecessor}), else: context
             walk_native_turn_chain(session, context, derived, depth + 1)
         end
 
@@ -701,6 +707,24 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Reservation do
         Repo.rollback(duplicate_request_error(:invalid_predecessor))
     end
   end
+
+  # Keep a recovered node in the walk once it has a link. Stepping over it
+  # would make its successor look like it came from a foreign retry chain.
+  defp restart_resend?(%Request{transport: "http_sse", request_metadata: %{"native_http_claim_arm" => arm}} = request, context)
+       when arm in ["opening", "steered_continuation", "tool_continuation"] do
+    case request do
+      %Request{status: "in_progress", completed_at: nil} ->
+        native_http_identical_request?(request, context) and not native_turn_visible_output?(request.id)
+
+      %Request{last_error_code: "absent_instance_recovered"} ->
+        Repo.exists?(from link in CodexPooler.Accounting.RequestClientRetryLink, where: link.predecessor_request_id == ^request.id)
+
+      _other ->
+        false
+    end
+  end
+
+  defp restart_resend?(_request, _context), do: false
 
   # Fence unfinished executions, including identical resends after visible
   # output. A different, non-mailbox re-sample can arrive after the client read
@@ -807,6 +831,7 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Reservation do
       native_http_input_count: attr(opts, :native_http_input_count),
       native_http_semantic_turn_key: attr(opts, :native_http_semantic_turn_key),
       native_http_transport: attr(opts, :transport),
+      admission_edge: Map.get(context, :admission_edge),
       payload: context.payload,
       anchor_present?: attr(opts, :anchor_present?) == true
     }

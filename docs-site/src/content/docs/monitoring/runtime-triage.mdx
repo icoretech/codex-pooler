@@ -46,6 +46,8 @@ Use HTTP status metrics for HTTP refusals; an error inside an already-upgraded W
 
 A `503` followed by repeated `409 duplicate_turn` can mean admission committed but its acknowledgement was lost. Compare the exact predecessor, admission execution identity, turn visibility, attempt count and reservation release. An exact terminal execution proof without interruption permits recovery of an invisible native HTTP turn with no attempt; the later explicit retry retains all duplicate protections. The initial database delay and this stranded-reservation consequence are separate findings. Never clear an active claim from the HTTP status alone.
 
+If the request already has an attempt, check whether its container restarted. An identical native HTTP SSE retry can recover an opening request, a steered request or a tool continuation before scheduled cleanup when the original attempt produced no visible output and a new process has reported in the same exclusive container slot. A reused node name or missed heartbeat alone cannot authorize early recovery. Look for an interrupted turn with `absent_instance_recovered` and a linked successor. Recovery requires an explicit client retry.
+
 A burst across replicas points to a shared dependency or resource problem. Check PostgreSQL availability, connection-pool pressure, query cancellation and deployment changes before concluding that storage or the database server is the cause.
 
 ## Fenced affinity writes

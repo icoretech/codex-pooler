@@ -34,6 +34,24 @@ defmodule CodexPooler.Platform.InstancePresenceTest do
     refute InstancePresence.superseded?(first)
   end
 
+  test "early restart proof needs a fresh slot successor later than dispatch and the last owner heartbeat" do
+    now = InstancePresence.database_now()
+    owner = Identity.new("original@example.invalid", unique_boot_id())
+    replacement = Identity.new("replacement@example.invalid", unique_boot_id())
+    before = DateTime.add(now, -1, :second)
+    {:ok, _} = InstancePresence.record_heartbeat(owner, before)
+    {:ok, _} = InstancePresence.record_heartbeat(replacement, now)
+    refute InstancePresence.slot_restarted_after?(owner, before, now)
+
+    ids = [owner.instance_id, replacement.instance_id]
+    Repo.update_all(from(i in Instance, where: i.instance_id in ^ids), set: [slot_id: Ecto.UUID.generate() <> "/app"])
+    assert InstancePresence.slot_restarted_after?(owner, before, now)
+    refute InstancePresence.slot_restarted_after?(owner, now, now)
+    refute InstancePresence.slot_restarted_after?(owner, before, DateTime.add(now, InstancePresence.liveness_window_seconds(), :second))
+    {:ok, _} = InstancePresence.record_heartbeat(owner, now)
+    refute InstancePresence.slot_restarted_after?(owner, before, now)
+  end
+
   test "anonymous node names require an exclusive slot before they prove supersession" do
     now = InstancePresence.database_now()
     first = Identity.new("nonode@nohost", unique_boot_id())

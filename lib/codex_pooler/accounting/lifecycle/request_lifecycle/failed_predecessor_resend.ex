@@ -62,6 +62,7 @@ defmodule CodexPooler.Accounting.RequestLifecycle.FailedPredecessorResend do
           optional(:native_http_transport) => String.t() | nil,
           optional(:payload) => map() | nil,
           optional(:mailbox_successor) => Request.t(),
+          optional(:admission_edge) => {Ecto.UUID.t(), Request.t()} | nil,
           optional(:mailbox_check) => ClientRetry.mailbox_result(),
           optional(:resample_check) => NativeResampledCompletion.result(),
           optional(:anchor_present?) => boolean()
@@ -329,8 +330,14 @@ defmodule CodexPooler.Accounting.RequestLifecycle.FailedPredecessorResend do
            }}
         end
 
-      %Request{} = request ->
-        continue_chain(request, predecessor, claim, scope, now, markers, depth)
+      %Request{id: id} = request ->
+        previous =
+          case Map.get(scope, :admission_edge) do
+            {^id, admission} when depth == 0 -> admission
+            _other -> predecessor
+          end
+
+        continue_chain(request, previous, claim, scope, now, markers, depth)
     end
   end
 
@@ -360,7 +367,7 @@ defmodule CodexPooler.Accounting.RequestLifecycle.FailedPredecessorResend do
          successor <- lock_request_by_claim(derived, scope),
          scoped_validation <- scope_for_predecessor(scope, successor),
          {:ok, request, marker} <-
-           DeadExecutionResendRecovery.recover(request, scoped?(request, scope), now),
+           recover_chain_node(request, scope, now),
          effective_now <- if(marker, do: db_now(), else: now),
          scoped_validation <- put_mailbox_check(scoped_validation, request),
          scoped_validation <- put_resample_check(scoped_validation, request, successor),
@@ -370,6 +377,23 @@ defmodule CodexPooler.Accounting.RequestLifecycle.FailedPredecessorResend do
       resolve_chain(derived, request, request_shape, diagnostic_scope, now, markers, depth + 1)
     end
   end
+
+  # An in-place restart can outlive the client retry budget long before the
+  # scheduled absence sweep. Only recover a pre-visible, exact HTTP resend.
+  # Validation below still proves zero output, lineage and the retry window
+  # before the recovery and its linked successor can commit together.
+  defp recover_chain_node(%Request{status: status, transport: "http_sse", endpoint: "/backend-api/codex/responses", request_metadata: %{"native_http_claim_arm" => arm}} = request, %{native_http_transport: "http_sse"} = scope, now)
+       when status in @live_request_statuses and arm in ["opening", "steered_continuation", "tool_continuation"] do
+    with true <- authorization_scoped?(request, scope),
+         %CodexTurn{status: "in_progress", first_visible_output_at: nil, final_attempt_id: nil, completed_at: nil, transport_kind: "http_sse"} = turn <- lock_turn(request.id),
+         true <- exact_http_retry?(request, turn, scope) do
+      DeadExecutionResendRecovery.recover_restarted_http(request, now)
+    else
+      _unproved -> {:error, :active_predecessor}
+    end
+  end
+
+  defp recover_chain_node(request, scope, now), do: DeadExecutionResendRecovery.recover(request, scoped?(request, scope), now)
 
   defp validate_chain_node(request, scope, edges, now) do
     with {:ok, shape} <- validate_predecessor(request, scope, now),
@@ -797,16 +821,22 @@ defmodule CodexPooler.Accounting.RequestLifecycle.FailedPredecessorResend do
 
   defp native_http_zero_output_node?(_request, _scope), do: false
 
+  defp exact_http_retry?(request, turn, scope) do
+    with %CodexTurn{codex_session_id: session_id} <- turn,
+         true <- session_id == Map.get(scope, :codex_session_id),
+         %ClientRetry.OriginalWitness{version: 1, digest: digest, auth_epoch: epoch, alternates: alternates} <- Map.get(scope, :native_client_retry_witness) do
+      ClientRetry.original_witness_eligible?(request) and request.native_client_retry_auth_epoch == epoch and
+        ClientRetry.witness_matches?(request.native_client_retry_digest, digest, alternates)
+    else
+      _unproved -> false
+    end
+  end
+
   defp admit_native_http_zero_output_retry(request, scope, now) do
     turn = lock_turn(request.id)
     attempt = lock_final_attempt(turn, request.id)
 
-    with %CodexTurn{codex_session_id: session_id} <- turn,
-         true <- session_id == Map.get(scope, :codex_session_id),
-         %ClientRetry.OriginalWitness{version: 1, digest: digest, auth_epoch: epoch, alternates: alternates} <- Map.get(scope, :native_client_retry_witness),
-         true <- ClientRetry.original_witness_eligible?(request),
-         true <- ClientRetry.witness_matches?(request.native_client_retry_digest, digest, alternates),
-         true <- request.native_client_retry_auth_epoch == epoch,
+    with true <- exact_http_retry?(request, turn, scope),
          false <- live_turn?(request.id) or live_attempt?(request.id) or entitlement?(request.id),
          :ok <- validate_retry_window(request, attempt, now, scope) do
       {:ok, :zero_output_http_failure}

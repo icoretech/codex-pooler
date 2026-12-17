@@ -587,6 +587,13 @@ defmodule CodexPooler.Accounting.RequestLifecycle do
   end
 
   @doc false
+  @spec recover_restarted_http_execution(Request.t(), Attempt.t(), DateTime.t()) ::
+          {:ok, :recovered | :noop} | {:error, term()}
+  def recover_restarted_http_execution(request, attempt, timestamp) do
+    recover_execution(request, attempt, timestamp, :restarted_http, [])
+  end
+
+  @doc false
   @spec execution_recovery_authority(Attempt.t()) :: :terminal | :absent | nil
   def execution_recovery_authority(%Attempt{replay_generation: 0} = attempt) do
     cond do
@@ -642,6 +649,16 @@ defmodule CodexPooler.Accounting.RequestLifecycle do
   defp execution_recovery_authorized?(attempt, :terminal, opts),
     do: ExecutionTerminalProofs.terminal?(attempt, opts)
 
+  defp execution_recovery_authorized?(attempt, :restarted_http, opts) do
+    now = InstancePresence.database_now()
+    owner = InstancePresence.Identity.owner(attempt.owner_instance_id, attempt.owner_instance_boot_id)
+
+    attempt.transport == "http_sse" and ExecutionTerminalProofs.valid_identity?(attempt) and
+      InstancePresence.observer_fresh?(now, opts) and
+      InstancePresence.slot_restarted_after?(owner, attempt.started_at, now) and
+      ExecutionIdentity.status(attempt) != :alive
+  end
+
   defp execution_recovery_authorized?(attempt, :absent, opts) do
     presence_now = InstancePresence.database_now()
 
@@ -695,7 +712,7 @@ defmodule CodexPooler.Accounting.RequestLifecycle do
           else: :noop
 
       :none ->
-        code = if authority == :absent, do: "absent_instance_recovered", else: "dead_execution_recovered"
+        code = if authority in [:absent, :restarted_http], do: "absent_instance_recovered", else: "dead_execution_recovered"
         finalize_dead_execution_with_code(request, attempt, timestamp, code)
 
       _unconfirmed ->
