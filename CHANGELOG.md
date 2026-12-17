@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.17.16](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.15...codex-pooler-v0.17.16) (2026-12-17)
+
+
+### Bug Fixes
+
+* **accounting:** preserve mailbox proof when HTTP restart recovery is refused ([1bede47](https://github.com/icoretech/codex-pooler/commit/1bede473c6f7e890369ec61bc795518ef3d038a7))
+* **accounting:** recover native HTTP retries after a confirmed container restart ([415f926](https://github.com/icoretech/codex-pooler/commit/415f92647de278459eadac1b0b8e76b44e38598f))
+* **gateway:** avoid full body copies for large HTTP histories ([954db57](https://github.com/icoretech/codex-pooler/commit/954db57ab7686e716ab292c3e5a2cfbcba358692))
+
 ## [0.17.15](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.14...codex-pooler-v0.17.15) (2026-12-16)
 
 
