@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.17](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.16...codex-pooler-v0.17.17) (2026-12-17)
+
+
+### Bug Fixes
+
+* **accounting:** honor provider Retry-After on native websocket overload retries ([1ae7fad](https://github.com/icoretech/codex-pooler/commit/1ae7fad5f74647b7ab1ed33dd52f2db439b3d226))
+
 ## [0.17.16](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.15...codex-pooler-v0.17.16) (2026-12-17)
 
 
