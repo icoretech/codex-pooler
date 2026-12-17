@@ -1809,6 +1809,32 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.ResendTest do
   end
 
   @tag :provider_terminal_resend
+  test "an identical websocket tool continuation can retry after waiting out provider overload" do
+    terminal = %{"type" => "response.failed", "response" => %{"status" => "failed", "error" => %{"code" => "server_is_overloaded", "message" => "synthetic overload", "headers" => %{"retry-after" => "302"}}}}
+    frames = FakeUpstream.websocket_text_frames([CodexPooler.JSON.encode!(%{"type" => "response.created", "response" => %{"status" => "in_progress"}}), CodexPooler.JSON.encode!(terminal)])
+    upstream = start_upstream(FakeUpstream.strict_sequence([strict_native_request_any_connection(frames), strict_native_request_any_connection(completed_response_frames("resp_after_overload", 3, 1))]))
+    setup = gateway_setup(upstream)
+    {:ok, auth} = Access.authenticate_authorization_header(setup.authorization)
+    {:ok, session} = Gateway.start_codex_session(auth, %{accepted_turn_state: Ecto.UUID.generate()})
+    opts = %{request_id: "synthetic-connection", codex_session: session}
+    payload = tool_continuation_payload(setup.model.exposed_model_id, Ecto.UUID.generate(), "synthetic retry")
+    assert :ok = execute_websocket_response(auth, payload, opts, fn _frame -> :ok end)
+    original = Repo.one!(from r in Request, where: r.pool_id == ^setup.pool.id)
+    assert original.last_error_code == "server_is_overloaded"
+    attempt = Repo.get_by!(Attempt, request_id: original.id)
+    assert get_in(attempt.response_metadata, ["websocket_frame_headers", "retry-after"]) == "302"
+    completed_at = DateTime.add(DateTime.utc_now(), -304, :second)
+    Repo.update_all(from(r in Request, where: r.id == ^original.id), set: [completed_at: completed_at])
+    Repo.update_all(from(a in Attempt, where: a.request_id == ^original.id), set: [completed_at: completed_at])
+    Repo.update_all(from(t in CodexTurn, where: t.request_id == ^original.id), set: [completed_at: completed_at])
+    assert :ok = execute_websocket_response(auth, payload, opts, fn _frame -> :ok end)
+    successor = Repo.one!(from r in Request, where: r.pool_id == ^setup.pool.id and r.id != ^original.id)
+    assert successor.status == "succeeded"
+    assert FakeUpstream.count(upstream) == 2
+    assert :ok = FakeUpstream.verify!(upstream)
+  end
+
+  @tag :provider_terminal_resend
   test "byte-identical resend after the client retry window keeps the duplicate turn fence" do
     upstream =
       start_upstream(

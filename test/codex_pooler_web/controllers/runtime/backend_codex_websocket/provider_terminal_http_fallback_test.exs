@@ -28,6 +28,12 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.ProviderTerminalHttpFallb
     end
   end
 
+  for mode <- ["full", "lite"], topology <- [:off, :local, :remote] do
+    test "#{mode} #{topology} HTTP fallback follows the websocket overload Retry-After", context do
+      run_fallback(unquote(mode), unquote(topology), false, context, :overload)
+    end
+  end
+
   for mode <- ["full", "lite"], fault <- [:expired, :epoch, :witness, :other_key] do
     test "#{mode} #{fault} provider-terminal HTTP fallback preserves the existing fence", context do
       run_fallback(unquote(mode), :off, true, context, unquote(fault))
@@ -101,8 +107,8 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.ProviderTerminalHttpFallb
       start_upstream(
         FakeUpstream.strict_sequence(
           [
-            FakeUpstream.expect_request(method: "WEBSOCKET", path: @path, respond: provider_failure_frames(visible?))
-          ] ++ if(fault in [:none, :other_key], do: [FakeUpstream.expect_request(method: "POST", path: @path, respond: completed_stream())], else: [])
+            FakeUpstream.expect_request(method: "WEBSOCKET", path: @path, respond: provider_failure_frames(visible?, fault))
+          ] ++ if(fault in [:none, :other_key, :overload], do: [FakeUpstream.expect_request(method: "POST", path: @path, respond: completed_stream())], else: [])
         )
       )
 
@@ -136,7 +142,15 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.ProviderTerminalHttpFallb
 
       [predecessor] = pool_requests(setup)
       if topology == :remote, do: assert(predecessor.request_metadata["websocket_owner_forwarding"]["owner_instance_id"] == Atom.to_string(context.peer))
+
+      if fault == :overload do
+        assert get_in(terminal, ["response", "error", "headers", "retry-after"]) == "302"
+        attempt = Repo.get_by!(Attempt, request_id: predecessor.id)
+        assert get_in(attempt.response_metadata, ["websocket_frame_headers", "retry-after"]) == "302"
+      end
+
       alter_scope(fault, setup, predecessor)
+      predecessor = Repo.reload!(predecessor)
       payload = if fault == :witness, do: Map.put(payload, "input", native_text_input("changed synthetic witness")), else: payload
       authorization = fallback_authorization(fault, setup)
       response = Req.post!("http://127.0.0.1:#{port}#{@path}", headers: [{"authorization", authorization}, {"x-codex-turn-state", thread}, {"session-id", thread}, {"thread-id", thread}, {"x-codex-window-id", window}, {"x-codex-turn-metadata", encoded_metadata}], json: Map.delete(payload, "type"), retry: false, decode_body: false, receive_timeout: @budget)
@@ -162,10 +176,11 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.ProviderTerminalHttpFallb
     assert FakeUpstream.http_request_count(upstream) == 1
   end
 
-  defp assert_fallback_result(:none, response, setup, predecessor, upstream) do
+  defp assert_fallback_result(fault, response, setup, predecessor, upstream) when fault in [:none, :overload] do
+    code = if fault == :overload, do: "server_is_overloaded", else: "server_error"
     assert response.status == 200
     assert [^predecessor, successor] = pool_requests(setup)
-    assert {predecessor.status, predecessor.last_error_code, successor.status, successor.transport} == {"failed", "server_error", "succeeded", "http_sse"}
+    assert {predecessor.status, predecessor.last_error_code, successor.status, successor.transport} == {"failed", code, "succeeded", "http_sse"}
     assert linked?(predecessor, successor), "HTTP fallback dispatched without its verified predecessor link"
     for request <- [predecessor, successor], do: assert(Repo.aggregate(from(e in LedgerEntry, where: e.request_id == ^request.id and e.entry_kind == "settlement"), :count) == 1)
     assert FakeUpstream.http_request_count(upstream) == 1
@@ -179,8 +194,9 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.ProviderTerminalHttpFallb
 
   defp pool_requests(setup), do: Repo.all(from r in Request, where: r.pool_id == ^setup.pool.id, order_by: [asc: r.admitted_at])
 
-  defp alter_scope(:expired, _setup, predecessor) do
-    expired = DateTime.add(DateTime.utc_now(), -31, :second)
+  defp alter_scope(fault, _setup, predecessor) when fault in [:expired, :overload] do
+    age = if fault == :overload, do: 318, else: 31
+    expired = DateTime.add(DateTime.utc_now(), -age, :second)
     Repo.update_all(from(r in Request, where: r.id == ^predecessor.id), set: [completed_at: expired])
     Repo.update_all(from(a in Attempt, where: a.request_id == ^predecessor.id), set: [completed_at: expired])
     Repo.update_all(from(t in CodexTurn, where: t.request_id == ^predecessor.id), set: [completed_at: expired])
@@ -197,10 +213,11 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.ProviderTerminalHttpFallb
     if decoded["type"] in ["response.failed", "error", "response.completed"], do: {conn, websocket, decoded}, else: receive_terminal(conn, websocket, ref)
   end
 
-  defp provider_failure_frames(visible?) do
+  defp provider_failure_frames(visible?, fault \\ :none) do
     created = %{"type" => "response.created", "response" => %{"id" => "resp_synthetic_terminal_failure", "status" => "in_progress"}}
     delta = %{"type" => "response.output_text.delta", "item_id" => "msg_synthetic", "output_index" => 0, "content_index" => 0, "delta" => "synthetic"}
     failed = %{"type" => "response.failed", "response" => %{"id" => "resp_synthetic_terminal_failure", "status" => "failed", "error" => %{"code" => "server_error", "message" => "synthetic provider failure"}}}
+    failed = if fault == :overload, do: put_in(failed, ["response", "error"], %{"code" => "server_is_overloaded", "message" => "synthetic overload", "headers" => %{"retry-after" => "302"}}), else: failed
     FakeUpstream.websocket_text_frames(Enum.map(if(visible?, do: [created, delta, failed], else: [created, failed]), &CodexPooler.JSON.encode!/1))
   end
 

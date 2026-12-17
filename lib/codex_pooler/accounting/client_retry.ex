@@ -17,6 +17,7 @@ defmodule CodexPooler.Accounting.ClientRetry do
 
   alias CodexPooler.Gateway.Payloads.WebsocketTurnIdentity
   alias CodexPooler.Gateway.Persistence.{BridgeOwnerLease, CodexSession, CodexTurn, SessionContinuity}
+  alias CodexPooler.Gateway.Transports.RetryAfter
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.ErrorCodes
   alias CodexPooler.InstanceSettings.AppSecretCrypto
   alias CodexPooler.Platform.{ExecutionTerminalProof, ExecutionTerminalProofs}
@@ -328,21 +329,36 @@ defmodule CodexPooler.Accounting.ClientRetry do
   send timeout: the provider had long finished, and the resend the released
   client sends once its connection is gone always arrived after a window
   measured from the completion, although the receipt proves the turn was not
-  delivered. Every other predecessor keeps the window from its completion.
+  delivered. For a failed native websocket overload, Codex waits for the
+  provider's Retry-After even when switching to HTTP. Once that deadline
+  arrives, allow the normal retry window from that fixed instant. The wait
+  itself does not extend eligibility for early retries.
   """
   @spec retry_window_start(Request.t(), Attempt.t() | nil, DateTime.t()) :: DateTime.t() | nil
-  def retry_window_start(%Request{completed_at: %DateTime{} = completed_at}, attempt, %DateTime{} = now) do
+  def retry_window_start(%Request{completed_at: %DateTime{} = completed_at} = request, attempt, %DateTime{} = now) do
     case receipt_write_failed_at(attempt) do
       %DateTime{} = failed_at ->
         latest = earlier(DateTime.add(completed_at, @write_failure_window_start_limit_seconds, :second), now)
         failed_at |> earlier(latest) |> later(completed_at)
 
       nil ->
-        completed_at
+        overload_retry_deadline(request, attempt, now) || completed_at
     end
   end
 
   def retry_window_start(%Request{completed_at: completed_at}, _attempt, _now), do: completed_at
+
+  # Only the matching final provider attempt can supply the delay. Never
+  # use a retry header from the incoming request or a different generation.
+  defp overload_retry_deadline(
+         %Request{id: id, endpoint: "/backend-api/codex/responses", transport: "websocket", status: "failed", last_error_code: "server_is_overloaded", completed_at: completed_at},
+         %Attempt{request_id: id, status: "failed", transport: "websocket", network_error_code: "server_is_overloaded", replay_generation: 0, completed_at: %DateTime{}, response_metadata: %{"websocket_frame_headers" => %{"retry-after" => advice}}},
+         now
+       )
+       when is_binary(id),
+       do: RetryAfter.elapsed_deadline(advice, completed_at, now)
+
+  defp overload_retry_deadline(_request, _attempt, _now), do: nil
 
   defp receipt_write_failed_at(%Attempt{
          response_metadata: %{"downstream_delivery" => %{"write_failure" => failure, "write_failed_at" => failed_at}}

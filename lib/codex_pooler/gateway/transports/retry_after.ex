@@ -24,6 +24,29 @@ defmodule CodexPooler.Gateway.Transports.RetryAfter do
   @spec normalize(term()) :: String.t() | nil
   def normalize(value), do: value |> parse_value(0) |> render(0)
 
+  @doc """
+  Resolves persisted frame advice against settlement once the deadline has
+  arrived. Compare the delay before adding it, since a valid unsigned header
+  can exceed the range of a calendar timestamp.
+  """
+  @spec elapsed_deadline(term(), DateTime.t(), DateTime.t()) :: DateTime.t() | nil
+  def elapsed_deadline(value, completed_at, now) when is_binary(value) do
+    elapsed = DateTime.diff(now, completed_at, :millisecond)
+
+    case parse_value(value, 0) do
+      {:deadline, delay} when delay > 0 and delay <= elapsed ->
+        DateTime.add(completed_at, delay, :millisecond)
+
+      {:date, _value, deadline} ->
+        if DateTime.after?(deadline, completed_at) and not DateTime.after?(deadline, now), do: deadline
+
+      _other ->
+        nil
+    end
+  end
+
+  def elapsed_deadline(_value, _completed_at, _now), do: nil
+
   defp advice(%Req.Response{status: status} = response, now) when status == 429 or status in 500..599 do
     case Req.Response.get_header(response, "retry-after") do
       [value | _rest] when is_binary(value) -> parse_value(value, now)
@@ -56,13 +79,13 @@ defmodule CodexPooler.Gateway.Transports.RetryAfter do
   defp parse_date(value) do
     with {:ok, date} <- Req.Utils.parse_http_date(value),
          true <- Calendar.strftime(date, "%a, %d %b %Y %H:%M:%S GMT") == value do
-      {:date, value}
+      {:date, value, date}
     else
       _invalid -> nil
     end
   end
 
   defp render({:deadline, deadline}, now), do: Integer.to_string(div(max(deadline - now, 0) + 999, 1_000))
-  defp render({:date, value}, _now), do: value
+  defp render({:date, value, _deadline}, _now), do: value
   defp render(nil, _now), do: nil
 end

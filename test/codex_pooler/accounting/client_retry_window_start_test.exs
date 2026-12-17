@@ -19,6 +19,43 @@ defmodule CodexPooler.Accounting.ClientRetryWindowStartTest do
     assert ClientRetry.retry_window_start(request(), attempt(%{"outcome" => "aborted", "write_failure" => "timeout"}), @now) == @completed_at
   end
 
+  test "a websocket overload gives the client a fixed window after the provider deadline" do
+    {request, attempt} = overload()
+    deadline = DateTime.add(@completed_at, 302, :second)
+    assert ClientRetry.retry_window_start(request, attempt, @now) == @completed_at
+    assert ClientRetry.retry_window_start(request, attempt, deadline) == deadline
+    assert ClientRetry.retry_window_start(request, attempt, DateTime.add(deadline, 31, :second)) == deadline
+
+    {request, attempt} = overload("Wed, 23 Sep 2026 10:05:02 GMT")
+    assert DateTime.compare(ClientRetry.retry_window_start(request, attempt, deadline), deadline) == :eq
+  end
+
+  test "invalid, unavailable and unrelated advice never lengthens the retry window" do
+    now = DateTime.add(@completed_at, 305, :second)
+
+    for hint <- [nil, "", "invalid", "302.5", "-302", "18446744073709551615", "Wed, 23 Sep 2026 09:59:59 GMT"] do
+      {request, attempt} = overload(hint)
+      assert ClientRetry.retry_window_start(request, attempt, now) == @completed_at
+    end
+
+    {request, attempt} = overload()
+
+    for changed <- [%{attempt | request_id: Ecto.UUID.generate()}, %{attempt | replay_generation: 1}, %{attempt | status: "succeeded"}, %{attempt | network_error_code: "server_error"}, %{attempt | transport: "http_sse"}, %{attempt | response_metadata: %{}}] do
+      assert ClientRetry.retry_window_start(request, changed, now) == @completed_at
+    end
+
+    for changed <- [%{request | status: "succeeded"}, %{request | last_error_code: "server_error"}, %{request | transport: "http_sse"}, %{request | endpoint: "/backend-api/codex/responses/compact"}] do
+      assert ClientRetry.retry_window_start(changed, attempt, now) == @completed_at
+    end
+  end
+
+  defp overload(hint \\ "302") do
+    id = Ecto.UUID.generate()
+    request = %Request{id: id, endpoint: "/backend-api/codex/responses", transport: "websocket", status: "failed", last_error_code: "server_is_overloaded", completed_at: @completed_at}
+    attempt = %Attempt{request_id: id, status: "failed", transport: "websocket", network_error_code: "server_is_overloaded", replay_generation: 0, completed_at: @completed_at, response_metadata: %{"websocket_frame_headers" => %{"retry-after" => hint}}}
+    {request, attempt}
+  end
+
   test "a write failure after the completion starts the window" do
     receipt = %{"outcome" => "aborted", "write_failure" => "timeout", "write_failed_at" => "2026-09-23T10:00:31.250Z"}
     assert ClientRetry.retry_window_start(request(), attempt(receipt), @now) == ~U[2026-09-23 10:00:31.250Z]

@@ -69,6 +69,28 @@ defmodule CodexPooler.Accounting.ClientRetryChainTest do
     assert claim.predecessor_request_id == successor.id
   end
 
+  test "forwarded preflight and reservation honor only the current overload deadline", ctx do
+    code = "server_is_overloaded"
+    metadata = %{"error_kind" => code, "websocket_frame_headers" => %{"retry-after" => "302"}}
+    id = ctx.original.id
+
+    for age <- [334, 304] do
+      at = DateTime.add(db_now(), -age, :second)
+      Repo.update_all(from(r in Request, where: r.id == ^id), set: [last_error_code: code, completed_at: at])
+      Repo.update_all(from(a in Attempt, where: a.request_id == ^id), set: [network_error_code: code, completed_at: at, response_metadata: metadata])
+      Repo.update_all(from(t in CodexTurn, where: t.request_id == ^id), set: [error_code: code, completed_at: at])
+
+      if age == 334 do
+        assert {:error, :retry_expired} = preflight(ctx)
+        assert {:error, :retry_expired} = Accounting.claim_client_retry_successor(ctx.setup.auth, ctx.setup.model, ctx.payload, ctx.opts)
+      else
+        assert {:ok, %{client_retry_predecessor_request_id: ^id}} = preflight(ctx)
+        assert {:ok, %{predecessor_request_id: ^id}} = Accounting.claim_client_retry_successor(ctx.setup.auth, ctx.setup.model, ctx.payload, ctx.opts)
+        assert {:error, :successor_claimed} = preflight(ctx)
+      end
+    end
+  end
+
   test "a successor holding a replay entitlement keeps the fence", ctx do
     successor = claim_and_cut!(ctx)
     insert_entitlement!(ctx, successor)

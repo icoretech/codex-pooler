@@ -809,6 +809,12 @@ then from the event headers. When Pooler converts an SSE error or a statusless
 websocket error to `response.failed`, it puts that delay in
 `response.error.headers` so the client can honor it.
 
+For a native WebSocket turn that fails with `server_is_overloaded`, the provider
+may ask the client to wait longer than the ordinary 30-second retry window.
+Once the recorded `Retry-After` deadline arrives, the client has 30 seconds to
+retry the same request over WebSocket or fall back to HTTPS. The deadline is
+fixed. Reconnecting does not restart the wait or relax the duplicate checks.
+
 A native websocket refusal with another final `4xx` status, such as `404`,
 `409`, `413` or `422`, reaches the client the same way, as one wrapped error
 event with status `400`, because the Codex client treats a wrapped event of any
