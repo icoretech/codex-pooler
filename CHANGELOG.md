@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.17.18](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.17...codex-pooler-v0.17.18) (2026-12-18)
+
+
+### Dependencies
+
+* align Node 26.15.1, Pages, Helm 0.18.17 examples and AI SDK probe dependencies ([4387625](https://github.com/icoretech/codex-pooler/commit/438762577f303c786691c6e0c41f36b1055a3a8e))
+* update Codex to 0.179.0 and cover deferred skills, environment context and async compaction ([e0c0412](https://github.com/icoretech/codex-pooler/commit/e0c0412c1ed1ef88a76b8f5f8a49b136a171e29d))
+* upgrade Sobelow to 0.20.0 and LazyHTML to 0.1.17 ([1a4556e](https://github.com/icoretech/codex-pooler/commit/1a4556efbabab2db1799d074b6f72daed651619b))
+
 ## [0.17.17](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.16...codex-pooler-v0.17.17) (2026-12-17)
 
 
