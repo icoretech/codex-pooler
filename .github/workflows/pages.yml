@@ -30,7 +30,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
           cache: npm
           cache-dependency-path: docs-site/package-lock.json
 
@@ -57,7 +57,7 @@ jobs:
           test -z "$(find docs-site/dist/pagefind -maxdepth 1 -type f -empty)"
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5.0.0
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
           name: github-pages-${{ github.run_attempt }}
           path: docs-site/dist

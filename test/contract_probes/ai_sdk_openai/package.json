@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@ai-sdk/openai": "4.0.136",
-    "ai": "7.1.7",
+    "@ai-sdk/openai": "4.0.140",
+    "ai": "7.1.14",
     "effect": "4.2.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
