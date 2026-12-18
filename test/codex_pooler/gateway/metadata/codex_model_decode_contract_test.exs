@@ -46,6 +46,18 @@ defmodule CodexPooler.Gateway.Metadata.CodexModelDecodeContractTest do
   end
 
   describe "violations/1" do
+    test "the checked catalog preserves skill, environment and async compaction fields introduced in 0.179" do
+      slug = "sample-async-compaction"
+      source = CodexCatalogShapes.synced_source(slug)
+      messages = %{"before_suffix" => "Before", "after_suffix" => "After"}
+
+      for {defer, short, environment, framing} <- [{true, false, true, messages}, {nil, true, false, nil}, {false, nil, nil, %{"before_suffix" => 1}}, {"unknown", 1, "true", false}] do
+        entry = source |> Map.merge(%{"defer_skill_tools" => defer, "short_skill_tool_descriptions" => short, "defer_environment_context" => environment}) |> put_in(["model_messages", "async_compaction"], framing)
+        assert {:ok, catalog} = build([{model(slug), entry}], :decode_checked)
+        assert [%{"defer_skill_tools" => ^defer, "short_skill_tool_descriptions" => ^short, "defer_environment_context" => ^environment, "model_messages" => %{"async_compaction" => ^framing}}] = catalog.body["models"]
+      end
+    end
+
     test "the checked catalog preserves skill layout and deferred tool headers first decoded by 0.178" do
       slug = "sample-skill-catalog"
       source = CodexCatalogShapes.synced_source(slug)
