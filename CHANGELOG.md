@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.19](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.18...codex-pooler-v0.17.19) (2026-12-19)
+
+
+### Bug Fixes
+
+* **pricing:** validate split transcription and GPT-Live video rates on refresh ([cd03ada](https://github.com/icoretech/codex-pooler/commit/cd03ada03cab5553c16ad330bd97fd1cf4c7634a))
+
 ## [0.17.18](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.17...codex-pooler-v0.17.18) (2026-12-18)
 
 
