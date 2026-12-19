@@ -436,7 +436,7 @@ defmodule CodexPooler.Catalog.OpenAIPricingImporterTest do
     assert :ok = FakeUpstream.verify!(upstream)
   end
 
-  test "imports token pricing alongside both generations of active and standby session rates" do
+  test "imports only token snapshots alongside session and split transcription rates" do
     token = "sample-token-model"
     published = "sample-session-pair"
     current = "sample-session-with-conditions"
@@ -463,10 +463,18 @@ defmodule CodexPooler.Catalog.OpenAIPricingImporterTest do
         "standby_requires" => %{"transport" => "webrtc", "inference" => "paused"}
       })
 
-    payload = v2_payload(token) |> Map.put("models_count", 3) |> put_in(["models", published], session) |> put_in(["models", current], qualified)
-    path = write_json!(payload)
-    assert {:ok, %{inserted: 1, skipped: 2, total: 3, price_version: version}} = OpenAIPricingImporter.import_file(path)
-    assert {:ok, %{inserted: 0, skipped: 2}} = OpenAIPricingImporter.import_file(path)
+    video = qualified |> Map.put("model", "sample-video") |> put_in(["prices", "standard", "default", "active_audio_and_video_rate"], 0.07)
+    rates = %{"audio_input" => 6, "text_input" => 2.5, "text_output" => 10, "estimated_cost" => 0.006}
+
+    speech =
+      for bucket <- ["transcription", "transcription_+_diarization"] do
+        %{session | "model" => "sample-#{bucket}", "category" => "audio_transcription", "categories" => ["audio_transcription"], "prices" => %{"standard" => %{bucket => rates}}}
+      end
+
+    payload = Enum.reduce([session, qualified, video | speech], v2_payload(token), fn model, acc -> put_in(acc, ["models", model["model"]], model) end)
+    path = write_json!(Map.put(payload, "models_count", 6))
+    assert {:ok, %{inserted: 1, skipped: 5, total: 6, price_version: version}} = OpenAIPricingImporter.import_file(path)
+    assert {:ok, %{inserted: 0, skipped: 5}} = OpenAIPricingImporter.import_file(path)
     assert [^token] = Repo.all(from row in PricingSnapshot, where: row.price_version == ^version, select: row.model_identifier)
   end
 

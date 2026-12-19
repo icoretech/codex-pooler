@@ -640,8 +640,23 @@ defmodule CodexPooler.Catalog.OpenAIPricingFormat do
         numeric_key_set?(rates, [~w(price_per_minute), ~w(active_rate standby_rate)])
 
       {:ok, billing} ->
-        billing === @session_billing and exact_numeric_keys?(rates, ~w(active_rate standby_rate price_per_minute)) and rates["price_per_minute"] == rates["active_rate"]
+        billing === @session_billing and
+          numeric_key_set?(rates, [~w(active_rate standby_rate price_per_minute), ~w(active_rate active_audio_and_video_rate standby_rate price_per_minute)]) and
+          rates["price_per_minute"] == rates["active_rate"] and
+          Map.get(rates, "active_audio_and_video_rate", rates["active_rate"]) >= rates["active_rate"]
     end
+  end
+
+  defp valid_unsupported_model?(
+         %{"pricing_type" => "per_minute", "category" => "audio_transcription", "categories" => ["audio_transcription"], "prices" => %{"standard" => buckets} = prices} = model,
+         2
+       )
+       when map_size(prices) == 1 and is_map(buckets) and map_size(buckets) == 1 do
+    [{bucket, rates}] = Map.to_list(buckets)
+
+    not Map.has_key?(model, "session_billing") and
+      ((bucket in ["transcription", "transcription_+_diarization"] and exact_numeric_keys?(rates, ~w(audio_input text_input text_output estimated_cost))) or
+         unsupported_prices_valid?("per_minute", prices))
   end
 
   defp valid_unsupported_model?(model, _schema) do

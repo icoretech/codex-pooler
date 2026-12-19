@@ -617,11 +617,19 @@ defmodule CodexPooler.Catalog.OpenAIPricingPreflightTest do
 
     current = published |> put_in(price ++ ["price_per_minute"], 0.05) |> put_in(rule, billing)
 
-    for payload <- [published, current] do
+    video = put_in(current, price ++ ["active_audio_and_video_rate"], 0.07)
+
+    for payload <- [published, current, video] do
       assert %{compatible?: true, rows: [], warnings: [%{code: :unsupported_pricing_type}], summary: %{skipped_models: 1}} = OpenAIPricingFormat.classify(payload)
     end
 
     invalid = [
+      Map.delete(video, "schema_version"),
+      put_in(video, price ++ ["active_audio_and_video_rate"], nil),
+      put_in(video, price ++ ["active_audio_and_video_rate"], "0.07"),
+      put_in(video, price ++ ["active_audio_and_video_rate"], 0.04),
+      put_in(video, price ++ ["price_per_minute"], 0.07),
+      pop_in(video, rule) |> elem(1),
       Map.delete(published, "schema_version"),
       Map.delete(current, "schema_version"),
       put_in(published, model ++ ["category"], "audio_transcription"),
@@ -649,6 +657,37 @@ defmodule CodexPooler.Catalog.OpenAIPricingPreflightTest do
 
     for payload <- invalid do
       refute OpenAIPricingPreflight.validate_payload(payload).compatible?, inspect(payload["models"])
+    end
+  end
+
+  test "split transcription prices require all three token rates and a separate minute estimate" do
+    rates = %{"audio_input" => 6, "text_input" => 2.5, "text_output" => 10, "estimated_cost" => 0.006}
+    model = ["models", "sample-speech"]
+
+    for bucket <- ["transcription", "transcription_+_diarization"] do
+      payload =
+        unsupported_payload("sample-speech", "per_minute", ["per_minute"], %{"standard" => %{bucket => rates}})
+        |> Map.put("schema_version", 2)
+        |> put_in(model ++ ["category"], "audio_transcription")
+        |> put_in(model ++ ["categories"], ["audio_transcription"])
+
+      assert %{compatible?: true, rows: [], summary: %{skipped_models: 1}} = OpenAIPricingFormat.classify(payload)
+      price = model ++ ["prices", "standard", bucket]
+
+      for key <- Map.keys(rates), broken <- [Map.delete(rates, key), Map.put(rates, key, -1), Map.put(rates, key, "1")] do
+        refute OpenAIPricingPreflight.validate_payload(put_in(payload, price, broken)).compatible?
+      end
+
+      for invalid <- [
+            Map.delete(payload, "schema_version"),
+            put_in(payload, model ++ ["category"], "other"),
+            put_in(payload, model ++ ["session_billing"], %{}),
+            put_in(payload, model ++ ["prices", "standard"], %{"live_translation" => rates}),
+            put_in(payload, price ++ ["input"], 2.5),
+            put_in(payload, price ++ ["output"], 10)
+          ] do
+        refute OpenAIPricingPreflight.validate_payload(invalid).compatible?
+      end
     end
   end
 
