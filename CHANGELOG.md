@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.17.19](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.18...codex-pooler-v0.17.19) (2026-12-21)
+
+
+### Bug Fixes
+
+* **clients:** migrate Codex session headers and SQLite provider rows together ([25c1913](https://github.com/icoretech/codex-pooler/commit/25c191363d535f449b23406fc7c93c1abe3bc474))
+* **gateway:** detach small continuity identifiers from websocket frames ([24ed5cf](https://github.com/icoretech/codex-pooler/commit/24ed5cf468b10e446a3a0108b51ed23381ecdef6))
+* **gateway:** release sent request bodies from idle TLS connections ([5d3c9d3](https://github.com/icoretech/codex-pooler/commit/5d3c9d3b31e1ae8af5c71c29a54b4e44d1e6f6fa))
+* **gateway:** stop websocket turns from retaining and copying whole requests ([639753b](https://github.com/icoretech/codex-pooler/commit/639753b490b69ef20140119e3a215a521c61125b))
+* **pricing:** validate split transcription and GPT-Live video rates on refresh ([cd03ada](https://github.com/icoretech/codex-pooler/commit/cd03ada03cab5553c16ad330bd97fd1cf4c7634a))
+
+
+### Tests
+
+* **gateway:** detect full GC during frame probes and verify TLS reuse ([838efae](https://github.com/icoretech/codex-pooler/commit/838efae9afb9d20e1201908766d04f5df6f93d78))
+
 ## [0.17.18](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.17...codex-pooler-v0.17.18) (2026-12-18)
 
 
