@@ -13,7 +13,8 @@
     "check:llms": "node scripts/check-llms-inventory.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "test:seo": "node --test scripts/check-seo.test.mjs",
-    "test:site": "node --test scripts/*.test.mjs"
+    "test:site": "node --test scripts/*.test.mjs",
+    "test:migration": "node --test scripts/session-migration.native.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",

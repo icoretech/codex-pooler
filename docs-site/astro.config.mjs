@@ -29,6 +29,15 @@ const finalizeMarkdownAssets = () => ({
       // Keep the exported Markdown install command equal to the rendered page.
       const composeGuide = new URL("deployment/docker-compose.md", dir);
       await writeFile(composeGuide, renderReleaseVersion(await readFile(composeGuide, "utf8")));
+      // Page Actions exports the MDX variable name for a dynamic Code block.
+      const codexGuide = new URL("clients/codex-cli-desktop.md", dir);
+      const migration = await readFile(new URL("clients/codex/migrate-sessions.ps1", dir), "utf8");
+      const markdown = await readFile(codexGuide, "utf8");
+      const rendered = markdown.replace(/^windowsMigration$/m, () => migration.trimEnd());
+      if (!rendered.includes("```powershell\n" + migration.trimEnd() + "\n```")) {
+        throw new Error("The exported PowerShell block must match the session migration helper");
+      }
+      await writeFile(codexGuide, rendered);
     },
   },
 });

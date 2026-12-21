@@ -20,6 +20,8 @@ npm run check:seo # audit every built page, sitemap, canonical and internal link
 npm run preview  # serve the build locally
 ```
 
+Run `npm run test:migration` when changing the session migration helpers. The tests use temporary session files and SQLite databases. On Windows they run both Windows PowerShell 5.1 and PowerShell 7. On macOS and Linux they use the system Perl with DBD::SQLite and JSON::PP.
+
 ## Layout
 
 | Path | What |

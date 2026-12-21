@@ -5,6 +5,9 @@ sidebar:
 description: "Point Codex CLI and Codex Desktop at Codex Pooler: one shared config.toml provider, a Pool API key, HTTP/SSE fallback and optional operator MCP access."
 ---
 
+import { Code } from "@astrojs/starlight/components";
+import windowsMigration from "../../../../public/clients/codex/migrate-sessions.ps1?raw";
+
 Codex is OpenAI's coding agent for exploring a codebase, making changes and running checks. Connect the desktop app or CLI to your Pool with one API key.
 
 ![Codex Pooler integration for Codex CLI and Codex Desktop](/codex-pooler-codex.webp)
@@ -153,73 +156,58 @@ This uses the same Pool API key as the recommended setup and works in both Codex
 
 ### Existing session migration
 
-Codex groups saved conversations by provider. To make conversations started with the built-in `openai` provider appear under `codex-pooler-ws`, update their local records with the commands below.
+Codex groups saved conversations by provider. To move local chats from `openai` to your Pooler provider, first preview the affected sessions. Skip this step if you only want to start new chats.
 
-Close Codex first; these commands edit local Codex state in place. If you made the HTTP provider your default, replace only the destination value `codex-pooler-ws` with `codex-pooler-http` before copying.
+1. Quit Codex Desktop and close the CLI. If the CLI background server is running, stop it with `codex app-server daemon stop`. Keep Codex closed until the migration finishes.
+2. Check `model_provider` in your user `config.toml`. Replace `codex-pooler-ws` below with that exact ID. The desktop wizard may have chosen `codex-pooler`.
+3. Follow the instructions for [macOS](#macos-zsh), [Linux](#linux-bash) or [Windows](#windows-powershell). Check the destination and count before applying.
+
+The helpers check active and archived JSONL sessions against `state_5.sqlite`. They use `CODEX_HOME` (default `~/.codex`) and honor `CODEX_SQLITE_HOME`. A missing or mismatched index, a conflicting provider or compressed `.jsonl.zst` sessions stop the migration before it writes anything.
+
+Applying saves the original files and a record of the previous database values in a new `provider-backup-…` folder under your Codex home. Keep this folder private. It contains conversation history. The helper verifies the new headers and database rows before committing. After **Migration verified**, reopen Codex and check a saved chat.
+
+If interrupted, keep Codex closed and preview again with the same provider ID. Repeating the apply command can finish sessions already changed on one side. If recovery reports an error, keep the backup and resolve it before reopening Codex.
 
 #### macOS (zsh)
 
-Run these two zsh one-liners:
+Save the [Perl helper](/clients/codex/migrate-sessions.pl) as `migrate-sessions.pl`. Review it and run this preview in the folder where you saved it. Use the system Perl with its SQLite driver.
 
 ```zsh
-if [ -d "${CODEX_HOME:-$HOME/.codex}/sessions" ]; then find "${CODEX_HOME:-$HOME/.codex}/sessions" -type f -name '*.jsonl' -exec perl -0pi -e 's/("model_provider"\s*:\s*)"openai"/$1"codex-pooler-ws"/g' {} +; fi
-
-for db in "${CODEX_HOME:-$HOME/.codex}"/state_*.sqlite(N); do sqlite3 "$db" "UPDATE threads SET model_provider = 'codex-pooler-ws' WHERE model_provider = 'openai';"; done
+/usr/bin/perl ./migrate-sessions.pl --to codex-pooler-ws
 ```
+
+If `config.toml` sets `sqlite_home`, include `--sqlite-home "/path/to/database-folder"`. To migrate, repeat the preview command with `--apply` at the end.
 
 #### Linux (bash)
 
-Run these two bash one-liners:
+Save and review the [Perl helper](/clients/codex/migrate-sessions.pl). It requires Perl with `DBD::SQLite` and `JSON::PP` (Debian and Ubuntu packages `libdbd-sqlite3-perl` and `libjson-pp-perl`). Run this preview from the download folder.
 
 ```bash
-if [ -d "${CODEX_HOME:-$HOME/.codex}/sessions" ]; then find "${CODEX_HOME:-$HOME/.codex}/sessions" -type f -name '*.jsonl' -exec perl -0pi -e 's/("model_provider"\s*:\s*)"openai"/$1"codex-pooler-ws"/g' {} +; fi
-
-for db in "${CODEX_HOME:-$HOME/.codex}"/state_*.sqlite; do [ -e "$db" ] || continue; sqlite3 "$db" "UPDATE threads SET model_provider = 'codex-pooler-ws' WHERE model_provider = 'openai';"; done
+perl ./migrate-sessions.pl --to codex-pooler-ws
 ```
+
+If `config.toml` sets `sqlite_home`, include `--sqlite-home "/path/to/database-folder"`. To migrate, repeat the preview command with `--apply` at the end.
 
 #### Windows (PowerShell)
 
-Run the same migration from PowerShell. This expects `sqlite3` to be available on `PATH`.
+Use Windows PowerShell 5.1 or PowerShell 7 on Windows 11. The helper uses Windows' built-in SQLite library. It does not need a separate SQLite installation or administrator access.
+
+Expand the helper below, review it and paste the whole function into PowerShell. This only defines the command for the current window. You can also [download the PowerShell source](/clients/codex/migrate-sessions.ps1) to inspect it.
+
+<details>
+<summary>Show the PowerShell helper</summary>
+
+<Code code={windowsMigration} lang="powershell" frame="code" />
+
+</details>
+
+Preview the migration in the same window. Replace the example ID with yours.
 
 ```powershell
-$ErrorActionPreference = "Stop"
-
-$FromProvider = "openai"
-$ToProvider = "codex-pooler-ws"
-$CodexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME ".codex" }
-
-$FromJson = '"model_provider":"' + $FromProvider + '"'
-$ToJson = '"model_provider":"' + $ToProvider + '"'
-
-Get-ChildItem -Path (Join-Path $CodexHome "sessions") -Recurse -Filter "*.jsonl" |
-  ForEach-Object {
-    $Path = $_.FullName
-    $TempPath = "$Path.tmp"
-    $Reader = [System.IO.StreamReader]::new($Path)
-    $Writer = [System.IO.StreamWriter]::new(
-      $TempPath,
-      $false,
-      [System.Text.UTF8Encoding]::new($false)
-    )
-
-    try {
-      while (($Line = $Reader.ReadLine()) -ne $null) {
-        $Writer.WriteLine($Line.Replace($FromJson, $ToJson))
-      }
-    } finally {
-      $Reader.Dispose()
-      $Writer.Dispose()
-    }
-
-    Move-Item -Force $TempPath $Path
-  }
-
-Get-ChildItem -Path $CodexHome -Filter "state_*.sqlite" |
-  ForEach-Object {
-    sqlite3 $_.FullName `
-      "UPDATE threads SET model_provider = '$ToProvider' WHERE model_provider = '$FromProvider';"
-  }
+Move-CodexSessions -ToProvider codex-pooler-ws
 ```
+
+If `config.toml` sets `sqlite_home`, add `-SqliteHome "C:\path\to\database-folder"` to both runs. To migrate, repeat the preview command with `-Apply` at the end. For example, run `Move-CodexSessions -ToProvider codex-pooler-ws -Apply`.
 
 ### Custom provider name
 
