@@ -5,24 +5,75 @@ sidebar:
 description: "Point Codex CLI and Codex Desktop at Codex Pooler: one shared config.toml provider, a Pool API key, HTTP/SSE fallback and optional operator MCP access."
 ---
 
-Codex is OpenAI's coding agent for exploring a codebase, making changes and running checks. Use it from the terminal or the desktop app, with Codex Pooler providing access to your Pool's models through one API key. The configuration below is shared by both clients.
+Codex is OpenAI's coding agent for exploring a codebase, making changes and running checks. Connect the desktop app or CLI to your Pool with one API key.
 
 ![Codex Pooler integration for Codex CLI and Codex Desktop](/codex-pooler-codex.webp)
 
 ## Before you start
 
-- Install [Codex CLI](https://developers.openai.com/codex/cli/) or [Codex Desktop](https://developers.openai.com/codex/app/) using the official instructions for your operating system.
+- Install [Codex CLI](https://developers.openai.com/codex/cli/) or [Codex Desktop](https://developers.openai.com/codex/app/). On [Windows](https://developers.openai.com/codex/app/windows/), open **ChatGPT** from Start to use Codex.
 - Have a Codex Pooler URL reachable from the client.
 - Create a [Pool API key](/getting-started/quick-start/) and choose a model available to that Pool.
-- Have Codex signed in with ChatGPT or an OpenAI API key. The provider below keeps `requires_openai_auth = true`, and without a local login Codex CLI opens its sign-in screen even when the Pool API key is set. With only a Pool API key, set `requires_openai_auth = false` instead; [Troubleshooting](#troubleshooting) explains what that turns off.
+- Decide whether you need ChatGPT account features. A Pool API key is enough for model requests. You can also keep an existing ChatGPT sign-in for features such as mobile remote access.
 
 ## Configure the connection
 
-Use the commands for the terminal that starts the client. Environment-variable assignments below apply to that terminal; desktop apps and services need the variables in their own launch environment.
+Save your key first. Then use the [desktop setup wizard](#connect-from-the-desktop-sign-in-screen) or [configure the provider manually](#config-file-path) for the CLI and Desktop. [Watch the Windows setup video](/codex-pooler-windows.mp4) (49 seconds, no audio).
+
+### Save the Pool API key
+
+**Windows Desktop and CLI**
+
+1. In Start, search for **Edit environment variables for your account** and open it.
+2. Under **User variables**, select **New**. If `CODEX_POOLER_API_KEY` already exists, select it and choose **Edit**.
+3. Enter `CODEX_POOLER_API_KEY` as the variable name and your Pool API key as the value, without quotes. Click **OK** in each dialog.
+4. Fully quit and reopen the desktop app. Open a new PowerShell window from Start and check that it inherited the key without displaying it.
+
+![Windows New User Variable dialog with CODEX_POOLER_API_KEY as the name and the value ready for your key](/codex-windows-user-variable.png)
+
+```powershell
+-not [string]::IsNullOrWhiteSpace($env:CODEX_POOLER_API_KEY)
+```
+
+Expect `True`. If you see `False`, sign out of Windows and back in, then check again. A user variable persists across restarts and is readable by other programs running as your Windows user. Keep it out of **System variables**, which apply to other users too.
+
+Setting `$env:CODEX_POOLER_API_KEY` in a PowerShell window only affects that session and programs started from it. A desktop app opened from Start does not inherit that change.
+
+**macOS, Linux and WSL**
+
+For the CLI, set the key in the shell that starts Codex. For Desktop, make the variable available to the app's launch environment. A variable set inside WSL does not configure the native Windows app.
+
+```bash
+export CODEX_POOLER_API_KEY="<pool-api-key>"
+```
+
+### Connect from the desktop sign-in screen
+
+1. Select **Sign in another way**, then **Gateway or custom provider**.
+2. Select **Add a new model provider**. If your Pooler provider is already listed, select it instead.
+
+![Sign in another way with Gateway or custom provider as the last option](/codex-desktop-gateway.png)
+
+Fill in **Add a provider**. Replace the example host with yours and keep the path.
+
+| Field | Value |
+| --- | --- |
+| Name | `Codex Pooler` |
+| Base URL | `https://codex-pooler.example.com/backend-api/codex` |
+| Authentication | **Environment variable** |
+| API key environment variable | `CODEX_POOLER_API_KEY` |
+
+![Desktop provider form with the Codex backend URL and the Pool key variable name](/codex-desktop-provider.png)
+
+Select **Save and continue**. The app reads the key from the variable and continues without ChatGPT sign-in. Finish or skip the introductory questions, then [check which models appear](#verify-the-connection).
+
+The wizard saves a provider in your user configuration. For example, the name `Codex Pooler` can produce `model_provider = "codex-pooler"` and a matching `[model_providers.codex-pooler]` table. The wizard has no separate catalog or WebSocket fields. To request the [Pool catalog explicitly](#model-catalog-discovery) or enable WebSockets with `supports_websockets = true`, add those settings to that same table.
+
+If you're already signed in, open **Settings > Model Providers** and choose **Add > Gateway or custom provider**. Select **Set as current provider** if available, then **Save**. See [OpenAI's gateway setup](https://developers.openai.com/codex/enterprise/connect-to-a-gateway/).
 
 ### Config file path
 
-Use `/backend-api/codex` for Codex CLI and Desktop. Add the settings below to your user config file, not a project's `.codex/config.toml`.
+Use your user config file for manual setup. If you used the wizard, keep its provider ID. Don't paste a second provider block or duplicate a setting.
 
 If you set `CODEX_HOME`, use the `config.toml` inside that folder. Otherwise, use the default location for your operating system:
 
@@ -48,25 +99,13 @@ For local setup and local connection checks, use:
 http://localhost:4000/backend-api/codex
 ```
 
-Keep your Pool API key in the environment that starts Codex. Don't paste raw keys into `CODEX_HOME/config.toml`.
-
-**macOS / Linux / WSL**
-
-```bash
-export CODEX_POOLER_API_KEY="<pool-api-key>"
-```
-
-**Windows PowerShell**
-
-```powershell
-$env:CODEX_POOLER_API_KEY = "<pool-api-key>"
-```
-
-For Codex Desktop, make the same variable available to the app process; setting it in an unrelated terminal does not update an already-running app.
+Keep the raw Pool API key out of `config.toml`. Only the environment variable name goes in the provider settings.
 
 ### Websocket provider for Codex CLI and Desktop
 
-Use the websocket-capable provider in Codex CLI and Codex Desktop. Keep `name = "OpenAI"`: Codex uses this exact name to enable native backend features. The provider id and URLs below point those requests at Codex Pooler.
+For manual setup, put `model_provider` before the first table in your file. The example uses `name = "OpenAI"` to enable native backend features. The provider ID and URLs direct requests to Codex Pooler.
+
+**Using only a Pool key?** Set the last line to `requires_openai_auth = false` before starting Codex. Leave it set to `true` if you want to keep your ChatGPT sign-in for features such as Remote. The Pool API key authenticates model requests in both cases.
 
 ```toml title="CODEX_HOME/config.toml" frame="code"
 model_provider = "codex-pooler-ws"
@@ -83,13 +122,11 @@ requires_openai_auth = true
 
 With a local Codex Pooler instance, change `base_url` to `http://localhost:4000/backend-api/codex` and `model_catalog_url` to `http://localhost:4000/backend-api/codex/models`.
 
-Leave `requires_openai_auth = true` unless you are deliberately running Codex Pooler as a gateway-only provider. With `true`, Codex still shows the local OpenAI/ChatGPT account as signed in, which keeps Codex Desktop and app-server features that depend on account state available. The Pool API key in `env_key` still authenticates requests to Codex Pooler.
-
 ## Verify the connection
 
-Start a new Codex CLI or Desktop conversation with `codex-pooler-ws` selected and send a short request. Confirm that it completes, then check the request time, API key, model, and final status in Codex Pooler's request logs.
+Start a new conversation with the provider you configured. Pick a model your Pool serves, preferably one unique to the Pool. Send a short request and match its time, API key label, model and final status in Codex Pooler's request logs.
 
-To check catalog discovery without sending a model request, run `codex debug models` with the same configuration. It prints the catalog Codex will use, which should list your Pool's models rather than only the models bundled with Codex.
+If you also have the CLI, run `codex debug models` with the same configuration and environment to check discovery without sending a model request. This shows the CLI's catalog. Check the Desktop picker separately.
 
 In a disposable project, also try a small file edit and a follow-up request to check tool use and continuation. Existing conversations may retain their original provider; use the migration instructions below only when you need to move them.
 
@@ -214,13 +251,36 @@ Keep `requires_openai_auth = true` if you want Codex's standalone image-generati
 
 ### Model catalog discovery
 
-Keep `model_catalog_url` in the configurations above to select your Pool's catalog explicitly. This works with either provider name and with the local HTTP address.
+For an explicit list from your Pool, keep `model_catalog_url` in the manual examples. If you used the wizard, open your user config and add the following line inside the active `[model_providers.…]` table, next to `base_url`. Replace the host with yours. If the setting already exists, edit it in place.
 
-Codex CLI 0.174.0 can also discover models when a custom-named provider omits `model_catalog_url`. It appends `/models` to an HTTPS `base_url` that has no query string. With the provider named `OpenAI`, use the explicit URL. With an inferred URL and a fresh cache, Codex falls back to bundled models if the decoded response exceeds 1 MiB. Check for a model unique to your Pool when verifying discovery.
+```toml title="CODEX_HOME/config.toml" frame="code"
+model_catalog_url = "https://codex-pooler.example.com/backend-api/codex/models"
+```
 
-If you change the Pooler address, update both `base_url` and `model_catalog_url`. Use the final catalog address supplied by your operator: Codex does not follow redirects when loading the list.
+Use the final address. Codex does not follow redirects when loading the list. Update both URLs if the Pooler address changes. With the provider named `OpenAI` or a local HTTP address, use the explicit URL.
 
-If the model list is empty, check the address and Pool API key, then run `codex debug models` to try loading it again. Codex does not replace a failed configured catalog with its built-in list. If it still fails, ask your Pool operator to check [catalog troubleshooting](/operators/pools/#codex-catalog-entries-left-out).
+With a custom name such as `Codex Pooler` and a query-free HTTPS base URL, Codex can try appending `/models` automatically. If you remove `model_catalog_url`, the picker can also show bundled models. Seeing a populated menu alone does not tell you which models your Pool serves.
+
+If Desktop shows only **Custom** or an empty list, check the key and URLs, fully quit the app and reopen it. A failed explicit catalog load can leave the list empty. Compare the picker with `codex debug models` if available. If only Desktop is affected, see [the Desktop picker report](https://github.com/openai/codex/issues/54881). If both lists are empty, ask your operator to check [catalog troubleshooting](/operators/pools/#codex-catalog-entries-left-out).
+
+#### Windows workaround for a picker showing only Custom
+
+If you use a Pool key without ChatGPT sign-in and Desktop still shows **Custom** after a successful catalog fetch, try letting Codex read the same variable through PowerShell. This keeps the remote catalog configured.
+
+1. In the active provider table, keep `model_catalog_url`, set `requires_openai_auth = false` and remove the `env_key` line. Keep the Windows user variable.
+2. Add this authentication table at the end of the file. Replace `codex-pooler-ws` with the exact ID from your `model_provider` setting. If the table exists, edit it in place.
+
+   ```toml title="CODEX_HOME/config.toml" frame="code"
+   [model_providers.codex-pooler-ws.auth]
+   command = "powershell.exe"
+   args = ["-NoProfile", "-NonInteractive", "-Command", "$env:CODEX_POOLER_API_KEY"]
+   ```
+
+3. Use **File > Quit ChatGPT**, reopen the app and check for a model unique to your Pool in a new chat.
+
+Codex reads the command's output as the key. Keep the command in the configuration file. Running it directly in a terminal would display the key. To undo the change, remove the authentication table and restore `env_key = "CODEX_POOLER_API_KEY"` in the provider table.
+
+![Desktop picker before and after the change. Custom appears on the left and the sample catalog model appears on the right.](/codex-windows-model-picker.png)
 
 ### Choose a model
 
@@ -260,13 +320,13 @@ Use `http://localhost:4000/mcp` only for local setup.
 
 Codex CLI keeps its app server running in the background after you quit, with the environment and sign-in state it started with. After you change `CODEX_POOLER_API_KEY` or sign in, run `codex app-server daemon restart` from a terminal that has the new value, or `codex app-server daemon stop` to let the next `codex` start a fresh one; changes to the provider block in `config.toml`, such as `base_url`, apply to the next session without a restart.
 
-Codex CLI 0.175.0 can show custom-provider spending limits in `/status` when `usage_url` returns a monthly USD budget. Leave `usage_url` unset for Pooler. Its `/api/codex/usage` route reports quota windows, and `/v1/usage` reports usage for the API key. [Codex provider usage format](https://github.com/openai/codex/blob/rust-v0.175.0/codex-rs/codex-api/src/endpoint/usage.rs)
+Codex CLI can show custom-provider spending limits in `/status` when `usage_url` returns a monthly USD budget. Leave `usage_url` unset for Pooler. Its `/api/codex/usage` route reports quota windows, and `/v1/usage` reports usage for the API key. [Codex provider usage format](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/codex-api/src/endpoint/usage.rs)
 
 When every account in the Pool has used up its quota, Codex CLI names the time the Pool resets in its usage-limit message. Codex Desktop shows Codex Pooler's own message instead, for example `The Pool's usage limit is reached. Try again at 01:28 UTC (in about 1 h 24 min).`, because its built-in usage-limit screen reads the ChatGPT account and cannot know the Pool's reset. See [When every upstream account is exhausted](/clients/openai-compatible/#when-every-upstream-account-is-exhausted).
 
 If one account runs out of quota while your Pool still has capacity, Codex can reconnect and continue the conversation using another account.
 
-If Codex repeatedly enters a broken login/account state with a Pooler provider, advanced users can change the provider to `requires_openai_auth = false`. That makes Codex treat the provider as gateway-only and use only `env_key` for runtime auth, but Codex does not appear signed in for that provider and account-dependent features, including mobile/app-server features, may be unavailable. With a custom provider name, gateway-only mode also hides Codex's standalone image-generation tool; keep `requires_openai_auth = true` when you need it.
+If Codex asks you to sign in to ChatGPT when you only want model access, check that the active provider has `requires_openai_auth = false`. With a custom provider name, this also hides Codex's standalone image-generation tool.
 
 The bundled ImageGen Python script has a separate SDK connection: set `OPENAI_BASE_URL` to the Pooler's `/v1` URL and `OPENAI_API_KEY` to your Pool API key in the process that launches it. The chat provider's `base_url` does not set those variables. See [ImageGen script setup](/clients/openai-compatible/#codex-imagegen-script); no additional Pooler skill or JSON configuration is required.
 

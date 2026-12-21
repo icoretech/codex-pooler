@@ -100,7 +100,9 @@ After linking or import, assign the upstream to the Pool you created when needed
 
 Open [API keys](http://localhost:4000/admin/api-keys) and create a key for your Pool.
 
-Copy the raw key immediately. Codex Pooler shows it only once. Store it in the client environment variable you plan to use, for example:
+Copy the raw key immediately. Codex Pooler shows it only once. For Codex Desktop on Windows, [save the key as a user environment variable](/clients/codex-cli-desktop/#save-the-pool-api-key) so the app can read it when launched from Start.
+
+For a client launched from a Bash or zsh terminal, set the variable in that terminal:
 
 ```bash
 export CODEX_POOLER_API_KEY="<pool-api-key>"
@@ -110,7 +112,9 @@ The Pool API key represents the Pool, not one upstream account. Do not use this 
 
 ## 6. Point Your First Client At The Gateway
 
-For Codex backend clients, use the backend compatibility route:
+For Codex Desktop or CLI, [connect with a Pool API key](/clients/codex-cli-desktop/#configure-the-connection). You can use the Pool for model requests without signing in to ChatGPT on the client. The upstream account from step 4 stays with the Pool operator.
+
+Codex backend clients use the backend compatibility route:
 
 ```text
 Base URL: http://localhost:4000/backend-api/codex
