@@ -72,6 +72,7 @@ defmodule CodexPooler.Gateway.Payloads.NativeTurnContinuation do
   # caught by `compaction_request?/2` before the opening-request question is
   # ever asked.
 
+  alias CodexPooler.Gateway.Payloads.DeterministicDigest
   alias CodexPooler.Gateway.Payloads.NativeCodexTurnMetadata
   alias CodexPooler.Gateway.Payloads.RequestOptions
   alias CodexPooler.Gateway.Payloads.ToolResultShape
@@ -374,7 +375,24 @@ defmodule CodexPooler.Gateway.Payloads.NativeTurnContinuation do
   @doc "The opaque digest of a `progress_state/0`, identical to `turn_progress/2` of the full history."
   @spec progress_digest(progress_state()) :: <<_::256>>
   def progress_digest({pivot, user_messages}) when is_integer(user_messages) and user_messages >= 0,
-    do: :crypto.hash(:sha256, :erlang.term_to_binary({@progress_domain, pivot, user_messages}, [:deterministic]))
+    do: DeterministicDigest.sha256({@progress_domain, pivot, user_messages})
+
+  @doc """
+  The same `progress_state/0` with a pivot that shares no memory with the
+  request it was read from.
+
+  A decoded request's strings are slices of the frame they were decoded from,
+  so a kept pivot keeps the whole frame allocated. A caller that stores a
+  progress past its request stores this copy. A pivot carried from an earlier
+  frame is already detached, and its strings are kept as they are.
+  """
+  @spec detach_progress(progress_state()) :: progress_state()
+  def detach_progress({pivot, user_messages}), do: {detach(pivot), user_messages}
+
+  defp detach(value) when is_binary(value), do: if(:binary.referenced_byte_size(value) > byte_size(value), do: :binary.copy(value), else: value)
+  defp detach(value) when is_list(value), do: Enum.map(value, &detach/1)
+  defp detach(value) when is_map(value) and not is_struct(value), do: Map.new(value, fn {key, item} -> {detach(key), detach(item)} end)
+  defp detach(value), do: value
 
   @typedoc """
   Where a request stands in its turn, in a form that can be ordered and
@@ -400,7 +418,7 @@ defmodule CodexPooler.Gateway.Payloads.NativeTurnContinuation do
   def progress_position({nil, user_messages}) when is_integer(user_messages) and user_messages >= 0, do: {nil, user_messages}
 
   def progress_position({pivot, user_messages}) when is_integer(user_messages) and user_messages >= 0,
-    do: {:crypto.hash(:sha256, :erlang.term_to_binary({@pivot_domain, pivot}, [:deterministic])), user_messages}
+    do: {DeterministicDigest.sha256({@pivot_domain, pivot}), user_messages}
 
   @doc "The `progress_position/0` of a full-history request, the position `turn_progress/2` digests."
   @spec turn_position(map(), non_neg_integer() | nil) :: progress_position()
@@ -496,10 +514,7 @@ defmodule CodexPooler.Gateway.Payloads.NativeTurnContinuation do
   defp compaction_anchor(input, index) do
     latest_pivot = Enum.at(input, index)
 
-    :crypto.hash(
-      :sha256,
-      :erlang.term_to_binary({@anchor_domain, [latest_pivot]}, [:deterministic])
-    )
+    DeterministicDigest.sha256({@anchor_domain, [latest_pivot]})
   end
 
   defp user_message?(%{"role" => "user"} = item),

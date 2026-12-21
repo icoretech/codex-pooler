@@ -19,12 +19,9 @@ defmodule CodexPooler.Gateway.Websocket.DownstreamSessionTest do
 
   @remote_node :"codex_pooler@remote-detach-owner.example"
 
-  test "malformed JSON never retargets an attached downstream" do
-    state = %{websocket_owner_downstream: %{}}
-
-    for payload <- ["{", "{invalid}", ~S({"value":"\uD800"})] do
-      assert {:ok, ^state} = DownstreamSession.maybe_retarget_before_start(payload, state)
-    end
+  test "a socket without an attached downstream is never retargeted" do
+    state = %{websocket_owner_downstream: nil}
+    assert {:ok, ^state} = DownstreamSession.maybe_retarget_before_start(%{"type" => "response.create", "previous_response_id" => "resp_synthetic"}, state)
   end
 
   setup do

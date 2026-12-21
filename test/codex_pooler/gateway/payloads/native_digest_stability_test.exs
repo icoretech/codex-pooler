@@ -2,7 +2,7 @@ defmodule CodexPooler.Gateway.Payloads.NativeDigestStabilityTest do
   use ExUnit.Case, async: true
 
   alias CodexPooler.Accounting.ClientRetry
-  alias CodexPooler.Gateway.Payloads.{NativeMailboxContinuation, RequestOptions, WebsocketTurnIdentity}
+  alias CodexPooler.Gateway.Payloads.{NativeCodexTurnMetadata, NativeMailboxContinuation, NativeTurnContinuation, RequestOptions, WebsocketTurnIdentity}
 
   # The native claims, replay witnesses and mailbox witnesses are compared with
   # values stored by earlier requests and by other replicas, so a digest that
@@ -38,6 +38,39 @@ defmodule CodexPooler.Gateway.Payloads.NativeDigestStabilityTest do
     assert [_first | _rest] = NativeMailboxContinuation.attach(witness, @semantic, payload("mailbox"), options).mailbox
     assert {:ok, <<_::256>>} = WebsocketTurnIdentity.replay_tail_digest(@semantic, payload("anchored"))
     assert {:ok, [_one | _more]} = WebsocketTurnIdentity.grown_resend_candidates(@semantic, payload("plain"))
+  end
+
+  # Rows, claims and owners on other replicas hold these four digests of a
+  # compaction item; they too were produced over the whole serialization.
+  test "a compaction item keeps every digest taken of it" do
+    item = %{"type" => "compaction", "id" => "cmp_synthetic", "encrypted_content" => String.duplicate("synthetic-encrypted-content", 2_000)}
+    user = %{"type" => "message", "role" => "user", "content" => [%{"type" => "input_text", "text" => "synthetic"}]}
+    {position, 2} = NativeTurnContinuation.progress_position({item, 2})
+    {:post_compaction_resume, anchor} = NativeTurnContinuation.turn_role(%{"input" => [user, item]})
+    digests = [NativeTurnContinuation.progress_digest({item, 2}), position, anchor, NativeCodexTurnMetadata.compaction_item_digest(item)]
+
+    assert Enum.map(digests, &Base.encode16(&1, case: :lower)) == [
+             "fc75f69dfdc37065e59b0629b0cdc9baeb49fb016e716abb5d8cc6083a4e0187",
+             "6a0cb93377ac27ab05331268b67e0b487c02bac9876655a49e0b20aff866b635",
+             "c4c45b4e1a2d99b6b7914148c57f1ab4416118b0161bf16cd8b852c541fdaafb",
+             "666e9c878fb7701cdaf399b5d8a70b8eaa8816bb8cb26223ff0a770526ab3ae2"
+           ]
+  end
+
+  test "a detached progress equals the original and references none of its frame" do
+    item = %{"type" => "compaction", "encrypted_content" => String.duplicate("e", 100), "nested" => [%{"text" => String.duplicate("n", 100)}, 1, nil, true]}
+    frame = CodexPooler.JSON.encode!(%{"padding" => String.duplicate("p", 100_000), "item" => item})
+    %{"item" => decoded} = CodexPooler.JSON.decode!(frame)
+    assert :binary.referenced_byte_size(decoded["encrypted_content"]) > 100_000
+
+    assert {detached, 3} = NativeTurnContinuation.detach_progress({decoded, 3})
+    assert detached == item
+    assert :binary.referenced_byte_size(detached["encrypted_content"]) == 100
+    assert :binary.referenced_byte_size(hd(detached["nested"])["text"]) == 100
+    # Carried to the next frame it is not copied again.
+    {again, 3} = NativeTurnContinuation.detach_progress({detached, 3})
+    assert :erts_debug.same(again["encrypted_content"], detached["encrypted_content"])
+    for pivot <- [nil, {:synthetic_window, 1}], do: assert(NativeTurnContinuation.detach_progress({pivot, 0}) == {pivot, 0})
   end
 
   @doc false

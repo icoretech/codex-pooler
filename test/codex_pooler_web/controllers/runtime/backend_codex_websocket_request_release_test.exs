@@ -39,6 +39,19 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketRequestReleaseTest do
   @response_id "resp_request_release_00001"
 
   test "the connection and the provider session drop a large request while its turn streams and after it" do
+    check_released(tool_history(150))
+  end
+
+  # The connection records the turn's progress for the next frame, and with a
+  # compacted history that record holds the compaction item itself. Its strings
+  # were slices of the frame, so a record of a few hundred bytes kept the whole
+  # request allocated on an idle connection until a later response replaced it.
+  test "the turn progress a connection records from a compacted history does not keep the request" do
+    compaction = %{"type" => "compaction", "id" => "cmp_synthetic", "encrypted_content" => String.duplicate("synthetic-encrypted-content", 40)}
+    check_released(tool_history(150) ++ [compaction, user_message("synthetic prompt after the compaction")])
+  end
+
+  defp check_released(history) do
     CodexPooler.TestAppEnv.restore_on_exit(:websocket_owner_forwarding_enabled)
     Application.put_env(:codex_pooler, :websocket_owner_forwarding_enabled, false)
     gate = make_ref()
@@ -65,7 +78,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketRequestReleaseTest do
 
     socket = WebsocketCleanupFence.await_new_listener_socket!(sockets)
     %{upstream_websocket_session: provider_session} = await_socket_connection_state!(socket, &is_pid(Map.get(&1, :upstream_websocket_session)))
-    frame = frame(setup)
+    frame = frame(setup, history)
     frame_bytes = byte_size(frame)
     # Large enough for both releases, below the fake provider's inbound frame limit.
     assert frame_bytes in 4_000_000..8_000_000
@@ -83,7 +96,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketRequestReleaseTest do
       {_conn, _websocket, completed} = public_websocket_receive_text!(conn, websocket, ref)
       assert %{"type" => "response.created"} = CodexPooler.JSON.decode!(created)
       assert %{"type" => "response.completed", "response" => %{"id" => @response_id}} = CodexPooler.JSON.decode!(completed)
-      _state = await_socket_connection_state!(socket, &(MapSet.size(&1.tasks) == 0))
+      %{last_completed_native_response: %{progress: {_pivot, _user_messages}}} = await_socket_connection_state!(socket, &(MapSet.size(&1.tasks) == 0))
 
       # Both stay open for the next turn and hold nothing of this one.
       assert_binaries_below!(provider_session, frame_bytes, "provider session after the turn")
@@ -126,12 +139,14 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketRequestReleaseTest do
     binaries |> Enum.uniq_by(&elem(&1, 0)) |> Enum.map(&elem(&1, 1)) |> Enum.sum()
   end
 
-  defp frame(setup) do
+  defp user_message(text), do: %{"type" => "message", "role" => "user", "content" => [%{"type" => "input_text", "text" => text}]}
+
+  defp frame(setup, history) do
     CodexPooler.JSON.encode!(%{
       "type" => "response.create",
       "model" => setup.model.exposed_model_id,
       "instructions" => "synthetic instructions",
-      "input" => [%{"type" => "message", "role" => "user", "content" => [%{"type" => "input_text", "text" => "synthetic prompt"}]} | tool_history(150)],
+      "input" => [user_message("synthetic prompt") | history],
       "tools" => [%{"type" => "function", "name" => "synthetic_tool", "parameters" => %{"type" => "object"}}],
       "tool_choice" => "auto",
       "parallel_tool_calls" => true,

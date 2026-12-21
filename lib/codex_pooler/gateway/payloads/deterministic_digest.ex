@@ -28,6 +28,16 @@ defmodule CodexPooler.Gateway.Payloads.DeterministicDigest do
     |> :crypto.mac_final()
   end
 
+  @doc "The HMAC of `prefix` followed by the serialization of `term`, for digests that carry a domain in front of it."
+  @spec hmac_sha256(binary(), binary(), term()) :: <<_::256>>
+  def hmac_sha256(key, prefix, term) when is_binary(key) and is_binary(prefix) do
+    :hmac
+    |> :crypto.mac_init(:sha256, key)
+    |> :crypto.mac_update(prefix)
+    |> update(:erlang.term_to_iovec(term, [:deterministic]), &:crypto.mac_update/2)
+    |> :crypto.mac_final()
+  end
+
   @spec sha256(term()) :: <<_::256>>
   def sha256(term) do
     :sha256

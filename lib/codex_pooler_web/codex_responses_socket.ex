@@ -3624,10 +3624,14 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
   defp owner_branch({:forwarded, _session, _lease_token, _downstream, _opts}),
     do: :forwarded_owner
 
+  # Only a full trace reads it; the arguments of a trace call are evaluated in
+  # every mode, and a request frame can be tens of megabytes.
   defp decode_trace_frame(text) when is_binary(text) do
-    case CodexPooler.JSON.decode(text) do
-      {:ok, decoded} -> decoded
-      {:error, _reason} -> :not_json
+    with :full <- NativeCompactionTrace.mode(),
+         {:ok, decoded} <- CodexPooler.JSON.decode(text) do
+      decoded
+    else
+      _off_or_not_json -> :not_json
     end
   end
 
@@ -4448,11 +4452,11 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
   # (findings#206 row 206-409).
   defp continuity_ordered_prepared?(%PreparedWebsocketFrame{variant: :native_response_create, payload: payload, semantic_turn_key: <<_::256>> = key, request_options: %RequestOptions{} = options}) do
     NativeTurnContinuation.steered_continuation?(payload, options, key) or
-      WebsocketCodec.continuity_ordered_payload?(CodexPooler.JSON.encode!(payload))
+      WebsocketCodec.continuity_ordered_payload?(payload)
   end
 
   defp continuity_ordered_prepared?(%PreparedWebsocketFrame{payload: payload}) do
-    WebsocketCodec.continuity_ordered_payload?(CodexPooler.JSON.encode!(payload))
+    WebsocketCodec.continuity_ordered_payload?(payload)
   end
 
   defp start_or_queue_prepared_response(prepared, state) do
@@ -4595,7 +4599,7 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
   defp start_tracked_response_task(%PreparedWebsocketFrame{} = prepared, state) do
     state = activate_prepared_public_context(state, prepared)
 
-    case Adapter.maybe_retarget_before_start(CodexPooler.JSON.encode!(prepared.payload), state) do
+    case Adapter.maybe_retarget_before_start(prepared.payload, state) do
       {:ok, state} ->
         state =
           state
@@ -4682,6 +4686,7 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
     with {:ok, progress} <- native_turn_frame_progress(payload, options, state),
          %{native_turn_progress: recorded} <- options.extra,
          true <- NativeTurnContinuation.progress_digest(progress) == recorded do
+      progress = NativeTurnContinuation.detach_progress(progress)
       Map.update(state, :response_task_progress, %{pid => progress}, &Map.put(&1, pid, progress))
     else
       _unknown_or_diverged -> state

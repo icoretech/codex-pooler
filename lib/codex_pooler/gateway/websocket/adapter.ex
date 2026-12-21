@@ -86,7 +86,7 @@ defmodule CodexPooler.Gateway.Websocket.Adapter do
   @spec recover_lost_owner(socket_state()) :: {:ok, socket_state()} | {:error, term()}
   def recover_lost_owner(state), do: DownstreamSession.recover_lost_owner(state)
 
-  @spec maybe_retarget_before_start(binary(), socket_state()) ::
+  @spec maybe_retarget_before_start(map(), socket_state()) ::
           {:ok, socket_state()} | {:error, WebsocketOwnerContract.owner_error()}
   def maybe_retarget_before_start(payload, state) do
     DownstreamSession.maybe_retarget_before_start(payload, state)

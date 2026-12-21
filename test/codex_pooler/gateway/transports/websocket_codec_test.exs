@@ -991,6 +991,46 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodecTest do
       end
     end
 
+    test "the turn state kept in the request options references none of its frame" do
+      turn_state = String.duplicate("t", 300)
+      payload = "turn-state-frame" |> native_request_claim_payload(nil, [%{"type" => "message", "role" => "user", "content" => String.duplicate("s", 100_000)}]) |> put_in(["client_metadata", "x-codex-turn-state"], turn_state)
+
+      assert {:ok, prepared} = WebsocketCodec.prepare_frame(CodexPooler.JSON.encode!(payload), native_responses_options(payload), fn _ -> :ok end)
+      assert prepared.request_options.continuity.accepted_turn_state == turn_state
+      assert :binary.referenced_byte_size(prepared.request_options.continuity.accepted_turn_state) == 300
+    end
+
+    # A turn seals, reseals and validates its frame about ten times, and each
+    # digest used to serialize the whole request first. A process that never
+    # collects lists every binary it created, so this reads allocations, not
+    # memory or time.
+    test "preparing and resealing a large frame allocates no copy of it" do
+      large_bytes = 4 * 1024 * 1024
+      payload = native_request_claim_payload("turn-large-frame", nil, [%{"type" => "message", "role" => "user", "content" => String.duplicate("s", large_bytes)}])
+      frame = CodexPooler.JSON.encode!(payload)
+      options = native_responses_options(payload)
+      parent = self()
+
+      {pid, monitor} =
+        :erlang.spawn_opt(
+          fn ->
+            {:ok, prepared} = WebsocketCodec.prepare_frame(frame, options, fn _ -> :ok end)
+            {:ok, resealed} = WebsocketCodec.reseal_runtime_frame(prepared, prepared.request_options)
+            true = WebsocketCodec.valid_prepared_frame?(resealed)
+            {:binary, references} = Process.info(self(), :binary)
+            {:garbage_collection, collection} = Process.info(self(), :garbage_collection)
+            sizes = for {id, size, _count} <- references, size >= div(large_bytes, 2), uniq: true, do: {id, size}
+            send(parent, {:large_binaries, Enum.map(sizes, &elem(&1, 1)), Keyword.fetch!(collection, :minor_gcs)})
+          end,
+          [:monitor, min_heap_size: 2_000_000, min_bin_vheap_size: 64_000_000]
+        )
+
+      assert_receive {:large_binaries, sizes, collections}, 30_000
+      assert_receive {:DOWN, ^monitor, :process, ^pid, _reason}, 30_000
+      assert collections == 0, "the probe process collected, so its binary list is not what it allocated"
+      assert sizes == [byte_size(frame)]
+    end
+
     test "an opening after pre-turn compaction holds the claim its identical resend derives" do
       input = [
         %{"type" => "compaction", "encrypted_content" => "synthetic"},

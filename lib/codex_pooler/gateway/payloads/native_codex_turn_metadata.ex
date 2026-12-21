@@ -2,7 +2,7 @@ defmodule CodexPooler.Gateway.Payloads.NativeCodexTurnMetadata do
   @moduledoc false
 
   alias CodexPooler.Gateway.OpenAICompatibility.Error
-  alias CodexPooler.Gateway.Payloads.WebsocketTurnIdentity
+  alias CodexPooler.Gateway.Payloads.{DeterministicDigest, WebsocketTurnIdentity}
 
   defmodule Compaction do
     @moduledoc false
@@ -141,7 +141,7 @@ defmodule CodexPooler.Gateway.Payloads.NativeCodexTurnMetadata do
 
   @spec compaction_item_digest(map()) :: digest()
   def compaction_item_digest(item) when is_map(item) do
-    digest(:native_compaction_item, :erlang.term_to_binary(item, [:deterministic]))
+    DeterministicDigest.hmac_sha256(domain_key(), digest_prefix(:native_compaction_item), item)
   end
 
   @doc """
@@ -394,9 +394,11 @@ defmodule CodexPooler.Gateway.Payloads.NativeCodexTurnMetadata do
   end
 
   defp digest(domain, value) when is_binary(value) do
-    domain_key = :crypto.hash(:sha256, secret_key_base() <> <<0>> <> @digest_salt)
-    :crypto.mac(:hmac, :sha256, domain_key, Atom.to_string(domain) <> <<0>> <> value)
+    :crypto.mac(:hmac, :sha256, domain_key(), digest_prefix(domain) <> value)
   end
+
+  defp digest_prefix(domain), do: Atom.to_string(domain) <> <<0>>
+  defp domain_key, do: :crypto.hash(:sha256, secret_key_base() <> <<0>> <> @digest_salt)
 
   defp secret_key_base do
     :codex_pooler

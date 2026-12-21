@@ -1821,7 +1821,8 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
       NativeCompactionTrace.emit_full(:upstream_websocket_frame_sent, %{
         direction: :pooler_to_upstream,
         upstream_pid: self(),
-        frame_json: decode_text_frame(text),
+        # Only a full trace reads the decoded copy of a possibly large request.
+        frame_json: if(NativeCompactionTrace.mode() == :full, do: decode_text_frame(text)),
         frame_text: text
       })
 

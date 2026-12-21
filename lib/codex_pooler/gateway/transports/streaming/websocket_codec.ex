@@ -8,6 +8,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodec do
   alias CodexPooler.Gateway.OpenAICompatibility.Error
   alias CodexPooler.Gateway.OpenAICompatibility.Responses
   alias CodexPooler.Gateway.Payloads.CompactionTrigger
+  alias CodexPooler.Gateway.Payloads.DeterministicDigest
   alias CodexPooler.Gateway.Payloads.InputShape
   alias CodexPooler.Gateway.Payloads.NativeCodexTurnMetadata
   alias CodexPooler.Gateway.Payloads.NativeContentFilterRetry
@@ -814,9 +815,8 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodec do
 
   defp digest_match?(_left, _right), do: false
 
-  defp digest_term(term) do
-    :crypto.hash(:sha256, :erlang.term_to_binary(term, [:deterministic]))
-  end
+  # The term holds the whole request, and one turn takes about ten of these.
+  defp digest_term(term), do: DeterministicDigest.sha256(term)
 
   defp sign_digest(salt, digest) do
     :crypto.mac(:hmac, :sha256, provenance_key(salt), digest)
@@ -1375,6 +1375,8 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodec do
   def request_row_producing_response_payload?(_payload), do: false
 
   @spec continuity_ordered_payload?(term()) :: boolean()
+  def continuity_ordered_payload?(payload) when is_map(payload), do: continuity_ordered_payload(payload)
+
   def continuity_ordered_payload?(payload) when is_binary(payload) do
     case decode_payload(payload) do
       {:ok, decoded} -> continuity_ordered_payload(decoded)
@@ -1730,8 +1732,10 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodec do
       nil ->
         request_options
 
+      # Copied: the options outlive the request on a steering lane, and a slice
+      # of the frame would keep the whole frame allocated with them.
       turn_state ->
-        RequestOptions.put_continuity(request_options, accepted_turn_state: turn_state)
+        RequestOptions.put_continuity(request_options, accepted_turn_state: :binary.copy(turn_state))
     end
   end
 

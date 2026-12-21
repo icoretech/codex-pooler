@@ -155,36 +155,20 @@ defmodule CodexPooler.Gateway.Websocket.DownstreamSession do
   def close_detail(:upstream_connection_closed), do: {1001, "upstream connection closed"}
   def close_detail(_reason), do: {1011, "websocket owner unavailable"}
 
-  @spec maybe_retarget_before_start(binary(), socket_state()) ::
+  @spec maybe_retarget_before_start(map(), socket_state()) ::
           {:ok, socket_state()} | {:error, WebsocketOwnerContract.owner_error()}
   def maybe_retarget_before_start(payload, %{websocket_owner_downstream: downstream} = state)
-      when is_binary(payload) and is_map(downstream) do
-    with {:ok, %{} = decoded_payload} <- CodexPooler.JSON.decode(payload),
-         {:ok, runtime} <-
-           Websocket.retarget_websocket_owner_runtime(
-             state.auth,
-             runtime_state(state),
-             decoded_payload,
-             Map.get(state, :opts, %{})
-           ) do
+      when is_map(payload) and is_map(downstream) do
+    with {:ok, runtime} <- Websocket.retarget_websocket_owner_runtime(state.auth, runtime_state(state), payload, Map.get(state, :opts, %{})) do
       state = maybe_put_retargeted_runtime(state, runtime)
 
-      if Map.get(decoded_payload, "type") == "response.create",
+      if Map.get(payload, "type") == "response.create",
         do: recover_missing_local_owner(state),
         else: {:ok, state}
-    else
-      {:error, {:unexpected_end, _offset}} ->
-        {:ok, state}
-
-      {:error, {kind, _offset, _value}} when kind in [:invalid_byte, :unexpected_sequence] ->
-        {:ok, state}
-
-      {:error, reason} ->
-        {:error, reason}
     end
   end
 
-  def maybe_retarget_before_start(_payload, state), do: {:ok, state}
+  def maybe_retarget_before_start(payload, state) when is_map(payload), do: {:ok, state}
 
   defp recover_missing_local_owner(state) do
     if local_owner?(state) and missing_local_owner?(state) do
