@@ -32,6 +32,43 @@ defmodule CodexPooler.Gateway.Runtime.NativeResponseSteeringTest do
     test "ordinary turns retain bounded steering state with mode=#{mode} forwarding=#{forwarding}" do
       assert_bounded_ordinary_context!(unquote(mode), unquote(forwarding))
     end
+
+    test "steering identifiers release the anchored tool result frame with mode=#{mode} forwarding=#{forwarding}" do
+      assert_detached_continuation!(unquote(mode), unquote(forwarding))
+    end
+  end
+
+  defp assert_detached_continuation!(mode, forwarding) do
+    # Both fields exceed the small-binary threshold. The selected context
+    # survives dispatch so the same connection can accept a late steer.
+    anchor = "resp_" <> String.duplicate("a", 60)
+    turn_state = String.duplicate("t", 300)
+    fixture = start_fixture!(forwarding, :coalesced, mode: mode, original_id: anchor, independent?: true)
+    assert :ok = FakeUpstream.release_steerable(fixture.upstream, fixture.hold)
+    {client, frames} = receive_texts!(fixture.client, 1)
+    assert event_types(frames) == ["response.completed"]
+    original = await_lane!(fixture.lane, &(map_size(&1.prepared) == 0 and not is_nil(&1.original_result)))
+    original_id = original.context.reserved.request.id
+
+    input = [%{"type" => "function_call_output", "call_id" => "call_synthetic", "output" => String.duplicate("a", 100_000)}]
+
+    frame =
+      create_payload(fixture.setup, fixture.thread, Ecto.UUID.generate(), input)
+      |> Map.put("previous_response_id", anchor)
+      |> put_in(["client_metadata", "x-codex-turn-state"], turn_state)
+      |> encode()
+
+    {client, frames} = client |> send_text!(frame) |> receive_texts!(2)
+    assert event_types(frames) == ["response.created", "response.completed"]
+    settled = await_lane!(fixture.lane, &(map_size(&1.prepared) == 0 and &1.context.reserved.request.id != original_id and not is_nil(&1.original_result)))
+    continuity = settled.context.request_options.continuity
+    assert continuity.previous_response_id == anchor
+    assert continuity.accepted_turn_state == turn_state
+    assert :binary.referenced_byte_size(continuity.previous_response_id) == byte_size(anchor)
+    assert :binary.referenced_byte_size(continuity.accepted_turn_state) == byte_size(turn_state)
+    assert :ok = FakeUpstream.verify!(fixture.upstream)
+    assert Enum.map(FakeUpstream.requests(fixture.upstream), & &1.json["previous_response_id"]) == [nil, anchor]
+    close_client!(client)
   end
 
   defp assert_bounded_ordinary_context!(mode, forwarding) do
@@ -486,7 +523,7 @@ defmodule CodexPooler.Gateway.Runtime.NativeResponseSteeringTest do
     CodexPooler.TestAppEnv.restore_on_exit(:websocket_owner_forwarding_enabled)
     Application.put_env(:codex_pooler, :websocket_owner_forwarding_enabled, forwarding == :on)
     suffix = System.unique_integer([:positive])
-    original_id = "resp_synthetic_lifecycle_original_#{suffix}"
+    original_id = Keyword.get(opts, :original_id, "resp_synthetic_lifecycle_original_#{suffix}")
     successor_id = "resp_synthetic_lifecycle_successor_#{suffix}"
     independent_id = "resp_synthetic_lifecycle_independent_#{suffix}"
     hold = make_ref()
@@ -621,8 +658,13 @@ defmodule CodexPooler.Gateway.Runtime.NativeResponseSteeringTest do
   defp websocket_header_bytes(frame), do: if(byte_size(frame) < 126, do: 2, else: 4)
 
   defp create(setup, thread, turn, text) do
+    input = [%{"type" => "message", "role" => "user", "content" => [%{"type" => "input_text", "text" => text}]}]
+    encode(create_payload(setup, thread, turn, input))
+  end
+
+  defp create_payload(setup, thread, turn, input) do
     metadata = %{"session_id" => thread, "thread_id" => thread, "turn_id" => turn, "request_kind" => "turn"}
-    encode(%{"type" => "response.create", "model" => setup.model.exposed_model_id, "instructions" => "synthetic lifecycle instructions", "tools" => [], "input" => [%{"type" => "message", "role" => "user", "content" => [%{"type" => "input_text", "text" => text}]}], "stream" => true, "store" => false, "client_metadata" => %{"session_id" => thread, "thread_id" => thread, "turn_id" => turn, "x-codex-window-id" => "#{thread}:0", "x-codex-turn-metadata" => encode(metadata)}})
+    %{"type" => "response.create", "model" => setup.model.exposed_model_id, "instructions" => "synthetic lifecycle instructions", "tools" => [], "input" => input, "stream" => true, "store" => false, "client_metadata" => %{"session_id" => thread, "thread_id" => thread, "turn_id" => turn, "x-codex-window-id" => "#{thread}:0", "x-codex-turn-metadata" => encode(metadata)}}
   end
 
   defp send_text!(client, frame) do

@@ -2683,6 +2683,31 @@ defmodule CodexPooler.Gateway.Payloads.RequestOptionsTest do
   end
 
   describe "section updaters" do
+    test "continuity detaches small slices without duplicating a field the size of its frame" do
+      frame = String.duplicate("x", 100_000)
+      anchor = binary_part(frame, 0, 65)
+      state = binary_part(frame, 65, 300)
+      fields = [previous_response_id: anchor, accepted_turn_state: state]
+      initial = RequestOptions.for_websocket(Map.new(fields))
+      updated = RequestOptions.put_continuity(RequestOptions.for_websocket(%{}), fields)
+
+      for options <- [initial, updated] do
+        assert options.continuity.previous_response_id == anchor
+        assert options.continuity.accepted_turn_state == state
+        assert :binary.referenced_byte_size(options.continuity.previous_response_id) == 65
+        assert :binary.referenced_byte_size(options.continuity.accepted_turn_state) == 300
+
+        cleared = RequestOptions.put_continuity(options, previous_response_id: nil, accepted_turn_state: nil)
+        assert is_nil(cleared.continuity.previous_response_id)
+        assert is_nil(cleared.continuity.accepted_turn_state)
+      end
+
+      for large <- [frame, binary_part(frame, 10, 99_980)] do
+        options = RequestOptions.put_continuity(initial, accepted_turn_state: large)
+        assert :erts_debug.same(options.continuity.accepted_turn_state, large)
+      end
+    end
+
     # findings#255: the marker names a turn state the Pooler issued for a
     # websocket upgrade; a different turn state put later comes from the
     # client's frame and must not inherit it.

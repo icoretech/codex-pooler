@@ -64,8 +64,8 @@ defmodule CodexPooler.Gateway.Payloads.RequestOptions.Continuity do
     opts = Map.new(opts)
 
     %__MODULE__{
-      accepted_turn_state: Map.get(opts, :accepted_turn_state),
-      previous_response_id: Map.get(opts, :previous_response_id),
+      accepted_turn_state: retain_identifier(Map.get(opts, :accepted_turn_state)),
+      previous_response_id: retain_identifier(Map.get(opts, :previous_response_id)),
       response_id: Map.get(opts, :response_id),
       session_header: Map.get(opts, :session_header),
       session_header_source: session_header_source(Map.get(opts, :session_header_source)),
@@ -99,6 +99,8 @@ defmodule CodexPooler.Gateway.Payloads.RequestOptions.Continuity do
     |> Map.new()
     |> Map.drop([:codex_turn_id])
     |> clear_issued_turn_state_marker(continuity)
+    |> Map.replace_lazy(:accepted_turn_state, &retain_identifier/1)
+    |> Map.replace_lazy(:previous_response_id, &retain_identifier/1)
     |> Normalization.normalize_optional_update(
       :bridge_owner_lease_ttl_seconds,
       &Normalization.optional_positive_integer/1
@@ -117,6 +119,16 @@ defmodule CodexPooler.Gateway.Payloads.RequestOptions.Continuity do
     |> Normalization.normalize_optional_update(:pooler_issued_turn_state?, &(&1 == true))
     |> then(&struct!(continuity, &1))
   end
+
+  # A steering lane keeps these options for late input after the turn ends.
+  # Detach short JSON slices from their frame. When a field already accounts
+  # for at least half the backing binary, sharing it avoids a second large
+  # allocation and bounds the retained bytes by twice the field size.
+  defp retain_identifier(value) when is_binary(value) do
+    if :binary.referenced_byte_size(value) > 2 * byte_size(value), do: :binary.copy(value), else: value
+  end
+
+  defp retain_identifier(value), do: value
 
   defp clear_issued_turn_state_marker(%{pooler_issued_turn_state?: _marker} = updates, _continuity),
     do: updates

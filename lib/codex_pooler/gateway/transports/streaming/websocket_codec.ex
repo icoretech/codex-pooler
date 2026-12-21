@@ -1732,10 +1732,8 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodec do
       nil ->
         request_options
 
-      # Copied: the options outlive the request on a steering lane, and a slice
-      # of the frame would keep the whole frame allocated with them.
       turn_state ->
-        RequestOptions.put_continuity(request_options, accepted_turn_state: :binary.copy(turn_state))
+        RequestOptions.put_continuity(request_options, accepted_turn_state: turn_state)
     end
   end
 
