@@ -34,38 +34,52 @@ defmodule CodexPooler.Platform.OutboundTLSRequestReleaseTest do
     %{tls: [cert: certificate[:cert], key: certificate[:key]]}
   end
 
+  @tag slow: "waits for two real TLS idle intervals on one streaming HTTP connection"
   test "an HTTP connection releases each large request while its response is still streaming", %{tls: tls} do
     gates = [make_ref(), make_ref()]
     completed = {"response.completed", %{"type" => "response.completed"}}
+    parts = large_body_parts()
 
     # provenance: synthetic_adversarial
-    url = start_tls_upstream!(FakeUpstream.strict_sequence(for(gate <- gates, do: FakeUpstream.gated_terminal_sse_stream([], completed, notify: self(), release_ref: gate))), tls)
+    {url, upstream} = start_tls_upstream!(FakeUpstream.strict_sequence(for(gate <- gates, do: FakeUpstream.gated_terminal_sse_stream([], completed, notify: self(), release_ref: gate))), tls)
 
     # Only the request that opened the connection owns its socket, so the sender
-    # is found there; the second request must reuse that connection.
-    Enum.zip_reduce(gates, ["fresh", "reused"], nil, fn gate, expected_connection, sender ->
+    # is found there. Bandit serves both HTTP/1 requests in the same handler.
+    Enum.zip_reduce(gates, ["fresh", "reused"], {nil, nil}, fn gate, expected_connection, {sender, previous_handler} ->
       {result, connection} =
-        UpstreamConnectionProbe.observe(fn probe -> OutboundHTTP.post(url, [body: large_body_parts(), into: :self, retry: false, receive_timeout: 30_000] ++ probe) end)
+        UpstreamConnectionProbe.observe(fn probe -> OutboundHTTP.post(url, [body: parts, into: :self, retry: false, receive_timeout: 30_000] ++ probe) end)
 
       assert {:ok, %Req.Response{status: 200, body: %Req.Response.Async{ref: {_pool, connection_owner}} = body}} = result
-      assert connection == expected_connection
       assert_receive {:fake_upstream_gate, :before_terminal, handler, ^gate}, @detection_timeout_ms
+      release = fn -> send(handler, {:fake_upstream_release_gate, gate}) end
+      on_exit(gate, release)
 
-      sender = sender || connection_owner |> tls_connection_of() |> sender_of()
-      assert_releases_request(sender)
+      sender =
+        try do
+          assert connection == expected_connection
+          if previous_handler, do: assert(handler == previous_handler)
+          sender = sender || connection_owner |> tls_connection_of() |> sender_of()
+          assert_releases_request(sender)
+          sender
+        after
+          release.()
+          on_exit(gate, fn -> :ok end)
+        end
 
-      send(handler, {:fake_upstream_release_gate, gate})
       assert Enum.join(body) =~ "response.completed"
-      sender
+      {sender, handler}
     end)
+
+    assert_received_both(upstream, IO.iodata_length(parts))
   end
 
+  @tag slow: "waits for two real TLS idle intervals on one provider websocket"
   test "a provider websocket releases each large request while the connection stays open", %{tls: tls} do
     terminal = FakeUpstream.websocket_text_frames([CodexPooler.JSON.encode!(%{"type" => "response.completed", "response" => %{"id" => "resp_synthetic_release", "status" => "completed"}})])
-    request = FakeUpstream.expect_request(method: "WEBSOCKET", json: [valid: true], respond: terminal)
+    request = FakeUpstream.expect_request(method: "WEBSOCKET", websocket_connection_ordinal: 1, json: [valid: true], respond: terminal)
 
     # provenance: synthetic_adversarial
-    url = start_tls_upstream!(FakeUpstream.strict_sequence([request, request]), tls)
+    {url, upstream} = start_tls_upstream!(FakeUpstream.strict_sequence([request, request]), tls)
     session = start_supervised!({UpstreamWebsocketSession, []})
 
     request = %Request{
@@ -86,6 +100,7 @@ defmodule CodexPooler.Platform.OutboundTLSRequestReleaseTest do
       end
 
     assert [sender, sender] = senders
+    assert_received_both(upstream, byte_size(request.payload))
   end
 
   test "a redirect from a TLS target to a plain one drops the option and connects", %{tls: tls} do
@@ -94,7 +109,7 @@ defmodule CodexPooler.Platform.OutboundTLSRequestReleaseTest do
     redirect = FakeUpstream.json_response_with_headers(%{}, [{"location", FakeUpstream.url(plain) <> "/plain"}], 302)
 
     # provenance: synthetic_adversarial
-    url = start_tls_upstream!(redirect, tls)
+    {url, _upstream} = start_tls_upstream!(redirect, tls)
 
     assert {:ok, %Req.Response{status: 200, body: %{"synthetic" => "plain"}}} = OutboundHTTP.get(url, retry: false)
   end
@@ -111,7 +126,14 @@ defmodule CodexPooler.Platform.OutboundTLSRequestReleaseTest do
   defp start_tls_upstream!(mode, tls) do
     {:ok, upstream} = FakeUpstream.start_link(mode, scheme: :https, thousand_island_options: [transport_options: tls])
     on_exit(fn -> FakeUpstream.stop(upstream) end)
-    "https://127.0.0.1:#{URI.parse(FakeUpstream.url(upstream)).port}/backend-api/codex/responses"
+    {"https://127.0.0.1:#{URI.parse(FakeUpstream.url(upstream)).port}/backend-api/codex/responses", upstream}
+  end
+
+  defp assert_received_both(upstream, expected_bytes) do
+    :ok = FakeUpstream.verify!(upstream)
+    assert expected_bytes >= @body_bytes
+    sizes = Enum.map(FakeUpstream.requests(upstream), &byte_size(&1.body))
+    assert sizes == [expected_bytes, expected_bytes]
   end
 
   # In parts, the way a large native request reaches Finch.
@@ -139,27 +161,32 @@ defmodule CodexPooler.Platform.OutboundTLSRequestReleaseTest do
     end
   end
 
-  # Reading the sender schedules it, so only its own hibernation counts as an
-  # event; the trace starts before the first read, so none can be missed.
+  # The sender can already have hibernated when the peer finishes reading.
+  # Arm the trace before measuring so we cannot miss a pending hibernation.
   defp assert_releases_request(sender) do
     assert initial_call(sender) == {:tls_sender, :init, 1}
     monitor = Process.monitor(sender)
-    1 = :erlang.trace(sender, true, [:running, {:tracer, self()}])
-    held = referenced_bytes(sender)
+    trace = :trace.session_create(__MODULE__, self(), [])
 
-    if held >= @released_bytes do
-      receive do
-        {:trace, ^sender, :out, {:gen_statem, :loop_hibernate, 3}} -> :ok
-        {:DOWN, ^monitor, :process, ^sender, reason} -> flunk("the TLS sender stopped: #{inspect(reason)}")
-      after
-        @detection_timeout_ms -> flunk("the TLS sender still references #{held} bytes after a #{@body_bytes}-byte request")
+    try do
+      1 = :trace.process(trace, sender, true, [:running])
+      held = referenced_bytes(sender)
+
+      if held >= @released_bytes do
+        receive do
+          {:trace, ^sender, :out, {:gen_statem, :loop_hibernate, 3}} -> :ok
+          {:DOWN, ^monitor, :process, ^sender, reason} -> flunk("the TLS sender stopped: #{inspect(reason)}")
+        after
+          @detection_timeout_ms -> flunk("the TLS sender still references #{held} bytes after a #{@body_bytes}-byte request")
+        end
       end
-    end
 
-    assert referenced_bytes(sender) < @released_bytes
-    1 = :erlang.trace(sender, false, [:running])
-    flush_trace(sender, :erlang.trace_delivered(sender))
-    Process.demonitor(monitor, [:flush])
+      assert referenced_bytes(sender) < @released_bytes
+    after
+      :trace.session_destroy(trace)
+      Process.demonitor(monitor, [:flush])
+      flush_trace(sender, :erlang.trace_delivered(sender))
+    end
   end
 
   # The next request on this connection must not see the events of this one.
@@ -167,6 +194,8 @@ defmodule CodexPooler.Platform.OutboundTLSRequestReleaseTest do
     receive do
       {:trace, ^sender, _event, _info} -> flush_trace(sender, delivered)
       {:trace_delivered, ^sender, ^delivered} -> :ok
+    after
+      @detection_timeout_ms -> flunk("the TLS sender trace did not finish")
     end
   end
 

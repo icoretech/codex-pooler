@@ -1000,34 +1000,55 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodecTest do
       assert :binary.referenced_byte_size(prepared.request_options.continuity.accepted_turn_state) == 300
     end
 
-    # A turn seals, reseals and validates its frame about ten times, and each
-    # digest used to serialize the whole request first. A process that never
-    # collects lists every binary it created, so this reads allocations, not
-    # memory or time.
+    test "a turn state occupying most of the frame is not copied a second time" do
+      turn_state = String.duplicate("t", 100_000)
+      payload = "large-turn-state" |> native_request_claim_payload(nil, []) |> put_in(["client_metadata", "x-codex-turn-state"], turn_state)
+      frame = CodexPooler.JSON.encode!(payload)
+
+      assert {:ok, prepared} = WebsocketCodec.prepare_frame(frame, native_responses_options(payload), fn _ -> :ok end)
+      retained = prepared.request_options.continuity.accepted_turn_state
+      assert byte_size(retained) == byte_size(turn_state)
+      assert :binary.referenced_byte_size(retained) == byte_size(frame)
+    end
+
+    # Each digest used to serialize the whole frame. Warm the codec before
+    # measuring: loading modules can force a full sweep, which drops temporary
+    # binaries and resets minor_gcs. Trace both kinds of GC in the probe.
     test "preparing and resealing a large frame allocates no copy of it" do
       large_bytes = 4 * 1024 * 1024
       payload = native_request_claim_payload("turn-large-frame", nil, [%{"type" => "message", "role" => "user", "content" => String.duplicate("s", large_bytes)}])
       frame = CodexPooler.JSON.encode!(payload)
       options = native_responses_options(payload)
+
+      prepare_and_reseal = fn ->
+        {:ok, prepared} = WebsocketCodec.prepare_frame(frame, options, fn _ -> :ok end)
+        {:ok, resealed} = WebsocketCodec.reseal_runtime_frame(prepared, prepared.request_options)
+        true = WebsocketCodec.valid_prepared_frame?(resealed)
+      end
+
+      prepare_and_reseal.()
       parent = self()
+      session = :trace.session_create(__MODULE__, parent, [])
+      on_exit(fn -> :trace.session_destroy(session) end)
 
       {pid, monitor} =
         :erlang.spawn_opt(
           fn ->
-            {:ok, prepared} = WebsocketCodec.prepare_frame(frame, options, fn _ -> :ok end)
-            {:ok, resealed} = WebsocketCodec.reseal_runtime_frame(prepared, prepared.request_options)
-            true = WebsocketCodec.valid_prepared_frame?(resealed)
+            1 = :trace.process(session, self(), true, [:garbage_collection])
+            prepare_and_reseal.()
             {:binary, references} = Process.info(self(), :binary)
-            {:garbage_collection, collection} = Process.info(self(), :garbage_collection)
             sizes = for {id, size, _count} <- references, size >= div(large_bytes, 2), uniq: true, do: {id, size}
-            send(parent, {:large_binaries, Enum.map(sizes, &elem(&1, 1)), Keyword.fetch!(collection, :minor_gcs)})
+            send(parent, {:large_binaries, self(), Enum.map(sizes, &elem(&1, 1))})
           end,
-          [:monitor, min_heap_size: 2_000_000, min_bin_vheap_size: 64_000_000]
+          [:link, :monitor, min_heap_size: 2_000_000, min_bin_vheap_size: 64_000_000]
         )
 
-      assert_receive {:large_binaries, sizes, collections}, 30_000
-      assert_receive {:DOWN, ^monitor, :process, ^pid, _reason}, 30_000
-      assert collections == 0, "the probe process collected, so its binary list is not what it allocated"
+      assert_receive {:DOWN, ^monitor, :process, ^pid, :normal}, 30_000
+      delivered = :trace.delivered(session, pid)
+      assert_receive {:trace_delivered, ^pid, ^delivered}, 30_000
+      refute_received {:trace, ^pid, :gc_minor_start, _}
+      refute_received {:trace, ^pid, :gc_major_start, _}
+      assert_received {:large_binaries, ^pid, sizes}
       assert sizes == [byte_size(frame)]
     end
 
