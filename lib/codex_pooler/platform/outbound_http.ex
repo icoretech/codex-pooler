@@ -64,6 +64,14 @@ defmodule CodexPooler.Platform.OutboundHTTP do
   Plain HTTP forward-proxy sockets are passive for Finch's synchronous receive
   loop; CONNECT and direct WebSocket sockets remain active for Mint's message
   driven tunnel and websocket handshakes.
+
+  TLS connections carry `hibernate_after` (`tls_idle_options/0`). OTP gives each
+  one a sender process that never collects on its own once it goes quiet, so it
+  kept references to the last request body and its encrypted records, about twice
+  the body, for the whole response stream and then for as long as the connection
+  stayed pooled. Hibernating after a short quiet period drops the sender's
+  references; the encrypted records are freed, and the body is once no other
+  process holds it (Finch keeps the request until its response ends).
   """
 
   alias CodexPooler.InstanceSettings
@@ -73,6 +81,7 @@ defmodule CodexPooler.Platform.OutboundHTTP do
   @conn_max_idle_time_default_ms 45_000
   @conn_max_idle_time_min_ms 1_000
   @conn_max_idle_time_max_ms 3_600_000
+  @tls_hibernate_after_ms 1_000
   @finch_request_options [:pool_timeout, :receive_timeout, :request_timeout, :pool_strategy]
   @invalid_proxy_message "proxy environment variables must be http:// URLs containing only authority and optional basic credentials"
 
@@ -141,8 +150,26 @@ defmodule CodexPooler.Platform.OutboundHTTP do
       proxy_options
       |> maybe_put_forward_proxy_mode(url, :passive)
       |> Keyword.merge(conn_opts)
+      |> put_tls_idle_options(url)
 
     pool_options_with_conn_opts(conn_max_idle_time_ms, conn_opts)
+  end
+
+  @doc "TLS socket options that make a connection's sender drop a sent request once it goes quiet."
+  @spec tls_idle_options() :: [hibernate_after: pos_integer()]
+  def tls_idle_options, do: [hibernate_after: @tls_hibernate_after_ms]
+
+  # A redirect can change the scheme and reuses the caller's options, and a
+  # plain TCP socket refuses the TLS option, so it is set or removed per target.
+  defp put_tls_idle_options(conn_opts, url) do
+    transport_opts = conn_opts |> Keyword.get(:transport_opts, []) |> Keyword.delete(:hibernate_after)
+    uri = if is_struct(url, URI), do: url, else: URI.parse(url)
+
+    cond do
+      uri.scheme == "https" -> Keyword.put(conn_opts, :transport_opts, transport_opts ++ tls_idle_options())
+      transport_opts == [] -> Keyword.delete(conn_opts, :transport_opts)
+      true -> Keyword.put(conn_opts, :transport_opts, transport_opts)
+    end
   end
 
   @doc "Returns Mint connection options selected for an HTTP, HTTPS, WS, or WSS target."

@@ -398,7 +398,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession.Conn
   end
 
   defp websocket_transport_opts(%{connect_scheme: :https, host: host}, timeouts) do
-    [timeout: timeouts.connect_timeout_ms, server_name_indication: String.to_charlist(host)]
+    [timeout: timeouts.connect_timeout_ms, server_name_indication: String.to_charlist(host)] ++ OutboundHTTP.tls_idle_options()
   end
 
   defp websocket_transport_opts(_target, timeouts), do: [timeout: timeouts.connect_timeout_ms]
