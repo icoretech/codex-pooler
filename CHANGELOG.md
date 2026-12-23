@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.18.0](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.19...codex-pooler-v0.18.0) (2026-12-23)
+
+
+### Features
+
+* **images:** accept inline JSON references for native image edits ([c24b5c7](https://github.com/icoretech/codex-pooler/commit/c24b5c7d0e582c1a270881eabca5efafb6d5ae26))
+
+
+### Bug Fixes
+
+* **runtime:** route Codex standalone web search through the model gateway ([264b5fa](https://github.com/icoretech/codex-pooler/commit/264b5fa9429cf2658413a2baeadba64e8079ca2e))
+
+
+### Dependencies
+
+* update Codex to 0.180.0 and extend catalog decoder coverage ([1fabce1](https://github.com/icoretech/codex-pooler/commit/1fabce180c1d3a6974159c1b0ce3766454c477d4))
+* update dependency @astrojs/starlight to v0.43.4 ([#731](https://github.com/icoretech/codex-pooler/issues/731)) ([154df63](https://github.com/icoretech/codex-pooler/commit/154df63cdfbaa7fdbad3c080648634fc05a7aaed))
+* update dependency astro to v7.5.3 ([#732](https://github.com/icoretech/codex-pooler/issues/732)) ([6ec0f40](https://github.com/icoretech/codex-pooler/commit/6ec0f407cdd67cd63894211dc6ae4b2b4d5f2c0c))
+* update helm release codex-pooler to v0.18.19 ([#733](https://github.com/icoretech/codex-pooler/issues/733)) ([3a8fbee](https://github.com/icoretech/codex-pooler/commit/3a8fbeec4ddbf7d46ecedc7f83c19ab134b97504))
+
+
+### Tests
+
+* **gateway:** separate peer startup and websocket readiness from idle assertions ([5869a20](https://github.com/icoretech/codex-pooler/commit/5869a205719e0645946b48a783774ba300162d55))
+
+
+### Miscellaneous Chores
+
+* target Codex Pooler 0.18.0 for release ([da731ba](https://github.com/icoretech/codex-pooler/commit/da731ba502c1c5d21198b8bd506ee5704c322190))
+
 ## [0.17.19](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.18...codex-pooler-v0.17.19) (2026-12-21)
 
 
