@@ -1,12 +1,84 @@
 defmodule CodexPooler.Gateway.OpenAICompatibility.ImagesProtocolTest do
   use ExUnit.Case, async: true
-  alias CodexPooler.Gateway.OpenAICompatibility.{Images, Responses}
+  alias CodexPooler.Gateway.OpenAICompatibility.{Images, Matrix, Responses}
 
   @image_26_models ~w(gpt-image-2.6-flare gpt-image-2.6-sunburst)
   @edit_upload_limit 50 * 1024 * 1024
   # Detection only: N=4 scheduling can delay trace delivery or writer teardown;
   # successful cases finish on messages without spending this budget.
   @fixture_detection_timeout_ms 15_000
+
+  test "native JSON edit validation preserves reference order, duplicates and the 16-image boundary" do
+    assert "images" in Matrix.supported_fields(:images)
+    first = %{"image_url" => "data:image/png;base64," <> encoded_image(0)}
+    second = %{"image_url" => "data:image/png;base64," <> encoded_image(255)}
+    images = List.duplicate(first, 15) ++ [second]
+    request = %{"model" => "gpt-image-2.6-flare", "prompt" => "synthetic", "images" => images}
+
+    assert {:ok, ^request} = Images.validate_edit(request)
+    assert {:ok, result} = Images.coerce_edit(request)
+    assert result.payload["images"] == images
+    assert result.endpoint == "/backend-api/codex/images/edits"
+    assert {:error, %{status: 400, param: "images"}} = Images.coerce_edit(request, request_content_type: "multipart/form-data; boundary=example")
+
+    for invalid <- [nil, [], first, "invalid", [first | images]] do
+      assert {:error, %{status: 400, param: "images"}} = Images.coerce_edit(%{request | "images" => invalid})
+    end
+  end
+
+  test "inline edits require a single supported, correctly labelled base64 image per reference" do
+    request = %{"model" => "gpt-image-2", "prompt" => "synthetic"}
+    reference = %{"image_url" => "data:image/png;base64," <> encoded_image()}
+
+    for invalid <- [nil, [], %{}, "image", %{"image_url" => nil}, Map.put(reference, "file_id", "file-test"), Map.put(reference, "detail", "high")] do
+      assert {:error, %{status: 400, param: "images[1]"}} = Images.coerce_edit(Map.put(request, "images", [reference, invalid]))
+    end
+
+    for url <- [
+          "",
+          "https://example.com/image.png",
+          "file:///image.png",
+          "data:image/png;base64,",
+          "data:image/png;base64,!!!!",
+          "data:image/png;base64,AA=",
+          "data:image/png;base64,AAAA",
+          "data:image/png," <> encoded_image(),
+          "data:image/svg+xml;base64," <> encoded_image(),
+          "data:image/jpeg;base64," <> encoded_image(),
+          "data:image/webp;base64," <> encoded_image()
+        ] do
+      assert {:error, %{status: 400, param: "images[1].image_url"} = reason} = Images.coerce_edit(Map.put(request, "images", [reference, %{"image_url" => url}]))
+      refute reason.message =~ "data:"
+    end
+  end
+
+  test "inline WebP and JPEG references preserve their declared types and order" do
+    data = <<1, 2, 3, 4>>
+    webp = <<"RIFF", 16::32-little, "WEBP", "VP8L", 4::32-little, data::binary>>
+    images = [%{"image_url" => "data:image/webp;base64," <> Base.encode64(webp)}, jpeg_reference(20)]
+    assert {:ok, result} = Images.coerce_edit(%{"model" => "gpt-image-2", "prompt" => "synthetic", "images" => images})
+    assert result.payload["images"] == images
+  end
+
+  @tag slow: "validates the aggregate inline edit limit"
+  test "inline edits accept exactly 50 MiB decoded and preflight all references before decoding" do
+    bytes = div(@edit_upload_limit, 16)
+    reference = jpeg_reference(bytes)
+    images = List.duplicate(reference, 16)
+    request = %{"model" => "gpt-image-2.6-sunburst", "prompt" => "synthetic", "images" => images}
+    assert {:ok, _} = Images.coerce_edit(request)
+    oversized = List.replace_at(images, -1, jpeg_reference(bytes + 1))
+    assert {:error, %{status: 413, code: "request_too_large", param: "images"}} = Images.coerce_edit(%{request | "images" => oversized})
+
+    # A bad first image must not be decoded before the last one's size is counted.
+    invalid = %{"image_url" => "data:image/png;base64," <> Base.encode64(:binary.copy(<<0>>, bytes))}
+    assert {:error, %{status: 413}} = Images.coerce_edit(%{request | "images" => List.replace_at(oversized, 0, invalid)})
+  end
+
+  defp jpeg_reference(size) do
+    bytes = <<255, 216, 255>> <> :binary.copy(<<0>>, size - 5) <> <<255, 217>>
+    %{"image_url" => "data:image/jpeg;base64," <> Base.encode64(bytes)}
+  end
 
   test "edit upload limit rejects oversized images, arrays and masks before reading any file" do
     oversized = sized_upload(@edit_upload_limit + 1)

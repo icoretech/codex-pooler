@@ -1193,6 +1193,7 @@ defmodule CodexPooler.CompatibilityMatrix do
           "Public Responses SSE and direct or owner-forwarded websockets require real source-correlated output_item.done for every announced function/custom tool before success; argument/input done and terminal snapshots cannot discharge an open obligation. Invalid correlation or pending tools yield one canonical server_error, private upstream_stream_error settlement with observed provider usage once, preserved prior deltas, no fabricated done, no postvisible replay and no successful invalid alias. A correlated done discharges its tool only with status completed or no status; incomplete, in_progress, failed and malformed statuses leave it pending, so a following response.completed yields that server_error while a provider response.incomplete keeps its outcome, and a tool the client fails or cancels arrives only as the next request's tool output item. Valid terminal-only snapshots retain accepted omitted IDs/statuses; native and collected non-streaming contracts remain unchanged. Prior successful aliases remain durable but retired producing generations refuse anchored continuation before fresh acquisition or dispatch; a fresh unanchored turn can recover on the same downstream socket. " <>
           "A streamed response.completed or response.incomplete whose output the provider sent empty or absent carries the items the stream delivered in response.output_item.done, ordered by output_index with the ids the done events carried, on POST /v1/responses SSE (upstream HTTP SSE or bridged onto the upstream websocket) and on the GET /v1/responses websocket (direct or owner-forwarded), in Full and Lite; a non-empty terminal output is relayed as sent, an item is never taken from response.output_item.added, and the native backend routes relay the provider's terminal unchanged. " <>
           "Images accepts gpt-image-2.6-flare and gpt-image-2.6-sunburst alongside legacy identifiers, sends basic generation and edits to native Codex Images with the requested image model, routes masked edits through eligible Full Responses hosts with an explicit image tool choice and rejects masks before dispatch/accounting when no Full host is available, accepts GPT Image 2.6 xhigh/max quality and bounded custom dimensions without promising provider adherence, and restricts configurable input_fidelity to gpt-image-1/1.5; " <>
+          "Unmasked native-model POST /v1/images/edits accepts 1 to 16 ordered inline PNG, JPEG or WebP data URLs in JSON images[].image_url, up to 50 MiB decoded in total. Remote URLs, file IDs, stored edits, mixed uploads and extra reference keys are refused before dispatch or accounting. " <>
           "Images generation and edits accept omitted output_format or explicit png, preserve omission, and forward explicit PNG to native Images or the translated image tool; other encodings and malformed format values reject before dispatch or accounting, independently of response_format=b64_json; " <>
           "Native Images preserve available aggregate usage but resolve prices only for the requested image model, never the account/routing carrier; separate standard/batch text/image rates remain validated non-snapshot metadata and do not enable the Batch API; " <>
           "Audio transcription accepts gpt-transcribe only as a caller alias for canonical gpt-4o-transcribe, accepts decoded keywords and languages as ordered non-empty string lists with duplicates preserved, omits empty lists, forwards exact repeated keywords[] and languages[] names, rejects malformed lists by field, removes detected languages from public output, stores no raw audio or decoded list values after auth-before-multipart, and makes no alias catalog, model-discovery, detected-language-output, or full OpenAI Audio parity claim; " <>
@@ -3865,6 +3866,17 @@ defmodule CodexPooler.CompatibilityMatrix do
       privacy: "schema_shape_only"
     },
     v1_supported_surface: %{
+      inline_image_edits: %{
+        path: "/v1/images/edits",
+        upstream: "/backend-api/codex/images/edits",
+        models: ~w(gpt-image-2 gpt-image-2.6-flare gpt-image-2.6-sunburst),
+        serving_modes: ~w(full lite),
+        field: "images[].image_url",
+        mime_types: ~w(image/png image/jpeg image/webp),
+        maximum_images: 16,
+        maximum_decoded_bytes: 52_428_800,
+        excluded_fields: ~w(image image[] mask input_fidelity file_id previous_request_id store)
+      },
       file_upload_headers: %{
         source: "upstream_file_create_upload_headers",
         omitted_null_or_empty: "legacy_storage_defaults",

@@ -6,11 +6,99 @@ defmodule CodexPoolerWeb.V1.ImagesServingModeTest do
   import CodexPoolerWeb.Runtime.BackendCodexTestSupport,
     only: [auth: 2, gateway_setup: 1, start_upstream: 1]
 
+  import CodexPoolerWeb.Runtime.BackendCodexWebsocketSupport, only: [model_serving_scope: 0, set_model_serving_mode!: 3]
+
   alias CodexPooler.Accounting.{Attempt, LedgerEntry, Request}
+  alias CodexPooler.CompatibilityMatrix
   alias CodexPooler.FakeUpstream
   alias CodexPooler.Gateway.Persistence.RoutingCircuitState
+  alias CodexPooler.Pools
   alias CodexPooler.Pools.ModelServingOverride
   alias CodexPooler.Repo
+
+  @inline_edits CompatibilityMatrix.fixture!(:v1_supported_surface).inline_image_edits
+  for model <- @inline_edits.models, mode <- @inline_edits.serving_modes do
+    @model model
+    @mode mode
+    test "#{@mode} #{@model} JSON references and multipart edits reach the same native boundary", %{conn: conn} do
+      source = png(255, 0, 0)
+      encoded = Base.encode64(png(0, 0, 255))
+      usage = %{"input_tokens" => 7, "output_tokens" => 13, "total_tokens" => 20}
+      upstream = start_upstream(FakeUpstream.json_response(%{"created" => 1, "data" => [%{"b64_json" => encoded}], "usage" => usage}))
+      setup = gateway_setup(upstream)
+      set_model_serving_mode!(model_serving_scope(), setup, @mode)
+
+      fields = %{"model" => @model, "prompt" => "synthetic image", "output_format" => "png", "quality" => "low"}
+      parts = for {key, value} <- fields, do: "--ref\r\nContent-Disposition: form-data; name=\"#{key}\"\r\n\r\n#{value}\r\n"
+      body = IO.iodata_to_binary([parts, "--ref\r\nContent-Disposition: form-data; name=\"image\"; filename=\"source.png\"\r\nContent-Type: image/png\r\n\r\n", source, "\r\n--ref--\r\n"])
+      images = [%{"image_url" => "data:image/png;base64," <> Base.encode64(source)}]
+      json = CodexPooler.JSON.encode!(Map.merge(fields, %{"images" => images, "user" => "discard-me", "response_format" => "b64_json"}))
+
+      for {type, payload} <- [{"multipart/form-data; boundary=ref", body}, {"application/json; charset=utf-8", json}] do
+        response = conn |> recycle() |> auth(setup) |> put_req_header("content-type", type) |> post(@inline_edits.path, payload)
+        assert %{"data" => [%{"b64_json" => ^encoded}], "usage" => ^usage} = json_response(response, 200)
+      end
+
+      assert [upload, inline] = FakeUpstream.requests(upstream)
+      assert inline.path == @inline_edits.upstream
+      assert upload.path == inline.path
+      assert upload.json == inline.json
+      assert inline.json == Map.merge(fields, %{"images" => images, "n" => 1})
+      refute Map.new(inline.headers)["x-openai-internal-codex-responses-lite"]
+      requests = Repo.all(Request)
+      assert length(requests) == 2
+
+      for request <- requests do
+        assert request.endpoint == inline.path
+        assert request.status == "succeeded"
+        assert request.request_metadata["openai_compatibility"]["source_endpoint"] == "/v1/images/edits"
+        assert request.request_metadata["reservation"]["image_estimate"]["image_count"] == 1
+        assert [attempt] = Repo.all(from(a in Attempt, where: a.request_id == ^request.id))
+        assert attempt.response_metadata["routing"]["model_serving_mode"] == @mode
+        assert_usage_settled_once(request, attempt)
+
+        for metadata <- [request.request_metadata, attempt.response_metadata] do
+          refute inspect(metadata) =~ Base.encode64(source)
+          refute inspect(metadata) =~ "discard-me"
+        end
+      end
+    end
+  end
+
+  test "public JSON edits reject non-inline, mixed and stored references before reservation", %{conn: conn} do
+    upstream = start_upstream(FakeUpstream.json_response(%{}))
+    setup = setup_host(upstream, "full", "gpt-image-2.6-flare")
+    image = %{"image_url" => "data:image/png;base64," <> Base.encode64(png(0, 0, 255))}
+    payload = %{"model" => "gpt-image-2.6-flare", "prompt" => "synthetic", "images" => [image]}
+
+    for {operation, changes, param} <- [
+          {"generations", %{}, "images"},
+          {"edits", %{"images" => [image, %{"image_url" => "https://example.com/image.png"}]}, "images[1].image_url"},
+          {"edits", %{"images" => [%{"file_id" => "file-synthetic"}]}, "images[0]"},
+          {"edits", %{"model" => "gpt-image-1.5"}, "images"},
+          {"edits", %{"mask" => image}, "images"},
+          {"edits", %{"image" => image}, "images"},
+          {"edits", %{"image[]" => [image]}, "images"},
+          {"edits", %{"input_fidelity" => "high"}, "input_fidelity"},
+          {"edits", %{"store" => false}, "store"},
+          {"edits", %{"previous_request_id" => "req-synthetic"}, "previous_request_id"}
+        ] do
+      response = conn |> recycle() |> auth(setup) |> post_image_json(operation, Map.merge(payload, changes))
+      assert %{"error" => %{"param" => ^param}} = json_response(response, 400)
+      refute response.resp_body =~ "data:image"
+    end
+
+    assert conn |> recycle() |> post_image_json("edits", payload) |> response(401)
+    setup.pool |> Pools.ensure_routing_settings() |> Ecto.Changeset.change(allow_image_generation: false) |> Repo.update!()
+    denied = conn |> recycle() |> auth(setup) |> post_image_json("edits", payload)
+    assert %{"error" => %{"code" => "image_generation_disabled"}} = json_response(denied, 403)
+    assert FakeUpstream.count(upstream) == 0
+    for schema <- [Request, Attempt, LedgerEntry], do: assert(Repo.aggregate(schema, :count) == 0)
+  end
+
+  defp post_image_json(conn, operation, payload) do
+    conn |> put_req_header("content-type", "application/json") |> post("/v1/images/#{operation}", CodexPooler.JSON.encode!(payload))
+  end
 
   for mode <- ["full", "lite"], shape <- [:single, :array, :mask] do
     @mode mode

@@ -602,7 +602,23 @@ For GPT Image 2.6, the translated Images routes accept `auto` or custom `WIDTHxH
 
 Standard `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`, and `gpt-image-2` generation and edit requests use the native Codex image service. Uploaded edit images are forwarded transiently as image data URLs. Accepted `size` and `quality` values are forwarded unchanged. The backend can return a different quality or size than requested. Acceptance does not establish output adherence; inspect the returned `size` and `quality` fields and decoded image dimensions rather than treating request values as measured output. The native Codex service is distinct from the public OpenAI Images API.
 
-Image edits accept at most 50 MiB (52,428,800 bytes) across all uploaded images and the optional mask, in both Full and Lite modes. Larger uploads return `413 request_too_large` before image encoding, upstream dispatch, or accounting reservation. The limit counts file bytes together, so splitting images across `image[]` parts does not increase it.
+For unmasked edits with these three models, send either multipart uploads in `image` or `image[]`, or an `application/json` body with `images`. In JSON, supply 1 to 16 objects in order, each containing only `image_url` with a base64 PNG, JPEG or WebP data URL. For example, with the OpenAI Python SDK and a local PNG file:
+
+```python
+import base64
+from pathlib import Path
+
+encoded = base64.b64encode(Path("source.png").read_bytes()).decode("ascii")
+edited = client.images.edit(
+    model="gpt-image-2.6-flare",
+    prompt="Change the background to pale blue.",
+    images=[{"image_url": f"data:image/png;base64,{encoded}"}],
+)
+```
+
+In the Node SDK, use the same `images` array with `client.images.edit()`. Keep `images` separate from uploads, masks and `input_fidelity`. The public edit route rejects remote URLs, `file_id`, `previous_request_id` and `store`. For GPT Image 1 models or a mask, use multipart uploads.
+
+Image edits accept at most 50 MiB (52,428,800 bytes) in total in both Full and Lite modes. For JSON this counts decoded image bytes. For multipart it counts all uploaded images and the optional mask together. Larger inputs return `413 request_too_large` before upstream dispatch or accounting reservation. The encoded request must also fit your server's request body limit.
 
 Edits with `mask` use a Full Responses host and explicitly request the image generation tool. Codex Pooler chooses an eligible Full host without changing Pool serving-mode overrides. If no eligible Full host is available under the configured model and serving policy, the request fails before upstream dispatch or accounting reservation with `400 unsupported_parameter` and `param: "mask"`. Unmasked GPT Image 2/2.6 edits remain on the native image route.
 

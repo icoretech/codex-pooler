@@ -1,7 +1,7 @@
 defmodule CodexPooler.Gateway.OpenAICompatibility.Images do
   @moduledoc false
 
-  alias CodexPooler.Gateway.OpenAICompatibility.{Error, ImageResult, Responses, Validation}
+  alias CodexPooler.Gateway.OpenAICompatibility.{Error, ImageReferences, ImageResult, Responses, Validation}
   alias CodexPooler.Gateway.Payloads.RequestOptions
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol
 
@@ -54,12 +54,17 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Images do
 
   @spec validate_edit(term()) :: {:ok, map()} | {:error, Error.reason()}
   def validate_edit(payload) do
-    with {:ok, %{image_payload: image_payload, response_payload: response_payload}} <-
-           prepare_edit(payload),
-         {:ok, _response_payload} <- Responses.validate(response_payload) do
+    with {:ok, %{image_payload: image_payload} = edit} <- prepare_edit(payload, %{}),
+         :ok <- validate_translation(edit) do
       {:ok, image_payload}
     end
   end
+
+  defp validate_translation(%{response_payload: payload}) do
+    with {:ok, _} <- Responses.validate(payload), do: :ok
+  end
+
+  defp validate_translation(%{images: _}), do: :ok
 
   @spec coerce_edit(term(), map() | keyword()) ::
           {:ok,
@@ -70,23 +75,20 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Images do
              image_payload: map()
            }}
           | {:error, Error.reason()}
-  def coerce_edit(payload, opts \\ %{})
+  def coerce_edit(payload, opts \\ %{}) do
+    with {:ok, edit} <- prepare_edit(payload, opts), do: coerce_prepared_edit(edit, opts)
+  end
 
-  def coerce_edit(%{"model" => model} = payload, opts)
-      when model in @native_models and not is_map_key(payload, "input_fidelity") and
-             not is_map_key(payload, "mask") do
-    with {:ok, %{image_payload: image_payload, images: images}} <- prepare_edit(payload),
-         {:ok, response} <- native_response(image_payload, "edits", opts) do
-      images = Enum.map(images, &Map.take(&1, ["image_url"]))
+  defp coerce_prepared_edit(%{image_payload: image_payload, images: images}, opts) do
+    with {:ok, response} <- native_response(image_payload, "edits", opts) do
       {:ok, %{response | payload: Map.put(response.payload, "images", images)}}
     end
   end
 
-  def coerce_edit(payload, opts) do
-    with {:ok, %{image_payload: image_payload, response_payload: response_payload, mask: mask}} <-
-           prepare_edit(payload),
-         opts = Map.put(Map.new(opts), :masked_image_request?, not is_nil(mask)),
-         {:ok, response} <- Responses.coerce(response_payload, opts) do
+  defp coerce_prepared_edit(%{image_payload: image_payload, response_payload: response_payload, mask: mask}, opts) do
+    opts = Map.put(Map.new(opts), :masked_image_request?, not is_nil(mask))
+
+    with {:ok, response} <- Responses.coerce(response_payload, opts) do
       {:ok, Map.put(response, :image_payload, image_payload)}
     end
   end
@@ -138,10 +140,33 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Images do
     end
   end
 
-  defp prepare_edit(payload) do
+  defp prepare_edit(payload, opts) do
     with {:ok, payload} <- normalize_image_payload(payload),
-         :ok <- require_prompt(payload),
-         {:ok, images, mask} <- image_parts(payload),
+         :ok <- require_prompt(payload) do
+      prepare_edit_input(payload, opts)
+    end
+  end
+
+  defp prepare_edit_input(%{"model" => model, "images" => images} = payload, opts)
+       when model in @native_models and not is_map_key(payload, "mask") and
+              not is_map_key(payload, "image") and not is_map_key(payload, "image[]") do
+    content_type = Map.get(Map.new(opts), :request_content_type, "application/json")
+
+    with :ok <- ImageReferences.validate(images, content_type, @edit_upload_limit) do
+      {:ok, %{image_payload: payload, images: images}}
+    end
+  end
+
+  defp prepare_edit_input(%{"images" => _}, _opts), do: {:error, Error.unsupported_parameter("images")}
+
+  defp prepare_edit_input(%{"model" => model} = payload, _opts) when model in @native_models and not is_map_key(payload, "mask") do
+    with {:ok, images, nil} <- image_parts(payload) do
+      {:ok, %{image_payload: payload, images: Enum.map(images, &Map.take(&1, ["image_url"]))}}
+    end
+  end
+
+  defp prepare_edit_input(payload, _opts) do
+    with {:ok, images, mask} <- image_parts(payload),
          {:ok, response_payload} <- response_payload(payload) do
       response_payload = put_edit_images(response_payload, payload["prompt"], images, mask)
 
@@ -149,7 +174,6 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Images do
        %{
          image_payload: payload,
          response_payload: response_payload,
-         images: images,
          mask: mask
        }}
     end
@@ -211,6 +235,8 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Images do
 
   defp validate_input_fidelity(payload),
     do: validate_one_of(payload, "input_fidelity", @input_fidelities)
+
+  defp validate_generation_only(%{"images" => _}), do: {:error, Error.unsupported_parameter("images")}
 
   defp validate_generation_only(%{"image" => _image}),
     do: {:error, Error.invalid_request("image is only supported for image edits", "image")}
