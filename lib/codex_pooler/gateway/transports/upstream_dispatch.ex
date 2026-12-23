@@ -313,6 +313,15 @@ defmodule CodexPooler.Gateway.Transports.UpstreamDispatch do
   @spec regular_runtime_forwarded_metadata_headers(RequestOptions.t(), map() | nil) ::
           [header()]
   def regular_runtime_forwarded_metadata_headers(
+        %RequestOptions{transport: %{upstream_endpoint: "/backend-api/codex/alpha/search", forwarded_metadata_headers: headers}},
+        _payload
+      ) do
+    headers
+    |> TransportEnvelope.bounded_forwarded_metadata_headers()
+    |> Enum.filter(fn {name, _} -> name == "x-codex-turn-metadata" end)
+  end
+
+  def regular_runtime_forwarded_metadata_headers(
         %RequestOptions{
           transport: %{
             upstream_endpoint: endpoint,

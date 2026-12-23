@@ -18,6 +18,7 @@ defmodule CodexPooler.Gateway.Runtime.Service do
   alias CodexPooler.Gateway.Payloads.NativeTurnContinuation
   alias CodexPooler.Gateway.Payloads.RequestOptions
   alias CodexPooler.Gateway.Payloads.RequestOptions.ResetProbe
+  alias CodexPooler.Gateway.Payloads.StandaloneSearch
   alias CodexPooler.Gateway.Payloads.TranscriptionPayload
   alias CodexPooler.Gateway.Payloads.WebsocketTurnIdentity
   alias CodexPooler.Gateway.Persistence.CodexSession
@@ -211,6 +212,12 @@ defmodule CodexPooler.Gateway.Runtime.Service do
 
   @spec execute(auth(), String.t(), payload(), opts()) ::
           {:ok, gateway_result()} | {:error, gateway_error()}
+  def execute(auth, "/backend-api/codex/alpha/search" = endpoint, payload, %RequestOptions{} = opts) when is_map(payload) do
+    with {:ok, payload, opts} <- StandaloneSearch.prepare(auth, payload, opts) do
+      execute_with_validation(auth, endpoint, payload, opts, :validate)
+    end
+  end
+
   def execute(auth, endpoint, payload, %RequestOptions{} = opts) when is_map(payload) do
     execute_with_validation(auth, endpoint, payload, opts, :validate)
   end

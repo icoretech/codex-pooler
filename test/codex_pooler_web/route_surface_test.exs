@@ -63,6 +63,7 @@ defmodule CodexPoolerWeb.RouteSurfaceTest do
                {:get, "/v1/usage"},
                {:get, "/wham/usage"},
                {:options, "/mcp"},
+               {:post, "/backend-api/codex/alpha/search"},
                {:post, "/backend-api/codex/images/edits"},
                {:post, "/backend-api/codex/images/generations"},
                {:post, "/backend-api/codex/responses"},
@@ -174,6 +175,7 @@ defmodule CodexPoolerWeb.RouteSurfaceTest do
     assert MapSet.member?(route_set, {:post, "/backend-api/codex/responses"})
     assert MapSet.member?(route_set, {:post, "/backend-api/codex/responses/compact"})
     assert MapSet.member?(route_set, {:post, "/backend-api/codex/v1/chat/completions"})
+    assert MapSet.member?(route_set, {:post, "/backend-api/codex/alpha/search"})
     assert MapSet.member?(route_set, {:post, "/backend-api/codex/images/generations"})
     assert MapSet.member?(route_set, {:post, "/backend-api/codex/images/edits"})
 
@@ -197,7 +199,6 @@ defmodule CodexPoolerWeb.RouteSurfaceTest do
       {:post, "/backend-api/codex/thread/goal/clear"},
       {:post, "/backend-api/codex/analytics-events/events"},
       {:post, "/backend-api/codex/memories/trace_summarize"},
-      {:post, "/backend-api/codex/alpha/search"},
       {:post, "/backend-api/codex/realtime/calls"},
       {:post, "/backend-api/codex/safety/arc"},
       {:get, "/backend-api/codex/agent-identities/jwks"},

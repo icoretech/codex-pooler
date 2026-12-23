@@ -23,6 +23,7 @@ defmodule CodexPooler.Gateway.Transports.ProviderCreditsAdmission do
 
   @generation_endpoints [
     "/backend-api/transcribe",
+    "/backend-api/codex/alpha/search",
     "/backend-api/codex/responses",
     "/backend-api/codex/v1/responses",
     "/backend-api/codex/responses/compact",

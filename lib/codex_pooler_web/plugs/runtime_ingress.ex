@@ -30,7 +30,6 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress do
     {"POST", ["backend-api", "codex", "thread", "goal", "clear"]},
     {"POST", ["backend-api", "codex", "analytics-events", "events"]},
     {"POST", ["backend-api", "codex", "memories", "trace_summarize"]},
-    {"POST", ["backend-api", "codex", "alpha", "search"]},
     {"POST", ["backend-api", "codex", "realtime", "calls"]},
     {"POST", ["backend-api", "codex", "safety", "arc"]}
   ]
@@ -73,6 +72,7 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress do
       |> authenticate_v1_request()
       |> reject_unsupported_v1_request()
       |> authenticate_protected_backend_json_request()
+      |> require_search_json()
       |> enforce_image_generation_permission()
       |> enforce_audio_transcription_permission()
       |> BackendFilesMultipartGuard.call([])
@@ -356,6 +356,21 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress do
     authenticate_when(conn, &protected_backend_json_request?/1)
   end
 
+  defp require_search_json(%Plug.Conn{halted: false, method: "POST"} = conn) do
+    if Path.decoded_segments(conn) == ["backend-api", "codex", "alpha", "search"] do
+      with [type] <- get_req_header(conn, "content-type"),
+           true <- json_content_type?(type) do
+        conn
+      else
+        _other -> send_runtime_error(conn, 415, "unsupported_media_type", "content-type must be application/json")
+      end
+    else
+      conn
+    end
+  end
+
+  defp require_search_json(conn), do: conn
+
   defp authenticate_when(%Plug.Conn{halted: true} = conn, _predicate), do: conn
 
   defp authenticate_when(conn, predicate) when is_function(predicate, 1) do
@@ -457,6 +472,7 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress do
     path_info = Path.decoded_segments(conn)
 
     path_info in [
+      ["backend-api", "codex", "alpha", "search"],
       ["backend-api", "codex", "responses"],
       ["backend-api", "codex", "v1", "responses"],
       ["backend-api", "codex", "v1", "chat", "completions"],

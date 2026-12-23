@@ -658,6 +658,11 @@ defmodule CodexPooler.Gateway.Payloads.PayloadNormalizer do
     {:error, Error.reason(400, "invalid_request", "file upload is not readable", "file")}
   end
 
+  # Search accepts a reasoning object but rejects a Responses service tier,
+  # including one added by an API key's enforced priority policy.
+  defp strip_backend_codex_fields(payload, "/backend-api/codex/alpha/search", _opts, _levels),
+    do: Map.delete(payload, "service_tier")
+
   defp strip_backend_codex_fields(
          payload,
          _endpoint,
@@ -1620,6 +1625,10 @@ defmodule CodexPooler.Gateway.Payloads.PayloadNormalizer do
   end
 
   defp normalize_thinking_map_enabled(_thinking), do: nil
+
+  # Standalone search carries opaque command, location and history fields.
+  # Its request and attempt already retain the bounded routing metadata.
+  defp maybe_record_gateway_debug_payload("/backend-api/codex/alpha/search", _payload, _upstream_payload, _opts), do: nil
 
   defp maybe_record_gateway_debug_payload(
          endpoint,

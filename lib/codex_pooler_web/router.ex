@@ -115,6 +115,7 @@ defmodule CodexPoolerWeb.Router do
 
     get "/models", Runtime.BackendCodexController, :models
     get "/v1/models", Runtime.BackendCodexController, :v1_models
+    post "/alpha/search", Runtime.BackendCodexController, :search
     post "/images/generations", Runtime.BackendCodexController, :image_generations
     post "/images/edits", Runtime.BackendCodexController, :image_edits
     post "/responses", Runtime.BackendCodexController, :responses

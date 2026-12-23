@@ -1589,17 +1589,22 @@ defmodule CodexPooler.CompatibilityMatrixTest do
     end
   end
 
+  test "only the provider-relative standalone search POST is supported" do
+    feature = CompatibilityMatrix.by_slug!(:backend_alpha_search)
+    assert feature.status == :supported
+    assert feature.routes == [%{method: :post, path: "/backend-api/codex/alpha/search"}]
+    assert %{auth: "required_bearer_api_key", route_class: "proxy_http", serving_modes: ["full", "lite"]} = CompatibilityMatrix.fixture!(:backend_alpha_search)
+  end
+
   describe "pruned runtime compatibility contract" do
     test "does not carry removed control-plane or reset-credit feature rows" do
       refute :control_plane_surface in CompatibilityMatrix.feature_slugs()
       refute :backend_reset_credit_consume in CompatibilityMatrix.feature_slugs()
-      refute :backend_alpha_search in CompatibilityMatrix.feature_slugs()
     end
 
     test "does not carry fixtures or supported routes for removed runtime surfaces" do
       refute Map.has_key?(CompatibilityMatrix.fixtures(), :control_plane_surface)
       refute Map.has_key?(CompatibilityMatrix.fixtures(), :backend_reset_credit_consume)
-      refute Map.has_key?(CompatibilityMatrix.fixtures(), :backend_alpha_search)
 
       matrix_routes =
         CompatibilityMatrix.features()
@@ -1625,7 +1630,6 @@ defmodule CodexPooler.CompatibilityMatrixTest do
       {:post, "/backend-api/codex/thread/goal/clear"},
       {:post, "/backend-api/codex/analytics-events/events"},
       {:post, "/backend-api/codex/memories/trace_summarize"},
-      {:post, "/backend-api/codex/alpha/search"},
       {:post, "/backend-api/codex/realtime/calls"},
       {:post, "/backend-api/codex/safety/arc"},
       {:get, "/backend-api/codex/agent-identities/jwks"},

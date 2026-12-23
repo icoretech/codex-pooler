@@ -72,6 +72,7 @@ Allowed public claims:
 - `POST /backend-api/codex/responses` sends backend Responses requests through Pool routing and accounting
 - `GET /backend-api/codex/responses` is backend websocket response-stream compatibility
 - `POST /backend-api/codex/responses/compact` is backend compact compatibility
+- `POST /backend-api/codex/alpha/search` is authenticated native standalone web search for a policy-visible model, with search IDs scoped to the Pool and API key. It has no public or backend `/v1` alias.
 - `POST /backend-api/codex/images/generations` and `POST /backend-api/codex/images/edits` are explicit authenticated native image JSON proxy routes. On either exact route, any policy-authorized effective image model genuinely absent from the Pool catalog may use eligible visible host capacity while retaining its effective identifier. A catalog-present but invisible target remains invalid. This native behavior does not extend public `/v1` image support
 - `/backend-api/codex/v1/*` routes are explicit backend aliases for clients that use `/backend-api/codex/v1` as a base URL
 - `POST /backend-api/files` creates upstream-backed file metadata and returns an upstream upload URL
@@ -81,7 +82,7 @@ Allowed public claims:
 
 Do not describe Codex app-server helper routes as supported backend
 compatibility. Codex Pooler is a model-provider runtime boundary, not an
-account, analytics, thread-goal, memory, search, realtime, safety, identity, or
+account, analytics, thread-goal, memory, realtime, safety, identity, or
 reset-credit proxy.
 
 Pruned app-server helper candidates are not supported routes. Do not describe

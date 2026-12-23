@@ -10,7 +10,7 @@ defmodule CodexPooler.Gateway.Routing.AffinityTelemetryTest do
     assert AffinityTelemetry.operations() == ~w(success_upsert miss_update)
 
     assert AffinityTelemetry.affinity_kinds() ==
-             ~w(codex_session idempotency_key request_correlation)
+             ~w(codex_session idempotency_key request_correlation search_session)
   end
 
   test "emits one bounded count and names no node" do

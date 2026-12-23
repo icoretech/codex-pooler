@@ -26,7 +26,6 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress.Path do
     ["backend-api", "codex", "thread", "goal", "clear"],
     ["backend-api", "codex", "analytics-events", "events"],
     ["backend-api", "codex", "memories", "trace_summarize"],
-    ["backend-api", "codex", "alpha", "search"],
     ["backend-api", "codex", "realtime", "calls"],
     ["backend-api", "codex", "safety", "arc"]
   ]

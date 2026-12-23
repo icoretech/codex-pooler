@@ -3006,7 +3006,10 @@ defmodule CodexPoolerWeb.Runtime.CompatibilityContractTest do
 
       refute :control_plane_surface in CompatibilityMatrix.feature_slugs()
       refute :backend_reset_credit_consume in CompatibilityMatrix.feature_slugs()
-      refute :backend_alpha_search in CompatibilityMatrix.feature_slugs()
+      assert MapSet.member?(matrix_routes, {:post, "/backend-api/codex/alpha/search"})
+      assert MapSet.member?(router_routes, {:post, "/backend-api/codex/alpha/search"})
+      refute MapSet.member?(router_routes, {:post, "/v1/alpha/search"})
+      refute MapSet.member?(router_routes, {:post, "/backend-api/alpha/search"})
 
       pruned_routes =
         CompatibilityMatrix.fixture!(:pruned_runtime_helper_firewall)

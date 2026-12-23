@@ -701,6 +701,18 @@ defmodule CodexPooler.Gateway.Payloads.TransportEnvelopeTest do
     }
   end
 
+  test "standalone search sessions use a stable, distinct Pool and API key namespace" do
+    key = "fixture-search-id"
+    id = TransportEnvelope.search_session_id(@tenant_scope, key)
+    assert id == "1534194e-44a5-557b-b8a6-bafe083abb18"
+    refute id == TransportEnvelope.prompt_cache_session_id(@tenant_scope, key)
+    refute id == TransportEnvelope.continuity_alias_session_id(@tenant_scope, key)
+    refute id == TransportEnvelope.search_session_id(%{@tenant_scope | pool_id: @other_pool_id}, key)
+    refute id == TransportEnvelope.search_session_id(%{@tenant_scope | api_key_id: @other_api_key_id}, key)
+    assert is_nil(TransportEnvelope.search_session_id(%{pool_id: @tenant_pool_id}, key))
+    assert is_nil(TransportEnvelope.search_session_id(@tenant_scope, String.duplicate("x", 513)))
+  end
+
   describe "prompt_cache_session_id/2" do
     # RFC 4122 version 5: version nibble `5`, variant bits `10xx`.
     @uuid_v5 ~r/\A[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/

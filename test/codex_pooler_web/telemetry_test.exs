@@ -679,7 +679,7 @@ defmodule CodexPoolerWeb.TelemetryTest do
     assert MapSet.size(stage_values) * length(DuplicateTurnTelemetry.transports()) == 14
   end
 
-  test "keeps the fenced-affinity label set bounded at 12 series per app pod" do
+  test "keeps the fenced-affinity label set bounded at 15 series per app pod" do
     metric =
       CodexPoolerWeb.Telemetry.prometheus_metrics()
       |> metric_by_name("codex_pooler.gateway.routing.affinity.stale_write.count")
@@ -705,7 +705,7 @@ defmodule CodexPoolerWeb.TelemetryTest do
     # `prompt_cache` names the locality seed, never `bridge_affinities.affinity_kind`.
     assert metric.tag_values.(%{affinity_kind: "prompt_cache"}).affinity_kind == "unknown"
 
-    assert MapSet.size(operation_values) * MapSet.size(affinity_kind_values) == 12
+    assert MapSet.size(operation_values) * MapSet.size(affinity_kind_values) == 15
   end
 
   test "exports admin request-log reload metrics with bounded tags" do

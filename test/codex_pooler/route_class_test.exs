@@ -44,6 +44,10 @@ defmodule CodexPooler.RouteClassTest do
     end
   end
 
+  test "standalone search uses the ordinary buffered HTTP budget" do
+    assert RouteClass.classify("/backend-api/codex/alpha/search", %{}, nil) == RouteClass.proxy_http()
+  end
+
   test "removed backend control-plane proxy paths fall back to ordinary HTTP classification" do
     for endpoint <- [
           "/backend-api/codex/thread/goal/get",
@@ -51,7 +55,6 @@ defmodule CodexPooler.RouteClassTest do
           "/backend-api/codex/thread/goal/clear",
           "/backend-api/codex/analytics-events/events",
           "/backend-api/codex/memories/trace_summarize",
-          "/backend-api/codex/alpha/search",
           "/backend-api/codex/realtime/calls",
           "/backend-api/codex/safety/arc",
           "/backend-api/codex/agent-identities/jwks",

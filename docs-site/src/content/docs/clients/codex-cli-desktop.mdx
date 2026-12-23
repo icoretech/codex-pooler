@@ -237,6 +237,12 @@ Your Pool's feature restrictions still apply. A custom name also disables some o
 
 Keep `requires_openai_auth = true` if you want Codex's standalone image-generation tool. With a custom name, setting it to `false` hides that tool.
 
+### Built-in web search
+
+Keep the provider base URL ending in `/backend-api/codex`. With web search enabled, Codex uses a separate [standalone search request](/reference/runtime-routes/#standalone-web-search) for Responses Lite models. The recommended `OpenAI` provider name already enables this capability. With a custom name, keep `supports_standalone_web_search = true` in the provider table. Removing it can hide web search in Lite.
+
+If chat works but `web.run` returns 404, check that your server and reverse proxy serve `POST /backend-api/codex/alpha/search`. A successful model catalog request alone does not test search. If the route is unavailable, upgrade the server or select a Full model with hosted web search if your Pool offers one.
+
 ### Model catalog discovery
 
 For an explicit list from your Pool, keep `model_catalog_url` in the manual examples. If you used the wizard, open your user config and add the following line inside the active `[model_providers.…]` table, next to `base_url`. Replace the host with yours. If the setting already exists, edit it in place.

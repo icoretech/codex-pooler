@@ -23,6 +23,10 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexController do
     serve_models(conn, "/backend-api/codex/v1/models", "/backend-api/codex/models")
   end
 
+  def search(conn, _params) do
+    proxy(conn, "/backend-api/codex/alpha/search", "/backend-api/codex/alpha/search")
+  end
+
   def image_generations(conn, _params) do
     proxy(
       conn,

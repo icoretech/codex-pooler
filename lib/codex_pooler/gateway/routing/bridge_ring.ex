@@ -401,26 +401,7 @@ defmodule CodexPooler.Gateway.Routing.BridgeRing do
        do: strategy_order(strategy, candidates, model, seed, route_state)
 
   defp affinity_context(auth, model, %RoutePlanInput{} = input, opts) do
-    %{
-      codex_session: codex_session,
-      request_id: explicit_request_id,
-      idempotency_key: idempotency_key
-    } = affinity_request_context(opts)
-
-    {enabled?, kind, key_value} =
-      cond do
-        codex_session ->
-          {true, "codex_session", codex_session.id}
-
-        is_binary(idempotency_key) and idempotency_key != "" ->
-          {true, "idempotency_key", idempotency_key}
-
-        is_binary(explicit_request_id) and explicit_request_id != "" ->
-          {true, "request_correlation", explicit_request_id}
-
-        true ->
-          {false, nil, nil}
-      end
+    {enabled?, kind, key_value} = affinity_request_key(opts)
 
     key_hash = if enabled?, do: affinity_hash(auth, model, kind, key_value)
     affinity = if key_hash, do: active_affinity(auth, model, kind, key_hash)
@@ -439,12 +420,18 @@ defmodule CodexPooler.Gateway.Routing.BridgeRing do
     }
   end
 
-  defp affinity_request_context(%RequestOptions{} = request_options) do
-    %{
-      codex_session: request_options.continuity.codex_session,
-      request_id: request_options.request_metadata.request_id,
-      idempotency_key: request_options.request_metadata.idempotency_key
-    }
+  defp affinity_request_key(%RequestOptions{routing: %{search_session_id: id}}) when is_binary(id),
+    do: {true, "search_session", id}
+
+  defp affinity_request_key(%RequestOptions{continuity: %{codex_session: %{id: id}}}),
+    do: {true, "codex_session", id}
+
+  defp affinity_request_key(%RequestOptions{request_metadata: metadata}) do
+    cond do
+      is_binary(metadata.idempotency_key) and metadata.idempotency_key != "" -> {true, "idempotency_key", metadata.idempotency_key}
+      is_binary(metadata.request_id) and metadata.request_id != "" -> {true, "request_correlation", metadata.request_id}
+      true -> {false, nil, nil}
+    end
   end
 
   defp affinity_hash(auth, model, kind, key_value) do

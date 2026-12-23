@@ -24,11 +24,11 @@ defmodule CodexPooler.Gateway.Routing.AffinityTelemetry do
 
   @event [:codex_pooler, :gateway, :routing, :affinity, :stale_write]
   @operations ~w(success_upsert miss_update)
-  # The kinds `BridgeRing.affinity_context/5` can write to
+  # The kinds `BridgeRing.affinity_context/4` can write to
   # `bridge_affinities.affinity_kind`. Not `prompt_cache`: that constant names
   # the locality *seed*, and prompt-cache-steered traffic still stores its row
-  # under whichever of these three keyed it.
-  @affinity_kinds ~w(codex_session idempotency_key request_correlation)
+  # under the kind that keyed it.
+  @affinity_kinds ~w(codex_session idempotency_key request_correlation search_session)
 
   @type operation :: String.t()
   @type affinity_kind :: String.t()

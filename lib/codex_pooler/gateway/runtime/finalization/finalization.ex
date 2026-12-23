@@ -6,7 +6,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization do
   alias CodexPooler.Gateway.Contracts
   alias CodexPooler.Gateway.OpenAICompatibility.DeploymentPolicyDenial
   alias CodexPooler.Gateway.OpenAICompatibility.NativeImageResult
-  alias CodexPooler.Gateway.Payloads.{CompactionTrigger, RequestOptions}
+  alias CodexPooler.Gateway.Payloads.{CompactionTrigger, RequestOptions, StandaloneSearch}
   alias CodexPooler.Gateway.Payloads.RequestOptions.{OpenAICompatibility, ResetProbe}
   alias CodexPooler.Gateway.Runtime.Dispatch.PartitionFallback
   alias CodexPooler.Gateway.Runtime.Dispatch.ResponseContext
@@ -862,8 +862,8 @@ defmodule CodexPooler.Gateway.Runtime.Finalization do
     projection = failure_projection(Keyword.get(opts, :failure_projection, :mode_scoped), status, request_options)
 
     case {projection, Metadata.explicit_full_ordinary_responses?(request_options)} do
-      {:native_final_refusal, _explicit_full?} ->
-        native_refusal_result(status, headers, relayable_rejection_error)
+      {{:native_final_refusal, client_status}, _explicit_full?} ->
+        native_refusal_result(status, headers, relayable_rejection_error, client_status)
 
       {{:misalignment_policy_violation, summary}, _explicit_full?} ->
         error =
@@ -905,8 +905,14 @@ defmodule CodexPooler.Gateway.Runtime.Finalization do
     end
   end
 
+  # Standalone search errors may quote query text, locations or opaque references.
+  # Keep the HTTP status and the gateway's bounded rejection vocabulary.
+  defp failure_projection(:mode_scoped, status, %RequestOptions{transport: %{upstream_endpoint: "/backend-api/codex/alpha/search"}}) do
+    if status == 400 or ValidationRejection.final_refusal_status?(status), do: {:native_final_refusal, status}, else: :canonical_full
+  end
+
   defp failure_projection(:mode_scoped, status, request_options) do
-    if native_final_refusal?(status, request_options), do: :native_final_refusal, else: :mode_scoped
+    if native_final_refusal?(status, request_options), do: {:native_final_refusal, 400}, else: :mode_scoped
   end
 
   defp failure_projection(projection, _status, _request_options), do: projection
@@ -940,9 +946,9 @@ defmodule CodexPooler.Gateway.Runtime.Finalization do
   # new request that reached the provider again, six provider requests per
   # turn on the released-client lane (row 254-80). The attempt, the request
   # row and route health keep the provider status.
-  defp native_refusal_result(status, headers, relayable_rejection_error) do
+  defp native_refusal_result(status, headers, relayable_rejection_error, client_status \\ 400) do
     %{
-      status: 400,
+      status: client_status,
       headers: json_content_type(headers),
       raw_body: CodexPooler.JSON.encode!(%{"error" => ValidationRejection.refusal_error(relayable_rejection_error, index_map: :identity, upstream_status: status)})
     }
@@ -1373,6 +1379,26 @@ defmodule CodexPooler.Gateway.Runtime.Finalization do
     end
   end
 
+  defp finalize_json_response(response, %SelectedCandidateContext{endpoint: "/backend-api/codex/alpha/search"} = context, body, callbacks) do
+    case StandaloneSearch.decode_response(body) do
+      {:ok, decoded} ->
+        finalize_successful_json_response(response, context, body, callbacks, ResponseUsage.from_decoded(decoded))
+
+      :error ->
+        finalize_invalid_json_response(
+          response,
+          context,
+          "invalid_upstream_response",
+          "upstream search response was invalid",
+          upstream_status_code: response.status,
+          before_finalize: fn ->
+            SideEffects.observe_http_response(context, response, body)
+            DispatchLifecycle.neutral_completion(context)
+          end
+        )
+    end
+  end
+
   defp finalize_json_response(response, context, body, callbacks) do
     cond do
       invalid_public_native_image?(context, body) ->
@@ -1476,11 +1502,16 @@ defmodule CodexPooler.Gateway.Runtime.Finalization do
 
   defp maybe_put_compaction_invalid_reason(metadata, _error), do: metadata
 
+  defp finalize_successful_json_response(response, context, body, callbacks) do
+    finalize_successful_json_response(response, context, body, callbacks, ResponseUsage.from_json(body))
+  end
+
   defp finalize_successful_json_response(
          response,
          %SelectedCandidateContext{} = context,
          body,
-         callbacks
+         callbacks,
+         usage
        ) do
     context = %{context | provider_credits_admission: Req.Response.get_private(response, :provider_credits_admission)}
 
@@ -1496,7 +1527,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization do
     case AttemptSettlement.finalize_success(
            reserved.request,
            attempt,
-           ResponseUsage.from_json(body),
+           usage,
            SettlementAttrs.success(
              context,
              response.status,

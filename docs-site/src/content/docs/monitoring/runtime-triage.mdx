@@ -54,7 +54,7 @@ A burst across replicas points to a shared dependency or resource problem. Check
 
 `codex_pooler_gateway_routing_affinity_stale_write_count` records routing-affinity updates rejected because their event timestamp is older than the stored value.
 
-The bounded labels are `operation` (`success_upsert` or `miss_update`) and `affinity_kind` (`codex_session`, `idempotency_key` or `request_correlation`); invalid values become `unknown`.
+The bounded labels are `operation` (`success_upsert` or `miss_update`) and `affinity_kind` (`codex_session`, `idempotency_key`, `request_correlation` or `search_session`). Invalid values become `unknown`. A `search_session` write records which eligible upstream handled a standalone web search so later page references can follow it.
 
 Some reordering is expected when overlapping work finishes on different nodes. The refused update loses an ordering hint; it does not itself fail the completed turn or change its accounting.
 

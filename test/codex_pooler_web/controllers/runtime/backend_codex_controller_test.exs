@@ -16040,7 +16040,6 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexControllerTest do
       {"POST", "/backend-api/codex/thread/goal/clear", "application/json"},
       {"POST", "/backend-api/codex/analytics-events/events", "application/json"},
       {"POST", "/backend-api/codex/memories/trace_summarize", "application/json"},
-      {"POST", "/backend-api/codex/alpha/search", "application/json"},
       {"POST", "/backend-api/codex/realtime/calls", "application/sdp"},
       {"POST", "/backend-api/codex/safety/arc", "application/json"},
       {"GET", "/backend-api/codex/agent-identities/jwks?kid=absent", nil},

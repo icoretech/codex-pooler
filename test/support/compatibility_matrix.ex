@@ -65,6 +65,16 @@ defmodule CodexPooler.CompatibilityMatrix do
       contract: "backend transcription should force the backend transcription model and preserve safe multipart fields"
     },
     %{
+      slug: :backend_alpha_search,
+      status: :supported,
+      current: :authenticated_standalone_web_search,
+      categories: [:route, :auth, :error, :ownership],
+      routes: [%{method: :post, path: "/backend-api/codex/alpha/search"}],
+      future_routes: [],
+      fixture: :backend_alpha_search,
+      contract: "Codex standalone web search uses authenticated buffered JSON in Full and Lite. The effective model must be visible and policy-authorized. Search references use a Pool- and API-key-scoped ID, independently of Responses turns. The provider output and result variants are relayed without persisting search text or results."
+    },
+    %{
       slug: :backend_image_proxy_surface,
       status: :supported,
       current: :explicit_authenticated_backend_image_proxy_routes,
@@ -1433,6 +1443,14 @@ defmodule CodexPooler.CompatibilityMatrix do
       filename: "fixture-backend-audio.wav",
       content_type: "audio/wav",
       bytes: "synthetic backend wav bytes"
+    },
+    backend_alpha_search: %{
+      auth: "required_bearer_api_key",
+      route_class: "proxy_http",
+      serving_modes: ["full", "lite"],
+      upstream_path: "/backend-api/codex/alpha/search",
+      session_scope: [:pool_id, :api_key_id, :search_id],
+      response: :native_search_json
     },
     backend_image_proxy_surface: %{
       auth: "required_bearer_api_key",
@@ -3337,7 +3355,6 @@ defmodule CodexPooler.CompatibilityMatrix do
         %{method: :post, path: "/backend-api/codex/thread/goal/clear"},
         %{method: :post, path: "/backend-api/codex/analytics-events/events"},
         %{method: :post, path: "/backend-api/codex/memories/trace_summarize"},
-        %{method: :post, path: "/backend-api/codex/alpha/search"},
         %{method: :post, path: "/backend-api/codex/realtime/calls"},
         %{method: :post, path: "/backend-api/codex/safety/arc"}
       ],

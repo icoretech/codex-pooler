@@ -1315,6 +1315,8 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
       setup_runtime_ingress(%OperationalSettings{})
 
       for path <- [
+            "/backend-api/codex/alpha/search",
+            "/backend-api/codex/%61lpha/search",
             "/backend-api/codex/responses",
             "/backend-api/codex/v1/responses",
             "/backend-api/codex/responses/compact",
@@ -1349,7 +1351,6 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
             {"POST", "/backend-api/codex/thread/goal/clear", "application/json", "{}"},
             {"POST", "/backend-api/codex/analytics-events/events", "application/json", "{}"},
             {"POST", "/backend-api/codex/memories/trace_summarize", "application/json", "{}"},
-            {"POST", "/backend-api/codex/alpha/search", "application/json", "{}"},
             {"POST", "/backend-api/codex/realtime/calls", "application/sdp", "v=0\r\ns=codex-pooler-test\r\n"},
             {"POST", "/backend-api/codex/safety/arc", "application/json", "{}"}
           ] do

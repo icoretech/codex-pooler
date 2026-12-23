@@ -76,6 +76,10 @@ defmodule CodexPooler.Gateway.Payloads.TransportEnvelope do
                                         )
   @prompt_cache_session_key_max_bytes 512
 
+  # Standalone search references are scoped by the provider's JSON body ID.
+  # Keep its UUID namespace separate from both forms of Responses session ID.
+  @search_session_namespace_bytes Ecto.UUID.dump!("d77aa4e0-00f4-5390-ab93-250fe87a8f32")
+
   # Fixed namespace for the `session-id` the Pooler synthesizes on native
   # Codex-backend HTTP routes from the accepted local continuity alias
   # (`session_id`, `x-session-id` and the others) when the request carries
@@ -299,6 +303,10 @@ defmodule CodexPooler.Gateway.Payloads.TransportEnvelope do
   @spec continuity_alias_session_id(term(), term()) :: String.t() | nil
   def continuity_alias_session_id(scope, alias),
     do: scoped_session_id(@continuity_alias_session_namespace_bytes, scope, alias)
+
+  @spec search_session_id(term(), term()) :: String.t() | nil
+  def search_session_id(scope, id),
+    do: scoped_session_id(@search_session_namespace_bytes, scope, id)
 
   defp scoped_session_id(namespace_bytes, %{pool_id: pool_id, api_key_id: api_key_id}, key)
        when is_binary(pool_id) and byte_size(pool_id) > 0 and is_binary(api_key_id) and
