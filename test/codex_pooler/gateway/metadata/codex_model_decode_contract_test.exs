@@ -46,6 +46,31 @@ defmodule CodexPooler.Gateway.Metadata.CodexModelDecodeContractTest do
   end
 
   describe "violations/1" do
+    test "the shared decoder preserves cost and history notes fields first read by 0.180" do
+      slug = "sample-cost-budget"
+      source = CodexCatalogShapes.synced_source(slug)
+      budget = %{"initial_budget" => 2.5, "cost_per_second" => 1, "cost_per_prefill_token" => 0.01, "cost_per_decode_token" => 0.5}
+
+      # Earlier decoders ignore these fields. A malformed new value alone
+      # must not hide an otherwise decodable model from those clients.
+      for {cost, tools, version} <- [{budget, true, "harness_v1"}, {nil, false, nil}, {%{}, true, nil}, {budget, nil, nil}, {budget, false, 1}] do
+        token_budget = %{
+          "enabled" => true,
+          "reminder_threshold_tokens" => 4,
+          "reminder_message_template" => "Reminder",
+          "guidance_message" => "Guidance",
+          "auto_compact_fallback_prompt" => "Compact",
+          "auto_compact_fallback_buffer_tokens" => 1,
+          "history_notes_tools_in_code_mode" => tools,
+          "history_notes_api_version" => version
+        }
+
+        entry = source |> put_in(["model_messages", "persistent_cost_budget"], cost) |> put_in(["model_messages", "token_budget"], token_budget)
+        assert {:ok, catalog} = build([{model(slug), entry}], :decode_checked)
+        assert [%{"model_messages" => %{"persistent_cost_budget" => ^cost, "token_budget" => ^token_budget}}] = catalog.body["models"]
+      end
+    end
+
     test "the checked catalog preserves skill, environment and async compaction fields introduced in 0.179" do
       slug = "sample-async-compaction"
       source = CodexCatalogShapes.synced_source(slug)
