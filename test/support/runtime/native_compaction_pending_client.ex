@@ -12,6 +12,9 @@ defmodule CodexPoolerWeb.Runtime.NativeCompactionPendingClient do
   @spec send_request!(pid(), map()) :: :ok
   def send_request!(pid, request), do: GenServer.call(pid, {:send, CodexPooler.JSON.encode!(request)})
 
+  @spec readiness_ping!(pid()) :: :ok
+  def readiness_ping!(pid), do: GenServer.call(pid, :readiness_ping)
+
   @spec next_text!(pid(), timeout()) :: map()
   def next_text!(pid, timeout) do
     receive do
@@ -32,6 +35,12 @@ defmodule CodexPoolerWeb.Runtime.NativeCompactionPendingClient do
   @impl true
   def handle_call({:send, text}, _from, state) do
     {conn, websocket} = public_websocket_send_text!(state.conn, state.websocket, state.ref, text)
+    {:reply, :ok, %{state | conn: conn, websocket: websocket}}
+  end
+
+  def handle_call(:readiness_ping, _from, state) do
+    {:ok, websocket, encoded} = Mint.WebSocket.encode(state.websocket, {:ping, "fixture-readiness"})
+    {:ok, conn} = Mint.WebSocket.stream_request_body(state.conn, state.ref, encoded)
     {:reply, :ok, %{state | conn: conn, websocket: websocket}}
   end
 

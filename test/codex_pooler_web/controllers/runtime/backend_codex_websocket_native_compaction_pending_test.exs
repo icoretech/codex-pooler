@@ -35,6 +35,6 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketNativeCompactionPendingTes
 
   @tag slow: "the actual downstream idle deadline closes a client that ignores pending-control Pings"
   test "pending text does not renew the server idle deadline without a client Pong" do
-    assert :ok = NativeCompactionPendingScenario.run!("full", :direct, :anchored, outcome: :ignore_pong)
+    assert :ok = NativeCompactionPendingScenario.run!("full", :direct, :anchored, outcome: :ignore_pong, barrier_delay_ms: 2_500)
   end
 end

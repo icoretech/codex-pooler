@@ -12,6 +12,9 @@ defmodule CodexPoolerWeb.Runtime.MailboxPrefixRaceSupport do
   alias Ecto.Adapters.SQL.Sandbox
 
   @budget 15_000
+  # A cold peer starts the application, preloads all its modules and proves
+  # database readiness before any of the measured admission races can begin.
+  @peer_boot_budget 45_000
 
   @spec hold_peer_checkout(pid(), reference()) :: {:ok, pid()}
   def hold_peer_checkout(parent, ref) do
@@ -204,7 +207,7 @@ defmodule CodexPoolerWeb.Runtime.MailboxPrefixRaceSupport do
 
     assert :ok = :erpc.call(peer_node, :code, :add_paths, [:code.get_path()], @budget)
     env = for {app, _, _} <- Application.started_applications(), do: {app, Application.get_all_env(app)}
-    assert {:ok, relay_owner} = :erpc.call(peer_node, __MODULE__, :boot_http_runtime, [env, {node(), relay_owner_key}], @budget)
+    assert {:ok, relay_owner} = :erpc.call(peer_node, __MODULE__, :boot_http_runtime, [env, {node(), relay_owner_key}], @peer_boot_budget)
     assert :persistent_term.get(relay_owner_key) == relay_owner
 
     peer_node

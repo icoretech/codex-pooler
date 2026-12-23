@@ -93,17 +93,21 @@ defmodule CodexPoolerWeb.Runtime.DownstreamKeepaliveScenario do
   # them at this exact provider's first barrier, before the measured frames.
   @spec await_initial_provider_barrier!(map(), reference()) :: map()
   def await_initial_provider_barrier!(client, hold),
-    do: await_initial_provider_barrier!(client, hold, System.monotonic_time(:millisecond) + @detection_timeout_ms)
+    do: await_initial_provider_barrier!(client, hold, &send_frame!(&1, {:ping, "fixture-readiness"}))
 
-  defp await_initial_provider_barrier!(client, hold, deadline) do
+  @spec await_initial_provider_barrier!(map(), reference(), (map() -> map())) :: map()
+  def await_initial_provider_barrier!(client, hold, ping),
+    do: await_initial_provider_barrier!(client, hold, ping, System.monotonic_time(:millisecond) + @detection_timeout_ms)
+
+  defp await_initial_provider_barrier!(client, hold, ping, deadline) do
     remaining = deadline - System.monotonic_time(:millisecond)
     assert remaining > 0, "the initial provider request never reached its frame barrier"
-    client = send_frame!(client, {:ping, "fixture-readiness"})
+    client = ping.(client)
 
     receive do
       {:fake_upstream_frame_barrier, 0, _handler, ^hold} -> client
     after
-      min(250, remaining) -> await_initial_provider_barrier!(client, hold, deadline)
+      min(250, remaining) -> await_initial_provider_barrier!(client, hold, ping, deadline)
     end
   end
 

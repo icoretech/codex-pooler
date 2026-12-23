@@ -109,10 +109,10 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketDownstreamKeepalivePeerTes
     BackendCodexTestSupport.register_unboxed_pool_cleanup!(setup)
     client = start_turn!(setup, if(topology == :peer, do: [peer_node: peer_node], else: []))
 
-    for ordinal <- 0..1 do
-      assert_receive {:fake_upstream_frame_barrier, ^ordinal, _handler, ^hold}, detection_timeout_ms()
-      :ok = FakeUpstream.release_frame(upstream, hold)
-    end
+    client = await_initial_provider_barrier!(client, hold)
+    :ok = FakeUpstream.release_frame(upstream, hold)
+    assert_receive {:fake_upstream_frame_barrier, 1, _handler, ^hold}, detection_timeout_ms()
+    :ok = FakeUpstream.release_frame(upstream, hold)
 
     assert_receive {:fake_upstream_frame_barrier, 2, _handler, ^hold}, detection_timeout_ms()
     {conn, websocket, _first} = BackendCodexTestSupport.public_websocket_receive_text!(client.conn, client.websocket, client.ref)

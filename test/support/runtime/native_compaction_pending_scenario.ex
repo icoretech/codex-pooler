@@ -55,12 +55,7 @@ defmodule CodexPoolerWeb.Runtime.NativeCompactionPendingScenario do
     compact = compact_payload(first, form)
     client = send!(client, compact)
 
-    if pacer do
-      send(pacer, {:pace_source, upstream})
-      await_source_barrier!(pacer, 0)
-    else
-      assert_receive {:fake_upstream_frame_barrier, 0, _handler, ^hold}, @budget
-    end
+    await_compact_barrier!(outcome, client, hold, pacer, upstream)
 
     [request] = Enum.filter(requests(setup), &(&1.endpoint == @compact_path))
     [attempt] = Repo.all(from(a in Attempt, where: a.request_id == ^request.id))
@@ -69,6 +64,26 @@ defmodule CodexPoolerWeb.Runtime.NativeCompactionPendingScenario do
     context = %{client: client, request: request, attempt: attempt, upstream: upstream, hold: hold, setup: setup, mode: mode, thread: thread, topology: topology, form: form, pacer: pacer, pacer_monitor: pacer_monitor, source_progress: source_progress}
 
     run_outcome!(outcome, context)
+  end
+
+  defp await_compact_barrier!(:source_progress, _client, _hold, pacer, upstream) do
+    send(pacer, {:pace_source, upstream})
+    await_source_barrier!(pacer, 0)
+  end
+
+  defp await_compact_barrier!(:ignore_pong, client, hold, _pacer, _upstream) do
+    # Keep setup out of the measured stall. This client never answers
+    # server Pings and stops sending its own Pings at the compact barrier.
+    DownstreamKeepaliveScenario.await_initial_provider_barrier!(client, hold, fn client ->
+      :ok = NativeCompactionPendingClient.readiness_ping!(client.reader)
+      client
+    end)
+
+    assert Process.alive?(client.reader)
+  end
+
+  defp await_compact_barrier!(_outcome, _client, hold, _pacer, _upstream) do
+    assert_receive {:fake_upstream_frame_barrier, 0, _handler, ^hold}, @budget
   end
 
   defp run_outcome!(:complete, context), do: complete!(context)
@@ -307,10 +322,18 @@ defmodule CodexPoolerWeb.Runtime.NativeCompactionPendingScenario do
     if owner_drain, do: Task.await(owner_drain, @budget)
     await!(fn -> Repo.reload!(ctx.request).status == "failed" end)
     assert Repo.reload!(ctx.request).last_error_code == "owner_drained"
-    GenServer.stop(client.reader)
+    stop_drained_reader!(client.reader)
     FakeUpstream.release_remaining_frames(ctx.upstream, ctx.hold)
     WebsocketCleanupFence.await_session_cleanups!()
     :ok
+  end
+
+  defp stop_drained_reader!(reader) do
+    GenServer.stop(reader)
+  catch
+    # The transport may have closed after its terminal but before the
+    # settlement assertion. Require the exact reader's close notification.
+    :exit, {:noproc, _call} -> assert_receive {^reader, :transport_closed}, @budget
   end
 
   defp no_pong!(ctx) do
