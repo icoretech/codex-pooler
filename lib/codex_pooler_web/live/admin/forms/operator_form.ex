@@ -69,9 +69,13 @@ defmodule CodexPoolerWeb.Admin.OperatorForm do
     |> to_form(as: :operator)
   end
 
-  @spec create_form_for_changeset(Ecto.Changeset.t()) :: Phoenix.HTML.Form.t()
-  def create_form_for_changeset(%Ecto.Changeset{} = changeset),
-    do: to_form(changeset, as: :operator)
+  @doc """
+  The create form after a rejected submission. The password mode is not an operator attribute, so
+  it is taken from the submitted `params`; the submitted password is not rendered again.
+  """
+  @spec create_form_for_changeset(Ecto.Changeset.t(), map()) :: Phoenix.HTML.Form.t()
+  def create_form_for_changeset(%Ecto.Changeset{} = changeset, params),
+    do: changeset |> put_submitted_params(params, ["password_mode"]) |> to_form(as: :operator)
 
   @spec edit_form(User.t()) :: Phoenix.HTML.Form.t()
   def edit_form(%User{} = operator) do
@@ -88,9 +92,19 @@ defmodule CodexPoolerWeb.Admin.OperatorForm do
     |> to_form(as: :operator_edit)
   end
 
-  @spec edit_form_for_changeset(Ecto.Changeset.t()) :: Phoenix.HTML.Form.t()
-  def edit_form_for_changeset(%Ecto.Changeset{} = changeset),
-    do: to_form(changeset, as: :operator_edit)
+  @edit_fields ~w(email display_name role pool_ids password_change_required)
+
+  @doc """
+  The edit form after a rejected submission. `edit_attrs/2` leaves unedited values out of the
+  changeset, so the submitted `params` supply them: without them the next submission would post an
+  empty role and Pool list as if the operator had cleared them.
+  """
+  @spec edit_form_for_changeset(Ecto.Changeset.t(), map()) :: Phoenix.HTML.Form.t()
+  def edit_form_for_changeset(%Ecto.Changeset{} = changeset, params),
+    do: changeset |> put_submitted_params(params, @edit_fields) |> to_form(as: :operator_edit)
+
+  defp put_submitted_params(changeset, params, fields),
+    do: %{changeset | params: Map.merge(changeset.params || %{}, Map.take(params, fields))}
 
   @spec reset_form(String.t(), atom()) :: Phoenix.HTML.Form.t()
   def reset_form(operator_id \\ "", operation \\ :reset) do
@@ -119,26 +133,28 @@ defmodule CodexPoolerWeb.Admin.OperatorForm do
     }
   end
 
-  @lifecycle_fields ~w(role pool_ids password_change_required)
-
   @doc """
-  The role, Pool assignments and password requirement of an edit form built from stored state,
-  kept by the page as the snapshot its editor was opened on (see `edit_attrs/2`).
+  The email, display name, role, Pool assignments and password requirement of an edit form built
+  from stored state, kept by the page as the snapshot its editor was opened on (see
+  `edit_attrs/2`).
   """
   @spec lifecycle_base(Phoenix.HTML.Form.t()) :: map()
   def lifecycle_base(%Phoenix.HTML.Form{params: params}) do
-    %{
+    params
+    |> profile_attrs()
+    |> Map.merge(%{
       "role" => params["role"],
       "pool_ids" => params |> pool_ids_value() |> Enum.sort(),
       "password_change_required" => checkbox_value(params["password_change_required"])
-    }
+    })
   end
 
   @doc """
-  The attributes of an operator edit. The editor posts the role, every Pool checkbox and the
-  password requirement with any save, so with the snapshot the editor was opened on, a value still
-  equal to it was not edited and is left out: the operator keeps what is stored now, including a
-  Pool assignment revoked or a role changed since the editor was opened. An edited Pool list is
+  The attributes of an operator edit. The editor posts the email, the display name, the role, every
+  Pool checkbox and the password requirement with any save, so with the snapshot the editor was
+  opened on, a value still equal to it was not edited and is left out: the operator keeps what is
+  stored now, including a Pool assignment revoked or a role or email changed since the editor was
+  opened. An edited Pool list is
   sent with the snapshot's list as `pool_ids_base`, which `Accounts.update_operator/4` uses to
   apply only the Pools ticked or unticked in the editor.
   """
@@ -153,7 +169,7 @@ defmodule CodexPoolerWeb.Admin.OperatorForm do
 
   defp drop_unedited_lifecycle(attrs, %{} = base) do
     attrs
-    |> Map.reject(fn {field, value} -> field in @lifecycle_fields and Map.has_key?(base, field) and comparable(value) == Map.fetch!(base, field) end)
+    |> Map.reject(fn {field, value} -> field in @edit_fields and Map.has_key?(base, field) and comparable(value) == Map.fetch!(base, field) end)
     |> put_pool_ids_base(base)
   end
 

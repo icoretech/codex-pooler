@@ -41,6 +41,8 @@ defmodule CodexPooler.Upstreams.Auth.TokenRefresh do
   @type identity_ref :: UpstreamIdentity.t() | Ecto.UUID.t()
 
   @spec token_refresh_status(identity_ref()) :: map()
+  def token_refresh_status(%UpstreamIdentity{} = identity), do: token_refresh_metadata(identity.metadata)
+
   def token_refresh_status(identity_or_id) do
     case normalize_identity(identity_or_id) do
       %UpstreamIdentity{} = identity -> token_refresh_metadata(identity.metadata)

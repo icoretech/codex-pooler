@@ -170,7 +170,7 @@ defmodule CodexPooler.Jobs.ReadModel do
         from job in Oban.Job,
           where:
             job.worker == ^Query.worker_name(TokenRefreshWorker) and
-              fragment("?->>?", job.args, "upstream_identity_id") == ^identity_id,
+              fragment("? @> ?", job.args, ^%{"upstream_identity_id" => identity_id}),
           order_by: [
             desc: fragment("COALESCE(?, ?, ?)", job.attempted_at, job.scheduled_at, job.inserted_at)
           ],

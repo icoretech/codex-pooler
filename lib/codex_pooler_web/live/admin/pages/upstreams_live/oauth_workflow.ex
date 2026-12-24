@@ -128,13 +128,9 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive.OAuthWorkflow do
 
     case socket.assigns.oauth_link_flow do
       %OAuthFlow{id: flow_id, status: "pending"} ->
-        case UpstreamOAuth.cancel_oauth_flow(socket.assigns.current_scope, flow_id) do
-          {:ok, _flow} ->
-            close(socket)
-
-          {:error, reason} ->
-            assign_error(socket, reason)
-        end
+        # The flow may have ended since this page loaded it, which leaves nothing to cancel.
+        _result = UpstreamOAuth.cancel_oauth_flow(socket.assigns.current_scope, flow_id)
+        close(socket)
 
       _flow ->
         close(socket)

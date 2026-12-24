@@ -1412,6 +1412,35 @@ defmodule CodexPoolerWeb.Admin.UpstreamAccountsReadModelTest do
              source_events(query_events, "routing_circuit_states")
   end
 
+  test "token refresh labels come from the loaded accounts without re-reading each one", %{scope: scope} do
+    refreshes = [
+      {"active", %{"status" => "succeeded", "finished_at" => "2026-12-01T00:00:00Z"}},
+      {"active", %{"status" => "failed", "reason" => %{"code" => "provider_unavailable", "message" => "provider unavailable"}}},
+      {"reauth_required", %{"status" => "reauth_required", "reason" => %{"code" => "refresh_token_reused", "message" => "sign in again"}}}
+    ]
+
+    [{_single, single_reads}, {accounts, grown_reads}] =
+      for refreshes <- [Enum.take(refreshes, 1), refreshes ++ refreshes] do
+        pool = pool_fixture()
+
+        for {identity_status, refresh} <- refreshes do
+          upstream_assignment_fixture(pool, %{identity_status: identity_status, identity_metadata: %{"token_refresh" => refresh}})
+        end
+
+        {accounts, sources} = count_repo_sources(fn -> UpstreamAccountsReadModel.list_visible_accounts(scope, [pool], %{pool_id: pool.id}) end)
+        {accounts, Map.fetch!(sources, "upstream_identities")}
+      end
+
+    # The secret status still reads each account once.
+    assert grown_reads - single_reads <= 5
+
+    labels = accounts |> Enum.map(&{&1.refresh_status, &1.token_refresh_label, &1.reauth_reason_code}) |> Enum.uniq() |> Enum.sort()
+    assert [{"failed", failed_label, "provider_unavailable"}, {"reauth_required", reauth_label, "refresh_token_reused"}, {"succeeded", succeeded_label, nil}] = labels
+    assert failed_label == "token refresh failed: provider unavailable (provider_unavailable)"
+    assert reauth_label =~ "sign in again"
+    assert succeeded_label =~ "token refresh succeeded 2026-12-01 00:00:00 UTC"
+  end
+
   test "model, circuit and credit-policy reads stay constant as authorized assignments grow", %{
     scope: scope
   } do

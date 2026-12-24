@@ -220,7 +220,7 @@ defmodule CodexPooler.Alerts.Schemas.AlertChannel do
 
   defp apply_webhook_signing_secret(changeset) do
     action = get_change(changeset, :webhook_signing_secret_action)
-    secret = changeset |> get_change(:webhook_signing_secret) |> trim_optional_string()
+    secret = get_change(changeset, :webhook_signing_secret)
 
     cond do
       action == "clear" ->
@@ -231,7 +231,8 @@ defmodule CodexPooler.Alerts.Schemas.AlertChannel do
         |> put_change(:webhook_signing_secret_aad, %{})
         |> put_change(:webhook_signing_secret_key_version, nil)
 
-      is_binary(secret) ->
+      # Encrypted as entered: the receiver verifies signatures with the same bytes.
+      present?(secret) ->
         case AppSecretCrypto.encrypt(secret, @webhook_secret_kind) do
           {:ok, encrypted} ->
             changeset

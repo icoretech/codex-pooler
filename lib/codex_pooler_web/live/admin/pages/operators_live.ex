@@ -65,7 +65,7 @@ defmodule CodexPoolerWeb.Admin.OperatorsLive do
          socket
          |> put_flash(:error, error_message(changeset))
          |> assign(:creating_operator, true)
-         |> assign(:create_form, OperatorForm.create_form_for_changeset(changeset))}
+         |> assign(:create_form, OperatorForm.create_form_for_changeset(changeset, operator_params))}
 
       {:error, reason} ->
         {:noreply,
@@ -174,7 +174,7 @@ defmodule CodexPoolerWeb.Admin.OperatorsLive do
         {:noreply,
          socket
          |> put_flash(:error, error_message(changeset))
-         |> assign(:edit_form, OperatorForm.edit_form_for_changeset(changeset))}
+         |> assign(:edit_form, OperatorForm.edit_form_for_changeset(changeset, operator_params))}
 
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, error_message(reason))}
@@ -468,8 +468,8 @@ defmodule CodexPoolerWeb.Admin.OperatorsLive do
     |> flush_stale_pool_options()
   end
 
-  # The form as stored, and with it the role, Pools and password requirement the editor works
-  # from. A form rebuilt from a rejected submission never replaces that snapshot.
+  # The form as stored, and with it the email, name, role, Pools and password requirement the
+  # editor works from. A form rebuilt from a rejected submission never replaces that snapshot.
   defp assign_stored_edit_form(socket, operator) do
     form = OperatorForm.edit_form(operator)
     assign(socket, edit_form: form, edit_lifecycle_base: OperatorForm.lifecycle_base(form))

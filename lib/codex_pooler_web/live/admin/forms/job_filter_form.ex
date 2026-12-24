@@ -10,6 +10,9 @@ defmodule CodexPoolerWeb.Admin.JobFilterForm do
   @target_kind_options ~w(assignment upstream_identity pool api_key rollup_date system)
   @uuid_target_kinds ~w(assignment upstream_identity pool api_key)
   @filter_keys ~w(state worker attention target_kind target_id page show_completed job_id)
+  # Keeps the SQL offset within the database integer range; the page then corrects itself to the
+  # last page that exists.
+  @max_page 100_000
   @safe_worker_pattern ~r/\A[A-Za-z0-9_.]+\z/
 
   @type filter_error :: %{required(:field) => atom(), required(:message) => String.t()}
@@ -47,7 +50,7 @@ defmodule CodexPoolerWeb.Admin.JobFilterForm do
       attention: attention,
       target_kind: target_kind,
       target_id: target_id,
-      page: page,
+      page: min(page, @max_page),
       show_completed: show_completed?,
       job_id: job_id
     }

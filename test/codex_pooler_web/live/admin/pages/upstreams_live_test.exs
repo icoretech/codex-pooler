@@ -1613,6 +1613,31 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLiveTest do
     assert Repo.aggregate(UpstreamIdentity, :count) == 0
   end
 
+  for ending <- ["denied", "expired"] do
+    test "OAuth link cancel closes the dialog of a flow that ended #{ending}", %{conn: conn, scope: scope} do
+      configure_upstream_secret_key!()
+      restore_codex_auth_config!()
+      {:ok, pool} = Pools.create_pool(scope, %{slug: "oauth-ended-ui", name: "OAuth Ended UI"})
+      {:ok, view, _html} = live(conn, ~p"/admin/upstreams")
+      open_oauth_link_dialog(view)
+      select_oauth_link_pool(view, pool.id)
+      view |> element("#oauth-link-browser-start") |> render_click()
+      flow = Repo.one!(OAuthFlow)
+      state = view |> authorization_url_from_view() |> authorization_state()
+
+      {callback_url, status} = end_oauth_flow(unquote(ending), flow, state)
+      view |> element("#oauth-link-callback-form") |> render_submit(%{"oauth_link" => %{"callback_url" => callback_url}})
+      assert Repo.get!(OAuthFlow, flow.id).status == status
+      assert has_element?(view, "#oauth-link-error")
+
+      view |> element("#oauth-link-cancel") |> render_click()
+      refute has_element?(view, "#oauth-link-dialog")
+
+      open_oauth_link_dialog(view)
+      assert has_element?(view, "#oauth-link-browser-start")
+    end
+  end
+
   test "OAuth link rejects tampered pool selection outside visible pools", %{
     conn: conn,
     scope: scope
@@ -9993,6 +10018,13 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLiveTest do
   defp callback_url(state, code) do
     "http://localhost:1455/auth/callback?" <>
       URI.encode_query(%{"state" => state, "code" => code})
+  end
+
+  defp end_oauth_flow("denied", _flow, state), do: {"http://localhost:1455/auth/callback?" <> URI.encode_query(%{"state" => state, "error" => "access_denied"}), "failed"}
+
+  defp end_oauth_flow("expired", flow, state) do
+    flow |> Ecto.Changeset.change(expires_at: DateTime.add(DateTime.utc_now(), -1, :second)) |> Repo.update!()
+    {callback_url(state, "late-callback-code"), "expired"}
   end
 
   defp provider_callback_url(state, code) do

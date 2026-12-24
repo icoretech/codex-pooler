@@ -349,6 +349,18 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
     end)
   end
 
+  test "a create corrected after a rejected email still uses the manual password", %{conn: conn, scope: scope} do
+    operator_fixture(scope, %{"email" => "taken@example.com"})
+    {:ok, view, _html} = live(conn, ~p"/admin/operators")
+    open_create_dialog(view)
+
+    rejected = view |> form("#operator-create-form", operator: %{email: "taken@example.com", password_mode: "manual", password: "ManualTempPass123!", send_email: "false"}) |> render_submit()
+    refute rejected =~ "ManualTempPass123!"
+    view |> form("#operator-create-form", operator: %{email: "corrected@example.com", password: "ManualTempPass123!"}) |> render_submit()
+
+    assert %User{} = Accounts.get_user_by_email_and_password("corrected@example.com", "ManualTempPass123!")
+  end
+
   test "creates an operator with current password when password change is unchecked", %{
     conn: conn
   } do
@@ -680,6 +692,20 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
       refute Repo.get_by(OperatorPoolAssignment, user_id: operator.id, pool_id: removed_here.id, status: "active")
     end
 
+    test "saving the password requirement does not restore an old email or display name", %{conn: conn, scope: scope} do
+      %{user: operator} = operator_fixture(scope, %{"email" => "stale-old@example.com", "display_name" => "Stale Old", "role" => "instance_admin", "password_change_required" => "true"})
+      {:ok, stale, _html} = live(conn, ~p"/admin/operators")
+      stale |> element("#edit-operator-#{operator.id}") |> render_click()
+
+      assert {:ok, _operator} = Accounts.update_operator(scope, operator, %{"email" => "stale-new@example.com", "display_name" => "Stale New"})
+      _ = :sys.get_state(stale.pid)
+
+      html = stale |> form("#operator-edit-form", operator_edit: %{password_change_required: "false"}) |> render_submit()
+
+      assert html =~ "Operator updated"
+      assert %User{email: "stale-new@example.com", display_name: "Stale New", password_change_required: false} = Repo.get!(User, operator.id)
+    end
+
     test "control: a deliberate change in that editor is still written", %{conn: conn, scope: scope} do
       kept = pool_fixture(%{slug: "stale-edit-kept", name: "Stale Edit Kept"})
       added = pool_fixture(%{slug: "stale-edit-added", name: "Stale Edit Added"})
@@ -693,6 +719,51 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
       view |> element("#edit-operator-#{operator.id}") |> render_click()
       view |> form("#operator-edit-form", operator_edit: %{role: "instance_owner"}) |> render_submit()
       assert Accounts.operator_lifecycle(operator) == %{role: "instance_owner", assigned_pool_ids: []}
+    end
+  end
+
+  describe "an operator edit corrected after a rejected email" do
+    for role <- ["instance_admin", "instance_owner"] do
+      test "keeps the role and Pools of an #{role}", %{conn: conn, scope: scope} do
+        pool = pool_fixture(%{slug: "rejected-edit-kept", name: "Rejected Edit Kept"})
+        operator_fixture(scope, %{"email" => "taken@example.com"})
+        %{user: operator} = operator_fixture(scope, %{"role" => unquote(role), "pool_ids" => [pool.id]})
+        stored = Accounts.operator_lifecycle(operator)
+        {:ok, view, _html} = live(conn, ~p"/admin/operators")
+        view |> element("#edit-operator-#{operator.id}") |> render_click()
+
+        refute view |> form("#operator-edit-form", operator_edit: %{email: "taken@example.com"}) |> render_submit() =~ "Operator updated"
+        assert view |> form("#operator-edit-form", operator_edit: %{email: "free@example.com"}) |> render_submit() =~ "Operator updated"
+
+        assert Repo.get!(User, operator.id).email == "free@example.com"
+        assert Accounts.operator_lifecycle(operator) == stored
+      end
+    end
+
+    test "writes the other changes of the rejected submission", %{conn: conn, scope: scope} do
+      removed = pool_fixture(%{slug: "rejected-edit-removed", name: "Rejected Edit Removed"})
+      added = pool_fixture(%{slug: "rejected-edit-added", name: "Rejected Edit Added"})
+      operator_fixture(scope, %{"email" => "taken@example.com"})
+      %{user: operator} = operator_fixture(scope, %{"role" => "instance_admin", "pool_ids" => [removed.id]})
+      {:ok, view, _html} = live(conn, ~p"/admin/operators")
+      view |> element("#edit-operator-#{operator.id}") |> render_click()
+
+      view |> form("#operator-edit-form", operator_edit: %{email: "taken@example.com", display_name: "Kept Name", pool_ids: [added.id]}) |> render_submit()
+      view |> form("#operator-edit-form", operator_edit: %{email: "free@example.com"}) |> render_submit()
+
+      assert %User{email: "free@example.com", display_name: "Kept Name"} = Repo.get!(User, operator.id)
+      assert Accounts.operator_lifecycle(operator) == %{role: "instance_admin", assigned_pool_ids: [added.id]}
+    end
+
+    test "keeps an unedited email and display name in the form when another field is rejected", %{conn: conn, scope: scope} do
+      %{user: operator} = operator_fixture(scope, %{"email" => "unedited@example.com", "display_name" => "Unedited Name"})
+      {:ok, view, _html} = live(conn, ~p"/admin/operators")
+      view |> element("#edit-operator-#{operator.id}") |> render_click()
+
+      view |> form("#operator-edit-form", operator_edit: %{email: "not an email"}) |> render_submit()
+
+      assert has_element?(view, "#operator_edit_email[value='not an email']")
+      assert has_element?(view, "#operator_edit_display_name[value='Unedited Name']")
     end
   end
 

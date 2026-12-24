@@ -77,13 +77,9 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive.OAuthRelinkWorkflow do
 
     case socket.assigns.oauth_relink_flow do
       %OAuthFlow{id: flow_id, status: "pending"} ->
-        case UpstreamOAuth.cancel_oauth_flow(socket.assigns.current_scope, flow_id) do
-          {:ok, _flow} ->
-            socket |> close() |> refresh_fun.()
-
-          {:error, reason} ->
-            assign_error(socket, reason)
-        end
+        # The flow may have ended since this page loaded it, which leaves nothing to cancel.
+        _result = UpstreamOAuth.cancel_oauth_flow(socket.assigns.current_scope, flow_id)
+        socket |> close() |> refresh_fun.()
 
       _flow ->
         close(socket)

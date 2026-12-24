@@ -1381,6 +1381,48 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLiveTest do
     assert active_secret_count("refresh_token") == 0
   end
 
+  for ending <- ["denied", "expired"] do
+    test "cockpit OAuth relink cancel closes the dialog of a flow that ended #{ending}", %{conn: conn, scope: scope} do
+      configure_upstream_secret_key!()
+      restore_codex_auth_config!()
+      {:ok, pool} = Pools.create_pool(scope, %{slug: "cockpit-oauth-ended", name: "Cockpit OAuth Ended"})
+      %{identity: identity} = upstream_assignment_fixture(pool, %{account_label: "Cockpit Ended OAuth"})
+      {:ok, view, _html} = live(conn, ~p"/admin/upstreams/#{identity.id}")
+      open_oauth_relink_dialog(view, identity.id)
+      view |> element("#oauth-relink-browser-start") |> render_click()
+      flow = Repo.one!(OAuthFlow)
+      state = view |> oauth_relink_authorization_url_from_view() |> authorization_state()
+
+      {callback_url, status} = end_oauth_flow(unquote(ending), flow, state)
+      view |> element("#oauth-relink-callback-form") |> render_submit(%{"oauth_relink" => %{"callback_url" => callback_url}})
+      assert Repo.get!(OAuthFlow, flow.id).status == status
+      assert has_element?(view, "#oauth-relink-error")
+
+      view |> element("#oauth-relink-cancel") |> render_click()
+      refute has_element?(view, "#oauth-relink-dialog")
+
+      open_oauth_relink_dialog(view, identity.id)
+      assert has_element?(view, "#oauth-relink-browser-start")
+    end
+  end
+
+  test "cancelling the relink card of a flow that already ended removes the card", %{conn: conn, scope: scope} do
+    configure_upstream_secret_key!()
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "cockpit-oauth-card", name: "Cockpit OAuth Card"})
+    %{identity: identity} = upstream_assignment_fixture(pool, %{account_label: "Cockpit Card OAuth"})
+    assert {:ok, %{flow: flow, authorization_url: authorization_url}} = Upstreams.start_browser_oauth(scope, pool, upstream_identity: identity, metadata: %{})
+    {:ok, view, _html} = live(conn, ~p"/admin/upstreams/#{identity.id}")
+    assert has_element?(view, "#upstream-cockpit-relink-cancel")
+
+    # Ended in another session: this page still shows the card it loaded.
+    {denied_callback, "failed"} = end_oauth_flow("denied", flow, authorization_state(authorization_url))
+    assert {:error, _reason} = Upstreams.complete_browser_oauth(scope, flow.id, denied_callback)
+    html = view |> element("#upstream-cockpit-relink-cancel") |> render_click()
+
+    assert html =~ "Could not cancel OAuth flow"
+    refute has_element?(view, "#upstream-cockpit-relink")
+  end
+
   test "cockpit OAuth relink reports expired browser flow without linking secrets", %{
     conn: conn,
     scope: scope
@@ -7453,6 +7495,13 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLiveTest do
   defp callback_url(state, code) do
     "http://localhost:1455/auth/callback?" <>
       URI.encode_query(%{"state" => state, "code" => code})
+  end
+
+  defp end_oauth_flow("denied", _flow, state), do: {"http://localhost:1455/auth/callback?" <> URI.encode_query(%{"state" => state, "error" => "access_denied"}), "failed"}
+
+  defp end_oauth_flow("expired", flow, state) do
+    flow |> Ecto.Changeset.change(expires_at: DateTime.add(DateTime.utc_now(), -1, :second)) |> Repo.update!()
+    {callback_url(state, "late-callback-code"), "expired"}
   end
 
   defp configure_upstream_secret_key! do

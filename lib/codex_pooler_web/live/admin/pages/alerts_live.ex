@@ -303,7 +303,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
     mode = socket.assigns.rule_form_mode
 
     attrs =
-      AlertRuleForm.normalize_submit(params, default_severity: editing_rule_severity(socket))
+      AlertRuleForm.normalize_submit(params, mode: mode, default_severity: editing_rule_severity(socket))
 
     case save_rule(mode, socket.assigns.current_scope, socket.assigns.editing_rule, attrs) do
       {:ok, _rule} ->
@@ -379,7 +379,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
         socket
         |> assign(deleting_rule: nil, rule_delete_form: AlertRuleForm.delete_form(nil))
         |> assign_alert_state()
-        |> reset_rule_form()
+        |> close_deleted_rule_editor(rule_id)
         |> put_flash(:info, gettext("Alert rule deleted"))
 
       {:error, %{code: :stale_update}} ->
@@ -395,6 +395,11 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
         |> put_flash(:error, gettext("Alert rule could not be deleted"))
     end
   end
+
+  # An open editor saves to the rule it was opened on, so deleting another rule
+  # must not blank its form.
+  defp close_deleted_rule_editor(%{assigns: %{rule_form_mode: :edit, editing_rule: %AlertRule{id: id}}} = socket, deleted_id) when id != deleted_id, do: socket
+  defp close_deleted_rule_editor(socket, _deleted_id), do: cancel_rule_form(socket)
 
   defp open_edit_channel(socket, %{"id" => channel_id}) do
     case find_visible_channel(socket.assigns.channels, channel_id) do
@@ -511,7 +516,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
         socket
         |> assign(deleting_channel: nil, channel_delete_form: AlertChannelForm.delete_form(nil))
         |> assign_alert_state()
-        |> reset_channel_form()
+        |> close_deleted_channel_editor(channel_id)
         |> put_flash(:info, gettext("Alert channel deleted"))
 
       {:error, %{code: :stale_update}} ->
@@ -527,6 +532,9 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
         |> put_flash(:error, gettext("Alert channel could not be deleted"))
     end
   end
+
+  defp close_deleted_channel_editor(%{assigns: %{channel_form_mode: :edit, editing_channel: %{id: id}}} = socket, deleted_id) when id != deleted_id, do: socket
+  defp close_deleted_channel_editor(socket, _deleted_id), do: cancel_channel_form(socket)
 
   defp assign_alert_state(socket) do
     assign_alert_state(socket, socket.assigns.current_params)

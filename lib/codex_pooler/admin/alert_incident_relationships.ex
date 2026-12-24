@@ -358,7 +358,7 @@ defmodule CodexPooler.Admin.AlertIncidentRelationships do
   end
 
   defp truncate_detail_value(value) when byte_size(value) > 180,
-    do: value |> binary_part(0, 180) |> String.trim() |> Kernel.<>("...")
+    do: value |> String.byte_slice(0, 180) |> String.trim() |> Kernel.<>("...")
 
   defp truncate_detail_value(value), do: value
 

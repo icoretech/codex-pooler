@@ -763,7 +763,7 @@ defmodule CodexPoolerWeb.Admin.JobsPresentation do
   end
 
   defp truncate_failure_message(message) when byte_size(message) > 240,
-    do: message |> binary_part(0, 240) |> String.trim() |> Kernel.<>("…")
+    do: message |> String.byte_slice(0, 240) |> String.trim() |> Kernel.<>("…")
 
   defp truncate_failure_message(message), do: message
 

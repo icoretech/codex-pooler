@@ -85,7 +85,7 @@ defmodule CodexPoolerWeb.Admin.AlertRuleForm do
   def edit_form(%AlertRule{} = rule, attrs \\ %{}, opts \\ []) do
     rule
     |> attrs_from_rule()
-    |> Map.merge(Map.new(attrs))
+    |> Map.merge(attrs |> Map.new() |> put_cleared_model())
     |> normalize_attrs(default_severity: rule.severity)
     |> to_form(as: :alert_rule, errors: Keyword.get(opts, :errors, []))
   end
@@ -94,7 +94,12 @@ defmodule CodexPoolerWeb.Admin.AlertRuleForm do
   def delete_form(nil), do: to_form(%{"id" => ""}, as: :alert_rule_delete)
   def delete_form(%AlertRule{} = rule), do: to_form(%{"id" => rule.id}, as: :alert_rule_delete)
 
-  @spec normalize_submit(attrs() | map()) :: map()
+  @doc """
+  The attributes of a submitted rule form. On create a blank optional value is left out. With
+  `mode: :edit` it is sent as `nil`, because an update leaves the stored value of an absent key as
+  it is.
+  """
+  @spec normalize_submit(attrs() | map(), keyword()) :: map()
   def normalize_submit(attrs, opts \\ []) do
     attrs
     |> normalize_attrs(opts)
@@ -113,7 +118,7 @@ defmodule CodexPoolerWeb.Admin.AlertRuleForm do
       "window_selector",
       "threshold_used_percent"
     ])
-    |> drop_blank_optional_values()
+    |> normalize_blank_optional_values(Keyword.get(opts, :mode, :create))
   end
 
   @spec changeset_errors(Ecto.Changeset.t()) :: keyword(String.t())
@@ -203,10 +208,10 @@ defmodule CodexPoolerWeb.Admin.AlertRuleForm do
       "state" => rule.state,
       "model" => rule.model || "",
       "route_class" => rule.route_class || "",
-      "min_usable_assignments" => rule.min_usable_assignments || "2",
+      "min_usable_assignments" => rule.min_usable_assignments || unset_input(rule, "pool_low_usable_assignments", "2"),
       "target_state" => rule.target_state || "missing_evidence",
       "window_selector" => rule.window_selector || "any",
-      "threshold_used_percent" => threshold_input(rule.threshold_used_percent)
+      "threshold_used_percent" => threshold_input(rule)
     }
   end
 
@@ -352,6 +357,21 @@ defmodule CodexPoolerWeb.Admin.AlertRuleForm do
     ])
   end
 
+  @clearable_fields ~w(model route_class min_usable_assignments threshold_used_percent)
+
+  defp normalize_blank_optional_values(attrs, :edit) do
+    attrs
+    |> put_cleared_model()
+    |> Map.new(fn {key, value} -> {key, if(key in @clearable_fields and value == "", do: nil, else: value)} end)
+  end
+
+  defp normalize_blank_optional_values(attrs, _mode), do: drop_blank_optional_values(attrs)
+
+  # The editor hides the model field only once its value is blank, so a submission without it
+  # means the model was cleared. Without a submission the stored model stays.
+  defp put_cleared_model(attrs) when attrs == %{}, do: attrs
+  defp put_cleared_model(attrs), do: Map.put_new(attrs, "model", "")
+
   defp drop_blank_optional_values(attrs) do
     Enum.reduce(
       [
@@ -369,8 +389,13 @@ defmodule CodexPoolerWeb.Admin.AlertRuleForm do
     )
   end
 
-  defp threshold_input(nil), do: "80"
-  defp threshold_input(value), do: Decimal.to_string(value, :normal)
+  defp threshold_input(%AlertRule{threshold_used_percent: nil} = rule), do: unset_input(rule, "upstream_quota_threshold", "80")
+  defp threshold_input(%AlertRule{threshold_used_percent: value}), do: Decimal.to_string(value, :normal)
+
+  # An unset value shows as blank on a rule whose own kind uses it, so saving another field does
+  # not write the suggestion. Other kinds keep the suggestion for when the kind is switched.
+  defp unset_input(%AlertRule{rule_kind: rule_kind}, rule_kind, _suggestion), do: ""
+  defp unset_input(%AlertRule{}, _rule_kind, suggestion), do: suggestion
 
   defp default_saved_reset_create_severity(attrs) do
     attrs = Map.new(attrs)

@@ -146,8 +146,12 @@ defmodule CodexPoolerWeb.Admin.AlertChannelForm do
   defp default_email_locale(attrs), do: attrs
 
   defp stringify_keys(attrs) do
-    Map.new(attrs, fn {key, value} -> {to_string(key), normalize_value(value)} end)
+    Map.new(attrs, fn {key, value} -> normalize_entry(to_string(key), value) end)
   end
+
+  # The receiver verifies signatures with the exact bytes the operator entered.
+  defp normalize_entry("webhook_signing_secret", value), do: {"webhook_signing_secret", value}
+  defp normalize_entry(key, value), do: {key, normalize_value(value)}
 
   defp normalize_value(value) when is_binary(value), do: String.trim(value)
   defp normalize_value(value), do: value

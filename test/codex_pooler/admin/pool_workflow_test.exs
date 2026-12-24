@@ -51,6 +51,25 @@ defmodule CodexPooler.Admin.PoolWorkflowTest do
     end
   end
 
+  describe "whole-editor save of an unedited name" do
+    for status <- ["active", "disabled"] do
+      test "keeps a rename made since the snapshot when the Pool is saved as #{status}" do
+        %{user: owner} = bootstrap_owner_fixture(%{"email" => unique_user_email()})
+        scope = Scope.for_user(owner, ["instance_owner"])
+        assert {:ok, pool} = PoolWorkflow.create_pool_with_related_settings(scope, %{"name" => "Old Name"})
+        base = PoolForm.edit_base(PoolForm.edit_form(pool))
+        assert {:ok, _pool} = Pools.update_pool(scope, pool, %{name: "New Name"})
+        posted = Map.merge(base, %{"name" => " Old Name ", "status" => unquote(status)})
+
+        assert {:ok, saved} = PoolWorkflow.update_pool_with_related_settings(scope, pool.id, posted, edit_base: base)
+        assert %Pool{name: "New Name", status: unquote(status)} = saved
+        assert Pools.get_pool(pool.id).name == "New Name"
+
+        assert {:error, %{message: "name can't be blank"}} = PoolWorkflow.update_pool_with_related_settings(scope, pool.id, Map.put(posted, "name", " "), edit_base: base)
+      end
+    end
+  end
+
   describe "pool workflow broadcasts" do
     test "broadcasts one pool event after coordinated creation commits" do
       %{user: owner} = bootstrap_owner_fixture(%{"email" => "owner@example.com"})

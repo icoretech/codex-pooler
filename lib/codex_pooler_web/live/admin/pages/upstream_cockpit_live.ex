@@ -291,7 +291,10 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
            |> load_cockpit()}
 
         {:error, reason} when is_map(reason) ->
-          {:noreply, put_flash(socket, :error, gettext("Could not cancel OAuth flow: %{reason}", reason: WorkflowError.message(reason)))}
+          {:noreply,
+           socket
+           |> put_flash(:error, gettext("Could not cancel OAuth flow: %{reason}", reason: WorkflowError.message(reason)))
+           |> load_cockpit()}
       end
     else
       {:noreply, put_flash(socket, :error, gettext("OAuth flow was not found"))}

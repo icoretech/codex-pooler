@@ -95,6 +95,26 @@ defmodule CodexPooler.Admin.AlertIncidentRelationshipsTest do
     refute inspect(projections) =~ raw_prompt
   end
 
+  test "a delivery failure message cut at its byte limit stays valid UTF-8" do
+    %{user: owner} = bootstrap_owner_fixture(%{"email" => unique_user_email()})
+    scope = Scope.for_user(owner)
+    pool = pool_fixture()
+    channel = alert_channel_fixture(%{display_name: "Multibyte delivery channel"})
+    rule = alert_rule_fixture(pool)
+    link_rule_channel!(rule, channel)
+    incident = alert_incident_fixture(pool: pool)
+    alert_incident_target_fixture(incident, rule, pool)
+    delivery_attempt_fixture(incident, channel, status: AlertDeliveryAttempt.failed_status(), failure_code: "webhook_http_500", failure_message: "x" <> String.duplicate("日本語", 30))
+
+    assert {:ok, incidents} = AlertIncidentRelationships.list_incidents(scope, %{state: "open"})
+    projections = AlertIncidentRelationships.incident_relationship_projections(scope, incidents)
+
+    assert [%{failure_message: message}] = projections.delivery_summaries_by_incident[incident.id].attempts
+    assert String.starts_with?(message, "x日本語")
+    assert String.ends_with?(message, "...")
+    assert String.valid?(message)
+  end
+
   test "assigned admin projections hide hidden Pool rule/channel/delivery relationships" do
     %{user: owner} = bootstrap_owner_fixture(%{"email" => unique_user_email()})
     owner_scope = Scope.for_user(owner)

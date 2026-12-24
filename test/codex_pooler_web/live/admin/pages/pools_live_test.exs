@@ -1020,6 +1020,23 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveTest do
     _ = await_pool_traffic(list)
   end
 
+  test "saving another control from an editor opened earlier keeps a rename made since", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "stale-editor-name", name: "Old Name"})
+    {:ok, editor, _html} = live(conn, ~p"/admin/pools")
+    _ = await_pool_traffic(editor)
+    editor |> element("#edit-pool-#{pool.id}") |> render_click()
+
+    assert {:ok, _pool} = Pools.update_pool(scope, pool, %{name: "New Name"})
+    _ = :sys.get_state(editor.pid)
+
+    html = editor |> form("#pool-edit-form", pool_edit: %{allow_audio_transcription: "false"}) |> render_submit()
+
+    assert html =~ "Pool updated"
+    assert Pools.get_pool(pool.id).name == "New Name"
+    refute PoolRouting.get_routing_settings(pool.id).allow_audio_transcription
+    _ = await_pool_traffic(editor)
+  end
+
   test "a rename from an editor opened earlier keeps upstream accounts attached or removed since", %{conn: conn, scope: scope} do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "stale-editor-upstreams", name: "Stale Editor Upstreams"})
     {:ok, other} = Pools.create_pool(scope, %{slug: "stale-editor-upstreams-other", name: "Stale Editor Upstreams Other"})

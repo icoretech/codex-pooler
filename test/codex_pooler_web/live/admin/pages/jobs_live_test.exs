@@ -921,6 +921,37 @@ defmodule CodexPoolerWeb.Admin.JobsLiveTest do
     assert state.socket.assigns.filters.job_id == nil
   end
 
+  test "a page number beyond the database integer range opens the last page", %{conn: conn} do
+    assert {:error, {:live_redirect, %{to: path}}} = live(conn, "/admin/jobs?page=9999999999999999999")
+    assert {:ok, view, _html} = live(conn, path)
+    assert has_element?(view, "#admin-jobs-page")
+  end
+
+  test "failure text cut at its byte limit stays valid UTF-8 in the table and the drawer", %{conn: conn} do
+    # Three-byte characters after one ASCII byte put the 240-byte limit inside a character.
+    reason = "x" <> String.duplicate("日本語", 60)
+    error = Oban.PerformError.exception({"CodexPooler.Jobs.TokenRefreshWorker", {:error, reason}})
+    now = DateTime.utc_now()
+
+    job =
+      insert_job(1,
+        worker: TokenRefreshWorker,
+        state: "discarded",
+        attempt: 1,
+        inserted_at: now,
+        attempted_at: now,
+        discarded_at: now,
+        errors: [%{"at" => DateTime.to_iso8601(now), "attempt" => 1, "error" => Exception.format_banner(:error, error)}]
+      )
+
+    for path <- [~p"/admin/jobs", ~p"/admin/jobs?job_id=#{job.id}"] do
+      {:ok, view, _html} = live(conn, path)
+      html = render(view)
+      assert html =~ "日本語"
+      assert String.valid?(html)
+    end
+  end
+
   defp set_datetime_preferences!(user, attrs) do
     {1, _rows} =
       from(operator in User, where: operator.id == ^user.id)

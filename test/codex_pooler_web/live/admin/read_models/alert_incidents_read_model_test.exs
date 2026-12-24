@@ -198,6 +198,19 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModelTest do
     refute inspect(page) =~ raw_url
   end
 
+  test "a delivery detail cut at its byte limit stays valid UTF-8", %{scope: scope} do
+    pool = pool_fixture()
+    rule = alert_rule_fixture(pool)
+    incident = alert_incident_fixture(pool: pool)
+    alert_incident_target_fixture(incident, rule, pool)
+    delivery_attempt_fixture(incident, alert_channel_fixture(), status: AlertDeliveryAttempt.sent_status(), response_metadata: %{"endpoint_path_prefix" => "/" <> String.duplicate("日本語", 30)})
+
+    assert [%{delivery_summary: %{attempts: [%{details: details}]}}] = AlertIncidentsReadModel.load(scope, %{}).incidents
+    assert [%{value: value}] = Enum.filter(details, &(&1.value =~ "日本語"))
+    assert String.ends_with?(value, "...")
+    assert String.valid?(value)
+  end
+
   test "delivery summaries preserve attention and empty labels", %{scope: scope} do
     pool = pool_fixture(%{slug: "alert-incidents-delivery-labels-#{unique_suffix()}"})
     rule = alert_rule_fixture(pool)

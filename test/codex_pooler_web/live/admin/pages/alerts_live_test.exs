@@ -14,6 +14,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLiveTest do
   alias CodexPooler.Alerts.Schemas.AlertIncident
   alias CodexPooler.Alerts.Schemas.AlertRule
   alias CodexPooler.Audit.AuditEvent
+  alias CodexPooler.InstanceSettings.AppSecretCrypto
   alias CodexPooler.Pools
   alias CodexPooler.Repo
   setup :register_and_log_in_user
@@ -283,6 +284,63 @@ defmodule CodexPoolerWeb.Admin.AlertsLiveTest do
     assert has_element?(view, "#alerts-rule-form-panel", "Create rule")
   end
 
+  describe "clearing optional fields of an existing rule" do
+    test "a blank model scope and route class widen the rule", %{conn: conn, scope: scope} do
+      {view, rule} = open_rule_editor(conn, scope, model: "gpt-4.1", route_class: "proxy_stream")
+
+      html = view |> form("#alerts-rule-form", alert_rule: %{model: "", route_class: ""}) |> render_submit()
+
+      assert html =~ "Alert rule updated"
+      assert %AlertRule{model: nil, route_class: nil} = Repo.get!(AlertRule, rule.id)
+    end
+
+    test "a model left on a kind without model scope stays cleared once its field is gone", %{conn: conn, scope: scope} do
+      {view, rule} = open_rule_editor(conn, scope, rule_kind: "upstream_auth_state", scope_type: "upstream_identity", target_state: "reauth_required", model: "gpt-4.1")
+
+      view |> form("#alerts-rule-form", alert_rule: %{model: ""}) |> render_change()
+      refute has_element?(view, "#alert-rule-model")
+      view |> form("#alerts-rule-form", alert_rule: %{display_name: "Cleared"}) |> render_change()
+      refute has_element?(view, "#alert-rule-model")
+      view |> form("#alerts-rule-form") |> render_submit()
+
+      assert %AlertRule{model: nil, display_name: "Cleared"} = Repo.get!(AlertRule, rule.id)
+    end
+
+    test "control: a rename keeps the model scope and route class", %{conn: conn, scope: scope} do
+      {view, rule} = open_rule_editor(conn, scope, model: "gpt-4.1", route_class: "proxy_stream")
+
+      view |> form("#alerts-rule-form", alert_rule: %{display_name: "Renamed"}) |> render_submit()
+
+      assert %AlertRule{model: "gpt-4.1", route_class: "proxy_stream", display_name: "Renamed"} = Repo.get!(AlertRule, rule.id)
+    end
+
+    for {kind, scope_type, field, stored} <- [{"upstream_quota_threshold", "upstream_identity", :threshold_used_percent, 60}, {"pool_low_usable_assignments", "pool", :min_usable_assignments, 5}] do
+      test "a blank #{field} is stored as unset", %{conn: conn, scope: scope} do
+        {view, rule} = open_rule_editor(conn, scope, [{:rule_kind, unquote(kind)}, {:scope_type, unquote(scope_type)}, {unquote(field), unquote(stored)}])
+
+        view |> form("#alerts-rule-form", alert_rule: %{unquote(field) => ""}) |> render_submit()
+
+        assert Map.fetch!(Repo.get!(AlertRule, rule.id), unquote(field)) == nil
+      end
+
+      test "a rule created with a blank #{field} keeps it unset across a rename", %{conn: conn, scope: scope} do
+        {:ok, pool} = Pools.create_pool(scope, %{slug: "alerts-blank-optional", name: "Alerts Blank Optional"})
+        {:ok, view, _html} = live(conn, ~p"/admin/alerts")
+        view |> form("#alerts-rule-form", alert_rule: %{pool_id: pool.id, rule_kind: unquote(kind)}) |> render_change()
+        view |> form("#alerts-rule-form", alert_rule: %{unquote(field) => "", display_name: "Blank"}) |> render_submit()
+        rule = Repo.one!(AlertRule)
+        assert Map.fetch!(rule, unquote(field)) == nil
+
+        view |> element("#alert-rule-edit-#{rule.id}") |> render_click()
+        view |> form("#alerts-rule-form", alert_rule: %{display_name: "Renamed"}) |> render_submit()
+
+        renamed = Repo.get!(AlertRule, rule.id)
+        assert renamed.display_name == "Renamed"
+        assert Map.fetch!(renamed, unquote(field)) == nil
+      end
+    end
+  end
+
   test "disables an active alert rule", %{conn: conn, scope: scope} do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "alerts-disable", name: "Alerts Disable"})
 
@@ -517,6 +575,31 @@ defmodule CodexPoolerWeb.Admin.AlertsLiveTest do
     refute has_element?(view, "#alert-rule-delete-dialog")
   end
 
+  test "deleting another rule leaves the open rule editor untouched", %{conn: conn, scope: scope} do
+    {view, edited} = open_rule_editor(conn, scope, display_name: "Edited rule", model: "example-model", route_class: "proxy_stream")
+    other = alert_rule_fixture(Repo.get!(Pools.Pool, edited.pool_id), created_by_user_id: scope.user.id, display_name: "Other rule")
+    render_patch(view, ~p"/admin/alerts?tab=rules")
+    view |> form("#alerts-rule-form", alert_rule: %{display_name: "Typed name"}) |> render_change()
+
+    delete_rule_through_dialog(view, other)
+
+    refute Repo.get(AlertRule, other.id)
+    assert has_element?(view, "#alerts-rule-form-panel", "Edit rule")
+    assert has_element?(view, "#alert-rule-display-name[value='Typed name']")
+    view |> form("#alerts-rule-form") |> render_submit()
+    assert %AlertRule{display_name: "Typed name", model: "example-model", route_class: "proxy_stream"} = Repo.get!(AlertRule, edited.id)
+  end
+
+  test "deleting the edited rule returns the editor to a new rule", %{conn: conn, scope: scope} do
+    {view, edited} = open_rule_editor(conn, scope, display_name: "Edited rule")
+
+    delete_rule_through_dialog(view, edited)
+
+    refute has_element?(view, "#alerts-rule-form-panel", "Edit rule")
+    view |> form("#alerts-rule-form", alert_rule: %{display_name: "Next rule"}) |> render_submit()
+    assert [%AlertRule{display_name: "Next rule"}] = Repo.all(from rule in AlertRule, where: rule.pool_id == ^edited.pool_id)
+  end
+
   @tag :stale_alert_editor_cross_tab
   test "a stale rule delete dialog keeps the updated rule and asks for review", %{conn: conn, scope: scope} do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "stale-rule-delete", name: "Stale rule delete"})
@@ -699,6 +782,26 @@ defmodule CodexPoolerWeb.Admin.AlertsLiveTest do
     refute remounted_html =~ signing_secret
   end
 
+  test "a webhook signing secret is stored with its exact bytes and a blank one keeps it", %{conn: conn} do
+    signing_secret = " outer-space-secret "
+    {:ok, view, _html} = live(conn, ~p"/admin/alerts?tab=channels")
+    view |> element("#alerts-channel-form") |> render_change(%{"alert_channel" => %{"channel_type" => "webhook"}})
+
+    view
+    |> form("#alerts-channel-form", alert_channel: %{display_name: "Exact secret", endpoint_url: "https://hooks.example.com/alerts/exact", webhook_signing_secret: signing_secret})
+    |> render_submit()
+
+    channel = Repo.one!(AlertChannel)
+    assert stored_signing_secret(channel) == signing_secret
+
+    view |> element("#alert-channel-edit-#{channel.id}") |> render_click()
+    view |> form("#alerts-channel-form", alert_channel: %{display_name: "Renamed", webhook_signing_secret: "   "}) |> render_submit()
+
+    renamed = Repo.get!(AlertChannel, channel.id)
+    assert renamed.display_name == "Renamed"
+    assert stored_signing_secret(renamed) == signing_secret
+  end
+
   test "edits and disables an alert channel", %{conn: conn, scope: scope} do
     assert {:ok, channel} =
              Alerts.create_channel(scope, %{
@@ -768,6 +871,30 @@ defmodule CodexPoolerWeb.Admin.AlertsLiveTest do
     assert {:ok, []} = Alerts.list_channels(scope)
     refute has_element?(view, "#alert-channel-row-#{channel.id}")
     refute has_element?(view, "#alert-channel-delete-dialog")
+  end
+
+  test "deleting another channel leaves the open channel editor untouched and deleting the edited one closes it", %{conn: conn, scope: scope} do
+    [edited, other] =
+      for name <- ["Edited channel", "Other channel"] do
+        {:ok, channel} = Alerts.create_channel(scope, %{channel_type: "email", display_name: name, state: AlertChannel.active_state(), email_to: "alerts@example.com"})
+        channel
+      end
+
+    {:ok, view, _html} = live(conn, ~p"/admin/alerts?tab=channels")
+    view |> element("#alert-channel-edit-#{edited.id}") |> render_click()
+    view |> form("#alerts-channel-form", alert_channel: %{display_name: "Typed name"}) |> render_change()
+
+    delete_channel_through_dialog(view, other)
+
+    assert has_element?(view, "#alerts-channel-form-panel", "Edit channel")
+    assert has_element?(view, "#alert-channel-display-name[value='Typed name']")
+    assert has_element?(view, "#alert-channel-email-to[value='alerts@example.com']")
+
+    delete_channel_through_dialog(view, edited)
+
+    refute has_element?(view, "#alerts-channel-form-panel", "Edit channel")
+    view |> form("#alerts-channel-form", alert_channel: %{display_name: "Next channel", email_to: "next@example.com"}) |> render_submit()
+    assert {:ok, [%{display_name: "Next channel"}]} = Alerts.list_channels(scope)
   end
 
   @tag :stale_alert_editor_cross_tab
@@ -1285,6 +1412,29 @@ defmodule CodexPoolerWeb.Admin.AlertsLiveTest do
     refute blocked_html =~ hidden_pool.id
     refute blocked_html =~ hidden_pool.name
     refute blocked_html =~ hidden_pool.slug
+  end
+
+  defp open_rule_editor(conn, scope, attrs) do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "alerts-clear-optional", name: "Alerts Clear Optional"})
+    rule = alert_rule_fixture(pool, [created_by_user_id: scope.user.id] ++ attrs)
+    {:ok, view, _html} = live(conn, ~p"/admin/alerts")
+    view |> element("#alert-rule-edit-#{rule.id}") |> render_click()
+    {view, rule}
+  end
+
+  defp delete_rule_through_dialog(view, rule) do
+    view |> element("#alert-rule-delete-#{rule.id}") |> render_click()
+    view |> element("#alert-rule-delete-form") |> render_submit(%{"alert_rule_delete" => %{"id" => rule.id}})
+  end
+
+  defp delete_channel_through_dialog(view, channel) do
+    view |> element("#alert-channel-delete-#{channel.id}") |> render_click()
+    view |> element("#alert-channel-delete-form") |> render_submit(%{"alert_channel_delete" => %{"id" => channel.id}})
+  end
+
+  defp stored_signing_secret(channel) do
+    assert {:ok, secret} = AppSecretCrypto.decrypt(channel.webhook_signing_secret_ciphertext, channel.webhook_signing_secret_nonce, channel.webhook_signing_secret_aad)
+    secret
   end
 
   defp alert_rule_attrs(pool, overrides) do

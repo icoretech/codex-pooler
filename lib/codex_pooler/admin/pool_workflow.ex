@@ -53,9 +53,10 @@ defmodule CodexPooler.Admin.PoolWorkflow do
 
   @doc """
   Saves the whole Pool editor. `edit_base:` is the snapshot the editor was opened on
-  (`PoolForm.edit_base/1`). The editor posts every routing control and both selections with any
-  save, so only what differs from that snapshot is an edit:
+  (`PoolForm.edit_base/1`). The editor posts the name, every routing control and both selections
+  with any save, so only what differs from that snapshot is an edit:
 
+    * a name still equal to it is not written, so a rename made elsewhere stays;
     * a routing control still equal to it keeps its current stored value, such as a media
       permission switched off from the Pool list in the meantime;
     * the upstream accounts ticked or unticked since the snapshot are added to or removed from the
@@ -89,12 +90,11 @@ defmodule CodexPooler.Admin.PoolWorkflow do
     case validate_pool_edit_attrs(attrs) do
       :ok ->
         api_key_ids = attrs |> selected_api_key_ids_from_attrs() |> newly_selected(base, "api_key_ids")
-        base_identity_ids = base_selection(base, "upstream_identity_ids")
 
         if Map.get(attrs, "status") == "active" do
-          update_active_pool_with_related_settings(scope, pool_or_id, attrs, routing_attrs, api_key_ids, base_identity_ids)
+          update_active_pool_with_related_settings(scope, pool_or_id, attrs, routing_attrs, api_key_ids, base)
         else
-          update_inactive_pool_with_related_settings(scope, pool_or_id, attrs, routing_attrs, api_key_ids, base_identity_ids)
+          update_inactive_pool_with_related_settings(scope, pool_or_id, attrs, routing_attrs, api_key_ids, base)
         end
 
       {:error, reason} ->
@@ -102,18 +102,18 @@ defmodule CodexPooler.Admin.PoolWorkflow do
     end
   end
 
-  defp update_active_pool_with_related_settings(scope, pool_or_id, attrs, routing_attrs, api_key_ids, base_identity_ids) do
+  defp update_active_pool_with_related_settings(scope, pool_or_id, attrs, routing_attrs, api_key_ids, base) do
     {assignment_ids, select_by} = selected_pool_assignment_targets(attrs)
 
     with {:ok, pool} <-
-           Pools.update_pool(scope, pool_or_id, pool_edit_attrs(attrs), broadcast?: false),
+           Pools.update_pool(scope, pool_or_id, pool_edit_attrs(attrs, base), broadcast?: false),
          {:ok, _settings} <-
            PoolRouting.update_routing_settings(scope, pool, routing_attrs, broadcast?: false),
          :ok <-
            sync_pool_assignments_audited(scope, pool, assignment_ids,
              select_by: select_by,
              skip_quota_priming: true,
-             base_identity_ids: base_identity_ids
+             base_identity_ids: base_selection(base, "upstream_identity_ids")
            ),
          :ok <- Access.assign_api_keys_to_pool(scope, pool, api_key_ids) do
       pool
@@ -122,7 +122,7 @@ defmodule CodexPooler.Admin.PoolWorkflow do
     end
   end
 
-  defp update_inactive_pool_with_related_settings(scope, pool_or_id, attrs, routing_attrs, api_key_ids, base_identity_ids) do
+  defp update_inactive_pool_with_related_settings(scope, pool_or_id, attrs, routing_attrs, api_key_ids, base) do
     {assignment_ids, select_by} = selected_pool_assignment_targets(attrs)
 
     with %Pool{} = pool <- admin_pool_for_assignment(pool_or_id),
@@ -133,9 +133,9 @@ defmodule CodexPooler.Admin.PoolWorkflow do
            sync_pool_assignments_audited(scope, pool, assignment_ids,
              select_by: select_by,
              skip_quota_priming: true,
-             base_identity_ids: base_identity_ids
+             base_identity_ids: base_selection(base, "upstream_identity_ids")
            ),
-         {:ok, pool} <- Pools.update_pool(scope, pool, pool_edit_attrs(attrs), broadcast?: false) do
+         {:ok, pool} <- Pools.update_pool(scope, pool, pool_edit_attrs(attrs, base), broadcast?: false) do
       pool
     else
       nil -> Repo.rollback(access_error(:pool_not_found, "pool was not found"))
@@ -224,11 +224,11 @@ defmodule CodexPooler.Admin.PoolWorkflow do
     |> String.trim("-")
   end
 
-  defp pool_edit_attrs(attrs) do
-    %{
-      "name" => attrs |> Map.get("name", "") |> to_string() |> String.trim(),
-      "status" => Map.get(attrs, "status")
-    }
+  defp pool_edit_attrs(attrs, base) do
+    name = attrs |> Map.get("name", "") |> to_string() |> String.trim()
+    edited = %{"name" => name, "status" => Map.get(attrs, "status")}
+
+    if is_map(base) and Map.get(base, "name") == name, do: Map.delete(edited, "name"), else: edited
   end
 
   defp routing_attrs(attrs) do
