@@ -44,6 +44,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexControllerTest do
   alias CodexPooler.Access
   alias CodexPooler.Accounting.{Attempt, Request, RequestLogFact, RequestLogs}
   alias CodexPooler.Accounting.LedgerEntry
+  alias CodexPooler.Accounting.RequestLifecycle.WindowUsage
   alias CodexPooler.Audit.AuditEvent
   alias CodexPooler.Events.OutboxDispatcher
   alias CodexPooler.FakeUpstream
@@ -6263,6 +6264,40 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexControllerTest do
       assert {:ok, %Req.Response{status: 204}} = Req.get(url, options)
       assert :ok = FakeUpstream.verify!(upstream)
     end
+  end
+
+  test "a pool timeout after an earlier candidate received the request keeps its usage unknown", %{conn: conn} do
+    upstream = start_upstream(FakeUpstream.strict_sequence([{:raw_body, 204, "", []}, FakeUpstream.generic_5xx(500)]))
+    fallback_upstream = start_upstream(FakeUpstream.json_response(%{}))
+    setup = gateway_setup(upstream)
+    fallback = gateway_upstream(setup.pool, fallback_upstream, "upstream-token-pool-fallback", compact?: false)
+    prime_routing_quota!(fallback.identity)
+    use_routing_strategy!(setup.pool, "bridge_ring", 2)
+    put_model_source_assignments!(setup.model, [setup.assignment, fallback.assignment])
+    request_id = seed_with_assignment_order([setup.assignment.id, fallback.assignment.id])
+    finch = start_gateway_finch!(fallback_upstream)
+    manager = FinchPoolManager.manager_name(finch)
+
+    # Open the first origin's pool so that only the fallback needs the suspended manager.
+    assert {:ok, %Req.Response{status: 204}} = Req.get(FakeUpstream.url(upstream), finch: [name: finch], retry: false)
+    :ok = :sys.suspend(manager)
+
+    try do
+      payload = %{"model" => setup.model.exposed_model_id, "input" => native_text_input("pool failover fixture")}
+      {conn, _logs} = with_log(fn -> conn |> put_req_header("x-request-id", request_id) |> auth(setup) |> post("/backend-api/codex/responses", payload) end)
+      assert json_response(conn, 502)
+    after
+      :ok = :sys.resume(manager)
+    end
+
+    assert :ok = FakeUpstream.verify!(upstream)
+    assert FakeUpstream.count(fallback_upstream) == 0
+    assert [request] = Repo.all(from(r in Request, where: r.pool_id == ^setup.pool.id))
+    attempts = Repo.all(from(a in Attempt, where: a.request_id == ^request.id, order_by: a.attempt_number))
+    assert Enum.map(attempts, & &1.pool_upstream_assignment_id) == [setup.assignment.id, fallback.assignment.id]
+    assert_transport_failure_metadata!(List.last(attempts), %{"phase" => "request", "reason" => "pool_not_available"})
+    assert request.usage_status == "usage_unknown"
+    assert day_usage(setup).provisional_total_tokens > 0
   end
 
   test "POST /backend-api/codex/responses keeps pre-header receive timeout as network error" do
@@ -15273,7 +15308,14 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexControllerTest do
     assert attempt.pool_upstream_assignment_id == setup.assignment.id
     assert_transport_failure_metadata!(attempt, %{"phase" => "request", "reason" => reason})
     refute Repo.exists?(from(d in BridgeDemotion, where: d.pool_id == ^setup.pool.id))
+
+    # Nothing left the node, so the key is charged neither tokens nor the reservation estimate.
+    assert {request.usage_status, attempt.usage_status} == {"not_applicable", "not_applicable"}
+    assert %LedgerEntry{usage_status: "not_applicable", total_tokens: nil} = Repo.get_by!(LedgerEntry, request_id: request.id, entry_kind: "settlement")
+    assert %{provisional_total_tokens: 0, effective_total_tokens: 0} = day_usage(setup)
   end
+
+  defp day_usage(setup), do: WindowUsage.window_usages(setup.api_key.id, day: DateTime.add(DateTime.utc_now(), -1, :hour)).day
 
   defp start_gateway_finch!(upstream, pool_overrides \\ []) do
     # A distinct connect timeout gives these requests a dedicated Req pool name.

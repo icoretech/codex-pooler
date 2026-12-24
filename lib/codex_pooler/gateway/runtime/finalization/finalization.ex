@@ -167,7 +167,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization do
        ) do
     cond do
       public_ineligible_misalignment_policy_violation?(status, body, context) ->
-        finalize_upstream_status_failure(response, context, body, failure_projection: :canonical_full)
+        finalize_upstream_status_failure(response, context, body, failure_projection: :canonical_full, before_finalize: fn -> record_client_error_route_health(status, context) end)
 
       assignment_model_unavailable?(status, body, context) and Metadata.http_auth_failure_kind(response) != :runtime_denial ->
         finalize_assignment_model_unavailable(response, context, body)
@@ -559,8 +559,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization do
                code,
                Metadata.safe_reason(reason),
                attempt_metadata,
-               latency_ms: latency,
-               before_finalize: before_finalize
+               [latency_ms: latency, before_finalize: before_finalize] ++ dispatch_error_usage(reason, context)
              ),
              context.request_options.runtime.session_owner_witness
            ) do
@@ -575,6 +574,12 @@ defmodule CodexPooler.Gateway.Runtime.Finalization do
       end
     end
   end
+
+  # A local pool timeout proves the request got no connection. Only the first
+  # attempt may settle as unsent: with an earlier one, the provider may have
+  # received the request.
+  defp dispatch_error_usage(%{failure_origin: :local_http_pool}, %SelectedCandidateContext{retry_count: 0}), do: [usage: ResponseUsage.undispatched()]
+  defp dispatch_error_usage(_reason, _context), do: []
 
   defp retry_dispatch_error?(allow_retry?, endpoint, reason) do
     allow_retry? and not compact_endpoint?(endpoint) and
@@ -1309,6 +1314,8 @@ defmodule CodexPooler.Gateway.Runtime.Finalization do
                  response,
                  Metadata.response_body(response)
                )
+
+               DispatchLifecycle.neutral_completion(context)
              end
            )
            |> Map.merge(Map.new(attrs)),

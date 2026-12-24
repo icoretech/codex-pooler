@@ -535,8 +535,13 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.ExpiredOwnerGenerationCleanup
   @spec matches_request?(witness(), Request.t()) :: boolean()
   def matches_request?(witness, request) do
     witness["request_id"] == request.id and witness["pool_id"] == request.pool_id and
-      witness["api_key_id"] == request.api_key_id and witness["model_id"] == request.model_id and witness["principal_epoch"] == request.native_client_retry_auth_epoch
+      matches_admitted_key?(witness["api_key_id"], request) and witness["model_id"] == request.model_id and witness["principal_epoch"] == request.native_client_retry_auth_epoch
   end
+
+  # Deleting an API key clears the request's reference to it; the admission
+  # metadata still names the key, so the row can settle after the deletion.
+  defp matches_admitted_key?(key_id, %Request{api_key_id: nil, request_metadata: %{"api_key" => %{"id" => admitted_id}}}), do: is_binary(key_id) and key_id == admitted_id
+  defp matches_admitted_key?(key_id, %Request{api_key_id: api_key_id}), do: key_id == api_key_id
 
   @spec disposition(witness()) :: map()
   def disposition(witness), do: %{version: 1, scope: scope(witness), stop_issued: true}

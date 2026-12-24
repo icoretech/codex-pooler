@@ -23,7 +23,7 @@ defmodule CodexPooler.Accounting.RequestReplay do
   alias CodexPooler.Catalog.Model
   alias CodexPooler.Gateway.OperationalSettings
   alias CodexPooler.Gateway.Persistence.{BridgeOwnerLease, CodexSession, CodexTurn}
-  alias CodexPooler.Gateway.Routing.ModelMetadata
+  alias CodexPooler.Gateway.Routing.{CircuitState, ModelMetadata}
   alias CodexPooler.Gateway.Runtime.Dispatch.ReplayPreparation
   alias CodexPooler.Gateway.Runtime.Finalization.InterruptionOutcome
   alias CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerForwarder
@@ -53,6 +53,9 @@ defmodule CodexPooler.Accounting.RequestReplay do
     # already answers by keeping the turn attached for the ordinary detach, not
     # crash the owner and every turn it holds (findings#232 row 232-202).
     DBConnection.ConnectionError -> {:error, :database_unavailable}
+    # A settlement holding the circuit row can ask for the identity row this
+    # transaction already shares (its reset-probe confirmation).
+    error in Postgrex.Error -> if error.postgres[:code] == :deadlock_detected, do: {:error, :database_unavailable}, else: reraise(error, __STACKTRACE__)
   end
 
   def arm(_input), do: {:error, :invalid_input}
@@ -501,6 +504,12 @@ defmodule CodexPooler.Accounting.RequestReplay do
            validate_arm_rows(input, session, api_key, turn, request, attempt, owner_lease, now),
          {:ok, owner_lease_digest} <-
            RequestReplayEntitlement.owner_lease_digest(input.owner_lease_token) do
+      # No settlement of this attempt follows, so the half-open probe it claimed
+      # is released here. The circuit row is locked last, after the upstream
+      # references, in the order of a saved-reset redemption (identity,
+      # assignment, circuit).
+      release_attempt_probe!(attempt)
+
       attempt =
         attempt
         |> Ecto.Changeset.change(%{
@@ -509,7 +518,8 @@ defmodule CodexPooler.Accounting.RequestReplay do
           upstream_status_code: nil,
           retryable: true,
           network_error_code: "client_disconnected",
-          usage_status: "usage_unknown"
+          usage_status: "usage_unknown",
+          response_metadata: CircuitState.drop_attempt_probe(attempt.response_metadata || %{})
         })
         |> Repo.update!()
 
@@ -542,6 +552,13 @@ defmodule CodexPooler.Accounting.RequestReplay do
     else
       {:error, :terminal_won} -> Repo.rollback(:terminal_won)
       {:error, _reason} -> Repo.rollback(:ineligible)
+    end
+  end
+
+  defp release_attempt_probe!(attempt) do
+    case CircuitState.release_attempt_probe(attempt.response_metadata) do
+      {:ok, _released} -> :ok
+      {:error, reason} -> Repo.rollback(reason)
     end
   end
 

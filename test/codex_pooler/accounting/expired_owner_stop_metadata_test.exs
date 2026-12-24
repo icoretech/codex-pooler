@@ -2,10 +2,13 @@ defmodule CodexPooler.Accounting.ExpiredOwnerStopMetadataTest do
   use CodexPooler.DataCase, async: false
 
   import CodexPooler.AccountingTestSupport
+  import CodexPooler.AccountsFixtures, only: [bootstrap_owner_fixture: 0]
 
+  alias CodexPooler.Access
   alias CodexPooler.Accounting
   alias CodexPooler.Accounting.{Attempt, Metadata}
   alias CodexPooler.Accounting.{LedgerEntry, Request}
+  alias CodexPooler.Accounts.Scope
   alias CodexPooler.Gateway.Persistence.{BridgeOwnerLease, CodexSession, CodexTurn}
   alias CodexPooler.Gateway.Runtime.Finalization.ExpiredOwnerGenerationCleanup, as: Cleanup
   alias CodexPooler.Jobs.RuntimeStateCleanup, as: CleanupJob
@@ -154,6 +157,58 @@ defmodule CodexPooler.Accounting.ExpiredOwnerStopMetadataTest do
     assert {:ok, ^ended} = Cleanup.read(Repo.get!(Attempt, ended_attempt.id))
     assert ledger_kinds(oldest.id) == %{"reservation" => 1, "release" => 1, "settlement" => 1}
     assert ledger_kinds(ended_request.id) == %{"reservation" => 1, "release" => 1, "settlement" => 1}
+  end
+
+  test "a row that can never settle does not stop the sweep for the rows and Pools after it" do
+    stuck_setup = accounting_setup()
+    setup = accounting_setup()
+    {stuck, stuck_attempt, cause} = retained_unknown_reservation!(stuck_setup, 8)
+    # Evidence of another principal epoch is refused on every pass.
+    Repo.update!(Ecto.Changeset.change(stuck_attempt, response_metadata: %{"expired_owner_stop" => Map.put(cause, "principal_epoch", 7)}))
+    {dispatched, _attempt, _cause} = retained_unknown_reservation!(setup, 7)
+    {undispatched, open_attempt} = {undispatched_reservation!(setup, 7), open_attempt_of_terminal_request!(setup, 7)}
+
+    clock = InstancePresence.database_now()
+    stuck_id = stuck.id
+    assert {:error, {:stale_reservation_candidates_failed, [{^stuck_id, %{code: :owner_unavailable}}]}, summary} = Accounting.recover_stale_reservations(clock)
+    assert %{stale_reservations_settled: 1, stale_reservations_released: 1, stale_terminal_attempts_recovered: 1} = summary
+    assert Repo.reload!(stuck).status == "in_progress"
+    for request <- [dispatched, undispatched], do: assert(%{status: "failed", last_error_code: "stale_reservation_recovered"} = Repo.reload!(request))
+    assert %{status: "failed", network_error_code: "terminal_request_attempt_recovered"} = Repo.reload!(open_attempt)
+
+    # The job still reports the failing row, so its pass is retried and logged.
+    assert {:error, {:runtime_state_cleanup_steps_failed, [:stale_reservations], _summary}} = CleanupJob.run(clock)
+  end
+
+  test "a marked stale reservation settles after its API key was deleted, and only for the key that admitted it" do
+    %{user: owner} = bootstrap_owner_fixture()
+    setup = accounting_setup()
+    {request, attempt, cause} = retained_unknown_reservation!(setup, 8)
+    {foreign, foreign_attempt, foreign_cause} = retained_unknown_reservation!(setup, 7)
+    Repo.update!(Ecto.Changeset.change(foreign_attempt, response_metadata: %{"expired_owner_stop" => Map.put(foreign_cause, "api_key_id", Ecto.UUID.generate())}))
+    assert {:ok, _deleted} = Access.delete_api_key(Scope.for_user(owner), setup.api_key)
+    assert %{status: "in_progress", api_key_id: nil} = Repo.reload!(request)
+
+    foreign_id = foreign.id
+    assert {:error, {:stale_reservation_candidates_failed, [{^foreign_id, %{code: :owner_unavailable}}]}, %{stale_reservations_settled: 1}} = Accounting.recover_stale_reservations(InstancePresence.database_now())
+    assert %{status: "failed", response_status_code: 499, last_error_code: "stale_reservation_recovered"} = Repo.reload!(request)
+    assert ledger_kinds(request.id) == %{"reservation" => 1, "release" => 1, "settlement" => 1}
+    assert {:ok, ^cause} = Cleanup.read(Repo.reload!(attempt))
+    assert Repo.reload!(foreign).status == "in_progress"
+    assert ledger_kinds(foreign.id) == %{"reservation" => 1}
+  end
+
+  defp undispatched_reservation!(setup, age_hours) do
+    assert {:ok, reserved} = Accounting.reserve(setup.auth, setup.model, %{"model" => setup.model.exposed_model_id}, %{correlation_id: Ecto.UUID.generate(), now: DateTime.add(InstancePresence.database_now(), -age_hours, :hour)})
+    reserved.request
+  end
+
+  defp open_attempt_of_terminal_request!(setup, age_hours) do
+    request = undispatched_reservation!(setup, age_hours)
+    assert {:ok, attempt} = Accounting.create_attempt(request, setup.assignment)
+    assert {:ok, _finalized} = Accounting.finalize_request(request, attempt, %{request_status: "failed", attempt_status: "failed", response_status_code: 499, last_error_code: "client_disconnected", usage: %{status: "usage_unknown"}})
+    started_at = DateTime.add(InstancePresence.database_now(), -age_hours, :hour)
+    attempt |> Repo.reload!() |> Ecto.Changeset.change(status: "in_progress", completed_at: nil, started_at: started_at) |> Repo.update!()
   end
 
   defp retained_unknown_reservation!(setup, age_hours) do

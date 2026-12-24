@@ -151,7 +151,7 @@ defmodule CodexPooler.Accounting.RequestLifecycle do
   def record_denied_request(_auth, _model_or_id, _opts),
     do: {:error, Metadata.accounting_error(:invalid_request, "authenticated pool and api key are required")}
 
-  @spec recover_stale_reservations(DateTime.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec recover_stale_reservations(DateTime.t(), keyword()) :: {:ok, Recovery.summary()} | {:error, Recovery.failures(), Recovery.summary()}
   def recover_stale_reservations(now \\ DateTime.utc_now(), opts \\ []) do
     Recovery.recover_stale_reservations(DateTime.truncate(now, :microsecond), opts)
   end

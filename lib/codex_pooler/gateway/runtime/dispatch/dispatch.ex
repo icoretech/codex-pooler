@@ -12,7 +12,7 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch do
   alias CodexPooler.Gateway.Payloads.RequestOptions
   alias CodexPooler.Gateway.Payloads.RequestOptions.ResetProbe
   alias CodexPooler.Gateway.Persistence.RoutingCircuitState
-  alias CodexPooler.Gateway.Routing.{CandidateEligibility, CircuitRetryAfter, ModelMetadata, RouteFiltering, RouteLifecycle, RoutingSelection}
+  alias CodexPooler.Gateway.Routing.{CandidateEligibility, CircuitRetryAfter, CircuitState, ModelMetadata, RouteFiltering, RouteLifecycle, RoutingSelection}
   alias CodexPooler.Gateway.Routing.CandidateEligibility.Quota
   alias CodexPooler.Gateway.Routing.ProviderCredits
   alias CodexPooler.Gateway.Runtime.Dispatch.ContentFilterBindingRefusal
@@ -353,8 +353,8 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch do
          %SelectedCandidateContext{} = context,
          %RoutingSelection{circuit_state: %RoutingCircuitState{} = state} = selection
        ) do
-    request_options =
-      RequestOptions.put_routing(context.request_options, routing_circuit_state: state)
+    attempt_metadata = CircuitState.put_attempt_probe(context.request_options.routing.routing_attempt_metadata || %{}, state)
+    request_options = RequestOptions.put_routing(context.request_options, routing_circuit_state: state, routing_attempt_metadata: attempt_metadata)
 
     context
     |> refresh_request_options(request_options)

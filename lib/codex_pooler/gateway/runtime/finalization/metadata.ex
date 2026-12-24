@@ -4,6 +4,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Metadata do
   alias CodexPooler.Accounting.Metadata, as: AccountingMetadata
   alias CodexPooler.Gateway.Payloads.DebugPayloadSummary
   alias CodexPooler.Gateway.Payloads.RequestOptions
+  alias CodexPooler.Gateway.Routing.CircuitState
   alias CodexPooler.Gateway.Runtime.Finalization.ProviderRefusalMessage
   alias CodexPooler.Gateway.Runtime.Streaming.DownstreamStream
   alias CodexPooler.Gateway.Runtime.Streaming.StreamTiming
@@ -633,7 +634,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Metadata do
 
   @spec route_attempt_metadata(RequestOptions.t() | map() | term()) :: map()
   def route_attempt_metadata(%RequestOptions{} = request_options),
-    do: request_options.routing.routing_attempt_metadata || %{}
+    do: CircuitState.drop_attempt_probe(request_options.routing.routing_attempt_metadata || %{})
 
   def route_attempt_metadata(%{routing_attempt_metadata: metadata}), do: metadata
   def route_attempt_metadata(_opts), do: %{}

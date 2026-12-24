@@ -276,7 +276,7 @@ defmodule CodexPooler.Accounting do
   @spec finalize_reserved_request_failure(Request.t(), map()) :: request_result()
   defdelegate finalize_reserved_request_failure(request, attrs \\ %{}), to: RequestLifecycle
 
-  @spec recover_stale_reservations(DateTime.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec recover_stale_reservations(DateTime.t(), keyword()) :: {:ok, map()} | {:error, term(), map()}
   defdelegate recover_stale_reservations(now \\ DateTime.utc_now(), opts \\ []),
     to: RequestLifecycle
 

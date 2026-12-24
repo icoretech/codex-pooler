@@ -19,6 +19,7 @@ defmodule CodexPooler.Gateway.Routing.CircuitState do
   @closed_status CircuitStatus.closed_status()
   @open_status CircuitStatus.open_status()
   @half_open_status CircuitStatus.half_open_status()
+  @attempt_probe_key "routing_circuit_probe"
 
   @type auth :: CodexPooler.Access.auth_context()
   @type probe_receipt :: %{required(:state_id) => Ecto.UUID.t(), required(:generation) => Ecto.UUID.t(), required(:admission_id) => Ecto.UUID.t()}
@@ -438,6 +439,45 @@ defmodule CodexPooler.Gateway.Routing.CircuitState do
         _admission
       ),
       do: {:error, :invalid_circuit_admission}
+
+  @doc """
+  Adds the probe slot `state` claimed to the metadata of the attempt that uses
+  it. An interruption settles the request from its rows after the process that
+  held the admission is gone, so the open attempt is the only place left to
+  read the receipt from.
+  """
+  @spec put_attempt_probe(map(), RoutingCircuitState.t()) :: map()
+  def put_attempt_probe(metadata, %RoutingCircuitState{probe_receipt: %{state_id: state_id, generation: generation, admission_id: admission_id}}),
+    do: Map.put(metadata, @attempt_probe_key, %{"state_id" => state_id, "generation" => generation, "admission_id" => admission_id})
+
+  def put_attempt_probe(metadata, %RoutingCircuitState{}), do: metadata
+
+  @doc "Drops the receipt from metadata that outlives the attempt's admission."
+  @spec drop_attempt_probe(map()) :: map()
+  def drop_attempt_probe(metadata), do: Map.delete(metadata, @attempt_probe_key)
+
+  @doc """
+  Completes the probe recorded by `put_attempt_probe/2` neutrally. A receipt
+  that was already consumed, or belongs to an earlier probe generation, no
+  longer owns a slot and writes nothing. A neutral completion never changes the
+  circuit's status, so there is no transition to emit; jobs settle expired
+  owners through here, and their metrics are not scraped.
+  """
+  @spec release_attempt_probe(map() | nil) :: {:ok, :none | :ok | RoutingCircuitState.t()} | {:error, term()}
+  def release_attempt_probe(%{@attempt_probe_key => %{"state_id" => state_id, "generation" => generation, "admission_id" => admission_id}}) do
+    now = now()
+
+    Repo.transaction(fn ->
+      {released, nil} =
+        from(state in RoutingCircuitState, where: state.id == ^state_id, lock: "FOR UPDATE")
+        |> Repo.one()
+        |> complete_neutral({:probe, %{state_id: state_id, generation: generation, admission_id: admission_id}}, now)
+
+      released
+    end)
+  end
+
+  def release_attempt_probe(_metadata), do: {:ok, :none}
 
   defp complete_success(nil, _admission, _settings, _now), do: {:ok, nil}
 

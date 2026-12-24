@@ -260,7 +260,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Streaming do
           SideEffects.observe_stream_response(context, response, body, nil)
 
           if compact_assignment_model_miss?(failure, context),
-            do: :ok,
+            do: DispatchLifecycle.neutral_completion(context),
             else: route_health.()
         end),
         context.request_options.runtime.session_owner_witness
@@ -578,8 +578,10 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Streaming do
   def error_code(:upstream_unauthorized), do: "upstream_unauthorized"
   def error_code(_reason), do: "upstream_stream_error"
 
+  # A failed downstream write is the client leaving: it says nothing against the
+  # route, but a half-open probe the request claimed still has to be released.
   @spec record_health_failure(term(), term(), SelectedCandidateContext.t()) :: health_result()
-  def record_health_failure({:chunk, _reason}, _code, _context), do: :ok
+  def record_health_failure({:chunk, _reason}, _code, %SelectedCandidateContext{} = context), do: DispatchLifecycle.neutral_completion(context)
 
   def record_health_failure(_reason, code, %SelectedCandidateContext{} = context)
       when is_binary(code) do
@@ -700,7 +702,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Streaming do
          %SelectedCandidateContext{} = context
        ) do
     if compact_assignment_model_miss?(terminal_failure, context) do
-      :ok
+      DispatchLifecycle.neutral_completion(context)
     else
       health_code = terminal_failure.upstream_code || code
       record_terminal_failure_health(terminal_failure, health_code, headers, context)

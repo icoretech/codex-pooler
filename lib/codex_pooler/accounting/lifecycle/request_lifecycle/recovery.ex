@@ -8,6 +8,7 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Recovery do
   alias CodexPooler.Accounting.RequestLifecycle
   alias CodexPooler.Accounting.RequestLifecycle.TurnClaimRelease
   alias CodexPooler.Gateway.Persistence.RuntimeCleanup
+  alias CodexPooler.Gateway.Routing.CircuitState
   alias CodexPooler.Gateway.Runtime.Finalization.ExpiredOwnerGenerationCleanup
   alias CodexPooler.Repo
 
@@ -21,33 +22,43 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Recovery do
   @terminal_attempt_recovery_code "terminal_request_attempt_recovered"
   @recovery_source "stale_reservation_recovery"
 
-  @spec recover_stale_reservations(DateTime.t(), keyword()) ::
-          {:ok,
-           %{
-             required(:stale_reservations_released) => non_neg_integer(),
-             required(:stale_reservations_settled) => non_neg_integer(),
-             required(:stale_turn_claims_recovered) => non_neg_integer(),
-             required(:stale_terminal_attempts_recovered) => non_neg_integer()
-           }}
-          | {:error, term()}
+  @type summary :: %{
+          required(:stale_reservations_released) => non_neg_integer(),
+          required(:stale_reservations_settled) => non_neg_integer(),
+          required(:stale_turn_claims_recovered) => non_neg_integer(),
+          required(:stale_terminal_attempts_recovered) => non_neg_integer()
+        }
+  @type failures :: {:stale_reservation_candidates_failed, [{Ecto.UUID.t(), term()}]}
+
+  # The rows are independent and read oldest first, so a row that fails on every
+  # pass would otherwise keep all rows behind it, of any Pool, from ever being
+  # recovered. Each failure is reported with its request id after the whole pass.
+  @spec recover_stale_reservations(DateTime.t(), keyword()) :: {:ok, summary()} | {:error, failures(), summary()}
   def recover_stale_reservations(now, opts \\ []) do
     cutoff =
       DateTime.add(now, -Keyword.get(opts, :stale_after_seconds, @stale_after_seconds), :second)
 
     limit = Keyword.get(opts, :limit, 100)
 
-    with {:ok, summary} <-
-           cutoff
-           |> stale_turn_claims(limit)
-           |> Enum.reduce_while({:ok, initial_summary()}, &recover_turn_claim(&1, &2, now)),
-         {:ok, summary} <-
-           now
-           |> stale_requests(cutoff, limit)
-           |> Enum.reduce_while({:ok, summary}, &recover_request(&1, &2, now)) do
-      cutoff
-      |> stale_terminal_attempts(limit)
-      |> Enum.reduce_while({:ok, summary}, &recover_terminal_attempt(&1, &2, now))
-    end
+    {summary, failures} =
+      {initial_summary(), []}
+      |> recover_each(stale_turn_claims(cutoff, limit), &recover_turn_claim(&1, now))
+      |> recover_each(stale_requests(now, cutoff, limit), &recover_request(&1, now))
+      |> recover_each(stale_terminal_attempts(cutoff, limit), &recover_terminal_attempt(&1, now))
+
+    if failures == [],
+      do: {:ok, summary},
+      else: {:error, {:stale_reservation_candidates_failed, Enum.reverse(failures)}, summary}
+  end
+
+  defp recover_each(accumulator, candidates, recover) do
+    Enum.reduce(candidates, accumulator, fn {request, _attempt} = candidate, {summary, failures} ->
+      case recover.(candidate) do
+        {:ok, :noop} -> {summary, failures}
+        {:ok, recovered} -> {Map.update!(summary, recovered, &(&1 + 1)), failures}
+        {:error, reason} -> {summary, [{request.id, reason} | failures]}
+      end
+    end)
   end
 
   defp stale_turn_claims(cutoff, limit) do
@@ -62,19 +73,11 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Recovery do
             request.admitted_at <= ^cutoff and is_nil(reservation.id),
         order_by: [asc: request.admitted_at, asc: request.id],
         limit: ^limit,
-        select: request
+        select: {request, nil}
     )
   end
 
-  defp recover_turn_claim(request, {:ok, summary}, now) do
-    case recover_turn_claim(request, now) do
-      {:ok, :recovered} -> {:cont, {:ok, increment(summary, :stale_turn_claims_recovered)}}
-      {:ok, :noop} -> {:cont, {:ok, summary}}
-      {:error, reason} -> {:halt, {:error, reason}}
-    end
-  end
-
-  defp recover_turn_claim(%Request{id: request_id}, now) do
+  defp recover_turn_claim({%Request{id: request_id}, nil}, now) do
     Repo.transaction(fn ->
       request =
         Repo.one!(
@@ -101,7 +104,7 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Recovery do
           :stale_claim_recovered
         )
 
-        :recovered
+        :stale_turn_claims_recovered
       else
         :noop
       end
@@ -147,18 +150,12 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Recovery do
     end)
   end
 
-  defp recover_request({request, nil}, {:ok, summary}, now) do
-    case release_undispatched_request(request, now) do
-      {:ok, _result} -> {:cont, {:ok, increment(summary, :stale_reservations_released)}}
-      {:error, reason} -> {:halt, {:error, reason}}
-    end
+  defp recover_request({request, nil}, now) do
+    with {:ok, _result} <- release_undispatched_request(request, now), do: {:ok, :stale_reservations_released}
   end
 
-  defp recover_request({request, %Attempt{} = attempt}, {:ok, summary}, now) do
-    case settle_dispatched_request(request, attempt, now) do
-      {:ok, _result} -> {:cont, {:ok, increment(summary, :stale_reservations_settled)}}
-      {:error, reason} -> {:halt, {:error, reason}}
-    end
+  defp recover_request({request, %Attempt{} = attempt}, now) do
+    with {:ok, _result} <- settle_dispatched_request(request, attempt, now), do: {:ok, :stale_reservations_settled}
   end
 
   defp latest_attempt(request_id) do
@@ -180,24 +177,11 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Recovery do
             attempt.status in @open_attempt_statuses and attempt.started_at <= ^cutoff,
         order_by: [asc: attempt.started_at, asc: attempt.id],
         limit: ^limit,
-        select: {request.id, attempt.id}
+        select: {request, attempt}
     )
   end
 
-  defp recover_terminal_attempt({request_id, attempt_id}, {:ok, summary}, now) do
-    case recover_terminal_attempt(request_id, attempt_id, now) do
-      {:ok, :recovered} ->
-        {:cont, {:ok, increment(summary, :stale_terminal_attempts_recovered)}}
-
-      {:ok, :noop} ->
-        {:cont, {:ok, summary}}
-
-      {:error, reason} ->
-        {:halt, {:error, reason}}
-    end
-  end
-
-  defp recover_terminal_attempt(request_id, attempt_id, now) do
+  defp recover_terminal_attempt({%Request{id: request_id}, %Attempt{id: attempt_id}}, now) do
     Repo.transaction(fn ->
       request =
         Repo.one(
@@ -214,6 +198,8 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Recovery do
         )
 
       if terminal_request_with_open_attempt?(request, attempt) do
+        # A half-open probe this attempt claimed went stale hours before the
+        # cutoff and is no longer its to release; only its receipt is dropped.
         attempt =
           attempt
           |> Ecto.Changeset.change(%{
@@ -222,12 +208,13 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Recovery do
             retryable: false,
             network_error_code: @terminal_attempt_recovery_code,
             error_message: "open attempt recovered after request lifecycle had already completed",
-            usage_status: "usage_unknown"
+            usage_status: "usage_unknown",
+            response_metadata: CircuitState.drop_attempt_probe(attempt.response_metadata || %{})
           })
           |> Repo.update!()
 
         RequestLogFacts.record_attempt_written!(attempt)
-        :recovered
+        :stale_terminal_attempts_recovered
       else
         :noop
       end
@@ -298,6 +285,4 @@ defmodule CodexPooler.Accounting.RequestLifecycle.Recovery do
       stale_terminal_attempts_recovered: 0
     }
   end
-
-  defp increment(summary, key), do: Map.update!(summary, key, &(&1 + 1))
 end

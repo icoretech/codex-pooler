@@ -18,9 +18,11 @@ defmodule CodexPooler.Accounting.RequestReplayTest do
     BridgeOwnerLease,
     CodexSession,
     CodexTurn,
+    RoutingCircuitState,
     SessionContinuity
   }
 
+  alias CodexPooler.Gateway.Routing.CircuitState
   alias CodexPooler.Gateway.Runtime.Finalization.AttemptSettlement
   alias CodexPooler.Gateway.Transports.Websocket.RemoteReconnectControlV2
   alias CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerSession
@@ -989,6 +991,60 @@ defmodule CodexPooler.Accounting.RequestReplayTest do
     assert {:error, :already_armed} = RequestReplay.arm(arm_input(fixture))
     assert counts() == after_consume
     assert request_attempt_count(fixture.request.id) == 2
+  end
+
+  # The armed attempt is closed here and never settled by an interruption, so
+  # its half-open probe has no later owner. The circuit row is locked after the
+  # upstream references, the order a saved-reset redemption takes them in.
+  @tag :replay_lifecycle
+  test "arming releases the attempt's half-open probe and drops only its receipt" do
+    fixture = replay_fixture(reservation?: true)
+    claimed = claim_half_open_probe!(fixture)
+    recorded = Repo.reload!(fixture.attempt).response_metadata
+    assert %{"routing_circuit_probe" => %{}, "native_replay_preparation" => %{}} = recorded
+
+    # A refused arm rolls the release back with everything else.
+    assert {:error, :ineligible} = RequestReplay.arm(%{arm_input(fixture) | semantic_turn_digest: <<7::256>>})
+    assert Repo.reload!(claimed) == claimed
+    assert Repo.reload!(fixture.attempt).response_metadata == recorded
+
+    test_pid = self()
+    handler = {:arm_row_locks, make_ref()}
+    on_exit(fn -> :telemetry.detach(handler) end)
+
+    :ok =
+      :telemetry.attach(
+        handler,
+        [:codex_pooler, :repo, :query],
+        fn _event, _measurements, metadata, _config -> if self() == test_pid and metadata.query =~ ~r/FOR (KEY |NO KEY )?(UPDATE|SHARE)/, do: send(test_pid, {handler, metadata.source}) end,
+        nil
+      )
+
+    assert {:ok, _armed} = RequestReplay.arm(arm_input(fixture))
+    :telemetry.detach(handler)
+
+    assert %{status: "half_open", failure_count: 1, success_count: 0, probe_admission_ids: [], metadata: %{"probe_in_flight_count" => 0}} = Repo.reload!(claimed)
+    assert %{status: "retryable_failed", response_metadata: kept} = Repo.reload!(fixture.attempt)
+    assert kept == Map.delete(recorded, "routing_circuit_probe")
+
+    order = Enum.filter(locked_sources(handler), &(&1 in ~w(requests attempts upstream_identities pool_upstream_assignments routing_circuit_states)))
+    assert order == ~w(requests attempts upstream_identities pool_upstream_assignments routing_circuit_states)
+  end
+
+  # The owner session arms inside its own GenServer call, so an arm that loses a
+  # deadlock over the circuit row must answer an error, not raise. The trigger
+  # reports the deadlock the way PostgreSQL does.
+  @tag :replay_lifecycle
+  test "an arm that loses a deadlock while releasing the probe fails without arming" do
+    fixture = replay_fixture(reservation?: true)
+    claimed = claim_half_open_probe!(fixture)
+    Repo.query!("CREATE FUNCTION pg_temp.lose_deadlock() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic deadlock' USING ERRCODE = 'deadlock_detected'; END $$")
+    Repo.query!("CREATE TRIGGER lose_deadlock BEFORE UPDATE ON routing_circuit_states FOR EACH ROW EXECUTE FUNCTION pg_temp.lose_deadlock()")
+
+    assert {:error, :database_unavailable} = RequestReplay.arm(arm_input(fixture))
+    assert Repo.reload!(claimed) == claimed
+    assert %{status: "in_progress", response_metadata: %{"routing_circuit_probe" => %{}}} = Repo.reload!(fixture.attempt)
+    assert Repo.aggregate(RequestReplayEntitlement, :count) == 0
   end
 
   @tag :replay_lifecycle
@@ -2168,6 +2224,41 @@ defmodule CodexPooler.Accounting.RequestReplayTest do
       assert terminal_ledger_count(fixture.request.id, "settlement") == 1
       assert terminal_ledger_count(fixture.request.id, "release") == 1
     end
+  end
+
+  defp locked_sources(handler) do
+    receive do
+      {^handler, source} -> [source | locked_sources(handler)]
+    after
+      0 -> []
+    end
+  end
+
+  defp claim_half_open_probe!(fixture) do
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
+    Repo.insert!(%RoutingCircuitState{
+      pool_id: fixture.pool.id,
+      pool_upstream_assignment_id: fixture.assignment.id,
+      upstream_identity_id: fixture.identity.id,
+      model_identifier: fixture.model.exposed_model_id,
+      route_class: "proxy_websocket",
+      status: "half_open",
+      reason_code: "test_probe",
+      failure_count: 1,
+      success_count: 0,
+      opened_at: DateTime.add(now, -120, :second),
+      half_opened_at: now,
+      metadata: %{"probe_in_flight_count" => 0},
+      created_at: now,
+      updated_at: now
+    })
+
+    assert {:ok, %{admission: :probe, state: state}} = CircuitState.begin_attempt(fixture.auth, fixture.model, fixture.assignment, "proxy_websocket")
+    fixture.attempt |> Ecto.Changeset.change(response_metadata: CircuitState.put_attempt_probe(fixture.attempt.response_metadata, state)) |> Repo.update!()
+    claimed = Repo.get!(RoutingCircuitState, state.id)
+    assert %{metadata: %{"probe_in_flight_count" => 1}, probe_admission_ids: [_admission]} = claimed
+    claimed
   end
 
   defp start_and_touch_replay! do

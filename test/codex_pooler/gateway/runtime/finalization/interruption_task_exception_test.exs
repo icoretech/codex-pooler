@@ -9,6 +9,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.InterruptionTaskExceptionTest
   alias CodexPooler.Gateway.Payloads.{RequestOptions, WebsocketTurnIdentity}
   alias CodexPooler.Gateway.Persistence.{BridgeDemotion, CodexSession, CodexTurn}
   alias CodexPooler.Gateway.Persistence.{RoutingCircuitState, SessionContinuity}
+  alias CodexPooler.Gateway.Routing.CircuitState
   alias CodexPooler.Gateway.Runtime.Finalization.Interruption
   alias CodexPooler.Gateway.Websocket, as: Gateway
 
@@ -71,6 +72,41 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.InterruptionTaskExceptionTest
              :count
            ) ==
              3
+  end
+
+  # The probe is the one health fact such a settlement writes: left claimed, it
+  # blocks the assignment for this model until it goes stale.
+  test "a task exception releases the half-open probe its attempt claimed without judging the route" do
+    fixture = fixture()
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
+    circuit =
+      Repo.insert!(%RoutingCircuitState{
+        pool_id: fixture.request.pool_id,
+        pool_upstream_assignment_id: fixture.setup.assignment.id,
+        upstream_identity_id: fixture.setup.assignment.upstream_identity_id,
+        model_identifier: fixture.setup.model.exposed_model_id,
+        route_class: "proxy_websocket",
+        status: "half_open",
+        reason_code: "test_probe",
+        failure_count: 1,
+        success_count: 0,
+        opened_at: DateTime.add(now, -120, :second),
+        half_opened_at: now,
+        metadata: %{"probe_in_flight_count" => 0},
+        created_at: now,
+        updated_at: now
+      })
+
+    assert {:ok, %{admission: :probe, state: state}} = CircuitState.begin_attempt(fixture.setup.auth, fixture.setup.model, fixture.setup.assignment, "proxy_websocket")
+    update!(Attempt, fixture.attempt.id, response_metadata: CircuitState.put_attempt_probe(%{}, state))
+    assert %{metadata: %{"probe_in_flight_count" => 1}} = Repo.reload!(circuit)
+
+    assert_task_exception_finalized(fixture.receipt)
+
+    assert %{status: "half_open", failure_count: 1, success_count: 0, probe_admission_ids: [], metadata: %{"probe_in_flight_count" => 0}} = Repo.reload!(circuit)
+    refute Map.has_key?(Repo.get!(Attempt, fixture.attempt.id).response_metadata, "routing_circuit_probe")
+    assert Repo.all(BridgeDemotion) == []
   end
 
   test "a task exception after a retryable attempt still settles its reservation" do

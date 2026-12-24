@@ -3,6 +3,7 @@ defmodule CodexPooler.Gateway.Routing.CircuitProbeOwnershipTest do
 
   import CodexPooler.PoolerFixtures
 
+  alias CodexPooler.Accounting.RequestLifecycle.Recovery
   alias CodexPooler.Gateway.OperationalSettings
   alias CodexPooler.Gateway.Persistence.RoutingCircuitState
   alias CodexPooler.Gateway.Routing.{CircuitHealth, CircuitState, RoutingSelection}
@@ -35,6 +36,42 @@ defmodule CodexPooler.Gateway.Routing.CircuitProbeOwnershipTest do
       assert CircuitHealth.probe_in_flight_count(Repo.reload!(fixture.circuit)) == 0
       assert {:ok, _third} = RoutingSelection.begin_circuit(base_selection(fixture), fixture.auth, fixture.model)
     end
+  end
+
+  test "an attempt's recorded receipt releases its own probe once and never its successor's", fixture do
+    recorded = CircuitState.put_attempt_probe(%{}, admit!(fixture).circuit_state)
+    stale!(fixture)
+    second = CircuitState.put_attempt_probe(%{}, admit!(fixture).circuit_state)
+    before = Repo.reload!(fixture.circuit)
+    assert {:ok, _ignored} = CircuitState.release_attempt_probe(recorded)
+    assert Repo.reload!(fixture.circuit) == before
+
+    assert {:ok, _released} = CircuitState.release_attempt_probe(second)
+    released = Repo.reload!(fixture.circuit)
+    assert %{status: "half_open", probe_admission_ids: []} = released
+    assert CircuitHealth.probe_in_flight_count(released) == 0
+
+    assert {:ok, _ignored} = CircuitState.release_attempt_probe(second)
+    assert {:ok, :none} = CircuitState.release_attempt_probe(%{})
+    assert {:ok, :none} = CircuitState.release_attempt_probe(nil)
+    assert Repo.reload!(fixture.circuit) == released
+  end
+
+  test "recovering the open attempt of a finished request drops only its probe receipt", fixture do
+    recorded = CircuitState.put_attempt_probe(%{"kept" => "value"}, admit!(fixture).circuit_state)
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+    fixture.request |> Ecto.Changeset.change(status: "failed", completed_at: now) |> Repo.update!()
+
+    attempt =
+      fixture.request
+      |> attempt_fixture(fixture.assignment, %{status: "in_progress", completed_at: nil, usage_status: "usage_pending", response_metadata: recorded})
+      |> Ecto.Changeset.change(started_at: DateTime.add(now, -7, :hour))
+      |> Repo.update!()
+
+    assert {:ok, %{stale_terminal_attempts_recovered: 1}} = Recovery.recover_stale_reservations(now)
+
+    assert %{status: "failed", response_metadata: %{"kept" => "value"} = metadata} = Repo.reload!(attempt)
+    refute Map.has_key?(metadata, "routing_circuit_probe")
   end
 
   test "duplicate completion cannot release the next probe", fixture do

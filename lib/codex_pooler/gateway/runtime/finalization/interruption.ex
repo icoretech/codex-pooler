@@ -17,6 +17,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Interruption do
   alias CodexPooler.Gateway.Persistence.StatusVocabulary.OwnerLease, as: OwnerLeaseStatus
   alias CodexPooler.Gateway.Persistence.StatusVocabulary.Session, as: SessionStatus
   alias CodexPooler.Gateway.Persistence.StatusVocabulary.Turn, as: TurnStatus
+  alias CodexPooler.Gateway.Routing.CircuitState
   alias CodexPooler.Gateway.Runtime.Finalization.ExpiredOwnerGenerationCleanup
   alias CodexPooler.Gateway.Runtime.Finalization.InterruptionOutcome
   alias CodexPooler.Gateway.Runtime.Finalization.Metadata
@@ -552,12 +553,14 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Interruption do
 
   # A response task that dies by exception (not an owner crash, drain, or
   # client disconnect) finalizes its own request, attempt, and turn as failed
-  # with a health-neutral reason: no circuit, demotion, or session/lease
-  # write. It trusts the direct-cleanup receipt the task bound itself instead
-  # of the owner witness, because in that shape the owner is still current
-  # while the task is gone; the witness-based interrupt cannot close it and
-  # can only roll back as `stale_owner_cleanup`, leaving an `in_progress`
-  # turn that turns every byte-identical resend into `duplicate_turn`.
+  # with a health-neutral reason: no circuit failure, demotion, or session/lease
+  # write. A half-open probe the attempt claimed is released without judging the
+  # route, because nothing settles this attempt later. It trusts the
+  # direct-cleanup receipt the task bound itself instead of the owner witness,
+  # because in that shape the owner is still current while the task is gone; the
+  # witness-based interrupt cannot close it and can only roll back as
+  # `stale_owner_cleanup`, leaving an `in_progress` turn that turns every
+  # byte-identical resend into `duplicate_turn`.
   @spec finalize_task_exception_request(
           CodexPooler.Gateway.Websocket.DirectCleanup.receipt(),
           String.t()
@@ -625,6 +628,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Interruption do
           response_status_code: @task_exception_status_code,
           last_error_code: reason,
           error_message: "websocket response task failed before settlement",
+          before_finalize: fn -> CircuitState.release_attempt_probe(attempt.response_metadata) end,
           usage: %{status: "usage_unknown", source: reason}
         })
         |> complete_task_exception_turn!(turn, attempt, reason, now)
@@ -1540,6 +1544,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Interruption do
            response_status_code: 499,
            last_error_code: reason,
            error_message: interrupted_error_message(reason),
+           before_finalize: fn -> CircuitState.release_attempt_probe(attempt.response_metadata) end,
            usage: %{status: "usage_unknown", source: reason}
          }) do
       {:ok, %{finalization_disposition: :inserted}} ->
