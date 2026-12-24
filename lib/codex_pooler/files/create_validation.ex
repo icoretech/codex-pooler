@@ -18,6 +18,7 @@ defmodule CodexPooler.Files.CreateValidation do
   @spec create_params(map()) :: {:ok, map()} | {:error, file_error()}
   def create_params(params) when is_map(params) do
     with {:ok, file_name} <- required_string(params, :file_name),
+         :ok <- reject_nul(file_name, :file_name),
          {:ok, file_size} <- required_positive_integer(params, :file_size),
          :ok <- enforce_file_size_limit(file_size),
          {:ok, use_case} <- normalize_use_case(params) do
@@ -88,6 +89,14 @@ defmodule CodexPooler.Files.CreateValidation do
       _value ->
         {:error, error(400, :invalid_request, "#{key} must be a string", Atom.to_string(key))}
     end
+  end
+
+  # PostgreSQL text cannot hold a NUL, and the insert runs only after the
+  # provider created the file.
+  defp reject_nul(value, key) do
+    if String.contains?(value, <<0>>),
+      do: {:error, error(400, :invalid_request, "#{key} must not contain NUL characters", Atom.to_string(key))},
+      else: :ok
   end
 
   defp required_positive_integer(params, key) do

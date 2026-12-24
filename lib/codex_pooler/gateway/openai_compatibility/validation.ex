@@ -175,7 +175,8 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Validation do
   end
 
   defp safe_upload_filename(filename) when is_binary(filename) do
-    filename |> Path.basename() |> String.slice(0, 255) |> clean_string() || "upload"
+    # PostgreSQL text cannot hold a NUL, which is valid UTF-8.
+    filename |> String.replace_invalid() |> String.replace(<<0>>, "") |> Path.basename() |> String.slice(0, 255) |> clean_string() || "upload"
   end
 
   defp safe_upload_filename(_filename), do: "upload"

@@ -38,6 +38,47 @@ defmodule CodexPoolerWeb.Runtime.FileRouteCircuitRetryAfterTest do
     assert Enum.all?([first, second], &(FakeUpstream.requests(&1.upstream) == []))
   end
 
+  test "a create the provider refuses releases the half-open probe", %{conn: conn} do
+    setup = active_api_key_fixture()
+    %{assignment: assignment, upstream: upstream} = file_assignment!(setup, 1)
+    open_file_circuit!(setup, assignment, -1)
+    FakeUpstream.set_mode(upstream, FakeUpstream.json_response(%{"error" => %{"code" => "unsupported_file"}}, 400))
+
+    assert conn |> create_file(setup) |> json_response(400)
+    assert_probe_released(setup)
+
+    FakeUpstream.set_mode(upstream, FakeUpstream.file_protocol_success(file_id: "file_after_refusal"))
+    assert build_conn() |> create_file(setup) |> json_response(200)
+    assert %RoutingCircuitState{status: "closed"} = Repo.get_by!(RoutingCircuitState, pool_id: setup.pool.id)
+  end
+
+  test "a finalize the provider refuses releases the half-open probe", %{conn: conn} do
+    setup = active_api_key_fixture()
+    %{assignment: assignment, upstream: upstream} = file_assignment!(setup, 1)
+    assert %{"file_id" => file_id} = conn |> create_file(setup) |> json_response(200)
+    Repo.delete_all(RoutingCircuitState)
+    open_file_circuit!(setup, assignment, -1)
+    FakeUpstream.set_mode(upstream, FakeUpstream.json_response(%{"error" => %{"code" => "missing"}}, 404))
+
+    assert build_conn() |> auth(setup) |> post(~p"/backend-api/files/#{file_id}/uploaded", %{}) |> json_response(404)
+    assert_probe_released(setup)
+
+    FakeUpstream.set_mode(upstream, FakeUpstream.file_protocol_success(file_id: "file_after_refusal"))
+    assert build_conn() |> create_file(setup) |> json_response(200)
+  end
+
+  defp create_file(conn, setup) do
+    conn
+    |> auth(setup)
+    |> put_req_header("content-type", "application/json")
+    |> post(~p"/backend-api/files", %{"file_name" => "circuit.txt", "file_size" => 12})
+  end
+
+  defp assert_probe_released(setup) do
+    circuit = Repo.get_by!(RoutingCircuitState, pool_id: setup.pool.id)
+    assert {circuit.status, circuit.metadata["probe_in_flight_count"]} == {"half_open", 0}
+  end
+
   defp file_assignment!(setup, index) do
     upstream = start_upstream(FakeUpstream.file_protocol_success(file_id: "file_circuit_#{index}", file_name: "circuit-#{index}.txt", mime_type: "text/plain"))
 

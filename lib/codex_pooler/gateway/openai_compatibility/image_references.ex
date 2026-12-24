@@ -1,7 +1,7 @@
 defmodule CodexPooler.Gateway.OpenAICompatibility.ImageReferences do
   @moduledoc false
 
-  alias CodexPooler.Gateway.OpenAICompatibility.{Error, ImageResult}
+  alias CodexPooler.Gateway.OpenAICompatibility.Error
   alias Plug.Conn.Utils
 
   @max_images 16
@@ -32,10 +32,19 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ImageReferences do
   defp require_json(_content_type), do: {:error, Error.unsupported_parameter("images")}
 
   defp validate_part({mime, encoded, param}, :ok) do
-    if ImageResult.encoded_image?(encoded, mime),
-      do: {:cont, :ok},
-      else: {:halt, invalid_url(param)}
+    with {:ok, bytes} <- Base.decode64(encoded),
+         true <- signature?(bytes, mime) do
+      {:cont, :ok}
+    else
+      _invalid -> {:halt, invalid_url(param)}
+    end
   end
+
+  # Camera files may carry data after the image end, so only the label and the leading signature must agree.
+  defp signature?(<<137, "PNG\r\n", 26, "\n", _rest::binary>>, "image/png"), do: true
+  defp signature?(<<255, 216, 255, _rest::binary>>, "image/jpeg"), do: true
+  defp signature?(<<"RIFF", _size::32, "WEBP", _rest::binary>>, "image/webp"), do: true
+  defp signature?(_bytes, _mime), do: false
 
   # Bound the entire array before decoding any of it. Decode one image at a time
   # for validation and forward the original strings without re-encoding them.

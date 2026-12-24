@@ -60,6 +60,18 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ImagesProtocolTest do
     assert result.payload["images"] == images
   end
 
+  test "inline references may carry bytes after the end of the image, as uploaded files may" do
+    {:ok, png} = Base.decode64(encoded_image())
+    jpeg = <<255, 216, 255, 0, 0, 0, 0, 255, 217>>
+    webp = <<"RIFF", 16::32-little, "WEBP", "VP8L", 4::32-little, 1, 2, 3, 4>>
+
+    for {mime, bytes} <- [{"image/jpeg", jpeg <> "vendor trailer"}, {"image/jpeg", jpeg <> <<0, 0>>}, {"image/png", png <> "trailer"}, {"image/webp", webp <> "trailer"}] do
+      images = [%{"image_url" => "data:#{mime};base64," <> Base.encode64(bytes)}]
+      assert {:ok, result} = Images.coerce_edit(%{"model" => "gpt-image-2", "prompt" => "synthetic", "images" => images})
+      assert result.payload["images"] == images
+    end
+  end
+
   @tag slow: "validates the aggregate inline edit limit"
   test "inline edits accept exactly 50 MiB decoded and preflight all references before decoding" do
     bytes = div(@edit_upload_limit, 16)

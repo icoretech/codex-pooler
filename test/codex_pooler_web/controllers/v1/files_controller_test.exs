@@ -383,6 +383,77 @@ defmodule CodexPoolerWeb.V1.FilesControllerTest do
     refute inspect(requests) =~ "unsupported media type"
   end
 
+  test "an upstream finalize failure is relayed, logged and abandons the file", %{conn: conn} do
+    setup = active_api_key_fixture()
+    file_id = "file_v1_finalize_failure_#{System.unique_integer([:positive])}"
+    upstream = start_upstream(FakeUpstream.file_protocol_success(file_id: file_id))
+    failure = FakeUpstream.json_response(%{"error" => %{"message" => "synthetic overload"}}, 503)
+    upload_url = stub_upload_put(file_id, on_upload: fn -> FakeUpstream.set_mode(upstream, failure) end)
+    FakeUpstream.set_mode(upstream, FakeUpstream.file_protocol_success(file_id: file_id, upload_url: upload_url))
+    active_upstream_assignment_fixture(setup.pool, %{metadata: %{"base_url" => FakeUpstream.url(upstream)}})
+
+    conn = conn |> auth(setup) |> post("/v1/files", %{"purpose" => "user_data", "file" => upload_fixture("finalize.txt", "text/plain", "synthetic bytes")})
+
+    assert %{"error" => %{"type" => "server_error"}} = json_response(conn, 503)
+    assert %FileRecord{status: "abandoned", finalize_status: "failed"} = Repo.get_by!(FileRecord, file_id: file_id)
+    assert [%Request{endpoint: "/v1/files", status: "failed", response_status_code: 503}] = Repo.all(from request in Request, where: request.pool_id == ^setup.pool.id)
+  end
+
+  test "a finalize that never completes is an error, because no /v1 call can finish the file later", %{conn: conn} do
+    setup = active_api_key_fixture()
+    file_id = "file_v1_finalize_retry_#{System.unique_integer([:positive])}"
+    upload_url = stub_upload_put(file_id)
+    # The first poll answers "retry" and the next one falls after the deadline.
+    Application.put_env(:codex_pooler, FileBridge, Keyword.merge(Application.get_env(:codex_pooler, FileBridge), finalize_retry_timeout_ms: 300, finalize_retry_interval_ms: 1_000))
+    upstream = start_upstream(FakeUpstream.file_protocol_finalize_retry(file_id: file_id, upload_url: upload_url))
+    active_upstream_assignment_fixture(setup.pool, %{metadata: %{"base_url" => FakeUpstream.url(upstream)}})
+
+    conn = conn |> auth(setup) |> post("/v1/files", %{"purpose" => "user_data", "file" => upload_fixture("retry.txt", "text/plain", "synthetic bytes")})
+
+    assert_openai_error(conn, 502, code: "upstream_file_finalize_incomplete", message: "upstream file finalize did not complete in time")
+    assert %FileRecord{status: "abandoned", finalize_status: "failed"} = Repo.get_by!(FileRecord, file_id: file_id)
+    assert [%Request{endpoint: "/v1/files", status: "failed", response_status_code: 502}] = Repo.all(from request in Request, where: request.pool_id == ^setup.pool.id)
+  end
+
+  test "a multipart filename in a legacy encoding is stored and sent upstream as valid UTF-8", %{conn: conn} do
+    setup = active_api_key_fixture()
+    file_id = "file_v1_latin1_#{System.unique_integer([:positive])}"
+    upload_url = stub_upload_put(file_id)
+    upstream = start_upstream(FakeUpstream.file_protocol_success(file_id: file_id, upload_url: upload_url))
+    active_upstream_assignment_fixture(setup.pool, %{metadata: %{"base_url" => FakeUpstream.url(upstream)}})
+
+    body =
+      IO.iodata_to_binary([
+        "--b\r\ncontent-disposition: form-data; name=\"purpose\"\r\n\r\nuser_data\r\n",
+        "--b\r\ncontent-disposition: form-data; name=\"file\"; filename=\"",
+        <<"r", 0xE9, "sum", 0xE9, ".txt">>,
+        "\"\r\ncontent-type: text/plain\r\n\r\nsynthetic bytes\r\n--b--\r\n"
+      ])
+
+    conn = conn |> auth(setup) |> put_req_header("content-type", "multipart/form-data; boundary=b") |> post("/v1/files", body)
+
+    assert %{"id" => ^file_id, "filename" => filename} = json_response(conn, 200)
+    assert filename == "r\uFFFDsum\uFFFD.txt"
+    assert [%{json: %{"file_name" => ^filename}}, _finalize] = FakeUpstream.requests(upstream)
+  end
+
+  test "a multipart filename with a NUL byte is stored and sent upstream without it", %{conn: conn} do
+    setup = active_api_key_fixture()
+    file_id = "file_v1_nul_#{System.unique_integer([:positive])}"
+    upload_url = stub_upload_put(file_id)
+    upstream = start_upstream(FakeUpstream.file_protocol_success(file_id: file_id, upload_url: upload_url))
+    active_upstream_assignment_fixture(setup.pool, %{metadata: %{"base_url" => FakeUpstream.url(upstream)}})
+
+    body =
+      "--b\r\ncontent-disposition: form-data; name=\"purpose\"\r\n\r\nuser_data\r\n" <>
+        "--b\r\ncontent-disposition: form-data; name=\"file\"; filename=\"a\0b.txt\"\r\ncontent-type: text/plain\r\n\r\nsynthetic bytes\r\n--b--\r\n"
+
+    conn = conn |> auth(setup) |> put_req_header("content-type", "multipart/form-data; boundary=b") |> post("/v1/files", body)
+
+    assert %{"id" => ^file_id, "filename" => "ab.txt"} = json_response(conn, 200)
+    assert [%{json: %{"file_name" => "ab.txt"}}, _finalize] = FakeUpstream.requests(upstream)
+  end
+
   @tag :file_bridge_upload_transport
   test "direct upload does not follow 307 redirect to http loopback", %{conn: conn} do
     assert_upload_redirect_not_followed(conn, 307, "http")
@@ -555,6 +626,7 @@ defmodule CodexPoolerWeb.V1.FilesControllerTest do
   defp stub_upload_put(file_id, opts \\ []) do
     response_status = Keyword.get(opts, :status, 201)
     response_body = Keyword.get(opts, :response_body, "")
+    on_upload = Keyword.get(opts, :on_upload, fn -> :ok end)
     stub_name = {__MODULE__, :upload_put, file_id}
     test_pid = self()
     statuses = start_supervised!(Supervisor.child_spec({Agent, fn -> Keyword.get(opts, :statuses, [response_status]) end}, id: make_ref()))
@@ -568,6 +640,8 @@ defmodule CodexPoolerWeb.V1.FilesControllerTest do
         Req.Test.raw_body(conn),
         conn.req_headers
       })
+
+      on_upload.()
 
       status =
         Agent.get_and_update(statuses, fn

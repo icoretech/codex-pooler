@@ -800,6 +800,27 @@ defmodule CodexPoolerWeb.Runtime.BackendFileRoutingTest do
              file_upload_circuit_state(setup, assignment)
   end
 
+  @tag :upstream_file_create_failure_routing_lifecycle
+  test "a client-supplied UUID request id does not hide or lose a create failure", %{conn: conn} do
+    setup = active_api_key_fixture()
+    upstream = start_upstream(FakeUpstream.file_protocol_create_error(503))
+    %{assignment: assignment} = active_upstream_assignment_fixture(setup.pool, %{metadata: %{"base_url" => FakeUpstream.url(upstream)}})
+
+    conn =
+      conn
+      |> auth(setup)
+      |> put_req_header("content-type", "application/json")
+      |> put_req_header("x-request-id", Ecto.UUID.generate())
+      |> post(~p"/backend-api/files", %{"file_name" => "uuid-request-id.txt", "file_size" => 12, "use_case" => "codex"})
+
+    assert json_response(conn, 503)["error"]["code"] == "upstream_file_bridge_failed"
+
+    assert [%Request{endpoint: "/backend-api/files", status: "failed", response_status_code: 503}] = Repo.all(from request in Request, where: request.pool_id == ^setup.pool.id)
+    assert [%BridgeDemotion{status: "active", last_request_id: nil} = demotion] = Repo.all(from demotion in BridgeDemotion, where: demotion.pool_id == ^setup.pool.id)
+    assert demotion.pool_upstream_assignment_id == assignment.id
+    assert %RoutingCircuitState{failure_count: 1} = file_upload_circuit_state(setup, assignment)
+  end
+
   @tag :upstream_file_retry_timeout_affinity
   test "retry-timeout upstream files stay ineligible for response affinity", %{conn: conn} do
     setup = active_api_key_fixture()

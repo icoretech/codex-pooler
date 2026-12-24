@@ -62,7 +62,7 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.FileDispatch do
              file,
              request_options
            ) do
-      mark_uploaded(auth, create_result.file.file_id, fresh_request_options(request_options))
+      finalize_upload(auth, create_result.file.file_id, fresh_request_options(request_options), :v1)
     end
   end
 
@@ -83,7 +83,7 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.FileDispatch do
          {:ok, bridge_result} <-
            payload
            |> FileBridge.create_file(bridge_request_options, selection)
-           |> complete_file_bridge_result(auth, bridge_request_options, selection),
+           |> complete_file_bridge_result(auth, selection),
          {:ok, upload_target} <- prepare_upload_target(bridge_result, create_context),
          {:ok, result} <-
            Files.create_pending_record_from_bridge_result(
@@ -145,7 +145,13 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.FileDispatch do
   @spec mark_uploaded(CodexPooler.Access.auth_context(), String.t(), request_opts()) ::
           file_result()
   def mark_uploaded(%{pool: _pool, api_key: _api_key} = auth, file_id, %RequestOptions{} = opts)
-      when is_binary(file_id) do
+      when is_binary(file_id),
+      do: finalize_upload(auth, file_id, opts, :backend)
+
+  def mark_uploaded(_auth, _file_id, _opts),
+    do: {:error, invalid_auth_error()}
+
+  defp finalize_upload(auth, file_id, opts, context) do
     request_options = RequestOptions.for_payload(opts, "/backend-api/files/uploaded", %{})
 
     bridge_request_options =
@@ -170,7 +176,8 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.FileDispatch do
                  ) do
             file_id
             |> FileBridge.finalize_file(bridge_request_options, selection)
-            |> complete_file_bridge_result(auth, bridge_request_options, selection)
+            |> complete_file_bridge_result(auth, selection)
+            |> finalize_outcome(context)
           end
 
         Files.record_finalize_result(
@@ -185,8 +192,12 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.FileDispatch do
     end
   end
 
-  def mark_uploaded(_auth, _file_id, _opts),
-    do: {:error, invalid_auth_error()}
+  # A native client can call finalize again. /v1 has no such call, so a pending file would stay unusable.
+  defp finalize_outcome({:retry_timeout, %{route_metadata: route_metadata}}, :v1) do
+    {:error, %{status: 502, code: :upstream_file_finalize_incomplete, message: "upstream file finalize did not complete in time", param: nil, upstream: route_metadata}}
+  end
+
+  defp finalize_outcome(result, _context), do: result
 
   defp v1_create_payload(%{"filename" => filename, "bytes" => bytes}) do
     %{"file_name" => filename, "file_size" => bytes, "use_case" => "codex"}
@@ -195,7 +206,6 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.FileDispatch do
   defp complete_file_bridge_result(
          {:ok, _body} = result,
          auth,
-         _opts,
          %RoutingSelection{} = selection
        ) do
     RouteLifecycle.log_optional_result(
@@ -210,38 +220,40 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.FileDispatch do
   defp complete_file_bridge_result(
          {:retry_timeout, _body} = result,
          auth,
-         opts,
          %RoutingSelection{} = selection
        ) do
-    complete_routing_failure(auth, opts, selection, "file_bridge_retry_timeout")
+    complete_routing_failure(auth, selection, "file_bridge_retry_timeout")
     result
   end
 
   defp complete_file_bridge_result(
          {:error, error} = result,
          auth,
-         opts,
          %RoutingSelection{} = selection
        ) do
     case file_bridge_failure_reason(error) do
-      nil -> :ok
-      reason -> complete_routing_failure(auth, opts, selection, reason)
+      nil -> complete_routing_neutral(auth, selection)
+      reason -> complete_routing_failure(auth, selection, reason)
     end
 
     result
   end
 
-  defp complete_routing_failure(auth, opts, %RoutingSelection{} = selection, reason) do
+  # The provider answered, so its account is reachable: release a claimed half-open probe without judging the route.
+  defp complete_routing_neutral(auth, %RoutingSelection{} = selection) do
+    RouteLifecycle.log_optional_result(
+      "file_bridge_route_neutral",
+      route_lifecycle_metadata(selection),
+      RouteLifecycle.selection_neutral_completion(auth, FileSelection.model(), selection)
+    )
+  end
+
+  defp complete_routing_failure(auth, %RoutingSelection{} = selection, reason) do
     RouteLifecycle.log_optional_result(
       "file_bridge_route_failure",
       route_lifecycle_metadata(selection),
-      RouteLifecycle.selection_failure(
-        auth,
-        FileSelection.model(),
-        selection,
-        request_id(opts),
-        reason
-      )
+      # No request row exists yet, and the client's x-request-id must not be stored as a reference to one.
+      RouteLifecycle.selection_failure(auth, FileSelection.model(), selection, nil, reason)
     )
 
     :ok
@@ -260,18 +272,6 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.FileDispatch do
   end
 
   defp file_bridge_failure_reason(_error), do: nil
-
-  defp request_id(%RequestOptions{} = request_options),
-    do: binary_id_or_nil(request_options.request_metadata.request_id)
-
-  defp binary_id_or_nil(value) when is_binary(value) do
-    case Ecto.UUID.cast(value) do
-      {:ok, uuid} -> uuid
-      :error -> nil
-    end
-  end
-
-  defp binary_id_or_nil(_value), do: nil
 
   defp upload_v1_file(auth, %FileRecord{} = file_record, upload_url, file, request_options) do
     upload_request_options =
