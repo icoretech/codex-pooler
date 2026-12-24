@@ -216,6 +216,31 @@ defmodule CodexPooler.Gateway.Transports.Websocket.ReceiptSettlementDrainTest do
     assert :ok = ActivityRegistry.abandon_delivery_receipt(next_token, name: ctx.registry)
   end
 
+  test "a request's next attempt retires the delivery its failed attempt never published", ctx do
+    {:ok, _failed_token} = ActivityRegistry.enroll_delivery_receipt(self(), ctx.identity, name: ctx.registry)
+    served_identity = %{ctx.identity | attempt_id: Ecto.UUID.generate()}
+    {:ok, served_token} = ActivityRegistry.enroll_delivery_receipt(self(), served_identity, name: ctx.registry)
+    receipt = DeliveryReceipt.build(%{outcome: "aborted"})
+    :ok = ActivityRegistry.publish_delivery_receipt(served_token, served_identity, receipt, {:native, self(), served_identity, :aborted}, name: ctx.registry)
+    :ok = ActivityRegistry.finish_delivery_receipt(served_token, :ok, name: ctx.registry)
+    {_epoch, []} = ActivityRegistry.begin_drain(name: ctx.registry)
+    assert %{closed?: true, pending_producers: 0, producers_failed?: false} = ActivityRegistry.receipt_cohort(name: ctx.registry)
+  end
+
+  test "a next attempt keeps deliveries of other requests and one already being settled", ctx do
+    settling_identity = %{ctx.identity | request_id: Ecto.UUID.generate()}
+    {:ok, other_token} = ActivityRegistry.enroll_delivery_receipt(self(), ctx.identity, name: ctx.registry)
+    {:ok, settling_token} = ActivityRegistry.enroll_delivery_receipt(self(), settling_identity, name: ctx.registry)
+    receipt = DeliveryReceipt.build(%{outcome: "aborted"})
+    :ok = ActivityRegistry.publish_delivery_receipt(settling_token, settling_identity, receipt, {:native, self(), settling_identity, :aborted}, name: ctx.registry)
+    next_identity = %{settling_identity | attempt_id: Ecto.UUID.generate()}
+    {:ok, next_token} = ActivityRegistry.enroll_delivery_receipt(self(), next_identity, name: ctx.registry)
+
+    for {token, identity} <- [{other_token, ctx.identity}, {settling_token, settling_identity}, {next_token, next_identity}] do
+      assert {:ok, ^token} = ActivityRegistry.delivery_receipt_token(identity, name: ctx.registry)
+    end
+  end
+
   test "failed receipt completion retains only a fixed bounded disposition", ctx do
     {:ok, token} = ActivityRegistry.enroll_delivery_receipt(self(), ctx.identity, name: ctx.registry)
     receipt = DeliveryReceipt.build(%{outcome: "aborted"})

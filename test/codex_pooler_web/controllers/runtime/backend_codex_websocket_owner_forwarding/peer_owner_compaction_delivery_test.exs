@@ -5,7 +5,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.PeerOwnerC
 
   import Ecto.Query
   import CodexPoolerWeb.Runtime.BackendCodexTestSupport
-  import CodexPoolerWeb.Runtime.BackendCodexWebsocketSupport, only: [set_model_serving_mode!: 3]
+  import CodexPoolerWeb.Runtime.BackendCodexWebsocketSupport, only: [route_circuit_failures: 1, set_model_serving_mode!: 3]
   import CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwardingSupport, only: [enter_peer_owner_topology!: 0, start_peer_window_owner!: 2]
 
   alias CodexPooler.Accounting.{Attempt, LedgerEntry, Request}
@@ -178,6 +178,107 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.PeerOwnerC
         Mint.HTTP.close(client.conn)
       end
     end
+  end
+
+  # A final's admission can pass its bound after its reservation: before its
+  # accounting starts, or before the owner's check right before the payload is
+  # written. The peer owner refuses it there and says that the final can still
+  # run, and the final goes out once as an ordinary turn on the same connection.
+  # The accounting start drops the admission before the final goes to the owner;
+  # a refusal at the send crosses the nodes as a map, the owner pushes no error
+  # frame and the final is dispatched again. The final is held at that step
+  # while its bound is moved into the past on the peer.
+  for {step, phase} <- [{"its accounting start", :reserved_final}, {"its send", :accounting_started_final}] do
+    @tag phase: phase
+    test "peer_owner final whose admission bound passed before #{step} runs as an ordinary turn", %{phase: phase} do
+      ctx = %{mode: "full", delivery: :collect_compaction, topology: :peer_owner}
+      item = compaction_item()
+      {ctx, upstream} = start_topology!(ctx, upstream_sequence(ctx, item))
+      client = connect!(start_public_endpoint!(), ctx.setup)
+
+      try do
+        client = compaction_exchange!(client, ctx)
+        {client, frames} = receive_until_terminal(client, [])
+        assert frames == ["response.output_item.done", "response.completed"]
+
+        hold = if phase == :reserved_final, do: hold_at_final_runtime_proof!(), else: hold_before_egress!()
+        client = send_frame!(client, resume_frame(ctx, item))
+        assert_receive {^hold, :held, task_pid}, @detection_timeout_ms
+        pass_final_bound!(ctx.peer, phase)
+        send(task_pid, {hold, :release})
+
+        {client, frames} = receive_until_terminal(client, [])
+        assert frames == ["response.created", "response.completed"]
+
+        rows = await_settled!(ctx.setup.pool.id, expected_rows(:collect_compaction))
+        assert Enum.map(rows, &{&1.endpoint, &1.status}) == expected_rows(:collect_compaction)
+        final = List.last(rows)
+        assert [%Attempt{attempt_number: 1, status: "succeeded"}] = Repo.all(from(a in Attempt, where: a.request_id == ^final.id))
+        assert Repo.all(from(entry in LedgerEntry, where: entry.request_id == ^final.id, select: entry.entry_kind)) |> Enum.sort() == ["release", "reservation", "settlement"]
+        assert route_circuit_failures(ctx.setup.assignment.id) == []
+        assert_peer_owner_served!(ctx.peer)
+        assert :ok = FakeUpstream.verify!(upstream)
+        _client = client
+      after
+        Mint.HTTP.close(client.conn)
+      end
+    end
+  end
+
+  # The turn's task redeems its runtime proof between the socket's reservation
+  # of the admission and the start of its accounting.
+  defp hold_at_final_runtime_proof! do
+    hold = make_ref()
+    handler_id = {__MODULE__, :runtime_proof_hold, hold}
+    on_exit(fn -> :telemetry.detach(handler_id) end)
+    config = %{hold: hold, test: self(), claimed: :atomics.new(1, [])}
+    :ok = :telemetry.attach(handler_id, [:codex_pooler, :gateway, :native_compaction, :authorization_transition], &__MODULE__.hold_final_runtime_proof/4, config)
+    hold
+  end
+
+  @doc false
+  def hold_final_runtime_proof(event, measurements, %{transition: :final_runtime_proof_redeemed} = metadata, config), do: hold_egress(event, measurements, metadata, config)
+  def hold_final_runtime_proof(_event, _measurements, _metadata, _config), do: :ok
+
+  # The egress observation fires in the turn's task after its accounting, just
+  # before the payload is handed to the owner.
+  defp hold_before_egress! do
+    hold = make_ref()
+    TestAppEnv.restore_on_exit(:permanent_full_mode_egress_observation_enabled)
+    Application.put_env(:codex_pooler, :permanent_full_mode_egress_observation_enabled, true)
+    handler_id = {__MODULE__, :egress_hold, hold}
+    on_exit(fn -> :telemetry.detach(handler_id) end)
+    config = %{hold: hold, test: self(), claimed: :atomics.new(1, [])}
+    :ok = :telemetry.attach(handler_id, [:codex_pooler, :gateway, :upstream, :permanent_full_mode_egress_observation], &__MODULE__.hold_egress/4, config)
+    hold
+  end
+
+  @doc false
+  def hold_egress(_event, _measurements, _metadata, %{hold: hold, test: test, claimed: claimed}) do
+    if :atomics.add_get(claimed, 1, 1) == 1 do
+      send(test, {hold, :held, self()})
+
+      receive do
+        {^hold, :release} -> :ok
+      after
+        @detection_timeout_ms -> :ok
+      end
+    end
+
+    :ok
+  end
+
+  # Evaluated on the peer, which does not have this test module's functions.
+  defp pass_final_bound!(peer, phase) do
+    code = """
+    :sys.replace_state(owner, fn %{native_compaction_admission: %{phase: ^phase} = admission} = state ->
+      %{state | native_compaction_admission: %{admission | expires_at_ms: passed, capability: %{admission.capability | expires_at_ms: passed}}}
+    end)
+
+    :ok
+    """
+
+    assert {:ok, _binding} = :erpc.call(peer.node, Code, :eval_string, [code, [owner: peer.owner_pid, phase: phase, passed: System.system_time(:millisecond) - 1]])
   end
 
   defp start_topology!(ctx, sequence) do

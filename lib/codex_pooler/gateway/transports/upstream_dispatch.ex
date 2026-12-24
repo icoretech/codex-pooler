@@ -564,6 +564,8 @@ defmodule CodexPooler.Gateway.Transports.UpstreamDispatch do
         client_retry_dispatch_authority: client_retry_dispatch_authority,
         native_response_steering: native_response_steering
       }) do
+    request_options = drop_spent_final_admission(request_options, attempt)
+
     # The final upstream body is read twice on a websocket handshake — for the
     # routing hint and for the `/v1` derived provider session id — so decode it
     # once per turn.
@@ -630,6 +632,14 @@ defmodule CodexPooler.Gateway.Transports.UpstreamDispatch do
       )
     end
   end
+
+  # The first attempt of a compaction's final spent its single-use admission, so
+  # a later attempt goes out as an ordinary turn instead of being refused on its
+  # new connection.
+  defp drop_spent_final_admission(%RequestOptions{native_compaction_admission: %{capability: %{phase: :final}}} = options, %{attempt_number: number}) when is_integer(number) and number > 1,
+    do: %{options | native_compaction_admission: nil}
+
+  defp drop_spent_final_admission(options, _attempt), do: options
 
   defp dispatch_validated_websocket_request(
          request_data,

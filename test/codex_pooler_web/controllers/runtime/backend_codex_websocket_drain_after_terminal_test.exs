@@ -38,10 +38,11 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketDrainAfterTerminalTest do
   # through `DrainAfterTerminalScenario`.
   use CodexPoolerWeb.ConnCase, async: false
 
+  import Ecto.Query
   import CodexPoolerWeb.Runtime.BackendCodexWebsocketSupport
   import CodexPoolerWeb.Runtime.DrainAfterTerminalScenario
 
-  alias CodexPooler.Accounting.Request
+  alias CodexPooler.Accounting.{Attempt, Request}
   alias CodexPooler.FakeUpstream
   alias CodexPooler.Gateway.Transports.Websocket.{ActivityDrain, ActivityRegistry, OwnerDefaults, RolloutDrain, WebsocketOwnerSession}
   alias CodexPooler.Gateway.Transports.WebsocketRolloutDrainSupport
@@ -53,6 +54,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketDrainAfterTerminalTest do
   @moduletag capture_log: true
 
   @detection_timeout_ms 15_000
+  @delivery_finish_timeout_ms 3_000
   @drained_close {:close, 1001, "websocket owner is draining"}
 
   test "without owner forwarding: the socket node's drain leaves a task whose terminal went out to settle as answered" do
@@ -78,6 +80,16 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketDrainAfterTerminalTest do
     assert_drained_error!(error)
     assert [%Request{status: "failed", last_error_code: "owner_drained"}] = await_settled_requests!(turn.setup)
     drop!(turn.client)
+  end
+
+  # The drain waits for every delivery still pending on an open socket. A turn
+  # served by its second attempt has one delivery, the served attempt's.
+  test "without owner forwarding: a settled turn that failed over leaves the drain nothing to wait for" do
+    assert_failover_leaves_no_pending_delivery!(false)
+  end
+
+  test "owner on this node: a settled turn that failed over leaves the drain nothing to wait for" do
+    assert_failover_leaves_no_pending_delivery!(true)
   end
 
   test "owner on this node: the cut waits for the forwarded turn's settlement, and nothing follows its terminal" do
@@ -178,7 +190,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketDrainAfterTerminalTest do
     assert_receive {:DOWN, ^monitor, :process, ^owner, :normal}, @detection_timeout_ms
     attempt_id = CleanupProofRace.assert_owner_interrupt_proven!(hold)
 
-    assert ExecutionTerminalProofs.terminal?(Repo.get!(CodexPooler.Accounting.Attempt, attempt_id))
+    assert ExecutionTerminalProofs.terminal?(Repo.get!(Attempt, attempt_id))
     assert [error, @drained_close] = receive_frames_until_close!(turn.client.conn, turn.client.websocket, turn.client.ref) |> elem(2)
     assert_drained_error!(error)
     assert [%Request{status: "failed", response_status_code: 499, last_error_code: "owner_drained"}] = pool_requests(turn.setup)
@@ -197,6 +209,34 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketDrainAfterTerminalTest do
     assert [error, @drained_close] = receive_frames_until_close!(turn.client.conn, turn.client.websocket, turn.client.ref) |> elem(2)
     assert_drained_error!(error)
     assert [%Request{status: "failed", last_error_code: "owner_drained"}] = await_settled_requests!(turn.setup)
+  end
+
+  defp assert_failover_leaves_no_pending_delivery!(forwarding?) do
+    put_owner_forwarding!(forwarding?)
+    %{hold: hold} = turn = start_turn!(failover: true)
+    assert_receive {:fake_upstream_frame_barrier, 0, _handler, ^hold}, @detection_timeout_ms
+    :ok = FakeUpstream.release_remaining_frames(turn.upstream, hold)
+    {client, events} = receive_until_terminal!(turn.client)
+    assert %{"type" => "response.completed"} = List.last(events)
+
+    assert [%Request{id: request_id, status: "succeeded"}] = await_settled_requests!(turn.setup)
+    assert Repo.all(from(attempt in Attempt, where: attempt.request_id == ^request_id, order_by: attempt.attempt_number, select: attempt.status)) == ["retryable_failed", "succeeded"]
+    assert await_deliveries_finished(System.monotonic_time(:millisecond) + @delivery_finish_timeout_ms) == 0
+    assert Process.alive?(client.socket)
+    drop!(client)
+  end
+
+  # The served attempt's delivery finishes after its settlement, with nothing
+  # the client could wait on.
+  defp await_deliveries_finished(deadline) do
+    pending = ActivityRegistry.receipt_cohort().pending_producers
+
+    if pending == 0 or System.monotonic_time(:millisecond) > deadline do
+      pending
+    else
+      Process.sleep(10)
+      await_deliveries_finished(deadline)
+    end
   end
 
   # The drain's cut reached the owner, which now waits for the turn.

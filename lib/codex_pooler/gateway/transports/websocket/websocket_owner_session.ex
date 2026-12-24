@@ -1378,7 +1378,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerSession do
     )
   end
 
-  @spec authorize_generation_send(GenServer.server(), UpstreamWebsocketSession.Request.t(), ProviderCreditsAdmission.Receipt.t()) :: {:ok, UpstreamWebsocketSession.Request.t()} | {:error, :owner_unavailable}
+  @spec authorize_generation_send(GenServer.server(), UpstreamWebsocketSession.Request.t(), ProviderCreditsAdmission.Receipt.t()) :: {:ok, UpstreamWebsocketSession.Request.t()} | {:error, :owner_unavailable | :final_admission_refused}
   def authorize_generation_send(owner, request, receipt) do
     GenServer.call(owner, {:authorize_generation_send_v1, request, receipt}, owner_call_timeout())
   catch
@@ -1888,7 +1888,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerSession do
          receipt.context.attempt_id == active.admission_attempt_id do
       case authorize_owner_generation_now(state, request) do
         {:ok, authorized, next_state} -> {:reply, {:ok, authorized}, next_state}
-        {:error, _reason, next_state} -> {:reply, {:error, :owner_unavailable}, next_state}
+        {:error, _reason, next_state} -> {:reply, {:error, generation_refusal(request)}, next_state}
       end
     else
       {:reply, {:error, :owner_unavailable}, state}
@@ -2406,7 +2406,8 @@ defmodule CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerSession do
          } = request
        ) do
     with :ok <- require_admission_downstream(state, downstream),
-         true <- capability.binding == state.native_compaction_admission.binding do
+         %NativeCompactionAdmission{binding: binding} <- state.native_compaction_admission,
+         true <- capability.binding == binding do
       request = %{request | native_compaction_capability: nil, expected_connection_lifecycle: nil, forwarded_owner_capability: capability, forwarded_owner: self()}
       {:ok, request, state, capability.phase}
     else
@@ -2469,6 +2470,12 @@ defmodule CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerSession do
   end
 
   defp authorize_owner_generation_now(state, request), do: {:ok, %{request | forwarded_owner: nil}, state}
+
+  # A final whose admission can no longer be spent, its bound passed since its
+  # reservation for one, carries its whole history and can still run as an
+  # ordinary turn. Only the session of this owner reads the answer, on its node.
+  defp generation_refusal(%UpstreamWebsocketSession.Request{forwarded_owner_capability: %NativeCompactionAdmission.Capability{phase: :final}}), do: :final_admission_refused
+  defp generation_refusal(_request), do: :owner_unavailable
 
   defp mark_owner_replay_started(state, request, consume) do
     case CodexPooler.Accounting.mark_request_replay_started(consume) do

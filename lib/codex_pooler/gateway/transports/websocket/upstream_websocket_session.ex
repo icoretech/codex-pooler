@@ -117,6 +117,7 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
           required(:body) => binary(),
           required(:reason) => term(),
           required(:headers) => response_headers(),
+          optional(:final_admission_refused?) => boolean(),
           optional(:upstream_websocket_connection) => upstream_websocket_connection(),
           optional(:websocket_frame_headers) => map(),
           optional(:upstream_error_param) => String.t() | nil,
@@ -1396,6 +1397,15 @@ defmodule CodexPooler.Gateway.Transports.Websocket.UpstreamWebsocketSession do
 
       {:error, %{reason: :provider_credits_policy_denied} = denial} ->
         {:ok, {:error, Map.merge(denial, %{body: "", headers: []})}, state}
+
+      # Nothing left and the connection stays open. The caller runs the final
+      # again without its admission on the marker, which crosses nodes: the
+      # reason stays `owner_unavailable`, which a caller of an earlier release
+      # settles without charging the account. The connection metadata keeps the
+      # answer a map through the owner, so the owner pushes no error frame.
+      {:error, :final_admission_refused} ->
+        refusal = {:error, %{reason: :owner_unavailable, final_admission_refused?: true, body: "", headers: [], started: false}}
+        {:ok, put_result_connection_metadata(refusal, state, connection_usage), state}
 
       {:error, reason} when reason in [:owner_unavailable, :payload_write_refused] ->
         {:ok, {:error, %{reason: :owner_unavailable, body: "", headers: [], started: false}}, state}

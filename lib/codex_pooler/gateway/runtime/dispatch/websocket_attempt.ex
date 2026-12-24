@@ -244,7 +244,7 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.WebsocketAttempt do
     if attempted? == true or retry_suppressed?(context) do
       # A second rejection after the refreshed retry is exhausted auth; a
       # suppressed refresh (bound reset probe, connection-bound compaction,
-      # client retry dispatch) never tried one.
+      # replay, client retry dispatch) never tried one.
       kind = if attempted? == true, do: :exhausted, else: :suppressed
 
       finish_auth_refresh_failure(context, dispatch_request, callbacks, response, failure, started, kind)
@@ -1042,8 +1042,20 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.WebsocketAttempt do
   # Any other stays the error it is: an owner that could not deliver a turn's
   # terminal answers with it as the body (findings#270 row 270-293), and the
   # bare map this branch used to return crashed the task.
+  #
+  # A compaction's final whose admission names another connection (routing or a
+  # rotated token moved it) or passed its bound since its reservation is refused
+  # before anything is sent. It carries its whole history, so it runs again as
+  # an ordinary turn; a compaction depends on its connection and keeps the
+  # refusal. An owner answers the bound with `final_admission_refused?`.
   defp dispatch_websocket_request_with_owner_recovery(prepared_context, dispatch_request) do
     case UpstreamDispatch.websocket_request(dispatch_request) do
+      {:error, %{reason: :native_compaction_capability_rejected}} = refused ->
+        dispatch_refused_final_as_ordinary(prepared_context, dispatch_request, refused)
+
+      {:error, %{reason: :owner_unavailable, final_admission_refused?: true}} = refused ->
+        dispatch_refused_final_as_ordinary(prepared_context, dispatch_request, refused)
+
       {:error, %{reason: :owner_unavailable} = error} ->
         if pre_visible_transport_websocket_failure?(error) and
              not ExpiredOwnerGenerationCleanup.retry_blocked?(error, dispatch_request.accounting_request, dispatch_request.accounting_attempt) do
@@ -1057,6 +1069,28 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.WebsocketAttempt do
     end
   end
 
+  defp dispatch_refused_final_as_ordinary(prepared_context, dispatch_request, refused) do
+    options = dispatch_request.request_options
+
+    # Dropped at most once: a refusal of a request without a final's admission
+    # is not dispatched again.
+    case drop_final_admission(options) do
+      ^options ->
+        refused
+
+      ordinary ->
+        ordinary_context = %{prepared_context | context: %{prepared_context.context | request_options: ordinary}}
+        dispatch_websocket_request_with_owner_recovery(ordinary_context, %{dispatch_request | request_options: ordinary})
+    end
+  end
+
+  defp drop_final_admission(%RequestOptions{native_compaction_admission: %{capability: %{phase: :final}}} = options),
+    do: %{options | native_compaction_admission: nil}
+
+  defp drop_final_admission(options), do: options
+
+  # The recovered owner never held a final's admission and would refuse it, so
+  # the final goes out as an ordinary turn.
   defp retry_owner_websocket_request(prepared_context, dispatch_request, original_error) do
     request_options = prepared_context.context.request_options
 
@@ -1064,7 +1098,7 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.WebsocketAttempt do
          not retry_suppressed?(prepared_context.context) do
       case Websocket.recover_websocket_owner_response_options(request_options) do
         {:ok, recovered_options} ->
-          recovered_context = %{prepared_context.context | request_options: recovered_options}
+          recovered_context = %{prepared_context.context | request_options: drop_final_admission(recovered_options)}
           recovered_prepared_context = %{prepared_context | context: recovered_context}
 
           recovered_prepared_context

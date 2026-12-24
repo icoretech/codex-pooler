@@ -1049,6 +1049,8 @@ defmodule CodexPooler.Gateway.Transports.Websocket.ActivityRegistry do
         state =
           Enum.reduce(state.delivery_receipts, state, fn
             {token, %{socket: ^socket, finished?: true, task: previous_task}}, acc -> prune_finished_delivery(acc, token, previous_task, task)
+            # The socket publishes only a request's newest attempt; an earlier one left here would hold the drain.
+            {token, %{socket: ^socket, task: ^task, envelope: nil, identity: %{request_id: request_id}}}, acc when request_id == identity.request_id -> remove_delivery_receipt(acc, token)
             _, acc -> acc
           end)
 

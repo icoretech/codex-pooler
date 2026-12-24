@@ -13,6 +13,7 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.AuthRefresh do
   alias CodexPooler.Gateway.Payloads.RequestOptions
   alias CodexPooler.Gateway.Payloads.RequestOptions.ResetProbe
   alias CodexPooler.Gateway.Runtime.Dispatch.SelectedCandidateContext
+  alias CodexPooler.Gateway.Transports.Websocket.NativeReplayAdmission
   alias CodexPooler.Upstreams.Auth.TokenRefresh
   alias CodexPooler.Upstreams.Lifecycle.CredentialFencing
   alias CodexPooler.Upstreams.Schemas.UpstreamIdentity
@@ -75,10 +76,12 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.AuthRefresh do
   def decrypt_access_token(%UpstreamIdentity{} = identity),
     do: Secrets.decrypt_active_secret(identity, @access_token_secret_kind)
 
+  # A replay is one-shot: accounting refuses the request any attempt after it.
   @spec retry_suppressed?(SelectedCandidateContext.t()) :: boolean()
   def retry_suppressed?(%SelectedCandidateContext{} = context) do
     bound_reset_probe?(context) or
       RequestOptions.connection_bound_compaction?(context.request_options) or
+      match?(%NativeReplayAdmission.Binding{}, context.request_options.runtime.native_replay_binding) or
       match?(%ClientRetry.DispatchAuthority{}, context.client_retry_dispatch_authority)
   end
 

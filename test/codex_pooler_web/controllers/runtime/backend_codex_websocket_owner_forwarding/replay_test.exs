@@ -29,6 +29,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.ReplayTest
   alias CodexPooler.Gateway.Transports.WebsocketOwnerNodeHarness
   alias CodexPooler.Gateway.Websocket, as: Gateway
   alias CodexPooler.Repo
+  alias CodexPooler.Upstreams
   alias CodexPoolerWeb.CodexResponsesSocket
   alias CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwardingSupport.ReplayRemoteNodeClient
   alias CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwardingSupport.TurnBudgetNodeClient
@@ -1765,6 +1766,18 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.ReplayTest
     end
   end
 
+  # A request replayed under its entitlement takes no further attempt, so a
+  # replay whose credentials the provider rejects ends as that failure instead
+  # of refreshing the token for a retry that could not be recorded.
+  for rejection <- [:handshake, :first_event] do
+    @tag :replay_matrix
+    @tag :replay_topology
+    @tag rejection: rejection
+    test "a replay whose credentials the provider rejects on the #{rejection} settles as failed", %{rejection: rejection} do
+      assert_rejected_replay_settles!(rejection)
+    end
+  end
+
   # In production a pre-visible cut during a database connection-checkout stall
   # settled `client_disconnected` post-visible and every resend was refused: the
   # closing socket read the owner lease from the database before it asked the
@@ -1915,6 +1928,33 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.ReplayTest
     finish_previsible_cut!(cut)
   end
 
+  defp assert_rejected_replay_settles!(rejection) do
+    # The entries after the rejection are what a refresh and its retry would take.
+    refresh = FakeUpstream.expect_request(method: "POST", path: "/oauth/token", respond: FakeUpstream.json_response(%{"access_token" => "synthetic-refreshed-token"}, 200))
+    retry = FakeUpstream.expect_request(method: "WEBSOCKET", respond: FakeUpstream.websocket_text_frames([completed_frame("resp_rejected_replay_retried")]))
+    cut = open_previsible_cut!(held_output?: false, replay_requests: [rejected_replay_request(rejection), refresh, retry])
+    {:ok, _secret} = Upstreams.store_encrypted_secret(cut.setup.identity, %{secret_kind: "refresh_token", plaintext: "synthetic-refresh-token"})
+    _result = Mint.HTTP.close(cut.conn)
+    %{armed: armed, request_id: request_id, retry_result: result, setup: setup} = finish_previsible_cut!(cut, @handoff_detection_timeout_ms)
+
+    assert armed == :armed
+    assert_rejected_replay_answer!(rejection, result)
+    assert_request_settled!(request_id, System.monotonic_time(:millisecond) + 3_000)
+    assert [%Request{id: ^request_id, status: "failed"}] = request_logs(setup.pool.id)
+    assert [%Attempt{replay_generation: 0}, %Attempt{replay_generation: 1, status: "failed"}] = pool_attempts(setup.pool.id)
+    assert pool_ledger_entries(setup.pool.id) |> Enum.map(& &1.entry_kind) |> Enum.frequencies() == %{"reservation" => 1, "settlement" => 1, "release" => 1}
+    assert Enum.map(FakeUpstream.requests(cut.upstream), & &1.method) |> Enum.count(&(&1 == "POST")) == 0
+  end
+
+  defp rejected_replay_request(:handshake),
+    do: FakeUpstream.expect_request(method: "GET", respond: FakeUpstream.websocket_upgrade_error(%{"error" => %{"code" => "invalid_api_key"}}, status: 401, headers: [{"x-openai-authorization-error", "invalid_api_key"}]))
+
+  defp rejected_replay_request(:first_event),
+    do: strict_native_request(2, FakeUpstream.websocket_text_frames([CodexPooler.JSON.encode!(%{"type" => "response.failed", "response" => %{"status" => "failed", "error" => %{"code" => "invalid_api_key", "message" => "synthetic rejection"}}})]))
+
+  defp assert_rejected_replay_answer!(:handshake, result), do: assert(%{"type" => "error", "status" => 502, "error" => %{"code" => "upstream_request_failed"}} = result)
+  defp assert_rejected_replay_answer!(:first_event, result), do: assert(%{"type" => "response.failed", "response" => %{"error" => %{"code" => "invalid_api_key"}}} = result)
+
   # Barrier 2 holds the provider's first output item, or, without it, the
   # silent tail of the stream: a tail barrier is acknowledged when the test
   # releases it, whether or not the predecessor's upstream connection is still
@@ -1943,8 +1983,8 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwarding.ReplayTest
               notify: self(),
               release_ref: release_ref
             )
-          ),
-          strict_native_request(2, FakeUpstream.websocket_text_frames([completed_frame("resp_stalled_cut_replayed")]))
+          )
+          | Keyword.get(opts, :replay_requests, [strict_native_request(2, FakeUpstream.websocket_text_frames([completed_frame("resp_stalled_cut_replayed")]))])
         ])
       )
 

@@ -625,6 +625,72 @@ defmodule CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerSessionTest do
              :collected_unconfirmed
   end
 
+  # An admission's bound can pass between its reservation and the owner's
+  # check right before the payload is written. A compaction depends on its
+  # admission and keeps the owner error, pushed to its downstream too. A final
+  # carries its whole history: the refusal says so and pushes nothing, so the
+  # caller can run it as an ordinary turn on the connection that stays open. The
+  # reason stays `owner_unavailable`, which a caller of an earlier release
+  # settles without charging the account.
+  for phase <- [:compact, :final] do
+    @tag phase: phase
+    test "a #{phase} admission that expires before its send is refused unsent", %{phase: phase} = context do
+      {owner, upstream, seed_url} = start_physical_owner(context)
+      assert {:ok, downstream} = WebsocketOwnerSession.attach_downstream(owner, downstream_target("expired-#{phase}"))
+      {binding, receipt} = OrdinarySuccessTestSeed.request(owner, downstream, forwarded_binding(context, downstream), seed_url)
+      now = System.system_time(:millisecond)
+      reserved = reserve_accounted_capability(owner, downstream, binding, receipt, now)
+      expired = %{reserved | phase: phase, expires_at_ms: now - 1}
+      accounted = if phase == :final, do: :accounting_started_final, else: :accounting_started_compact
+
+      :sys.replace_state(owner, fn state ->
+        %{state | native_compaction_admission: %{state.native_compaction_admission | phase: accounted, capability: expired, expires_at_ms: now - 1}}
+      end)
+
+      attach_admission_clear_observer(binding.lifecycle_id)
+      connection = UpstreamWebsocketSession.live_connection(:sys.get_state(owner).upstream_pid)
+
+      request =
+        ProviderCreditsDispatchSupport.wire_request!(%UpstreamWebsocketSession.Request{
+          websocket_request()
+          | native_compaction_capability: expired,
+            expected_connection_lifecycle: %{lifecycle_id: binding.lifecycle_id, generation: binding.generation},
+            effective_serving_mode: "full",
+            url: seed_url <> "/backend-api/codex/responses",
+            payload: CodexPooler.JSON.encode!(%{"model" => "ordinary-authority-seed", "input" => []}),
+            timeouts: %{connect_timeout_ms: 5_000, receive_timeout_ms: 5_000},
+            writer: nil
+        })
+
+      refusal = WebsocketOwnerSession.submit_request(owner, downstream, request)
+      assert_receive {:admission_clear, %{reason: :expired}}
+      # The owner pushes its frames before it replies.
+      pushed_error? = pushed_owner_error?(downstream.correlation_id)
+
+      case phase do
+        :compact ->
+          assert refusal == {:error, :owner_unavailable}
+          assert pushed_error?
+
+        :final ->
+          assert {:error, %{reason: :owner_unavailable, final_admission_refused?: true, body: "", headers: [], started: false}} = refusal
+          refute pushed_error?
+      end
+
+      assert :sys.get_state(owner).native_compaction_admission == nil
+      assert UpstreamWebsocketSession.live_connection(:sys.get_state(owner).upstream_pid) == connection
+      assert FakeUpstream.count(upstream) == 1
+    end
+  end
+
+  defp pushed_owner_error?(correlation_id) do
+    receive do
+      {:websocket_owner_frame, ^correlation_id, _epoch, {:error, :owner_unavailable, _payload}} -> true
+    after
+      0 -> false
+    end
+  end
+
   for order <- [:cancel_before_result, :result_before_cancel, :cancel_first_before_result, :first_before_cancel, :drain_controls, :revoked_before_result, :mismatched_before_result] do
     @tag compaction_drain_cancel: true, order: order
     test "a real collected compaction preserves the causal winner: #{order}", context do

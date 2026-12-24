@@ -17,7 +17,7 @@ defmodule CodexPoolerWeb.Runtime.DrainAfterTerminalScenario do
   import CodexPoolerWeb.Runtime.BackendCodexTestSupport
 
   import CodexPoolerWeb.Runtime.BackendCodexWebsocketSupport,
-    only: [await_socket_connection_state!: 2]
+    only: [await_socket_connection_state!: 2, reserve_closed_port!: 0, websocket_failover_candidates!: 3]
 
   import CodexPoolerWeb.Runtime.BackendCodexWebsocketOwnerForwardingSupport,
     only: [start_shared_peer_window_owner!: 3]
@@ -37,11 +37,11 @@ defmodule CodexPoolerWeb.Runtime.DrainAfterTerminalScenario do
 
   # `peer_node:` starts the session's owner on that (shared) peer VM before the
   # socket connects; `committed: true` removes the Pool's committed rows at
-  # exit.
+  # exit; `failover: true` puts an account whose connect is refused first.
   def start_turn!(opts \\ []) do
     hold = make_ref()
     upstream = start_upstream(FakeUpstream.strict_sequence([turn_request(FakeUpstream.barrier_websocket_frames(message_events("resp_drain_after_terminal"), notify: self(), release_ref: hold))]))
-    setup = gateway_setup(upstream)
+    setup = if Keyword.get(opts, :failover, false), do: refused_connect_first!(upstream), else: gateway_setup(upstream)
     if Keyword.get(opts, :committed, false), do: register_unboxed_pool_cleanup!(setup)
     thread = Ecto.UUID.generate()
 
@@ -256,6 +256,11 @@ defmodule CodexPoolerWeb.Runtime.DrainAfterTerminalScenario do
   def put_owner_forwarding!(enabled?) do
     CodexPooler.TestAppEnv.restore_on_exit(:websocket_owner_forwarding_enabled)
     Application.put_env(:codex_pooler, :websocket_owner_forwarding_enabled, enabled?)
+  end
+
+  defp refused_connect_first!(upstream) do
+    {setup, _served} = websocket_failover_candidates!(%FakeUpstream{url: "http://127.0.0.1:#{reserve_closed_port!()}"}, upstream, "full")
+    setup
   end
 
   defp turn_request(respond) do

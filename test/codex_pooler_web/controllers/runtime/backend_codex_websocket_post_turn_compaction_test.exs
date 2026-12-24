@@ -16,7 +16,9 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketPostTurnCompactionTest do
       model_serving_scope: 0,
       kept_open_line: 5,
       with_info_log: 1,
-      native_previous_response_retry_event: 0
+      native_previous_response_retry_event: 0,
+      route_circuit_failures: 1,
+      websocket_failover_candidates!: 3
     ]
 
   import CodexPooler.AccountingTestSupport, only: [key_usage_events: 1]
@@ -29,6 +31,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketPostTurnCompactionTest do
   alias CodexPooler.Gateway.Transports.Websocket.NativeCompactionAdmission
   alias CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerSession
   alias CodexPooler.Repo
+  alias CodexPooler.Upstreams
   alias CodexPoolerWeb.CodexResponsesSocket
 
   # The released Codex client (openai/codex#46541) runs an opt-in compaction right
@@ -1102,6 +1105,98 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketPostTurnCompactionTest do
     end
   end
 
+  # A final's admission is single-use and names the compaction's connection. A
+  # final that cannot spend it there (the provider refused its first attempt,
+  # or routing or a rotated token moved it to another connection) runs as an
+  # ordinary turn, as one without an admission does.
+  for topology <- [:direct, :owner_forwarded], arm <- [:connection_limit, :usage_limit, :model_unavailable, :account_exhausted, :token_rotated] do
+    @tag topology: topology, arm: arm
+    test "#{topology} mid-turn compaction final that cannot use its admission runs as an ordinary turn: #{arm}", ctx do
+      assert_final_without_usable_admission_served!(ctx.topology, ctx.arm)
+    end
+  end
+
+  # The same for a final whose admission is refused at its send, after its
+  # reservation and accounting: its bound passed in between, or the owner that
+  # held it is gone and the owner started in its place holds none. The final is
+  # held right before it goes upstream while the admission is changed. An
+  # account that never saw the final is not charged with a route failure.
+  for {topology, change} <- [direct: :bound_passed, owner_forwarded: :bound_passed, owner_forwarded: :owner_replaced] do
+    @tag topology: topology, change: change
+    test "#{topology} compaction final refused at its send runs as an ordinary turn: #{change}", ctx do
+      assert_final_refused_at_send_served!(ctx.topology, ctx.change)
+    end
+  end
+
+  # The same for a final whose admission ends earlier, after the socket reserved
+  # it and before its accounting starts: its bound passed there, or the provider
+  # closed the connection it names. The final is held where its task redeems the
+  # runtime proof, between those two steps. The spent admission does not travel
+  # on, so the final is handed over once. With owner forwarding on the owner
+  # keeps a reserved admission across the close (findings#284) and refuses it at
+  # the send, so that final is handed over a second time without it.
+  for topology <- [:direct, :owner_forwarded], change <- [:bound_passed, :connection_closed] do
+    @tag topology: topology, change: change
+    test "#{topology} compaction final refused at its accounting start runs as an ordinary turn: #{change}", ctx do
+      assert_final_refused_at_accounting_start_served!(ctx.topology, ctx.change)
+    end
+  end
+
+  # A compaction depends on the connection its admission names, so one whose
+  # bound passed there stays refused and is not sent.
+  for topology <- [:direct, :owner_forwarded] do
+    @tag topology: topology
+    test "#{topology} compaction whose bound passes before its accounting start is refused", %{topology: topology} do
+      put_owner_forwarding!(topology == :owner_forwarded)
+      turn_id = "compact-bound-#{topology}"
+      upstream = start_upstream(FakeUpstream.strict_sequence([window_request(1, [forbidden: ["previous_response_id"]], event_frames([completed_event("resp_compact_bound_anchor", @anchor_usage)]))]))
+      setup = gateway_setup(upstream, compact?: true)
+      state = callback_socket!(setup, turn_id)
+
+      try do
+        state = run_turn!(state, mid_turn_payload(setup, [window_message("synthetic anchor")], turn_id, "turn", 1))
+        hold = hold_at_runtime_proof!()
+        assert {:ok, state} = CodexResponsesSocket.handle_in({window_compaction_frame(setup, turn_id, "resp_compact_bound_anchor"), [opcode: :text]}, state)
+        {state, task_pid} = handle_until_held!(state, hold)
+        move_admission_bound!(:reserved_compact, setup, state)
+        send(task_pid, {hold, :release})
+
+        {_state, frames} = collect_until_idle!(state, [])
+        assert [%{"type" => "error", "status" => 500, "error" => %{"code" => "gateway_reservation_failed"}}] = frames
+        assert :ok = FakeUpstream.verify!(upstream)
+      after
+        CodexResponsesSocket.terminate(:closed, Process.delete(:crossing_socket_state))
+      end
+    end
+  end
+
+  # A draining owner did not judge the admission, so the final stays refused and
+  # is not sent.
+  test "owner_forwarded compaction final whose owner drains before its accounting start is refused" do
+    put_owner_forwarding!(true)
+    turn_id = "accounting-start-drained"
+    {setup, upstream, state, compact_item} = compacted_socket!(turn_id, [])
+
+    try do
+      hold = hold_at_runtime_proof!(:final_runtime_proof_redeemed)
+      assert {:ok, state} = CodexResponsesSocket.handle_in({mid_turn_payload(setup, [window_message("synthetic final"), compact_item], turn_id, "turn", 2), [opcode: :text]}, state)
+      {state, task_pid} = handle_until_held!(state, hold)
+      [owner] = live_owners(setup)
+      :sys.replace_state(owner, &%{&1 | draining?: true})
+      send(task_pid, {hold, :release})
+
+      {_state, frames} = collect_until_idle!(state, [])
+      assert [%{"type" => "error", "status" => status}] = frames
+      assert status >= 500
+      assert length(FakeUpstream.requests(upstream)) == 2
+      final = Repo.one!(from(request in Request, where: request.pool_id == ^setup.pool.id, order_by: [desc: request.admitted_at], limit: 1))
+      assert final.status == "rejected"
+      assert ledger_entry_kinds(final) == []
+    after
+      CodexResponsesSocket.terminate(:closed, Process.delete(:crossing_socket_state))
+    end
+  end
+
   # With owner forwarding on, the client's final can reach the owner before
   # the owner hears that its session closed the connection the admission names
   # (findings#270 row 270-182). The owner checks the session's open connection
@@ -1535,20 +1630,20 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketPostTurnCompactionTest do
     :ok
   end
 
-  # Holds the next compaction's response task where it redeems its runtime
-  # proof: after the socket reserved the compaction's admission and before the
-  # task starts the reservation's accounting.
-  defp hold_at_runtime_proof! do
+  # Holds the response task of the next compaction, or of its final, where it
+  # redeems its runtime proof: after the socket reserved the admission and
+  # before the task starts the reservation's accounting.
+  defp hold_at_runtime_proof!(transition \\ :compact_runtime_proof_redeemed) do
     hold = make_ref()
     handler_id = {__MODULE__, :runtime_proof_hold, hold}
     on_exit(fn -> :telemetry.detach(handler_id) end)
-    config = %{hold: hold, test: self(), claimed: :atomics.new(1, [])}
+    config = %{hold: hold, test: self(), claimed: :atomics.new(1, []), transition: transition}
     :ok = :telemetry.attach(handler_id, [:codex_pooler, :gateway, :native_compaction, :authorization_transition], &__MODULE__.hold_runtime_proof/4, config)
     hold
   end
 
   @doc false
-  def hold_runtime_proof(event, measurements, %{transition: :compact_runtime_proof_redeemed} = metadata, config),
+  def hold_runtime_proof(event, measurements, %{transition: transition} = metadata, %{transition: transition} = config),
     do: hold_egress(event, measurements, metadata, config)
 
   def hold_runtime_proof(_event, _measurements, _metadata, _config), do: :ok
@@ -1649,6 +1744,228 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketPostTurnCompactionTest do
       assert key_usage_events(request.id) == %{known: usage["total_tokens"], provisional: 0, admissions: 1}
     end
   end
+
+  defp assert_final_without_usable_admission_served!(topology, arm) do
+    put_owner_forwarding!(topology == :owner_forwarded)
+    turn_id = "unusable-admission-#{topology}-#{arm}"
+    compact_item = %{"type" => "compaction", "encrypted_content" => "synthetic-unusable-admission"}
+    served = event_frames([completed_event("resp_unusable_admission_final", @resumed_usage)])
+
+    upstream =
+      start_upstream(
+        # provenance: synthetic_adversarial (compaction v2-shaped mid-turn frames; synthetic refusals)
+        FakeUpstream.strict_sequence(
+          [
+            window_request(1, [forbidden: ["previous_response_id"]], event_frames([completed_event("resp_unusable_admission_anchor", @anchor_usage)])),
+            window_request(1, [equals: %{"previous_response_id" => "resp_unusable_admission_anchor"}], event_frames(compaction_events(compact_item, "resp_unusable_admission_compact")))
+          ] ++ final_requests_on_first_account(arm, served)
+        )
+      )
+
+    spare = start_upstream(served)
+    {setup, second} = websocket_failover_candidates!(upstream, spare, "full")
+    state = callback_socket!(setup, turn_id)
+
+    try do
+      state = run_turn!(state, mid_turn_payload(setup, [window_message("synthetic anchor")], turn_id, "turn", 1))
+      owners = live_owners(setup)
+      state = run_turn!(state, window_compaction_frame(setup, turn_id, "resp_unusable_admission_anchor"))
+      change_account_before_final!(arm, setup)
+
+      {_state, frames} = run_turn_frames!(state, mid_turn_payload(setup, [window_message("synthetic final"), compact_item], turn_id, "turn", 2))
+      assert [%{"type" => "response.completed", "response" => %{"id" => "resp_unusable_admission_final"}}] = frames
+      assert live_owners(setup) == owners
+
+      assert List.last(await_settled_rows!(setup)) == {"/backend-api/codex/responses", "websocket", "succeeded"}
+      final = Repo.one!(from(request in Request, where: request.pool_id == ^setup.pool.id, order_by: [desc: request.admitted_at], limit: 1))
+      assert ledger_entry_kinds(final) == ["release", "reservation", "settlement"]
+      assert Repo.all(from(attempt in Attempt, where: attempt.request_id == ^final.id, order_by: attempt.attempt_number, select: attempt.status)) == final_attempts(arm)
+
+      served_by_spare = if arm in [:usage_limit, :model_unavailable, :account_exhausted], do: 1, else: 0
+      assert FakeUpstream.count(spare) == served_by_spare
+      assert route_circuit_failures(second.assignment.id) == []
+      if arm in [:account_exhausted, :token_rotated], do: assert(route_circuit_failures(setup.assignment.id) == [])
+      assert :ok = FakeUpstream.verify!(upstream)
+    after
+      CodexResponsesSocket.terminate(:closed, Process.delete(:crossing_socket_state))
+    end
+  end
+
+  defp assert_final_refused_at_send_served!(topology, change) do
+    put_owner_forwarding!(topology == :owner_forwarded)
+    turn_id = "refused-at-send-#{topology}-#{change}"
+    compact_item = %{"type" => "compaction", "encrypted_content" => "synthetic-refused-at-send"}
+
+    upstream =
+      start_upstream(
+        # provenance: synthetic_adversarial (compaction v2-shaped mid-turn frames)
+        FakeUpstream.strict_sequence([
+          window_request(1, [forbidden: ["previous_response_id"]], event_frames([completed_event("resp_refused_at_send_anchor", @anchor_usage)])),
+          window_request(1, [equals: %{"previous_response_id" => "resp_refused_at_send_anchor"}], event_frames(compaction_events(compact_item, "resp_refused_at_send_compact"))),
+          any_connection_request([forbidden: ["previous_response_id"]], event_frames([completed_event("resp_refused_at_send_final", @resumed_usage)]))
+        ])
+      )
+
+    setup = gateway_setup(upstream, compact?: true)
+    state = callback_socket!(setup, turn_id)
+
+    try do
+      state = run_turn!(state, mid_turn_payload(setup, [window_message("synthetic anchor")], turn_id, "turn", 1))
+      state = run_turn!(state, window_compaction_frame(setup, turn_id, "resp_refused_at_send_anchor"))
+      hold = hold_before_egress!()
+      assert {:ok, state} = CodexResponsesSocket.handle_in({mid_turn_payload(setup, [window_message("synthetic final"), compact_item], turn_id, "turn", 2), [opcode: :text]}, state)
+      {state, task_pid} = handle_until_held!(state, hold)
+      change_held_final_admission!(change, setup, state)
+      send(task_pid, {hold, :release})
+
+      {_state, frames} = collect_until_idle!(state, [])
+      assert [%{"type" => "response.completed", "response" => %{"id" => "resp_refused_at_send_final"}}] = frames
+      assert_window_accounting!(setup, [@anchor_usage, @compact_usage, @resumed_usage])
+      assert route_circuit_failures(setup.assignment.id) == []
+      assert :ok = FakeUpstream.verify!(upstream)
+    after
+      CodexResponsesSocket.terminate(:closed, Process.delete(:crossing_socket_state))
+    end
+  end
+
+  defp assert_final_refused_at_accounting_start_served!(topology, change) do
+    put_owner_forwarding!(topology == :owner_forwarded)
+    turn_id = "refused-at-accounting-#{topology}-#{change}"
+    {setup, upstream, state, compact_item} = compacted_socket!(turn_id, [any_connection_request([forbidden: ["previous_response_id"]], event_frames([completed_event("resp_accounting_start_final", @resumed_usage)]))])
+
+    try do
+      hold = hold_at_runtime_proof!(:final_runtime_proof_redeemed)
+      submissions = observe_final_submissions!()
+
+      {{_state, frames}, log} =
+        with_log(fn ->
+          assert {:ok, state} = CodexResponsesSocket.handle_in({mid_turn_payload(setup, [window_message("synthetic final"), compact_item], turn_id, "turn", 2), [opcode: :text]}, state)
+          {state, task_pid} = handle_until_held!(state, hold)
+
+          case change do
+            :bound_passed ->
+              move_admission_bound!(:reserved_final, setup, state)
+              send(task_pid, {hold, :release})
+
+            :connection_closed ->
+              close_connection_under_held_task!(upstream, hold, task_pid, setup, state)
+          end
+
+          collect_until_idle!(state, [])
+        end)
+
+      assert [%{"type" => "response.completed", "response" => %{"id" => "resp_accounting_start_final"}}] = frames
+      refute log =~ "gateway pre-attempt reservation failed"
+      refute log =~ "reservation cleanup failed"
+      assert_window_accounting!(setup, [@anchor_usage, @compact_usage, @resumed_usage])
+      assert route_circuit_failures(setup.assignment.id) == []
+      assert :counters.get(submissions, 1) == if({topology, change} == {:owner_forwarded, :connection_closed}, do: 2, else: 1)
+      assert :ok = FakeUpstream.verify!(upstream)
+    after
+      CodexResponsesSocket.terminate(:closed, Process.delete(:crossing_socket_state))
+    end
+  end
+
+  # A socket whose compaction was served, with its final still to come.
+  defp compacted_socket!(turn_id, final_requests) do
+    anchor = "resp_accounting_start_anchor"
+    compact_item = %{"type" => "compaction", "encrypted_content" => "synthetic-accounting-start"}
+
+    upstream =
+      start_upstream(
+        # provenance: synthetic_adversarial (compaction v2-shaped mid-turn frames)
+        FakeUpstream.strict_sequence(
+          [
+            window_request(1, [forbidden: ["previous_response_id"]], event_frames([completed_event(anchor, @anchor_usage)])),
+            window_request(1, [equals: %{"previous_response_id" => anchor}], event_frames(compaction_events(compact_item, "resp_accounting_start_compact")))
+          ] ++ final_requests
+        )
+      )
+
+    setup = gateway_setup(upstream, compact?: true)
+    state = callback_socket!(setup, turn_id)
+    state = run_turn!(state, mid_turn_payload(setup, [window_message("synthetic anchor")], turn_id, "turn", 1))
+    state = run_turn!(state, window_compaction_frame(setup, turn_id, anchor))
+    {setup, upstream, state, compact_item}
+  end
+
+  # Counts the turns handed to the transport from here on. A refused admission
+  # that travelled on would be refused there and handed over a second time.
+  defp observe_final_submissions! do
+    counter = :counters.new(1, [])
+    CodexPooler.TestAppEnv.restore_on_exit(:permanent_full_mode_egress_observation_enabled)
+    Application.put_env(:codex_pooler, :permanent_full_mode_egress_observation_enabled, true)
+    handler_id = {__MODULE__, :final_submissions, counter}
+    on_exit(fn -> :telemetry.detach(handler_id) end)
+    :ok = :telemetry.attach(handler_id, [:codex_pooler, :gateway, :upstream, :permanent_full_mode_egress_observation], &__MODULE__.count_submission/4, counter)
+    counter
+  end
+
+  @doc false
+  def count_submission(_event, _measurements, _metadata, counter), do: :counters.add(counter, 1, 1)
+
+  # A turn's task asks its socket, this process, for its steering lane before it
+  # reaches the hold.
+  defp handle_until_held!(state, hold) do
+    Process.put(:crossing_socket_state, state)
+
+    receive do
+      {^hold, :held, task_pid} ->
+        {state, task_pid}
+
+      message when is_tuple(message) and elem(message, 0) in @socket_messages ->
+        {state, []} = handle_socket_message(message, state, [])
+        handle_until_held!(state, hold)
+    after
+      15_000 -> flunk("the final never reached its send")
+    end
+  end
+
+  # Moves the bound of the held final's admission into the past where its
+  # holder keeps it, the socket's own session or the owner.
+  defp change_held_final_admission!(:bound_passed, setup, state), do: move_admission_bound!(:accounting_started_final, setup, state)
+
+  defp change_held_final_admission!(:owner_replaced, setup, _state) do
+    [owner] = live_owners(setup)
+    monitor = Process.monitor(owner)
+    Process.exit(owner, :kill)
+    assert_receive {:DOWN, ^monitor, :process, ^owner, :killed}, 15_000
+  end
+
+  defp move_admission_bound!(phase, setup, state) do
+    holder =
+      case live_owners(setup) do
+        [owner] -> owner
+        [] -> state.upstream_websocket_session
+      end
+
+    passed = System.system_time(:millisecond) - 1
+
+    :sys.replace_state(holder, fn %{native_compaction_admission: %NativeCompactionAdmission{phase: ^phase} = admission} = held ->
+      %{held | native_compaction_admission: %{admission | expires_at_ms: passed, capability: %{admission.capability | expires_at_ms: passed}}}
+    end)
+  end
+
+  # What the first account receives after the compaction. A final moved to a
+  # new connection may open one more on the way, so its ordinal stays open.
+  defp final_requests_on_first_account(:connection_limit, served) do
+    limit = %{"type" => "error", "status" => 400, "error" => %{"type" => "invalid_request_error", "code" => "websocket_connection_limit_reached", "message" => "synthetic connection limit"}}
+    [window_request(1, [forbidden: ["previous_response_id"]], event_frames([limit])), window_request(2, [forbidden: ["previous_response_id"]], served)]
+  end
+
+  defp final_requests_on_first_account(:usage_limit, _served), do: [window_request(1, [forbidden: ["previous_response_id"]], failed_frames("usage_limit_reached"))]
+  defp final_requests_on_first_account(:model_unavailable, _served), do: [window_request(1, [forbidden: ["previous_response_id"]], failed_frames("model_not_found"))]
+  defp final_requests_on_first_account(:account_exhausted, _served), do: []
+  defp final_requests_on_first_account(:token_rotated, served), do: [any_connection_request([forbidden: ["previous_response_id"]], served)]
+
+  defp failed_frames(code), do: event_frames([%{"type" => "response.failed", "response" => %{"status" => "failed", "error" => %{"code" => code, "message" => "synthetic refusal"}}}])
+
+  defp change_account_before_final!(:account_exhausted, setup), do: prime_exhausted_routing_quota!(setup.identity)
+  defp change_account_before_final!(:token_rotated, setup), do: assert({:ok, _secret} = Upstreams.store_encrypted_secret(Repo.reload!(setup.identity), %{secret_kind: "access_token", plaintext: "synthetic-rotated-token"}))
+  defp change_account_before_final!(_arm, _setup), do: :ok
+
+  defp final_attempts(arm) when arm in [:account_exhausted, :token_rotated], do: ["succeeded"]
+  defp final_attempts(_refused), do: ["retryable_failed", "succeeded"]
 
   defp live_owners(setup) do
     for session <- Repo.all(from(session in CodexSession, where: session.pool_id == ^setup.pool.id)),

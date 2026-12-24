@@ -218,9 +218,9 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
     end
   end
 
-  # This process decodes a request frame several times before it hands the turn
-  # to a response task, and then only relays small frames or waits for the next
-  # request. The frame and those decodings are dead once the callback returns,
+  # This process decodes a request frame before it hands the turn to a response
+  # task, and then only relays small frames or waits for the next request. The
+  # frame and what it decoded to are dead once the callback returns,
   # but a process that only relays or idles has little reason to collect: after
   # one synthetic 44 MiB turn an idle connection still held 130 to 175 MiB of
   # dead binaries and up to 136 MiB of heap, for as long as it stayed open.
@@ -265,8 +265,11 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
         frame_text: payload
       })
 
-    case native_response_interrupt(payload, state) do
-      :not_interrupt -> dispatch_native_response_steer(payload, state)
+    # A full-history frame is megabytes long: it is parsed once, here.
+    decoded = WebsocketCodec.decode_payload(payload)
+
+    case native_response_interrupt(decoded, state) do
+      :not_interrupt -> dispatch_native_response_steer(payload, decoded, state)
       interrupt -> {:ok, relay_response_interrupt(interrupt, state)}
     end
   end
@@ -282,10 +285,10 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
   # response it names runs there, and it never earns an error frame, which
   # would end the client's turn (`ResponseInterrupt`). The public `/v1` socket
   # keeps refusing the frame type.
-  defp native_response_interrupt(payload, state) do
+  defp native_response_interrupt(decoded, state) do
     with false <- Adapter.public_responses_stream?(state),
-         {:ok, decoded} <- WebsocketCodec.decode_payload(payload) do
-      ResponseInterrupt.parse(decoded)
+         {:ok, payload} <- decoded do
+      ResponseInterrupt.parse(payload)
     else
       _public_or_not_an_object -> :not_interrupt
     end
@@ -338,18 +341,18 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
 
   defp response_interrupt_topology(state), do: if(owner_forwarded_socket?(state), do: :owner, else: :direct)
 
-  defp dispatch_native_response_steer(payload, state) do
+  defp dispatch_native_response_steer(raw_payload, decoded, state) do
     parsed =
       with false <- Adapter.public_responses_stream?(state),
-           {:ok, decoded} <- WebsocketCodec.decode_payload(payload) do
-        ResponseSteer.parse(decoded)
+           {:ok, payload} <- decoded do
+        ResponseSteer.parse(payload)
       else
         _public_or_invalid -> :not_steer
       end
 
     case parsed do
       :not_steer ->
-        prepare_and_dispatch_response(payload, state)
+        prepare_and_dispatch_response(raw_payload, decoded, state)
 
       :malformed ->
         :ok = ResponseSteer.log(:malformed, response_interrupt_topology(state))
@@ -2945,10 +2948,10 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
     end
   end
 
-  defp prepare_and_dispatch_response(_payload, %{firewall_revoked?: true} = state),
+  defp prepare_and_dispatch_response(_raw_payload, _decoded, %{firewall_revoked?: true} = state),
     do: {:ok, state}
 
-  defp prepare_and_dispatch_response(payload, state) do
+  defp prepare_and_dispatch_response(raw_payload, decoded, state) do
     _trace = NativeCompactionTrace.enroll(:socket, self())
     state = maybe_recover_lost_owner(state)
     original_public_context = public_response_context(state)
@@ -2958,17 +2961,17 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
         do: clear_public_response_context(state),
         else: state
 
-    case prepare_response_payload(payload, submission_state) do
-      {:ok, payload, prepared_state} ->
-        dispatch_prepared_payload(payload, prepared_state, original_public_context)
+    case prepare_response_payload(raw_payload, decoded, submission_state) do
+      {:ok, decoded, prepared_state} ->
+        dispatch_prepared_payload(decoded, prepared_state, original_public_context)
 
       {:error, reason, failed_state} ->
         reject_submission_preserving_active_turn(reason, failed_state, original_public_context)
     end
   end
 
-  defp dispatch_prepared_payload(payload, prepared_state, original_public_context) do
-    case prepare_dispatchable_response(payload, prepared_state) do
+  defp dispatch_prepared_payload(decoded, prepared_state, original_public_context) do
+    case prepare_dispatchable_response(decoded, prepared_state) do
       {:ok, prepared} ->
         prepared = put_prepared_public_context(prepared, prepared_state)
 
@@ -3006,10 +3009,10 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
       else: state
   end
 
-  defp prepare_dispatchable_response(payload, prepared_state) do
-    with {:ok, prepared} <- prepare_websocket_frame(payload, prepared_state),
+  defp prepare_dispatchable_response(decoded, prepared_state) do
+    with {:ok, prepared} <- prepare_websocket_frame(decoded, prepared_state),
          {:ok, prepared} <-
-           reserve_native_compaction_admission(prepared, payload, prepared_state) do
+           reserve_native_compaction_admission(prepared, decoded, prepared_state) do
       _trace = NativeCompactionTrace.emit(:prepared_frame, %{pid_role: :socket})
       {:ok, prepared}
     else
@@ -3017,9 +3020,8 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
     end
   end
 
-  defp prepare_websocket_frame(payload, state) do
+  defp prepare_websocket_frame(decoded, state) do
     parent = self()
-    decoded = WebsocketCodec.decode_payload(payload)
 
     opts =
       state
@@ -3030,7 +3032,7 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
       |> put_native_turn_progress(decoded, state)
 
     Websocket.prepare_websocket_response(
-      payload,
+      decoded,
       opts,
       fn data -> send(parent, {:codex_response_chunk, self(), data}) end
     )
@@ -3099,11 +3101,11 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
 
   defp reserve_native_compaction_admission(
          %PreparedWebsocketFrame{variant: variant} = prepared,
-         raw_payload,
+         decoded,
          state
        )
        when variant in [:native_response_create, :prewarm] do
-    with {:ok, payload} <- WebsocketCodec.decode_payload(raw_payload),
+    with {:ok, payload} <- decoded,
          true <- canonical_native_turn_metadata?(payload),
          {:ok, metadata} <-
            NativeCodexTurnMetadata.parse(
@@ -3117,7 +3119,7 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
 
         :memory ->
           reason = native_memory_websocket_error()
-          log_native_metadata_rejection(prepared, raw_payload, reason)
+          log_native_metadata_rejection(prepared, decoded, reason)
           {:error, reason}
 
         _native_turn ->
@@ -3128,7 +3130,7 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
         {:ok, prepared}
 
       {:error, %{code: _code} = reason} ->
-        log_native_metadata_rejection(prepared, raw_payload, reason)
+        log_native_metadata_rejection(prepared, decoded, reason)
         {:error, reason}
 
       {:error, _owner_reason} ->
@@ -3143,9 +3145,9 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
        ),
        do: {:ok, prepared}
 
-  defp log_native_metadata_rejection(prepared, raw_payload, reason) do
+  defp log_native_metadata_rejection(prepared, decoded, reason) do
     request_kind_class =
-      case WebsocketCodec.decode_payload(raw_payload) do
+      case decoded do
         {:ok, payload} -> native_metadata_request_kind_class(payload)
         _invalid -> :missing
       end
@@ -4790,47 +4792,37 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
     |> Map.put(:public_responses_websocket_state, websocket_state)
   end
 
-  defp prepare_response_payload(payload, state) do
-    with {:ok, payload, state} <- prepare_backend_compaction_payload(payload, state) do
-      prepare_public_response_payload(payload, state)
+  defp prepare_response_payload(raw_payload, decoded, state) do
+    with {:ok, decoded, state} <- prepare_backend_compaction_payload(decoded, state) do
+      prepare_public_response_payload(raw_payload, decoded, state)
     end
   end
 
-  defp prepare_backend_compaction_payload(payload, state) do
-    case WebsocketCodec.decode_payload(payload) do
-      {:ok, decoded_payload} ->
-        case PayloadNormalizer.validate_backend_compaction_turn_state(decoded_payload) do
-          :passthrough ->
-            {:ok, payload, state}
+  defp prepare_backend_compaction_payload({:ok, payload} = decoded, state) do
+    case PayloadNormalizer.validate_backend_compaction_turn_state(payload) do
+      :passthrough ->
+        {:ok, decoded, state}
 
-          {:ok, nil} ->
-            {:ok, payload, state}
+      {:ok, nil} ->
+        {:ok, decoded, state}
 
-          {:ok, turn_state} ->
-            {:ok, put_frame_turn_state(payload, decoded_payload, turn_state), put_frame_turn_state_options(state, turn_state)}
+      {:ok, turn_state} ->
+        {:ok, {:ok, put_frame_turn_state(payload, turn_state)}, put_frame_turn_state_options(state, turn_state)}
 
-          {:error, reason} ->
-            {:error, reason, state}
-        end
-
-      {:error, _reason} ->
-        {:ok, payload, state}
+      {:error, reason} ->
+        {:error, reason, state}
     end
   end
 
-  defp put_frame_turn_state(payload, decoded_payload, turn_state) do
+  defp prepare_backend_compaction_payload({:error, _reason} = decoded, state), do: {:ok, decoded, state}
+
+  defp put_frame_turn_state(payload, turn_state) do
     client_metadata =
-      decoded_payload
+      payload
       |> Map.get("client_metadata", %{})
       |> Map.put("x-codex-turn-state", turn_state)
 
-    decoded_payload
-    |> Map.put("client_metadata", client_metadata)
-    |> CodexPooler.JSON.encode()
-    |> case do
-      {:ok, encoded_payload} -> encoded_payload
-      {:error, _reason} -> payload
-    end
+    Map.put(payload, "client_metadata", client_metadata)
   end
 
   defp put_frame_turn_state_options(state, turn_state) do
@@ -6333,30 +6325,25 @@ defmodule CodexPoolerWeb.CodexResponsesSocket do
     end
   end
 
-  defp prepare_public_response_payload(payload, state) do
-    if public_response_payload?(payload, state) do
+  defp prepare_public_response_payload(raw_payload, {:ok, payload} = decoded, state) do
+    if public_response_payload?(raw_payload, state) do
       case WebsocketCodec.stream_id(payload) do
         :omitted ->
-          {:ok, payload, put_public_response_context(state, nil)}
+          {:ok, decoded, put_public_response_context(state, nil)}
 
         {:ok, stream_id} ->
-          {:ok, remove_stream_id(payload), put_public_response_context(state, stream_id)}
+          {:ok, {:ok, Map.delete(payload, "stream_id")}, put_public_response_context(state, stream_id)}
 
         {:error, reason} ->
           {:error, reason, clear_public_response_context(state)}
       end
     else
-      {:ok, payload, state}
+      {:ok, decoded, state}
     end
   end
 
-  defp remove_stream_id(payload) do
-    {:ok, decoded} = WebsocketCodec.decode_payload(payload)
-
-    decoded
-    |> Map.delete("stream_id")
-    |> CodexPooler.JSON.encode!()
-  end
+  # An undecodable frame is no public turn; its refusal comes from the codec.
+  defp prepare_public_response_payload(_raw_payload, {:error, _reason} = decoded, state), do: {:ok, decoded, state}
 
   defp put_public_response_context(state, stream_id) do
     state

@@ -774,10 +774,10 @@ defmodule CodexPooler.Gateway.Websocket do
     end
   end
 
-  @spec prepare_websocket_response(binary(), RequestOptions.t(), (binary() -> any())) ::
+  @spec prepare_websocket_response(binary() | WebsocketCodec.decoded_payload(), RequestOptions.t(), (binary() -> any())) ::
           {:ok, PreparedWebsocketFrame.t()} | {:error, Contracts.gateway_error()}
   def prepare_websocket_response(payload, %RequestOptions{} = opts, push_frame)
-      when is_binary(payload) and is_function(push_frame, 1),
+      when (is_binary(payload) or elem(payload, 0) in [:ok, :error]) and is_function(push_frame, 1),
       do: Service.prepare_websocket_response(payload, opts, push_frame)
 
   @spec run_prepared_websocket_response(

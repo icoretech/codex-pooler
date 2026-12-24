@@ -233,6 +233,23 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodecTest do
   end
 
   describe "prepare_frame/3" do
+    test "a decoded frame prepares the same frame, or the same refusal, as its text" do
+      push_frame = fn _frame -> :ok end
+      payload = %{"type" => "response.create", "model" => "gpt-example", "input" => [], "turn_id" => Ecto.UUID.generate()}
+      text = CodexPooler.JSON.encode!(payload)
+      options = native_responses_options(payload)
+
+      assert {:ok, from_text} = WebsocketCodec.prepare_frame(text, options, push_frame)
+      assert {:ok, from_decoded} = text |> WebsocketCodec.decode_payload() |> WebsocketCodec.prepare_frame(options, push_frame)
+      assert WebsocketCodec.valid_prepared_frame?(from_decoded)
+      assert Map.delete(from_decoded, :provenance) == Map.delete(from_text, :provenance)
+
+      for {invalid, message} <- [{"{invalid", "websocket message must be valid JSON"}, {"[]", "websocket message must be a JSON object"}] do
+        assert {:error, %{status: 400, message: ^message}} = refusal = WebsocketCodec.prepare_frame(invalid, options, push_frame)
+        assert invalid |> WebsocketCodec.decode_payload() |> WebsocketCodec.prepare_frame(options, push_frame) == refusal
+      end
+    end
+
     test "rejects explicit unsupported frame types before preparation or prewarming" do
       parent = self()
       preparation_detection_budget_ms = 15_000

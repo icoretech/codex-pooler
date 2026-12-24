@@ -53,6 +53,7 @@ defmodule CodexPooler.Gateway.Runtime.Service do
   alias CodexPooler.Gateway.Transports.Streaming.WebsocketCodec
   alias CodexPooler.Gateway.Transports.Websocket.CompactionRetrySubmitHold
   alias CodexPooler.Gateway.Transports.Websocket.DiagnosticTaxonomy
+  alias CodexPooler.Gateway.Transports.Websocket.NativeCompactionAdmission
   alias CodexPooler.Gateway.Transports.Websocket.NativeCompactionAuthorizationObservation
   alias CodexPooler.Gateway.Transports.Websocket.NativeCompactionTrace
   alias CodexPooler.Gateway.Transports.Websocket.NativeReplayAdmission
@@ -132,7 +133,7 @@ defmodule CodexPooler.Gateway.Runtime.Service do
            | nil,
            Ecto.UUID.t()
            | nil ->
-             {:ok, map()} | {:error, term()})
+             {:ok, map()} | {:ok, map(), opts()} | {:error, term()} | {:error, term(), opts()})
 
   @spec backend_transcription_model() :: String.t()
   def backend_transcription_model, do: @backend_transcription_model
@@ -639,7 +640,7 @@ defmodule CodexPooler.Gateway.Runtime.Service do
                request_options,
                route_state
              ),
-           {:ok, reserved} <-
+           {:ok, reserved, request_options} <-
              reserve_and_start_turn.(
                auth,
                model,
@@ -649,7 +650,8 @@ defmodule CodexPooler.Gateway.Runtime.Service do
                route_state,
                turn_claim,
                Map.get(context, :authorized_correlation_id)
-             ) do
+             )
+             |> with_reserved_options(request_options) do
         {:ok, reserved, candidates, request_options, route_state}
       end
 
@@ -666,11 +668,18 @@ defmodule CodexPooler.Gateway.Runtime.Service do
     })
   end
 
+  # The reservation answers the request options it reserved under when they are
+  # not the ones it was given: a final whose admission it dropped is dispatched,
+  # or refused, without that admission.
+  defp with_reserved_options({:ok, reserved}, request_options), do: {:ok, reserved, request_options}
+  defp with_reserved_options(result, _request_options), do: result
+
   @spec handle_session_routable_result(session_routable_result(), session_routable_context()) ::
           {:ok, gateway_result()} | {:error, gateway_error()}
   # A route-filtering refusal carries the request options whose canonical
   # partition summary records the held-back partition's part in it
-  # (`PartitionFallback.before_dispatch/3`); the refusal is recorded with them.
+  # (`PartitionFallback.before_dispatch/3`), and a refused reservation the ones
+  # it was made under when they changed; the refusal is recorded with them.
   defp handle_session_routable_result({:error, reason, %RequestOptions{} = request_options}, context),
     do: handle_session_routable_result({:error, reason}, %{context | request_options: request_options})
 
@@ -846,7 +855,7 @@ defmodule CodexPooler.Gateway.Runtime.Service do
 
   @type socket_completion_source :: :local_complete | :control_complete | :owner_completion_pending
 
-  @spec prepare_websocket_response(binary(), opts(), (binary() -> any())) ::
+  @spec prepare_websocket_response(binary() | WebsocketCodec.decoded_payload(), opts(), (binary() -> any())) ::
           {:ok, PreparedWebsocketFrame.t()} | {:error, gateway_error()}
   def prepare_websocket_response(raw_payload, %RequestOptions{} = opts, push_frame) do
     with {:ok, prepared} <- WebsocketCodec.prepare_frame(raw_payload, opts, push_frame) do
@@ -2552,15 +2561,28 @@ defmodule CodexPooler.Gateway.Runtime.Service do
   # That is the close the reservation's own check answers (findings#275), so
   # the client gets the same retryable 503 before anything is reserved, not a
   # 500 reservation failure logged as an error (findings#284).
+  #
+  # A final does not depend on that connection: it carries its whole history. An
+  # admission that ended after its reservation (its bound passed, its connection
+  # closed, or its holder no longer has it) is dropped, and the final goes on as
+  # an ordinary turn, as when its reservation or its send refuses the admission.
+  # Any other reason means the owner could not be asked, and still refuses.
   defp start_native_compaction_accounting(%RequestOptions{} = request_options) do
-    case RequestOptions.mark_native_compaction_accounting_started(request_options, System.system_time(:millisecond)) do
-      {:error, :connection_closed} ->
-        refusal = error(503, "owner_unavailable", "websocket owner admission is unavailable", nil, %{accounting_disposition: :zero_work})
-        :ok = log_accounting_start_refusal(request_options, refusal)
-        {:error, refusal}
+    with {:error, reason} <- RequestOptions.mark_native_compaction_accounting_started(request_options, System.system_time(:millisecond)) do
+      ended? = reason == :connection_closed or NativeCompactionAdmission.refusal_reason?(reason)
 
-      result ->
-        result
+      cond do
+        ended? and final_native_compaction_admission?(request_options) ->
+          {:final_admission_ended, %{request_options | native_compaction_admission: nil}}
+
+        reason == :connection_closed ->
+          refusal = error(503, "owner_unavailable", "websocket owner admission is unavailable", nil, %{accounting_disposition: :zero_work})
+          :ok = log_accounting_start_refusal(request_options, refusal)
+          {:error, refusal}
+
+        true ->
+          {:error, reason}
+      end
     end
   end
 
@@ -2651,24 +2673,11 @@ defmodule CodexPooler.Gateway.Runtime.Service do
         authorized_correlation_id
       )
       |> tap(fn _result -> maybe_test_runtime_authorization_barrier(:reservation_commit, :after) end)
+      |> DeadExecutionResendRecovery.emit_after_commit(Repo.in_transaction?())
     end
-    |> DeadExecutionResendRecovery.emit_after_commit(Repo.in_transaction?())
     |> normalize_mailbox_admission_exhaustion(endpoint, request_options)
     |> normalize_native_http_turn_duplicate(endpoint, request_options)
-    |> case do
-      {:ok, reserved} ->
-        case request_options.runtime.compaction_retry_submit_hold do
-          %CompactionRetrySubmitHold{} = hold ->
-            {:ok, Map.put(reserved, :compaction_retry_submit_hold, hold)}
-
-          nil ->
-            {:ok, reserved}
-        end
-
-      {:error, reason} ->
-        cancel_compaction_retry_hold(request_options)
-        {:error, reason}
-    end
+    |> settle_compaction_retry_hold(request_options)
   rescue
     error in Ecto.ConstraintError ->
       cancel_compaction_retry_hold(request_options)
@@ -2710,6 +2719,16 @@ defmodule CodexPooler.Gateway.Runtime.Service do
       clear_native_compaction_admission(request_options)
       cancel_compaction_retry_hold(request_options)
       :erlang.raise(kind, reason, __STACKTRACE__)
+  else
+    # Outside the clauses above: they would clear the ended admission again.
+    {:final_admission_ended, ordinary_options} ->
+      case transact_reserved_turn(auth, model, payload, endpoint, ordinary_options, route_state, turn_claim, authorized_correlation_id) do
+        {:ok, reserved} -> {:ok, reserved, ordinary_options}
+        {:error, reason} -> {:error, reason, ordinary_options}
+      end
+
+    result ->
+      result
   end
 
   # Work that meets a transient database failure (`TransientDatabaseError`)
@@ -2790,6 +2809,16 @@ defmodule CodexPooler.Gateway.Runtime.Service do
       RequestReservation.mailbox_admission_exhausted_error()
     )
   end
+
+  defp settle_compaction_retry_hold({:ok, reserved}, %RequestOptions{runtime: %{compaction_retry_submit_hold: %CompactionRetrySubmitHold{} = hold}}),
+    do: {:ok, Map.put(reserved, :compaction_retry_submit_hold, hold)}
+
+  defp settle_compaction_retry_hold({:error, _reason} = refused, request_options) do
+    cancel_compaction_retry_hold(request_options)
+    refused
+  end
+
+  defp settle_compaction_retry_hold(result, _request_options), do: result
 
   defp cancel_compaction_retry_hold(%RequestOptions{
          runtime: %{compaction_retry_submit_hold: %CompactionRetrySubmitHold{} = hold}

@@ -25,6 +25,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.PayloadTest do
 
   alias CodexPooler.Gateway.Websocket, as: Gateway
   alias CodexPooler.Repo
+  alias CodexPoolerWeb.Runtime.WebsocketCleanupFence
 
   # Failure-detection budget for an expected message: a green run returns as
   # soon as the message arrives, so only a missing one spends it.
@@ -154,6 +155,51 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.PayloadTest do
       refute metadata_frame =~ hostile_value
       refute provider_frame =~ hostile_value
       refute durable_text =~ hostile_value
+    end
+  end
+
+  # The connection process handles nothing else while it parses, and a
+  # full-history frame is megabytes long.
+  test "the connection process parses a native request frame once" do
+    upstream = start_upstream(FakeUpstream.websocket_text_frames([CodexPooler.JSON.encode!(%{"type" => "response.completed", "response" => %{"id" => "resp_parsed_once", "status" => "completed", "output" => []}})]))
+    setup = gateway_setup(upstream)
+    port = start_public_endpoint!()
+    before = WebsocketCleanupFence.listener_sockets()
+    {conn, websocket, ref} = public_websocket_connect!(port, setup, "parsed-once")
+    socket = WebsocketCleanupFence.await_new_listener_socket!(before)
+    thread_id = Ecto.UUID.generate()
+
+    frame =
+      CodexPooler.JSON.encode!(%{
+        "type" => "response.create",
+        "model" => setup.model.exposed_model_id,
+        "input" => native_text_input("synthetic prompt"),
+        "stream" => true,
+        "client_metadata" => %{
+          "thread_id" => thread_id,
+          "turn_id" => "parsed-once",
+          "x-codex-turn-metadata" => CodexPooler.JSON.encode!(%{"thread_id" => thread_id, "turn_id" => "parsed-once", "request_kind" => "turn"})
+        }
+      })
+
+    # The receive helper drops other messages, so the trace goes to a process of its own.
+    tracer = spawn_link(fn -> Process.sleep(:infinity) end)
+    trace = :trace.session_create(__MODULE__, tracer, [])
+
+    try do
+      1 = :trace.process(trace, socket, true, [:call])
+      1 = :trace.function(trace, {CodexPooler.JSON, :decode, 2}, true, [:local])
+      {conn, websocket} = public_websocket_send_text!(conn, websocket, ref, frame)
+      {conn, _websocket, terminal} = public_websocket_receive_text!(conn, websocket, ref)
+      assert %{"type" => "response.completed"} = CodexPooler.JSON.decode!(terminal)
+      delivered = :trace.delivered(trace, socket)
+      assert_receive {:trace_delivered, ^socket, ^delivered}, @detection_timeout_ms
+
+      {:messages, messages} = Process.info(tracer, :messages)
+      assert Enum.count(messages, &match?({:trace, ^socket, :call, {CodexPooler.JSON, :decode, [^frame, _options]}}, &1)) == 1
+      Mint.HTTP.close(conn)
+    after
+      :trace.session_destroy(trace)
     end
   end
 

@@ -30,6 +30,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodec do
   alias CodexPooler.RouteClass
 
   @type decode_error :: :invalid_json | :not_object
+  @type decoded_payload :: {:ok, map()} | {:error, decode_error()}
   @type gateway_error :: Contracts.gateway_error()
   @type gateway_call_result :: {:ok, Contracts.gateway_result()} | {:error, gateway_error()}
   @type deliver_result :: :ok | {:error, gateway_error()}
@@ -49,7 +50,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodec do
   @native_validation_families [:strict_schema, :input_shape, :payload]
   @canonical_metadata_key "x-codex-turn-metadata"
 
-  @spec decode_payload(binary()) :: {:ok, map()} | {:error, decode_error()}
+  @spec decode_payload(binary()) :: decoded_payload()
   def decode_payload(payload) when is_binary(payload) do
     case CodexPooler.JSON.decode(payload) do
       {:ok, decoded} when is_map(decoded) ->
@@ -63,11 +64,19 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodec do
     end
   end
 
-  @spec prepare_frame(binary(), RequestOptions.t(), (binary() -> any())) :: prepared_result()
+  @doc """
+  Prepares a client frame, given as its text or as what `decode_payload/1`
+  made of it, so a caller that already parsed a large frame need not parse it
+  again.
+  """
+  @spec prepare_frame(binary() | decoded_payload(), RequestOptions.t(), (binary() -> any())) :: prepared_result()
   def prepare_frame(raw_payload, %RequestOptions{} = opts, push_frame)
-      when is_binary(raw_payload) and is_function(push_frame, 1) do
-    with {:ok, payload} <- decode_prepared_payload(raw_payload),
-         {:ok, prepared} <- prepare_decoded_frame(payload, opts, push_frame),
+      when is_binary(raw_payload) and is_function(push_frame, 1),
+      do: raw_payload |> decode_payload() |> prepare_frame(opts, push_frame)
+
+  def prepare_frame({:ok, payload}, %RequestOptions{} = opts, push_frame)
+      when is_map(payload) and is_function(push_frame, 1) do
+    with {:ok, prepared} <- prepare_decoded_frame(payload, opts, push_frame),
          {:ok, completed_validations} <- validate_before_seal(prepared),
          {:ok, prepared} <- put_native_request_claim(prepared) do
       prepared = seal_prepared_frame(prepared, completed_validations)
@@ -75,6 +84,9 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodec do
       {:ok, prepared}
     end
   end
+
+  def prepare_frame({:error, :not_object}, _opts, _push_frame), do: {:error, Error.invalid_request("websocket message must be a JSON object")}
+  def prepare_frame({:error, :invalid_json}, _opts, _push_frame), do: {:error, Error.invalid_request("websocket message must be valid JSON")}
 
   def prepare_frame(_raw_payload, _opts, _push_frame) do
     {:error, Error.invalid_request("websocket message must be a text JSON frame")}
@@ -142,19 +154,6 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodec do
 
   defp prepare_decoded_frame(_payload, _opts, _push_frame) do
     {:error, Error.invalid_request("websocket message type is not supported", "type")}
-  end
-
-  defp decode_prepared_payload(raw_payload) do
-    case decode_payload(raw_payload) do
-      {:ok, payload} ->
-        {:ok, payload}
-
-      {:error, :not_object} ->
-        {:error, Error.invalid_request("websocket message must be a JSON object")}
-
-      {:error, :invalid_json} ->
-        {:error, Error.invalid_request("websocket message must be valid JSON")}
-    end
   end
 
   defp validate_response_processed(%{"response_id" => response_id})
