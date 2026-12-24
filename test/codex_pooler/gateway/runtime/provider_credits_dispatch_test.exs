@@ -1008,8 +1008,9 @@ defmodule CodexPooler.Gateway.Runtime.ProviderCreditsDispatchTest do
     result =
       UnboxedFixture.run_unboxed(fn ->
         {:ok, auth} = Access.authenticate_authorization_header(control.authorization)
-        options = RequestOptions.build(%{transport: "http_json", model_serving_mode: "full", model_serving_mode_configured: "full", model_serving_mode_source: "override"}, @endpoint, %{})
-        Service.execute(auth, @endpoint, %{"model" => control.model.exposed_model_id, "input" => []}, options)
+        payload = %{"model" => control.model.exposed_model_id, "input" => []}
+        options = RequestOptions.build(%{transport: "http_json", model_serving_mode: "full", model_serving_mode_configured: "full", model_serving_mode_source: "override"}, @endpoint, payload)
+        Service.execute(auth, @endpoint, payload, options)
       end)
 
     assert {:ok, %{status: 200}} = result

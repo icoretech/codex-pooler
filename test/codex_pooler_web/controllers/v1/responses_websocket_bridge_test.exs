@@ -1737,6 +1737,7 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketBridgeTest do
           })
 
         payload = Map.put(payload, "input", scenario.input)
+        request_options = RequestOptions.for_payload(request_options, endpoint, payload)
 
         assert {:ok, %{stream: stream}} =
                  RuntimeGateway.execute(auth, endpoint, payload, request_options)
@@ -1755,6 +1756,7 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketBridgeTest do
         refute inspect(captured.json) =~ "prompt_cache_breakpoint"
 
         request = latest_request(setup.pool)
+        assert request.request_metadata["request_bytes"] == RequestOptions.json_request_bytes(payload)
         assert [attempt] = attempts_for(request)
         assert attempt.transport == "websocket"
 
@@ -1910,6 +1912,8 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketBridgeTest do
         ]
       })
 
+    request_options = RequestOptions.for_payload(request_options, endpoint, payload)
+
     assert {:ok, %{stream: stream}} =
              RuntimeGateway.execute(auth, endpoint, payload, request_options)
 
@@ -1932,6 +1936,7 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketBridgeTest do
     assert attempt.transport == "websocket"
     assert attempt.response_metadata["prompt_cache_controls_downgraded"] == true
     refute Map.has_key?(request.request_metadata, "prompt_cache_controls_downgraded")
+    assert request.request_metadata["request_bytes"] == RequestOptions.json_request_bytes(payload)
   end
 
   @tag :v1_websocket_bridge_usage

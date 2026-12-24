@@ -11,7 +11,7 @@ defmodule CodexPooler.Accounting.PricingResolution.ImageProjection do
   @native_image_endpoints ["/backend-api/codex/images/edits", "/backend-api/codex/images/generations"]
   @message_roles [nil, "user", "assistant", "system", "developer", "tool"]
 
-  @type context :: %{optional(:source_endpoint) => String.t()}
+  @type context :: %{optional(:source_endpoint) => String.t(), optional(:encoded_bytes) => non_neg_integer() | nil}
 
   @spec project(map(), context()) :: {map(), non_neg_integer()}
   def project(payload, context) when is_map(payload) and is_map(context) do

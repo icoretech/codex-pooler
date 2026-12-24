@@ -40,7 +40,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Images do
     with {:ok, payload} <- normalize_image_payload(payload),
          :ok <- require_prompt(payload),
          :ok <- validate_generation_only(payload) do
-      native_response(payload, "generations", opts)
+      native_response(payload, "generations", %{}, opts)
     end
   end
 
@@ -80,9 +80,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Images do
   end
 
   defp coerce_prepared_edit(%{image_payload: image_payload, images: images}, opts) do
-    with {:ok, response} <- native_response(image_payload, "edits", opts) do
-      {:ok, %{response | payload: Map.put(response.payload, "images", images)}}
-    end
+    native_response(image_payload, "edits", %{"images" => images}, opts)
   end
 
   defp coerce_prepared_edit(%{image_payload: image_payload, response_payload: response_payload, mask: mask}, opts) do
@@ -93,9 +91,9 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Images do
     end
   end
 
-  defp native_response(payload, operation, opts) do
+  defp native_response(payload, operation, references, opts) do
     endpoint = "/backend-api/codex/images/" <> operation
-    native = payload |> Map.take(~w(model prompt background quality size output_format)) |> Map.put("n", 1)
+    native = payload |> Map.take(~w(model prompt background quality size output_format)) |> Map.put("n", 1) |> Map.merge(references)
 
     options =
       opts

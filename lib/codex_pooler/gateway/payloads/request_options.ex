@@ -277,6 +277,20 @@ defmodule CodexPooler.Gateway.Payloads.RequestOptions do
     }
   end
 
+  @doc """
+  `for_payload/3` for options that `build/3` made for this exact payload: the
+  known encoded size is kept instead of encoding the whole request again.
+
+  A caller that changed the payload after `build/3` must call `for_payload/3`,
+  or the request is recorded and reserved with a stale size. An upload's size is
+  not its payload's, so options with one are always sized again.
+  """
+  @spec for_built_payload(t(), String.t(), map()) :: t()
+  def for_built_payload(%__MODULE__{request_metadata: %RequestMetadata{request_bytes: bytes, upload_bytes: nil}} = options, _endpoint, payload) when is_integer(bytes) and is_map(payload),
+    do: %{options | payload_context: %{options.payload_context | portable_full_history?: portable_full_history?(payload)}}
+
+  def for_built_payload(%__MODULE__{} = options, endpoint, payload), do: for_payload(options, endpoint, payload)
+
   @doc false
   @spec native_websocket_size_recovery_history?(t(), map()) :: boolean()
   def native_websocket_size_recovery_history?(%__MODULE__{payload_context: %{portable_full_history?: true}}, _payload), do: true

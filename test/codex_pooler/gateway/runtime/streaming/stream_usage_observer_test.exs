@@ -96,6 +96,54 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.StreamUsageObserverTest do
     end
   end
 
+  test "ordinary delta events have a span scanning reduction budget" do
+    event =
+      sse_event("response.output_text.delta", %{
+        "type" => "response.output_text.delta",
+        "content_index" => 0,
+        "delta" => " word",
+        "item_id" => "msg_0123456789abcdef0123456789abcdef",
+        "logprobs" => [],
+        "obfuscation" => "abcdefg",
+        "output_index" => 1,
+        "sequence_number" => 42
+      })
+
+    count = 2_000
+    {:reductions, before_count} = Process.info(self(), :reductions)
+    state = Enum.reduce(1..count, StreamUsageObserver.new(), fn _index, state -> StreamUsageObserver.observe(state, event) end)
+    {:reductions, after_count} = Process.info(self(), :reductions)
+
+    assert StreamUsageObserver.usage(state) == nil
+    per_event = div(after_count - before_count, count)
+    assert per_event < 2_500, "a delta event used #{per_event} reductions"
+  end
+
+  # One byte at a time never forms a span, so it is the reference that every
+  # chunking has to agree with.
+  test "seeded streams observe the same state and values under every chunking" do
+    :rand.seed(:exsss, {101, 202, 303})
+
+    for _stream <- 1..150 do
+      newline = Enum.random(["\n", "\r", "\r\n"])
+      model = "model-" <> random_text(~c"abcxyz0189.-", 12)
+      {input, output} = {:rand.uniform(500), :rand.uniform(500)}
+
+      deltas = for _delta <- 1..2, do: random_event("response.output_text.delta", %{"type" => "response.output_text.delta", "delta" => random_text(), random_text() => [random_text(), nil, 1.5]}, newline)
+      terminal = random_event("response.completed", %{"type" => "response.completed", "note" => random_text(), "response" => %{"id" => "resp_1", "model" => model, "service_tier" => "flex", "usage" => usage(input, output, input + output)}}, newline)
+      stream = Enum.join(deltas ++ [terminal])
+
+      reference = stream |> chunk_bytes(1) |> observe_chunks()
+      assert %{status: "usage_known", input_tokens: ^input, output_tokens: ^output, service_tier: "flex"} = StreamUsageObserver.result(reference)
+      assert StreamUsageObserver.served_model(reference) == model
+
+      for max <- [3, 17, 120, byte_size(stream)] do
+        chunks = random_chunks(stream, max)
+        assert observe_chunks(chunks) == reference, inspect(chunks, printable_limit: :infinity)
+      end
+    end
+  end
+
   test "exact candidate object budget is independent of chunk placement" do
     base = CodexPooler.JSON.encode!(Map.put(usage(16, 5, 21), "padding", ""))
 
@@ -788,6 +836,38 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.StreamUsageObserverTest do
   defp marker_offset(event, marker) do
     {offset, _length} = :binary.match(event, marker)
     offset
+  end
+
+  defp observe_chunks(chunks), do: Enum.reduce(chunks, StreamUsageObserver.new(), &StreamUsageObserver.observe(&2, &1))
+
+  defp random_event(type, payload, newline) do
+    label = "event:" <> Enum.random(["", " "]) <> type
+    data = "data:" <> Enum.random(["", " "]) <> random_json(payload)
+
+    # SSE allows the event label on either side of the data.
+    Enum.join(Enum.shuffle([label, data]), newline) <> newline <> newline
+  end
+
+  defp random_json(value) when is_map(value), do: "{" <> Enum.map_join(Enum.shuffle(value), ",", fn {key, value} -> random_json(key) <> ":" <> random_json(value) end) <> "}"
+  defp random_json(value) when is_list(value), do: "[" <> Enum.map_join(value, ", ", &random_json/1) <> "]"
+
+  defp random_json(value) when is_binary(value) do
+    case :rand.uniform(4) do
+      1 -> ~s(") <> for(<<unit::16 <- :unicode.characters_to_binary(value, :utf8, :utf16)>>, into: "", do: "\\u" <> String.pad_leading(Integer.to_string(unit, 16), 4, "0")) <> ~s(")
+      _plain -> CodexPooler.JSON.encode!(value)
+    end
+  end
+
+  defp random_json(value), do: CodexPooler.JSON.encode!(value)
+
+  defp random_text(alphabet \\ ~c"ab {}:,/\"\\\n\r\t\d\0é日🎉", length \\ 40), do: for(_character <- 1..:rand.uniform(length), into: "", do: <<Enum.random(alphabet)::utf8>>)
+
+  defp random_chunks("", _max), do: []
+
+  defp random_chunks(data, max) do
+    size = min(:rand.uniform(max), byte_size(data))
+    <<chunk::binary-size(^size), rest::binary>> = data
+    [chunk | random_chunks(rest, max)]
   end
 
   defp chunk_bytes(<<>>, _size), do: []

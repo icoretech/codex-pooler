@@ -164,6 +164,23 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.StreamUsageObserver do
     end
   end
 
+  # The two fields that matter are matched whole when they arrive whole; a
+  # field name cut by a chunk boundary still goes through prefix_phase/1.
+  defp scan(%{phase: :prefix, line_prefix: ""} = state, <<"data:", rest::binary>>), do: scan(%{state | phase: :data, cr?: false}, rest)
+  defp scan(%{phase: :prefix, line_prefix: ""} = state, <<"event:", rest::binary>>), do: scan(%{state | phase: :event, cr?: false}, rest)
+
+  defp scan(%{phase: :event, line_prefix: prefix} = state, data) do
+    length =
+      case :binary.match(data, ["\r", "\n"]) do
+        :nomatch -> byte_size(data)
+        {offset, _length} -> offset
+      end
+
+    length = min(length, 80 - byte_size(prefix))
+    <<part::binary-size(^length), rest::binary>> = data
+    scan(%{state | line_prefix: prefix <> part, cr?: false}, rest)
+  end
+
   defp scan(state, <<byte, rest::binary>>) do
     prefix =
       if byte_size(state.line_prefix) < 80,
@@ -174,7 +191,6 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.StreamUsageObserver do
     scan(prefix_phase(state), rest)
   end
 
-  defp prefix_phase(%{phase: :event} = state), do: state
   defp prefix_phase(%{line_prefix: "data:"} = state), do: %{state | phase: :data, line_prefix: ""}
 
   defp prefix_phase(%{line_prefix: "event:"} = state),

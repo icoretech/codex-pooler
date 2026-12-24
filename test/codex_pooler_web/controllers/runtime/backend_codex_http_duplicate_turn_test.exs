@@ -1266,16 +1266,11 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexHttpDuplicateTurnTest do
 
     assert pool_accounting_counts(setup) == before_refusals
 
+    advanced_payload = setup |> turn_payload(input: advanced_input, stream: true) |> put_body_document(turn_metadata(@turn_id))
+    advanced_options = RequestOptions.for_payload(request_options, "/backend-api/codex/responses", advanced_payload)
+
     assert {:ok, %{stream: second_stream}} =
-             Gateway.execute(
-               auth,
-               "/backend-api/codex/responses",
-               put_body_document(
-                 turn_payload(setup, input: advanced_input, stream: true),
-                 turn_metadata(@turn_id)
-               ),
-               request_options
-             )
+             Gateway.execute(auth, "/backend-api/codex/responses", advanced_payload, advanced_options)
 
     second_delivered_event =
       "event: response.output_item.done\ndata: " <>
@@ -1315,6 +1310,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexHttpDuplicateTurnTest do
     assert open.request_metadata["native_http_claim_arm"] == "opening"
     assert first_resume.request_metadata["native_http_claim_arm"] == "post_compaction_resume"
     assert second_resume.request_metadata["native_http_claim_arm"] == "post_compaction_resume"
+    assert second_resume.request_metadata["request_bytes"] == RequestOptions.json_request_bytes(advanced_payload)
     assert completed_resume.request_metadata["native_http_claim_arm"] == "post_compaction_resume"
     assert first_resume.status == "failed"
     assert first_resume.last_error_code == "client_disconnected"

@@ -7,7 +7,6 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.UsageEnvelope do
   @context_bytes 80
   @encoded_context_bytes @context_bytes * 6 + 2
   @model_context_bytes 16_384
-  @string_boundary ~r/[\x00-\x1f"\\\x80-\xff]/
 
   @type frame :: %{
           kind: :object | :array,
@@ -74,17 +73,17 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.UsageEnvelope do
   def feed(state, ""), do: state
   def feed(%{error: error} = state, _data) when error != nil, do: state
 
-  def feed(%{lexer: :string, capture: nil, projection: nil} = state, data) do
-    if key_phase?(state) do
-      feed_byte(state, data)
-    else
-      # Only plain ASCII can be skipped: escapes, controls and every UTF-8
-      # byte still pass through the incremental validating lexer.
-      case Regex.run(@string_boundary, data, return: :index) do
-        nil -> state
-        [{0, _length}] -> feed_byte(state, data)
-        [{offset, _length}] -> feed(state, binary_part(data, offset, byte_size(data) - offset))
-      end
+  # Plain ASCII inside a string cannot change the lexer, so a whole run is
+  # taken at once. Escapes, controls and every UTF-8 byte still pass through
+  # the incremental validating lexer.
+  def feed(%{lexer: :string, projection: nil} = state, data) do
+    case plain_run(data, 0) do
+      0 ->
+        feed_byte(state, data)
+
+      length ->
+        <<run::binary-size(^length), rest::binary>> = data
+        state |> capture(run) |> feed(rest)
     end
   end
 
@@ -100,13 +99,24 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.UsageEnvelope do
 
   defp consume(state, byte, rest, result) do
     state = start_capture(state, byte)
-    state = capture(state, byte)
+    state = capture(state, <<byte>>)
 
     case result do
       {:more, lexer} -> feed(%{state | lexer: lexer}, rest)
       {:done, token} -> state |> Map.put(:lexer, :idle) |> advance(token) |> feed(rest)
     end
   end
+
+  defguardp plain(byte) when byte in 32..127 and byte != ?" and byte != ?\\
+
+  # Eight bytes per call: most of a stream is short keys and strings, where a
+  # regex or a call per byte costs more than the bytes themselves.
+  defp plain_run(<<a, b, c, d, e, f, g, h, rest::binary>>, length)
+       when plain(a) and plain(b) and plain(c) and plain(d) and plain(e) and plain(f) and plain(g) and plain(h),
+       do: plain_run(rest, length + 8)
+
+  defp plain_run(<<byte, rest::binary>>, length) when plain(byte), do: plain_run(rest, length + 1)
+  defp plain_run(_data, length), do: length
 
   defp start_capture(%{lexer: :idle} = state, byte) when byte not in [32, 9, 10, 13] do
     case value_path(state) do
@@ -170,15 +180,16 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.UsageEnvelope do
         model: state.root_model
     }
 
-  defp capture(state, byte) do
-    key = capture_key(state, byte)
+  defp capture(%{capture: nil, projection: nil} = state, bytes), do: capture_key(state, bytes)
+
+  defp capture(state, bytes) do
     limit = if value_path(state) in [["model"], ["response", "model"], ["id"], ["response", "id"]], do: @model_context_bytes, else: @encoded_context_bytes
-    captured = append_bounded(state.capture, byte, limit)
-    state = %{state | key: key, capture: captured}
+    state = capture_key(state, bytes)
+    state = %{state | capture: append_bounded(state.capture, bytes, limit)}
 
     case state.projection do
       nil -> state
-      projection -> project(state, UsageProjection.feed(projection, <<byte>>))
+      projection -> project(state, UsageProjection.feed(projection, bytes))
     end
   end
 
@@ -202,7 +213,7 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.UsageEnvelope do
   defp advance(%{stack: [frame | tail]} = state, :string)
        when frame.kind == :object and frame.phase in [:first, :key] do
     key =
-      case state.key && CodexPooler.JSON.decode(state.key) do
+      case state.key && decode_token(state.key) do
         {:ok, key} -> key
         _other -> nil
       end
@@ -301,17 +312,17 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.UsageEnvelope do
 
   defp key_phase?(_state), do: false
 
-  defp capture_key(state, byte) do
-    if key_phase?(state) and (state.lexer != :idle or byte == ?"),
-      do: append_bounded(state.key, byte, 80),
-      else: state.key
+  defp capture_key(state, bytes) do
+    if key_phase?(state) and (state.lexer != :idle or bytes == "\""),
+      do: %{state | key: append_bounded(state.key, bytes, 80)},
+      else: state
   end
 
   defp store_context(state, path) do
     model_context? = path in [["model"], ["response", "model"], ["id"], ["response", "id"]]
 
     value =
-      case state.capture && CodexPooler.JSON.decode(state.capture) do
+      case state.capture && decode_token(state.capture) do
         {:ok, value} when is_binary(value) ->
           if model_context?, do: Metadata.bounded_model_identifier(value), else: bounded_context(value)
 
@@ -322,6 +333,16 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.UsageEnvelope do
     state = if model_context? and is_nil(state.capture), do: %{state | model_coverage_complete?: false}, else: state
     put_context(state, path, value)
   end
+
+  # The lexer has already validated the token, so a string without escapes is
+  # its own bytes between the quotes.
+  defp decode_token(<<?", _rest::binary>> = token) do
+    if :binary.match(token, "\\") == :nomatch,
+      do: {:ok, binary_part(token, 1, byte_size(token) - 2)},
+      else: CodexPooler.JSON.decode(token)
+  end
+
+  defp decode_token(token), do: CodexPooler.JSON.decode(token)
 
   defp bounded_context(value) when byte_size(value) <= @context_bytes, do: value
   defp bounded_context(_value), do: nil
@@ -357,9 +378,9 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.UsageEnvelope do
   defp tier(value) when value in ~w(auto default flex priority scale ultrafast), do: value
   defp tier(_value), do: nil
 
-  defp append_bounded(nil, _byte, _limit), do: nil
-  defp append_bounded(value, byte, limit) when byte_size(value) < limit, do: value <> <<byte>>
-  defp append_bounded(_value, _byte, _limit), do: nil
+  defp append_bounded(nil, _bytes, _limit), do: nil
+  defp append_bounded(value, bytes, limit) when byte_size(value) + byte_size(bytes) <= limit, do: value <> bytes
+  defp append_bounded(_value, _bytes, _limit), do: nil
 
   defp fail(state, error),
     do: %{state | error: error, projection: nil, capture: nil, key: nil, usage: nil}

@@ -289,7 +289,7 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.AccountingReservation do
         nil,
         nil,
         nil,
-        %{source_endpoint: endpoint}
+        %{source_endpoint: endpoint, encoded_bytes: encoded_payload_bytes(request_options)}
       )
 
     %{}
@@ -304,6 +304,10 @@ defmodule CodexPooler.Gateway.Runtime.Dispatch.AccountingReservation do
     |> Map.put(:reservation_estimate, estimate)
     |> Map.put(:quota_window_dimension_keys, quota_window_dimension_keys(api_key.id))
   end
+
+  # With an upload, `request_bytes` can be the size of the file instead of the payload.
+  defp encoded_payload_bytes(%RequestOptions{request_metadata: %{upload_bytes: nil, request_bytes: bytes}}), do: bytes
+  defp encoded_payload_bytes(%RequestOptions{}), do: nil
 
   @spec reservation_estimate(RouteState.t()) :: map() | nil
   def reservation_estimate(%RouteState{

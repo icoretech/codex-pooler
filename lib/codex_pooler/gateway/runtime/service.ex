@@ -198,23 +198,23 @@ defmodule CodexPooler.Gateway.Runtime.Service do
   defp request_options(%RequestOptions{} = request_options, endpoint, payload),
     do: RequestOptions.for_payload(request_options, endpoint, payload)
 
-  @spec execute_request_options(opts(), String.t(), payload(), String.t()) :: RequestOptions.t()
-  defp execute_request_options(
-         %RequestOptions{} = request_options,
-         endpoint,
-         payload,
-         requested_model
-       ) do
-    request_options
-    |> request_options(endpoint, payload)
-    |> RequestOptions.put_routing(requested_model: requested_model)
+  # A caller of `execute/4` built its options for this payload. A prepared
+  # websocket payload is not the one its options were sized for.
+  @spec execute_request_options(opts(), String.t(), payload(), String.t(), validation_authority()) :: RequestOptions.t()
+  defp execute_request_options(%RequestOptions{} = request_options, endpoint, payload, requested_model, validation) do
+    request_options =
+      if validation == :validate,
+        do: RequestOptions.for_built_payload(request_options, endpoint, payload),
+        else: request_options(request_options, endpoint, payload)
+
+    RequestOptions.put_routing(request_options, requested_model: requested_model)
   end
 
   @spec execute(auth(), String.t(), payload(), opts()) ::
           {:ok, gateway_result()} | {:error, gateway_error()}
   def execute(auth, "/backend-api/codex/alpha/search" = endpoint, payload, %RequestOptions{} = opts) when is_map(payload) do
     with {:ok, payload, opts} <- StandaloneSearch.prepare(auth, payload, opts) do
-      execute_with_validation(auth, endpoint, payload, opts, :validate)
+      execute_with_validation(auth, endpoint, payload, request_options(opts, endpoint, payload), :validate)
     end
   end
 
@@ -242,7 +242,7 @@ defmodule CodexPooler.Gateway.Runtime.Service do
       true ->
         case requested_model(payload) do
           {:ok, model_name} ->
-            request_options = execute_request_options(opts, endpoint, payload, model_name)
+            request_options = execute_request_options(opts, endpoint, payload, model_name, validation)
 
             execute_requested_model(auth, endpoint, payload, request_options, model_name, validation)
 

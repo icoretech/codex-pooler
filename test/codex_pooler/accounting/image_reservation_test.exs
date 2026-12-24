@@ -55,6 +55,22 @@ defmodule CodexPooler.Accounting.ImageReservationTest do
     end
   end
 
+  test "a known encoded size gives the estimate of encoding the prompt" do
+    input = [%{"role" => "user", "content" => [%{"type" => "input_text", "text" => "h\u00E9 \"quoted\"\n"}]}]
+    excluded = %{"model" => "sample-\"model\"", "stream" => true, "max_tokens" => 12, "max_output_tokens" => nil}
+
+    for size <- 0..4, keys = Enum.take(Map.keys(excluded), size), prompt <- [%{}, %{"input" => input}, %{"input" => input, "instructions" => "x"}, %{input: input, stream: false}] do
+      payload = Map.merge(Map.take(excluded, keys), prompt)
+      assert Costing.input_estimate(payload, %{encoded_bytes: encoded_size(payload)}) == Costing.input_estimate(payload)
+      # Four more bytes are one more token only when the given size is what counts.
+      if prompt != %{}, do: assert(Costing.estimate_input_tokens(payload, %{encoded_bytes: encoded_size(payload) + 4}) == Costing.estimate_input_tokens(payload) + 1)
+    end
+
+    # An image is estimated by its allowance, never by the bytes of the request that carries it.
+    payload = image_payload(png(0))
+    assert Costing.input_estimate(payload, %{encoded_bytes: encoded_size(payload)}) == Costing.input_estimate(payload)
+  end
+
   test "inline and opaque references share allowance while count and ordinary structure remain visible" do
     for locator <- [png(0), png(9), "data:image/png;base64,invalid", "https://example.com/image.png"] do
       payload = image_payload(locator)
@@ -187,6 +203,8 @@ defmodule CodexPooler.Accounting.ImageReservationTest do
 
   defp provenance(count), do: %{version: 1, basis: "fixed_per_image_allowance", image_count: count, image_tokens: count * 1_600, tokens_per_image: 1_600}
   defp stringify(map), do: Map.new(map, fn {key, value} -> {Atom.to_string(key), value} end)
+
+  defp encoded_size(payload), do: byte_size(CodexPooler.JSON.encode!(payload))
 
   defp legacy_tokens(payload) do
     payload = Map.drop(payload, ["model", :model, "stream", :stream, "max_tokens", :max_tokens, "max_output_tokens", :max_output_tokens])

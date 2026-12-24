@@ -73,6 +73,42 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.UsageEnvelopeTest do
     end
   end
 
+  test "keys and captured strings keep their byte limits across every split" do
+    filler = &String.duplicate("k", &1)
+
+    # A quoted key is kept up to 80 bytes, a quoted type up to 482, and an escape
+    # counts as it is written.
+    for size <- 77..80, escape <- ["", ~S(\u0061)] do
+      key = filler.(size - byte_size(escape)) <> escape
+      expected = if size <= 78, do: CodexPooler.JSON.decode!(~s("#{key}"))
+      assert %{stack: [%{key: ^expected}], error: nil} = assert_same_state_for_every_split(~s({"#{key}":1), 1)
+    end
+
+    for size <- [79, 80, 81, 479, 480, 481], escape <- ["", ~S(\u0061)] do
+      type = filler.(size - byte_size(escape)) <> escape
+      decoded = CodexPooler.JSON.decode!(~s("#{type}"))
+      expected = if size <= 480 and byte_size(decoded) <= 80, do: decoded
+      assert %{type: ^expected, done?: true} = assert_same_state_for_every_split(~s({"type":"#{type}"}), 1)
+    end
+
+    for size <- 16_381..16_384, escape <- ["", ~S(\u0061)] do
+      id = filler.(size - byte_size(escape)) <> escape
+      assert %{root_id: root_id, done?: true} = assert_same_state_for_every_split(~s({"id":"#{id}"}), 1_021)
+      assert is_binary(root_id) == size <= 16_382
+    end
+  end
+
+  defp assert_same_state_for_every_split(data, step) do
+    expected = UsageEnvelope.feed(UsageEnvelope.new(), data)
+
+    for split_at <- 0..byte_size(data)//step do
+      <<first::binary-size(^split_at), second::binary>> = data
+      assert UsageEnvelope.new() |> UsageEnvelope.feed(first) |> UsageEnvelope.feed(second) == expected
+    end
+
+    expected
+  end
+
   defp chunks(data, size) do
     data
     |> Stream.unfold(fn
