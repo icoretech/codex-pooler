@@ -61,48 +61,49 @@ defmodule CodexPooler.Alerts.Evaluation.SavedResetFirstSeenEvaluatorDedupeTest d
   end
 
   @tag :saved_reset_banked_first_seen
-  test "saved reset first-seen predicates ignore malformed expiration rows and inactive assignments" do
+  test "saved reset first-seen predicates clear malformed expiration rows and inactive assignments" do
     timestamp = ~U[2026-01-02 03:04:05Z]
     pool = pool_fixture()
     valid_expires_at = ~U[2026-01-09 00:00:00Z] |> DateTime.to_iso8601()
     valid_first_seen_at = ~U[2026-01-02 02:04:05Z] |> DateTime.to_iso8601()
 
-    upstream_assignment_fixture(pool, %{
-      identity_metadata: %{
-        "saved_resets" => %{
-          "status" => "reported",
-          "available_count" => 3,
-          "available_expirations" => [
-            %{"first_seen_at" => valid_first_seen_at},
-            %{"expires_at" => "not-a-date", "first_seen_at" => valid_first_seen_at},
-            %{"expires_at" => valid_expires_at},
-            %{"expires_at" => valid_expires_at, "first_seen_at" => "not-a-date"}
-          ]
+    %{identity: malformed_identity} =
+      upstream_assignment_fixture(pool, %{
+        identity_metadata: %{
+          "saved_resets" => %{
+            "status" => "reported",
+            "available_count" => 3,
+            "available_expirations" => [
+              %{"first_seen_at" => valid_first_seen_at},
+              %{"expires_at" => "not-a-date", "first_seen_at" => valid_first_seen_at},
+              %{"expires_at" => valid_expires_at},
+              %{"expires_at" => valid_expires_at, "first_seen_at" => "not-a-date"}
+            ]
+          }
         }
-      }
-    })
+      })
 
-    upstream_assignment_fixture(pool, %{
-      assignment_status: "disabled",
-      identity_metadata: %{
-        "saved_resets" => %{
-          "status" => "reported",
-          "available_count" => 1,
-          "available_expirations" => [
-            %{"expires_at" => valid_expires_at, "first_seen_at" => valid_first_seen_at}
-          ]
+    %{identity: inactive_identity} =
+      upstream_assignment_fixture(pool, %{
+        assignment_status: "disabled",
+        identity_metadata: %{
+          "saved_resets" => %{
+            "status" => "reported",
+            "available_count" => 1,
+            "available_expirations" => [
+              %{"expires_at" => valid_expires_at, "first_seen_at" => valid_first_seen_at}
+            ]
+          }
         }
-      }
-    })
+      })
 
     rule = saved_reset_banked_first_seen_rule(pool, created_at: ~U[2026-01-02 01:00:00Z])
 
     candidates = Alerts.evaluate_rule(rule, at: timestamp)
 
-    assert length(candidates) == 1,
-           "clear-candidate gap: malformed saved-reset rows should clear the stable v2 dedupe key instead of staying silent"
-
-    assert [%{action: :clear}] = candidates
+    # Staying silent for either account would leave an incident it already opened without a clear.
+    assert Enum.all?(candidates, &(&1.action == :clear))
+    assert Enum.sort(Enum.map(candidates, & &1.dedupe_key)) == Enum.sort(Enum.map([malformed_identity, inactive_identity], &saved_reset_v2_dedupe_key(&1.id)))
   end
 
   defp saved_reset_banked_first_seen_rule(pool, attrs) do

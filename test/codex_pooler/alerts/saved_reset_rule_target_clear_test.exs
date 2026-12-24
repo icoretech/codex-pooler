@@ -9,6 +9,7 @@ defmodule CodexPooler.Alerts.SavedResetRuleTargetClearTest do
   alias CodexPooler.Alerts.Schemas.{AlertDeliveryAttempt, AlertIncident, AlertIncidentTarget, AlertRule}
   alias CodexPooler.FakeUpstream
   alias CodexPooler.Jobs.{AlertDeliveryWorker, AlertEvaluationWorker}
+  alias CodexPooler.Upstreams
   alias CodexPooler.Upstreams.Assignments.PoolAssignments
   alias CodexPooler.Upstreams.Quota.Windows
   alias CodexPooler.Upstreams.Reconciliation.PoolReconciliation
@@ -17,6 +18,7 @@ defmodule CodexPooler.Alerts.SavedResetRuleTargetClearTest do
 
   @saved_reset_kind "upstream_saved_reset_banked_first_seen"
   @threshold_kind "upstream_quota_threshold"
+  @auth_kind "upstream_auth_state"
   @cleanup_timeout_ms 15_000
 
   setup do
@@ -188,6 +190,94 @@ defmodule CodexPooler.Alerts.SavedResetRuleTargetClearTest do
     expired_at = DateTime.add(context.quota_window.reset_at, 1, :second)
     evaluate!(context.rule_a, expired_at)
     assert %AlertIncident{state: "resolved"} = Repo.reload!(incident)
+  end
+
+  for kind <- [@auth_kind, @threshold_kind, @saved_reset_kind] do
+    test "removing an account from its Pool resolves the #{kind} incident on the next evaluation", %{scope: scope} do
+      context = matching_context!(scope, unquote(kind))
+      evaluate!(context.rule_a)
+      assert [%AlertIncident{state: "open"} = incident] = incidents(context)
+
+      assert :ok = Upstreams.sync_pool_assignments_for_pool_edit(context.pool_a, [])
+      evaluate!(context.rule_a)
+
+      assert [%AlertIncident{id: incident_id, state: "resolved"}] = incidents(context)
+      assert incident_id == incident.id
+      assert Enum.all?(targets(incident), &match?(%DateTime{}, &1.resolved_at))
+    end
+  end
+
+  test "an account removed from one Pool does not keep the incident it shares with another Pool open", %{scope: scope} do
+    context = matching_context!(scope, @auth_kind)
+    evaluate!(context.rule_a)
+    evaluate!(context.rule_b)
+    assert [%AlertIncident{state: "open"} = incident] = incidents(context)
+    assert_target_rules(incident, [context.rule_a, context.rule_b])
+
+    assert :ok = Upstreams.sync_pool_assignments_for_pool_edit(context.pool_a, [])
+    evaluate!(context.rule_a)
+    evaluate!(context.rule_b)
+    assert %AlertIncident{state: "open"} = Repo.reload!(incident)
+
+    set_identity_status!(context.identity, "active")
+    evaluate!(context.rule_a)
+    evaluate!(context.rule_b)
+    assert %AlertIncident{state: "resolved"} = Repo.reload!(incident)
+  end
+
+  for {title, account_removed?} <- [{"not notified after the account left its Pool", true}, {"notified while its rule still matches", false}] do
+    test "a channel linked later to one of two rules sharing a saved-reset incident is #{title}", %{scope: scope} do
+      context = saved_reset_context!(scope, :active)
+      {incident, _expiration, _first_seen_at} = open_shared_saved_reset_incident!(context)
+
+      if unquote(account_removed?) do
+        assert :ok = Upstreams.sync_pool_assignments_for_pool_edit(context.pool_a, [])
+        evaluate!(context.rule_a)
+      end
+
+      late_channel = alert_channel_fixture(%{display_name: "Late channel #{System.unique_integer([:positive])}", created_by_user_id: scope.user.id})
+      assert {:ok, _rule} = Alerts.update_rule(scope, context.rule_a, %{channel_ids: [context.shared_channel.id, late_channel.id]})
+      evaluate!(context.rule_b)
+
+      assert %AlertIncident{state: "open"} = Repo.reload!(incident)
+      late_deliveries = Enum.count(all_enqueued(worker: AlertDeliveryWorker), &(&1.args["alert_channel_id"] == late_channel.id))
+      assert late_deliveries == if(unquote(account_removed?), do: 0, else: 1)
+    end
+  end
+
+  defp matching_context!(scope, @threshold_kind), do: threshold_context!(scope, true)
+
+  defp matching_context!(scope, @saved_reset_kind) do
+    context = saved_reset_context!(scope, :absent)
+    observe_saved_resets!(context, [expiration_in_days(30)])
+    context
+  end
+
+  defp matching_context!(scope, @auth_kind) do
+    context = shared_identity_context!(scope)
+    set_identity_status!(context.identity, "reauth_required")
+    rule_a = create_auth_rule!(context, context.pool_a, [context.shared_channel])
+    rule_b = create_auth_rule!(context, context.pool_b, [context.shared_channel, context.sibling_channel])
+    Map.merge(context, %{rule_a: rule_a, rule_b: rule_b, rule_kind: @auth_kind})
+  end
+
+  defp set_identity_status!(identity, status), do: identity |> Repo.reload!() |> Ecto.Changeset.change(status: status) |> Repo.update!()
+
+  defp create_auth_rule!(context, pool, channels) do
+    assert {:ok, rule} =
+             Alerts.create_rule(context.scope, %{
+               pool_id: pool.id,
+               scope_type: "upstream_identity",
+               rule_kind: @auth_kind,
+               display_name: "Reauthentication target isolation",
+               severity: "critical",
+               cooldown_minutes: 30,
+               state: "active",
+               target_state: "reauth_required",
+               channel_ids: Enum.map(channels, & &1.id)
+             })
+
+    rule
   end
 
   defp due_channel_ids(incident), do: incident |> Alerts.list_incident_delivery_channels_due() |> Enum.map(& &1.channel_id) |> Enum.sort()

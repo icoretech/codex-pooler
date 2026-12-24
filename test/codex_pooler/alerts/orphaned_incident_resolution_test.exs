@@ -6,8 +6,8 @@ defmodule CodexPooler.Alerts.OrphanedIncidentResolutionTest do
 
   alias CodexPooler.Accounts.Scope
   alias CodexPooler.Alerts
-  alias CodexPooler.Alerts.Schemas.{AlertIncident, AlertIncidentTarget}
-  alias CodexPooler.Jobs.{AlertEvaluationEnqueueWorker, AlertEvaluationWorker}
+  alias CodexPooler.Alerts.Schemas.{AlertIncident, AlertIncidentTarget, AlertRule}
+  alias CodexPooler.Jobs.{AlertDeliveryWorker, AlertEvaluationEnqueueWorker, AlertEvaluationWorker}
   alias CodexPooler.Repo
 
   # Deleting a rule cascades its incident targets away. An open incident left
@@ -73,6 +73,52 @@ defmodule CodexPooler.Alerts.OrphanedIncidentResolutionTest do
     assert %AlertIncident{state: "resolved"} = Repo.reload!(legacy)
     assert %AlertIncident{state: "open"} = Repo.reload!(kept)
     assert %AlertIncident{state: "acknowledged"} = Repo.reload!(shared)
+  end
+
+  # A node from before disabling a rule retired its targets writes only the
+  # rule's state, as this test does. Disabled rules are never evaluated.
+  test "the pass retires the targets a disabled rule still holds, without notifying" do
+    {scope, pool} = owner_scope_and_pool()
+    channel = alert_channel_fixture(%{display_name: "Disabled rule channel", created_by_user_id: scope.user.id})
+    at = ~U[2026-05-30 10:05:00.000000Z]
+    assert {:ok, disabled} = Alerts.create_rule(scope, pool_rule_attrs(pool, %{channel_ids: [channel.id]}))
+    assert {:ok, disabled_sibling} = Alerts.create_rule(scope, pool_rule_attrs(pool, %{rule_kind: "pool_all_assignments_in_state", target_state: "stale"}))
+    assert {:ok, active} = Alerts.create_rule(scope, pool_rule_attrs(pool, %{channel_ids: [channel.id]}))
+    evaluate!(disabled, at)
+    assert %AlertIncident{state: "open"} = alone = incident_for_pool(pool)
+    Repo.update_all(from(incident in AlertIncident, where: incident.id == ^alone.id), set: [dedupe_key: "alert:alone:#{alone.id}"])
+
+    shared = alert_incident_fixture(%{pool: pool, dedupe_key: "alert:shared:#{System.unique_integer([:positive])}"})
+    for rule <- [disabled_sibling, active], do: alert_incident_target_fixture(shared, rule, pool)
+    Repo.update_all(from(rule in AlertRule, where: rule.id in ^[disabled.id, disabled_sibling.id]), set: [state: "disabled", disabled_at: at])
+    Repo.delete_all(Oban.Job)
+
+    assert :ok = perform_job(AlertEvaluationEnqueueWorker, %{}, scheduled_at: ~U[2026-05-30 10:10:00.000000Z])
+
+    assert %AlertIncident{state: "resolved", resolved_at: ~U[2026-05-30 10:10:00.000000Z]} = Repo.reload!(alone)
+    assert target_count(alone) == 0
+    assert %AlertIncident{state: "open"} = Repo.reload!(shared)
+    assert [active.id] == Repo.all(from target in AlertIncidentTarget, where: target.incident_id == ^shared.id, select: target.rule_id)
+    assert [] = all_enqueued(worker: AlertDeliveryWorker)
+  end
+
+  test "one pass retires the targets of a bounded number of disabled rules and the next one continues" do
+    {_scope, pool} = owner_scope_and_pool()
+
+    incidents =
+      for number <- 1..21 do
+        rule = alert_rule_fixture(pool, display_name: "Disabled rule #{number}", state: "disabled")
+        incident = alert_incident_fixture(%{pool: pool, dedupe_key: "alert:bounded:#{rule.id}"})
+        alert_incident_target_fixture(incident, rule, pool)
+        incident
+      end
+
+    open_count = fn -> Repo.aggregate(from(incident in AlertIncident, where: incident.id in ^Enum.map(incidents, & &1.id) and incident.state == "open"), :count) end
+
+    assert {:ok, _orphans} = Alerts.resolve_orphaned_incidents(~U[2026-05-30 10:10:00.000000Z])
+    assert open_count.() == 1
+    assert {:ok, _orphans} = Alerts.resolve_orphaned_incidents(~U[2026-05-30 10:15:00.000000Z])
+    assert open_count.() == 0
   end
 
   defp owner_scope_and_pool do

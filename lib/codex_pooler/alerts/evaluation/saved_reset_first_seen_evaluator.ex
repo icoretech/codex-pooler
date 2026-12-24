@@ -42,9 +42,13 @@ defmodule CodexPooler.Alerts.Evaluation.SavedResetFirstSeenEvaluator do
     if snapshot.available? and alertable_expirations != [] do
       [candidate(rule, assignment, snapshot, timestamp, dedupe_key, alertable_expirations)]
     else
-      [EvaluationCandidate.clear(rule, dedupe_key, timestamp)]
+      [clear(rule, assignment, timestamp)]
     end
   end
+
+  @spec clear(AlertRule.t(), assignment_projection(), DateTime.t()) :: candidate()
+  def clear(%AlertRule{} = rule, assignment, %DateTime{} = timestamp),
+    do: EvaluationCandidate.clear(rule, dedupe_key(assignment.upstream_identity_id), timestamp)
 
   defp candidate(rule, assignment, snapshot, timestamp, dedupe_key, expirations) do
     evidence = %{

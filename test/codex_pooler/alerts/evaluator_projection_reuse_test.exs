@@ -249,7 +249,7 @@ defmodule CodexPooler.Alerts.Evaluation.EvaluatorProjectionReuseTest do
              2
   end
 
-  test "a direct pool projection selects only the four budgeted sources" do
+  test "a direct pool projection selects only the five budgeted sources" do
     timestamp = ~U[2026-05-30 09:20:00Z]
     pool = pool_fixture()
     %{identity: identity, assignment: assignment} = upstream_assignment_fixture(pool)
@@ -277,6 +277,7 @@ defmodule CodexPooler.Alerts.Evaluation.EvaluatorProjectionReuseTest do
              MapSet.new([
                "models",
                "pool_upstream_assignments",
+               "pools",
                "routing_circuit_states",
                "upstream_identities"
              ])

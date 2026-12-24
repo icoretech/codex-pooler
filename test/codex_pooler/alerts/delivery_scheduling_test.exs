@@ -4,7 +4,7 @@ defmodule CodexPooler.Alerts.Delivery.DeliverySchedulingTest do
   import CodexPooler.PoolerFixtures
 
   alias CodexPooler.Alerts.Delivery.{AttemptLifecycle, DeliveryScheduling}
-  alias CodexPooler.Alerts.Schemas.AlertRuleChannel
+  alias CodexPooler.Alerts.Schemas.{AlertIncidentTarget, AlertRuleChannel}
 
   @now ~U[2026-09-07 12:00:00.000000Z]
 
@@ -47,6 +47,17 @@ defmodule CodexPooler.Alerts.Delivery.DeliverySchedulingTest do
                @now,
                "email"
              )
+  end
+
+  test "a rule that cleared for itself does not suppress delivery after the matching rule cooldown", context do
+    link_rule(context, cooldown_minutes: 5)
+    cleared = link_rule(context, cooldown_minutes: 90)
+    Repo.update_all(from(target in AlertIncidentTarget, where: target.rule_id == ^cleared.alert_rule_id), set: [resolved_at: @now])
+    sent_at = DateTime.add(@now, -10 * 60, :second)
+
+    assert {:ok, _} = AttemptLifecycle.insert_sent_attempt(context.incident, context.channel, 1, sent_at, %{})
+    assert [%{cooldown_minutes: 5}] = due(context)
+    assert :ok = AttemptLifecycle.ensure_not_suppressed(context.incident, context.channel, @now, "email")
   end
 
   test "cooldown includes its exact boundary and expires one microsecond later", context do

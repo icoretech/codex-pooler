@@ -58,8 +58,8 @@ defmodule CodexPooler.Alerts.Evaluation.EvaluationCandidate do
     dedupe_key = dedupe_key_for_rule(rule, assignment.upstream_identity_id)
     threshold = rule.threshold_used_percent || Decimal.new(100)
     selector = rule.window_selector || "any"
-    windows = selected_windows(assignment.quota_windows, selector, rule.model, timestamp)
-    match = Enum.find(windows, &threshold_match?(&1, threshold, timestamp))
+    windows = selected_windows(assignment.quota_windows, selector, rule.model, assignment.quota_as_of)
+    match = Enum.find(windows, &threshold_match?(&1, threshold, assignment.quota_as_of))
 
     if match do
       upstream_match(rule, dedupe_key, assignment, "quota_threshold", timestamp, %{

@@ -73,6 +73,7 @@ defmodule CodexPooler.Alerts.Incidents.IncidentLifecycle do
 
   @orphan_batch_limit 100
   @orphan_resolved_reason "no_rule_target"
+  @disabled_rule_batch_limit 20
 
   @doc """
   Resolves unresolved incidents that no rule can clear any more.
@@ -84,9 +85,56 @@ defmodule CodexPooler.Alerts.Incidents.IncidentLifecycle do
   again, so such an incident would stay open forever (findings#260 row 260-31).
   Each one is re-checked under its row lock, because a concurrent match inserts
   targets while holding that lock.
+
+  A disabled rule is not evaluated either. Disabling one retires its targets, but
+  a rule disabled by a release that did not do so still holds them, so each pass
+  first retires the targets of a bounded number of disabled rules the same way.
+  Only the incidents without any target are returned.
   """
   @spec resolve_orphaned_incidents(DateTime.t()) :: {:ok, [AlertIncident.t()]} | {:error, Ecto.Changeset.t()}
   def resolve_orphaned_incidents(%DateTime{} = timestamp) do
+    retired = retire_disabled_rule_targets(timestamp)
+
+    with {:ok, resolved} <- resolve_targetless_incidents(timestamp),
+         :ok <- retired,
+         do: {:ok, resolved}
+  end
+
+  # One transaction per rule keeps the locks short and the finished rules
+  # committed; a rule that fails does not hold back the others.
+  defp retire_disabled_rule_targets(timestamp) do
+    Repo.all(
+      from rule in AlertRule,
+        as: :rule,
+        where: rule.state == ^AlertRule.disabled_state(),
+        where:
+          exists(
+            from target in AlertIncidentTarget,
+              join: incident in AlertIncident,
+              on: incident.id == target.incident_id,
+              where: target.rule_id == parent_as(:rule).id and is_nil(target.resolved_at) and incident.state in ^@unresolved_states,
+              select: 1
+          ),
+        order_by: [asc: rule.id],
+        limit: @disabled_rule_batch_limit,
+        select: rule.id
+    )
+    |> Enum.map(&retire_disabled_rule_targets(&1, timestamp))
+    |> Enum.find(:ok, &(&1 != :ok))
+  end
+
+  defp retire_disabled_rule_targets(rule_id, timestamp) do
+    with {:ok, :ok} <- Repo.transact(fn -> retire_disabled_rule_targets_in_transaction(rule_id, timestamp) end), do: :ok
+  end
+
+  defp retire_disabled_rule_targets_in_transaction(rule_id, timestamp) do
+    # The rule may have been enabled again since it was listed.
+    query = from rule in AlertRule, where: rule.id == ^rule_id and rule.state == ^AlertRule.disabled_state(), lock: "FOR UPDATE SKIP LOCKED", select: rule.id
+    if Repo.one(query), do: retire_rule_targets(rule_id, timestamp)
+    {:ok, :ok}
+  end
+
+  defp resolve_targetless_incidents(timestamp) do
     Repo.transaction(fn ->
       candidate_ids =
         Repo.all(
@@ -186,6 +234,9 @@ defmodule CodexPooler.Alerts.Incidents.IncidentLifecycle do
   end
 
   defp record_incident_match_in_transaction(match) do
+    # A row lock cannot serialize two rules that both find no incident yet, and the slower insert would then lose its match to the unique key.
+    Repo.query!("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [match.dedupe_key])
+
     match.dedupe_key
     |> unresolved_incident_for_update()
     |> record_match(match)

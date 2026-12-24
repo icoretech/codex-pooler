@@ -13,6 +13,7 @@ defmodule CodexPooler.Alerts.Evaluation.Evaluator do
 
   alias CodexPooler.Alerts.Incidents.IncidentLifecycle
   alias CodexPooler.Alerts.Schemas.AlertRule
+  alias CodexPooler.Pools
   alias CodexPooler.Repo
 
   @upstream_rule_kinds ~w(
@@ -37,7 +38,7 @@ defmodule CodexPooler.Alerts.Evaluation.Evaluator do
   @spec evaluate_rule(AlertRule.t(), evaluation_opts()) :: [candidate()]
   def evaluate_rule(%AlertRule{} = rule, opts \\ []) do
     context = evaluation_context(opts)
-    {candidates, _projection_cache} = evaluate_rule_with_projection_cache(rule, context, %{})
+    {candidates, _projection_cache} = evaluate_for_pool(rule, context, %{})
 
     candidates
   end
@@ -52,11 +53,28 @@ defmodule CodexPooler.Alerts.Evaluation.Evaluator do
       |> order_by([rule], asc: rule.created_at, asc: rule.id)
       |> Repo.all()
       |> Enum.map_reduce(%{}, fn rule, projection_cache ->
-        evaluate_rule_with_projection_cache(rule, context, projection_cache)
+        evaluate_for_pool(rule, context, projection_cache)
       end)
 
     List.flatten(candidate_groups)
   end
+
+  # Nothing refreshes the evidence of a Pool that is turned off, and nobody can
+  # manage its rules or incidents. Its rules therefore only emit clears, which
+  # also releases incidents they share with rules of active Pools.
+  defp evaluate_for_pool(rule, context, projection_cache) do
+    if rule.state == "disabled" or Pools.get_active_pool(rule.pool_id),
+      do: evaluate_rule_with_projection_cache(rule, context, projection_cache),
+      else: clear_inactive_pool_rule(rule, context, projection_cache)
+  end
+
+  defp clear_inactive_pool_rule(%AlertRule{rule_kind: rule_kind} = rule, context, projection_cache) when rule_kind in @upstream_rule_kinds do
+    {assignments, projection_cache} = EvaluationProjection.assigned_identities_from_cache(rule.pool_id, rule.model, projection_context(rule, context), false, projection_cache)
+
+    {Enum.map(assignments, &clear_assignment(rule, &1, context.at)), projection_cache}
+  end
+
+  defp clear_inactive_pool_rule(rule, context, projection_cache), do: {[clear_rule(rule, candidate_timestamp(rule, context))], projection_cache}
 
   defp evaluate_rule_with_projection_cache(
          %AlertRule{state: "disabled"} = rule,
@@ -178,10 +196,14 @@ defmodule CodexPooler.Alerts.Evaluation.Evaluator do
         projection_cache
       )
 
+    # An account that left the Pool still needs a clear, because the rule may
+    # hold an unresolved target that nothing else would ever retire.
     candidates =
-      assignments
-      |> Enum.filter(&EvaluationProjection.enabled_assignment?/1)
-      |> Enum.flat_map(&upstream_candidates(rule, &1, context.at))
+      Enum.flat_map(assignments, fn assignment ->
+        if EvaluationProjection.enabled_assignment?(assignment),
+          do: upstream_candidates(rule, assignment, context.at),
+          else: [clear_assignment(rule, assignment, context.at)]
+      end)
 
     {candidates, projection_cache}
   end
@@ -208,6 +230,14 @@ defmodule CodexPooler.Alerts.Evaluation.Evaluator do
          timestamp
        ) do
     SavedResetFirstSeenEvaluator.candidates(rule, assignment, timestamp)
+  end
+
+  defp clear_assignment(%AlertRule{rule_kind: "upstream_saved_reset_banked_first_seen"} = rule, assignment, timestamp),
+    do: SavedResetFirstSeenEvaluator.clear(rule, assignment, timestamp)
+
+  defp clear_assignment(rule, assignment, timestamp) do
+    dedupe_key = EvaluationCandidate.dedupe_key_for_rule(rule, assignment.upstream_identity_id)
+    EvaluationCandidate.clear(rule, dedupe_key, timestamp)
   end
 
   defp clear_rule(rule, timestamp) do

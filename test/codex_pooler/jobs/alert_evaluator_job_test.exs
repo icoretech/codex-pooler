@@ -1,11 +1,14 @@
 defmodule CodexPooler.Jobs.AlertEvaluatorJobTest do
   use CodexPooler.DataCase, async: false
 
+  import CodexPooler.AccountsFixtures
   import CodexPooler.PoolerFixtures
   import Swoosh.TestAssertions
 
   import CodexPoolerWeb.Runtime.BackendCodexTestSupport,
     only: [primary_quota_window_attrs: 1]
+
+  alias CodexPooler.Accounts.Scope
 
   alias CodexPooler.Alerts.Schemas.{
     AlertDeliveryAttempt,
@@ -16,6 +19,7 @@ defmodule CodexPooler.Jobs.AlertEvaluatorJobTest do
   }
 
   alias CodexPooler.Gateway.Persistence.RoutingCircuitState
+  alias CodexPooler.Gateway.Runtime.RateLimitObserver
   alias CodexPooler.Jobs
 
   alias CodexPooler.Jobs.{
@@ -24,7 +28,10 @@ defmodule CodexPooler.Jobs.AlertEvaluatorJobTest do
     AlertEvaluationWorker
   }
 
+  alias CodexPooler.Pools
+  alias CodexPooler.Quotas.Evidence
   alias CodexPooler.Repo
+  alias CodexPooler.Upstreams.Assignments.PoolAssignments
   alias CodexPooler.Upstreams.Quota.Windows, as: QuotaWindows
 
   @forbidden_arg_fragments ~w(
@@ -171,6 +178,86 @@ defmodule CodexPooler.Jobs.AlertEvaluatorJobTest do
 
     assert %AlertIncident{state: "resolved", resolved_at: ^attempted_at} =
              Repo.get!(AlertIncident, incident.id)
+  end
+
+  test "quota evidence refreshed between the window start and attempted_at keeps a healthy Pool quiet" do
+    window_started_at = timestamp(~U[2026-05-30 09:10:00Z])
+    pool = pool_fixture()
+    %{identity: identity} = upstream_assignment_fixture(pool)
+    record_quota!(identity, "10", DateTime.add(window_started_at, 1, :second))
+    rule = alert_rule_fixture(pool, rule_kind: "pool_no_usable_assignments")
+
+    assert :ok = perform_job(AlertEvaluationWorker, alert_job_args(rule, window_started_at), attempted_at: DateTime.add(window_started_at, 2, :second))
+    assert [] = Repo.all(AlertIncident)
+  end
+
+  test "a refresh between the window start and attempted_at keeps a true threshold incident open" do
+    first_window = timestamp(~U[2026-05-30 09:10:00Z])
+    second_window = timestamp(~U[2026-05-30 09:15:00Z])
+    pool = pool_fixture()
+    %{identity: identity} = upstream_assignment_fixture(pool)
+
+    rule =
+      alert_rule_fixture(pool,
+        scope_type: "upstream_identity",
+        rule_kind: "upstream_quota_threshold",
+        window_selector: "account_primary",
+        threshold_used_percent: Decimal.new("90"),
+        cooldown_minutes: 1_440
+      )
+
+    channel = alert_channel_fixture(%{display_name: "Threshold operations email"})
+    link_rule_channel!(rule, channel, first_window)
+
+    record_quota!(identity, "95", DateTime.add(first_window, -60, :second))
+    evaluate!(rule, first_window)
+    assert %AlertIncident{state: "open"} = incident = incident_for_rule(rule)
+    assert [_first_delivery_job] = all_enqueued(worker: AlertDeliveryWorker)
+    Repo.delete_all(Oban.Job)
+    insert_sent_attempt!(incident, channel, 1, first_window)
+
+    record_quota!(identity, "95", DateTime.add(second_window, 1, :second))
+    assert :ok = perform_job(AlertEvaluationWorker, alert_job_args(rule, second_window), attempted_at: DateTime.add(second_window, 2, :second))
+
+    assert ["open"] = incident_states()
+    assert %AlertIncident{occurrence_count: 2} = Repo.reload!(incident)
+    assert [] = all_enqueued(worker: AlertDeliveryWorker)
+  end
+
+  # Live traffic refreshes the quota rows in place, stamping them with the
+  # current time, so a response that arrives while a claimed job waits for its
+  # turn or for a connection replaces the only evidence with a later one.
+  test "quota evidence that live traffic refreshes between the job's claim and its read still counts" do
+    pool = pool_fixture()
+    %{identity: identity} = upstream_assignment_fixture(pool)
+    usability_rule = alert_rule_fixture(pool, rule_kind: "pool_no_usable_assignments")
+    threshold_rule = alert_rule_fixture(pool, scope_type: "upstream_identity", rule_kind: "upstream_quota_threshold", window_selector: "account_primary", threshold_used_percent: Decimal.new("90"))
+    observe_live_headers!(identity)
+    first_claim = DateTime.utc_now()
+    evaluate!(usability_rule, first_claim)
+    evaluate!(threshold_rule, first_claim)
+    assert %AlertIncident{state: "open"} = incident = Repo.one!(AlertIncident)
+
+    claimed_at = DateTime.utc_now()
+    observe_live_headers!(identity)
+    evaluate!(usability_rule, claimed_at)
+    evaluate!(threshold_rule, claimed_at)
+
+    assert [%AlertIncident{rule_kind: "upstream_quota_threshold", state: "open", occurrence_count: 2, last_seen_at: ^claimed_at} = same] = Repo.all(AlertIncident)
+    assert same.id == incident.id
+  end
+
+  test "quota evidence beyond the accepted clock skew stays invisible" do
+    at = DateTime.utc_now()
+    pool = pool_fixture()
+    %{identity: identity} = upstream_assignment_fixture(pool)
+    rule = alert_rule_fixture(pool, rule_kind: "pool_no_usable_assignments")
+    record_quota!(identity, "10", DateTime.add(at, 60, :second))
+    evaluate!(rule, at)
+    assert [] = incident_states()
+
+    evaluate!(rule, DateTime.add(at, 60 - Evidence.future_observed_skew_seconds() - 1, :second))
+    assert ["open"] = incident_states()
   end
 
   test "disabled usability rules clear at attempted_at and malformed clocks are cancelled" do
@@ -481,6 +568,82 @@ defmodule CodexPooler.Jobs.AlertEvaluatorJobTest do
 
     assert [] = Repo.all(AlertIncident)
   end
+
+  for status <- ["disabled", "archived"] do
+    test "rules of a #{status} Pool neither open incidents nor queue deliveries" do
+      timestamp = timestamp(~U[2026-05-30 13:30:00Z])
+      scope = owner_scope()
+      pool = pool_fixture()
+      upstream_assignment_fixture(pool, %{identity_status: "reauth_required"})
+      rules = [alert_rule_fixture(pool, rule_kind: "pool_no_usable_assignments"), reauth_rule_fixture(pool)]
+      channel = alert_channel_fixture(%{display_name: "Inactive Pool operations email"})
+      Enum.each(rules, &link_rule_channel!(&1, channel, timestamp))
+      assert {:ok, _pool} = Pools.change_pool_status(scope, pool, unquote(status))
+
+      Enum.each(rules, &evaluate!(&1, timestamp))
+
+      assert [] = Repo.all(AlertIncident)
+      assert [] = all_enqueued(worker: AlertDeliveryWorker)
+    end
+
+    test "incidents of a Pool that becomes #{status} resolve on the next pass and reopen after reactivation" do
+      timestamp = timestamp(~U[2026-05-30 13:30:00Z])
+      scope = owner_scope()
+      pool = pool_fixture()
+      upstream_assignment_fixture(pool, %{identity_status: "reauth_required"})
+      rules = [alert_rule_fixture(pool, rule_kind: "pool_no_usable_assignments"), reauth_rule_fixture(pool)]
+      Enum.each(rules, &evaluate!(&1, timestamp))
+      assert ["open", "open"] = incident_states()
+
+      assert {:ok, inactive_pool} = Pools.change_pool_status(scope, pool, unquote(status))
+      Enum.each(rules, &evaluate!(&1, DateTime.add(timestamp, 5, :minute)))
+      assert ["resolved", "resolved"] = incident_states()
+
+      assert {:ok, _pool} = Pools.change_pool_status(scope, inactive_pool, "active")
+      Enum.each(rules, &evaluate!(&1, DateTime.add(timestamp, 10, :minute)))
+      assert ["resolved", "resolved", "open", "open"] = incident_states()
+    end
+
+    test "an incident shared with a Pool that becomes #{status} still resolves when the account recovers" do
+      timestamp = timestamp(~U[2026-05-30 13:30:00Z])
+      scope = owner_scope()
+      pool = pool_fixture()
+      other_pool = pool_fixture()
+      %{identity: identity} = upstream_assignment_fixture(pool, %{identity_status: "reauth_required"})
+      assert {:ok, other_assignment} = PoolAssignments.create_pool_assignment(other_pool, identity)
+      assert {:ok, _assignment} = PoolAssignments.activate_pool_assignment(other_assignment)
+      rules = [reauth_rule_fixture(pool), reauth_rule_fixture(other_pool)]
+      Enum.each(rules, &evaluate!(&1, timestamp))
+      assert ["open"] = incident_states()
+
+      assert {:ok, _pool} = Pools.change_pool_status(scope, other_pool, unquote(status))
+      identity |> Repo.reload!() |> Ecto.Changeset.change(status: "active") |> Repo.update!()
+      Enum.each(rules, &evaluate!(&1, DateTime.add(timestamp, 5, :minute)))
+      assert ["resolved"] = incident_states()
+    end
+  end
+
+  defp owner_scope do
+    %{user: owner} = bootstrap_owner_fixture(%{"email" => unique_user_email()})
+    Scope.for_user(owner)
+  end
+
+  defp reauth_rule_fixture(pool), do: alert_rule_fixture(pool, scope_type: "upstream_identity", rule_kind: "upstream_auth_state", target_state: "reauth_required")
+
+  defp record_quota!(identity, used_percent, observed_at) do
+    attrs = primary_quota_window_attrs(%{used_percent: Decimal.new(used_percent), reset_at: DateTime.add(observed_at, 1, :hour), observed_at: observed_at})
+    assert {:ok, [_window]} = QuotaWindows.upsert_quota_windows(identity, [attrs])
+  end
+
+  defp observe_live_headers!(identity) do
+    reset_at = DateTime.utc_now() |> DateTime.add(1, :hour) |> DateTime.to_unix() |> Integer.to_string()
+    headers = %{"x-codex-primary-used-percent" => "95", "x-codex-primary-window-minutes" => "300", "x-codex-primary-reset-at" => reset_at}
+    assert :ok = RateLimitObserver.record_websocket_frame_headers(identity, headers)
+  end
+
+  defp evaluate!(rule, at), do: assert(:ok = perform_job(AlertEvaluationWorker, alert_job_args(rule, at), attempted_at: at))
+
+  defp incident_states, do: Repo.all(from incident in AlertIncident, order_by: [asc: incident.first_seen_at], select: incident.state)
 
   defp alert_job_args(rule, timestamp) do
     %{

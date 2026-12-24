@@ -141,7 +141,10 @@ defmodule CodexPooler.Alerts.Rules.RuleManagement do
          :ok <- check_update_revision(rule, opts),
          {:ok, updated} <- Repo.update(changeset),
          {:ok, _channels} <- maybe_sync_rule_channels(scope, updated, normalized, timestamp) do
-      if Enum.any?(@condition_fields, &Ecto.Changeset.changed?(changeset, &1)) do
+      # Only active rules are evaluated, so a disabled rule could never clear the targets it leaves behind.
+      newly_disabled? = updated.state == AlertRule.disabled_state() and rule.state != updated.state
+
+      if newly_disabled? or Enum.any?(@condition_fields, &Ecto.Changeset.changed?(changeset, &1)) do
         IncidentLifecycle.retire_rule_targets(rule.id, timestamp)
       end
 

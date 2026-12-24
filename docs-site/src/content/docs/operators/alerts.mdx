@@ -38,6 +38,10 @@ An incident is resolved when the condition of the rule that raised it clears. De
 
 Changing a rule's condition removes that rule's links to incidents raised by the previous condition. An incident resolves when no remaining active rule targets it; incidents still targeted by another active rule remain open. The same holds when several rules share one incident and the condition ends for only one of them: that rule stops targeting the incident and its channels are no longer notified for it, while the incident stays open for the rules whose condition still holds. Changes to the display name, severity, cooldown or delivery channels keep the condition's incident links.
 
+Disabling a rule also removes its links to open incidents, and an incident with no other active rule resolves. The scheduled evaluation pass does the same, a few rules at a time and without sending notifications, for rules that an earlier version disabled while their incidents were open. If the condition still holds when the rule is enabled again, a new incident opens and notifies the channels, except for saved resets that were first seen before the rule was enabled. Removing an account from a Pool ends that Pool's upstream conditions for the account: the next evaluation pass clears them.
+
+Rules of a disabled or archived Pool do not alert. Their open incidents resolve on the next evaluation pass, unless an active Pool's rule still targets them. Evaluation resumes when the Pool is active again, and a condition that still holds then opens a new incident, but a saved reset that already alerted stays quiet.
+
 ## Pool signals
 
 Pool alerts usually mean a routing boundary isn't ready for the clients that depend on it.
@@ -45,10 +49,9 @@ Pool alerts usually mean a routing boundary isn't ready for the clients that dep
 Common Pool signals include:
 
 1. No active upstreams are assigned to a Pool
-2. A Pool is paused, archived, or disabled for new runtime traffic
-3. Model policy doesn't include the model clients are requesting
-4. Routing policy leaves no eligible upstream after health and quota checks
-5. Assigned admins don't have visibility into the Pool they expect to manage
+2. Model policy doesn't include the model clients are requesting
+3. Routing policy leaves no eligible upstream after health and quota checks
+4. Assigned admins don't have visibility into the Pool they expect to manage
 
 A public-safe summary can name the Pool label and affected route family. It shouldn't include client prompt text, payload contents, raw API keys, or infrastructure addresses.
 

@@ -7,6 +7,7 @@ defmodule CodexPooler.Alerts.Evaluation.EvaluationProjection do
 
   alias CodexPooler.Alerts.Evaluation.CircuitTerm
   alias CodexPooler.Catalog.Model
+  alias CodexPooler.Quotas.Evidence
   alias CodexPooler.Repo
   alias CodexPooler.Upstreams.Quota.{RoutingQuotaSnapshot, Windows}
   alias CodexPooler.Upstreams.Schemas.{PoolUpstreamAssignment, UpstreamIdentity}
@@ -120,6 +121,7 @@ defmodule CodexPooler.Alerts.Evaluation.EvaluationProjection do
           snapshots_by_identity_id
           |> Map.fetch!(row.upstream_identity_id)
           |> scope_snapshot(scope, Map.get(served_models, row.upstream_identity_id, MapSet.new()))
+          |> include_later_observations()
 
         quota_projection = quota_projection(snapshot, scope)
 
@@ -128,6 +130,7 @@ defmodule CodexPooler.Alerts.Evaluation.EvaluationProjection do
           # Threshold rules read these windows; for a rule without a model
           # they carry the same served-model scoping as the quota state.
           quota_windows: RoutingQuotaSnapshot.effective_windows(snapshot),
+          quota_as_of: snapshot.as_of,
           quota: quota_projection,
           state: assignment_state(row, quota_projection),
           enabled_assignment?: enabled_assignment?(row),
@@ -143,6 +146,25 @@ defmodule CodexPooler.Alerts.Evaluation.EvaluationProjection do
       end)
 
     {assignments, projection_cache}
+  end
+
+  # The evaluation clock is set when the job is claimed, before it reads. Live
+  # traffic refreshes the quota rows in place and stamps them with its own
+  # current time, so a refresh committed before the read can carry a slightly
+  # later time and would hide the only evidence of the account. Such an account
+  # is judged as of its latest observation, within the clock skew the evidence
+  # store accepts. Routing reads with a current clock and is not changed here.
+  defp include_later_observations(%RoutingQuotaSnapshot{as_of: at} = snapshot) do
+    limit = DateTime.add(at, Evidence.future_observed_skew_seconds(), :second)
+
+    as_of =
+      [snapshot.availability, snapshot.capacity_facts | snapshot.raw_windows]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.map(& &1.observed_at)
+      |> Enum.filter(&(DateTime.compare(&1, limit) != :gt))
+      |> Enum.max(DateTime, fn -> at end)
+
+    %{snapshot | as_of: Enum.max([at, as_of], DateTime)}
   end
 
   defp maybe_apply_circuit_term(

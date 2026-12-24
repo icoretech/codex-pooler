@@ -31,6 +31,54 @@ defmodule CodexPooler.Alerts.AlertsContextTest do
     assert_rule_edit_order(:edit)
   end
 
+  test "two rules that open the same incident at the same moment both record their match and notify" do
+    %{user: owner} = committed_bootstrap_owner_fixture!()
+    scope = Scope.for_user(owner)
+
+    UnboxedFixture.register_unboxed_cleanup!(fn ->
+      channel_ids = Repo.all(from channel in AlertChannel, where: channel.created_by_user_id == ^owner.id, select: channel.id)
+      Repo.delete_all(from job in Oban.Job, where: fragment("?->>'alert_channel_id'", job.args) in ^channel_ids)
+      Repo.delete_all(from channel in AlertChannel, where: channel.id in ^channel_ids)
+    end)
+
+    {pool, rules, channels} =
+      UnboxedFixture.run_unboxed(fn ->
+        pool = pool_fixture(%{created_by_user_id: owner.id})
+        channels = for _ <- 1..2, do: alert_channel_fixture(created_by_user_id: owner.id)
+
+        rules =
+          for channel <- channels do
+            {:ok, rule} = Alerts.create_rule(scope, rule_attrs(pool, %{channel_ids: [channel.id]}))
+            rule
+          end
+
+        {pool, rules, channels}
+      end)
+
+    attach_lock_hold!()
+    tasks = start_supervised!({Task.Supervisor, []})
+    [first_operation, second_operation] = Enum.map(rules, fn rule -> fn -> evaluate_rule_job(rule, now()) end end)
+
+    # The first evaluation has looked the incident up and found none, but has not inserted it yet.
+    first = start_rule_actor(tasks, first_operation, "alert_incidents")
+    assert_receive {:rule_actor_backend, first_pid, first_backend}
+    assert first_pid == first.pid
+    assert_receive {:rule_lock_held, ^first_pid}
+    second = start_rule_actor(tasks, second_operation, nil)
+    assert_receive {:rule_actor_backend, second_pid, second_backend}
+    assert second_pid == second.pid
+    await_rule_actor_blocked_or_done(second, second_backend, first_backend, System.monotonic_time(:millisecond) + 5_000)
+    send(first.pid, :release_rule_lock)
+    assert [:ok, :ok] = [finish_rule_actor(first), finish_rule_actor(second)]
+
+    UnboxedFixture.run_unboxed(fn ->
+      assert [%AlertIncident{state: "open", occurrence_count: 2} = incident] = Repo.all(from row in AlertIncident, where: row.pool_id == ^pool.id)
+      assert Enum.sort(Enum.map(incident_targets(incident), & &1.rule_id)) == Enum.sort(Enum.map(rules, & &1.id))
+      notified = Repo.all(from job in Oban.Job, where: fragment("?->>'alert_incident_id'", job.args) == ^incident.id, select: fragment("?->>'alert_channel_id'", job.args))
+      assert Enum.sort(notified) == Enum.sort(Enum.map(channels, & &1.id))
+    end)
+  end
+
   test "editing a condition retires its old incident even after both conditions recover" do
     %{user: owner} = bootstrap_owner_fixture()
     scope = Scope.for_user(owner)
@@ -115,6 +163,44 @@ defmodule CodexPooler.Alerts.AlertsContextTest do
 
     assert {:ok, _} = Alerts.update_rule(scope, changed, %{route_class: "proxy_stream"})
     assert Repo.get!(AlertIncident, next_incident.id).state == "resolved"
+  end
+
+  test "disabling a rule resolves its open incident" do
+    %{user: owner} = bootstrap_owner_fixture()
+    scope = Scope.for_user(owner)
+    pool = pool_fixture()
+    {:ok, rule} = Alerts.create_rule(scope, rule_attrs(pool, %{}))
+    assert :ok = evaluate_rule_job(rule, now())
+    incident = Repo.one!(from row in AlertIncident, where: row.pool_id == ^pool.id)
+    assert incident.state == "open"
+
+    assert {:ok, %AlertRule{state: "disabled"} = disabled} = Alerts.update_rule(scope, rule, %{state: "disabled"})
+    assert %AlertIncident{state: "resolved", resolved_at: %DateTime{}} = Repo.reload!(incident)
+
+    # The condition still holds, so the re-enabled rule starts a new incident.
+    assert {:ok, enabled} = Alerts.update_rule(scope, disabled, %{state: "active"})
+    assert :ok = evaluate_rule_job(enabled, now())
+    assert %AlertIncident{id: next_id} = Repo.one!(from row in AlertIncident, where: row.pool_id == ^pool.id and row.state == "open")
+    refute next_id == incident.id
+  end
+
+  test "a shared incident stays open until its last active rule is disabled" do
+    %{user: owner} = bootstrap_owner_fixture()
+    scope = Scope.for_user(owner)
+    pool = pool_fixture()
+    {:ok, first} = Alerts.create_rule(scope, rule_attrs(pool, %{}))
+    {:ok, second} = Alerts.create_rule(scope, rule_attrs(pool, %{display_name: "Second coverage rule"}))
+    assert :ok = evaluate_rule_job(first, now())
+    assert :ok = evaluate_rule_job(second, now())
+    incident = Repo.one!(from row in AlertIncident, where: row.pool_id == ^pool.id)
+
+    assert {:ok, _rule} = Alerts.update_rule(scope, first, %{state: "disabled"})
+    assert Repo.reload!(incident).state == "open"
+    assert [%{rule_id: remaining_rule, resolved_at: nil}] = incident_targets(incident)
+    assert remaining_rule == second.id
+
+    assert {:ok, _rule} = Alerts.update_rule(scope, second, %{state: "disabled"})
+    assert Repo.reload!(incident).state == "resolved"
   end
 
   test "owner and assigned admins list manageable active pool targets" do
@@ -779,17 +865,15 @@ defmodule CodexPooler.Alerts.AlertsContextTest do
       end)
 
     tasks = start_supervised!({Task.Supervisor, []})
-    handler = {__MODULE__, make_ref()}
-    on_exit(fn -> :telemetry.detach(handler) end)
-    :ok = :telemetry.attach(handler, [:codex_pooler, :repo, :query], &__MODULE__.hold_rule_query/4, nil)
+    attach_lock_hold!()
     operations = %{evaluation: fn -> evaluate_rule_job(rule, now()) end, edit: fn -> Alerts.update_rule(scope, rule, %{rule_kind: "pool_low_usable_assignments", min_usable_assignments: 2}) end}
-    first = start_rule_actor(tasks, operations[first_kind], true)
+    first = start_rule_actor(tasks, operations[first_kind], "alert_rules")
     assert_receive {:rule_actor_backend, first_pid, first_backend}
     assert first_pid == first.pid
     assert_receive {:rule_lock_held, ^first_pid}
 
     second_kind = if first_kind == :edit, do: :evaluation, else: :edit
-    second = start_rule_actor(tasks, operations[second_kind], false)
+    second = start_rule_actor(tasks, operations[second_kind], nil)
     assert_receive {:rule_actor_backend, second_pid, second_backend}
     assert second_pid == second.pid
     refute first_backend == second_backend
@@ -807,19 +891,26 @@ defmodule CodexPooler.Alerts.AlertsContextTest do
     end)
   end
 
-  defp start_rule_actor(tasks, operation, hold?) do
+  defp attach_lock_hold! do
+    handler = {__MODULE__, make_ref()}
+    on_exit(fn -> :telemetry.detach(handler) end)
+    :ok = :telemetry.attach(handler, [:codex_pooler, :repo, :query], &__MODULE__.hold_locking_query/4, nil)
+  end
+
+  # `held_table` names the table whose first locking read the actor pauses after.
+  defp start_rule_actor(tasks, operation, held_table) do
     parent = self()
 
     task =
-      Task.Supervisor.async_nolink(tasks, fn -> Sandbox.unboxed_run(Repo, fn -> run_rule_actor(parent, operation, hold?) end) end)
+      Task.Supervisor.async_nolink(tasks, fn -> Sandbox.unboxed_run(Repo, fn -> run_rule_actor(parent, operation, held_table) end) end)
 
     %{task: task, pid: task.pid, monitor: Process.monitor(task.pid)}
   end
 
-  defp run_rule_actor(parent, operation, hold?) do
+  defp run_rule_actor(parent, operation, held_table) do
     %{rows: [[backend]]} = Repo.query!("SELECT pg_backend_pid()")
     send(parent, {:rule_actor_backend, self(), backend})
-    if hold?, do: Process.put({__MODULE__, :hold_rule}, parent)
+    if held_table, do: Process.put({__MODULE__, :held_table}, {held_table, parent})
     operation.()
   end
 
@@ -829,30 +920,24 @@ defmodule CodexPooler.Alerts.AlertsContextTest do
     result
   end
 
-  def hold_rule_query(_event, _measurements, %{source: "alert_rules", query: query}, _config) do
-    if String.contains?(query, "FOR UPDATE") do
-      case Process.delete({__MODULE__, :hold_rule}) do
-        nil ->
-          :ok
+  def hold_locking_query(_event, _measurements, %{source: source, query: query}, _config) do
+    with {^source, parent} <- Process.get({__MODULE__, :held_table}),
+         true <- String.contains?(query, "FOR UPDATE") do
+      Process.delete({__MODULE__, :held_table})
+      send(parent, {:rule_lock_held, self()})
 
-        parent ->
-          send(parent, {:rule_lock_held, self()})
-
-          receive do
-            :release_rule_lock -> :ok
-          after
-            10_000 -> raise "rule lock barrier was not released"
-          end
+      receive do
+        :release_rule_lock -> :ok
+      after
+        10_000 -> raise "rule lock barrier was not released"
       end
     end
   end
 
-  def hold_rule_query(_event, _measurements, _metadata, _config), do: :ok
+  def hold_locking_query(_event, _measurements, _metadata, _config), do: :ok
 
   defp assert_rule_actor_blocked(waiter, holder, deadline) do
-    blocked? = UnboxedFixture.run_unboxed(fn -> Repo.query!("SELECT $1::integer = ANY(pg_blocking_pids($2::integer))", [holder, waiter]).rows == [[true]] end)
-
-    unless blocked? do
+    unless rule_actor_blocked?(waiter, holder) do
       assert System.monotonic_time(:millisecond) < deadline, "rule actor did not wait on the other backend's rule lock"
 
       receive do
@@ -862,6 +947,23 @@ defmodule CodexPooler.Alerts.AlertsContextTest do
 
       assert_rule_actor_blocked(waiter, holder, deadline)
     end
+  end
+
+  defp await_rule_actor_blocked_or_done(actor, waiter, holder, deadline) do
+    if Process.alive?(actor.pid) and not rule_actor_blocked?(waiter, holder) do
+      assert System.monotonic_time(:millisecond) < deadline, "rule actor neither finished nor waited on the other backend"
+
+      receive do
+      after
+        10 -> :ok
+      end
+
+      await_rule_actor_blocked_or_done(actor, waiter, holder, deadline)
+    end
+  end
+
+  defp rule_actor_blocked?(waiter, holder) do
+    UnboxedFixture.run_unboxed(fn -> Repo.query!("SELECT $1::integer = ANY(pg_blocking_pids($2::integer))", [holder, waiter]).rows == [[true]] end)
   end
 
   defp seed_available_quota(identity, timestamp, used_percent \\ "10") do

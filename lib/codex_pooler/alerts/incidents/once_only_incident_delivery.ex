@@ -55,7 +55,7 @@ defmodule CodexPooler.Alerts.Incidents.OnceOnlyIncidentDelivery do
         join: channel in AlertChannel,
         on: channel.id == link.alert_channel_id,
         where:
-          target.incident_id == ^incident_id and rule.state == "active" and
+          target.incident_id == ^incident_id and is_nil(target.resolved_at) and rule.state == "active" and
             channel.state == "active",
         distinct: true,
         select: channel.id

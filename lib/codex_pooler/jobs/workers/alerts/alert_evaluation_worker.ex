@@ -37,9 +37,9 @@ defmodule CodexPooler.Jobs.AlertEvaluationWorker do
         },
         attempted_at: %DateTime{} = attempted_at
       }) do
-    with {:ok, timestamp} <- parse_evaluation_window(evaluation_window_started_at),
+    with {:ok, _window} <- parse_evaluation_window(evaluation_window_started_at),
          {:ok, rule} <- Alerts.fetch_rule_for_evaluation(rule_id),
-         :ok <- evaluate_and_record(rule, timestamp, attempted_at) do
+         :ok <- evaluate_and_record(rule, attempted_at) do
       :ok
     else
       {:error, reason}
@@ -53,11 +53,13 @@ defmodule CodexPooler.Jobs.AlertEvaluationWorker do
 
   def perform(%Oban.Job{}), do: {:cancel, :invalid_alert_evaluation_args}
 
-  @spec evaluate_and_record(term(), DateTime.t(), DateTime.t()) ::
+  # The window only identifies the job. Evidence rows are refreshed in place, so
+  # reading them as of the window start would hide every refresh since then.
+  @spec evaluate_and_record(term(), DateTime.t()) ::
           :ok | {:error, evaluation_error()}
-  defp evaluate_and_record(rule, timestamp, attempted_at) do
+  defp evaluate_and_record(rule, attempted_at) do
     rule
-    |> Alerts.evaluate_rule(at: timestamp, circuit_observed_at: attempted_at)
+    |> Alerts.evaluate_rule(at: attempted_at)
     |> Enum.reduce_while(:ok, fn candidate, :ok ->
       case record_current_candidate(rule, candidate) do
         :ok -> {:cont, :ok}
