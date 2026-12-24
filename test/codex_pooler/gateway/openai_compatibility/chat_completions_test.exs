@@ -407,7 +407,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletionsTest do
                 %{
                   "type" => "function",
                   "name" => "synthetic_tool",
-                  "description" => String.duplicate("synthetic description ", 60_000)
+                  "description" => String.duplicate("synthetic description ", 400_000)
                 }
               ]
             }
@@ -440,6 +440,46 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletionsTest do
       assert delta_chunk =~ "\"content\":\"after overflow\""
       refute delta_chunk =~ "response.output_text.delta"
       refute state.discarding_oversized?
+    end
+
+    test "finishes a stream whose terminal exceeds 1 MiB across many chunks" do
+      terminal = sse_block("response.completed", %{"response" => %{"id" => "resp_large_terminal", "status" => "completed", "instructions" => String.duplicate("i", 1_100_000), "output" => []}}, "\n")
+      stream = sse_block("response.output_text.delta", %{"delta" => "answer"}, "\n") <> terminal
+      chunks = for offset <- 0..(byte_size(stream) - 1)//16_384, do: binary_part(stream, offset, min(16_384, byte_size(stream) - offset))
+      output = normalize_chunks(chunks)
+
+      assert output =~ "\"content\":\"answer\""
+      assert output =~ "\"finish_reason\":\"stop\""
+      assert String.ends_with?(output, "data: [DONE]\n\n")
+    end
+
+    # Matching on the growing buffer makes the runtime copy all of it for the
+    # next chunk; left alone, the buffer is reallocated only as it doubles.
+    test "buffers a large event without copying what it already holds on every chunk" do
+      for label <- ["event: response.completed\n", ""] do
+        head = label <> ~s(data: {"type":"response.completed","response":{"instructions":")
+        chunks = [head | List.duplicate(String.duplicate("i", 16_384), 128)]
+
+        {allocations, state} =
+          Enum.map_reduce(chunks, ChatCompletions.stream_state(%{"model" => "gpt-example"}), fn chunk, state ->
+            {"", state} = ChatCompletions.normalize_stream_data(chunk, state)
+            {:binary.referenced_byte_size(state.buffer), state}
+          end)
+
+        assert byte_size(state.buffer) == IO.iodata_length(chunks)
+        assert allocations |> Enum.uniq() |> length() <= 16
+      end
+    end
+
+    test "keeps the event after an oversized block whose blank line spans two chunks" do
+      for line_ending <- ["\n", "\r\n", "\r"], overflow_at <- [:before_separator, :inside_separator] do
+        oversized = sse_block("response.output_text.done", %{"text" => String.duplicate("a", 8_400_000)}, line_ending)
+        body = binary_part(oversized, 0, byte_size(oversized) - 2 * byte_size(line_ending))
+        next = line_ending <> sse_block("response.output_text.delta", %{"delta" => "after overflow"}, line_ending)
+        chunks = if overflow_at == :before_separator, do: [body, line_ending, next], else: [body <> line_ending, next]
+
+        assert normalize_chunks(chunks) =~ "\"content\":\"after overflow\"", "lost the next event for #{inspect(line_ending)} #{overflow_at}"
+      end
     end
 
     test "emits function-call arguments only when the item is added" do
@@ -770,5 +810,13 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletionsTest do
     |> Enum.map(&String.replace_prefix(&1, "data: ", ""))
     |> Enum.reject(&String.contains?(&1, "[DONE]"))
     |> Enum.map(&CodexPooler.JSON.decode!/1)
+  end
+
+  defp sse_block(type, payload, line_ending),
+    do: IO.iodata_to_binary(["event: ", type, line_ending, "data: ", CodexPooler.JSON.encode!(Map.put(payload, "type", type)), line_ending, line_ending])
+
+  defp normalize_chunks(chunks) do
+    {output, _state} = Enum.map_reduce(chunks, ChatCompletions.stream_state(%{"model" => "gpt-example"}), &ChatCompletions.normalize_stream_data/2)
+    IO.iodata_to_binary(output)
   end
 end

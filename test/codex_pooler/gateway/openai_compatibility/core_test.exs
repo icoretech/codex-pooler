@@ -1172,7 +1172,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
 
   @tag :responses_coercion
   test "Responses retains service tier validation for unsupported and non-string values" do
-    for tier <- ["ultra-fast", nil, 1, []] do
+    for tier <- ["ultra-fast", 1, []] do
       assert {:error, %{status: 400, code: "invalid_request", param: "service_tier"}} =
                Responses.coerce(%{
                  "model" => "gpt-fixture-text",
@@ -7259,7 +7259,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
     end
 
     test "Responses rejects unsupported service_tier variants deterministically" do
-      for tier <- ["unsupported", "ultra-fast", "", nil, 123, []] do
+      for tier <- ["unsupported", "ultra-fast", "", 123, []] do
         assert {:error,
                 %{
                   status: 400,

@@ -72,6 +72,12 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Validation do
   def normalize_payload(_payload),
     do: {:error, Error.invalid_request("request body must be an object")}
 
+  @spec drop_null_fields(map(), atom()) :: map()
+  def drop_null_fields(payload, adapter) when is_map(payload) do
+    fields = Matrix.null_as_absent_fields(adapter)
+    Map.reject(payload, fn {field, value} -> is_nil(value) and field in fields end)
+  end
+
   @spec reject_high_impact_fields(map()) :: :ok | {:error, Error.reason()}
   def reject_high_impact_fields(payload) when is_map(payload) do
     if Map.has_key?(payload, "logprobs"),

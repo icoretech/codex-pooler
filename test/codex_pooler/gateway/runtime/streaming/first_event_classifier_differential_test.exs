@@ -320,6 +320,45 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.FirstEventClassifierDifferential
     assert :binary.referenced_byte_size(retained) == byte_size(retained)
   end
 
+  # The first event is looked for on every chunk until it is complete.
+  test "looking for the first event costs in proportion to the bytes received" do
+    shapes = [
+      {"blank lines", "\n", String.duplicate("\n", 4_096)},
+      {"data lines", ~s(data: {"type":"response.completed",\n), String.duplicate(~s(data: "k":"value",\n), 200)},
+      {"comments after a preamble event", ~s(data: {"type":"response.created"}\n), String.duplicate(": c\n", 1_024)}
+    ]
+
+    for {name, head, chunk} <- shapes do
+      work = fn count ->
+        :erlang.garbage_collect()
+        {:reductions, before_count} = Process.info(self(), :reductions)
+
+        state =
+          Enum.reduce([head | List.duplicate(chunk, count)], StreamAttempt.first_event_state(), fn chunk, state ->
+            {:buffered, state} = StreamAttempt.classify_first_event(chunk, state)
+            state
+          end)
+
+        {:reductions, after_count} = Process.info(self(), :reductions)
+        assert byte_size(state.buffer) == byte_size(head) + count * byte_size(chunk)
+        after_count - before_count
+      end
+
+      work.(4)
+      assert work.(80) < 6 * work.(20), "#{name} work grew faster than the bytes received"
+    end
+  end
+
+  test "a label after a complete object is read once it changes the event" do
+    data = ~s(data: {"error":{"code":"x"}}\n)
+
+    for chunks <- [[data, ": c\n", "eve", "nt: response.failed\n"], [data <> "event: ", "response.failed\n"], [data, "\u00a0event: response.failed\n"]] do
+      {results, _state} = Enum.map_reduce(chunks, StreamAttempt.first_event_state(), &StreamAttempt.classify_first_event/2)
+      assert {:write_terminal_failure, _buffer, %{code: "x"}} = List.last(results)
+      assert results |> Enum.drop(-1) |> Enum.all?(&(&1 == :buffered))
+    end
+  end
+
   test "production compilation directory claim skips stale candidates without removing them" do
     stale_dir =
       Path.join(

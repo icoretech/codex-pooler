@@ -1056,7 +1056,8 @@ defmodule CodexPooler.CompatibilityMatrixTest do
                typed_choice: "nested_type_and_custom_name",
                upstream_translation: "flat_responses_custom",
                completed_output: "nested_chat_custom_call",
-               streamed_input: "free_form_fragments_not_json_parsed"
+               streamed_input: "free_form_fragments_not_json_parsed",
+               replay: "custom_tool_call_and_custom_tool_call_output"
              }
 
       assert fixture.broad_openai_tool_parity == false

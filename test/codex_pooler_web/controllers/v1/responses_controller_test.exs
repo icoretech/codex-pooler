@@ -2470,7 +2470,7 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
     upstream = start_upstream(FakeUpstream.json_response(%{"id" => "should_not_dispatch"}))
     setup = gateway_setup(upstream)
 
-    for tier <- ["latency_preview", nil, 1, []] do
+    for tier <- ["latency_preview", 1, []] do
       response =
         conn
         |> recycle()

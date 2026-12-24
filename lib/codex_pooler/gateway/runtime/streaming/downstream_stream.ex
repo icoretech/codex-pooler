@@ -135,7 +135,15 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.DownstreamStream do
   end
 
   def terminal_outcome(%{public_openai_chat: stream_state}) do
-    if ChatCompletions.reconciliation_failed?(stream_state), do: {:failed, nil}
+    if ChatCompletions.reconciliation_failed?(stream_state) do
+      {:failed, nil}
+    else
+      case ChatCompletions.terminal_outcome(stream_state) do
+        %{kind: :failed, failure: failure} -> {:failed, failure}
+        %{kind: kind} when kind in [:completed, :incomplete] -> kind
+        nil -> nil
+      end
+    end
   end
 
   def terminal_outcome(%{native_terminal_outcome: {:failed, failure}}), do: {:failed, failure}

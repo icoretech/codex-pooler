@@ -34,7 +34,8 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Chat do
     with {:ok, %{chat_payload: chat_payload, response_payload: response_payload}} <-
            prepare_response_payload(payload),
          {:ok, response} <- Responses.coerce(response_payload, put_surface(opts, :chat)),
-         {:ok, normalized_payload} <- TextParts.normalize(response.payload, chat_payload),
+         normalized_payload = put_custom_tool_outputs(response.payload, chat_payload),
+         {:ok, normalized_payload} <- TextParts.normalize(normalized_payload, chat_payload),
          {:ok, normalized_payload} <- CallIds.normalize(normalized_payload, chat_payload) do
       options =
         if normalized_payload == response.payload,
@@ -138,6 +139,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Chat do
 
   defp prepare_response_payload(payload) do
     with {:ok, payload} <- Validation.normalize_payload(payload),
+         payload = Validation.drop_null_fields(payload, :chat),
          :ok <- reject_legacy_functions(payload),
          :ok <- Validation.reject_high_impact_fields(payload),
          :ok <- Validation.reject_unsupported_fields(payload, :chat),
@@ -578,6 +580,32 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Chat do
     }
   end
 
+  defp assistant_tool_call_item(%{"type" => "custom", "custom" => %{"name" => name, "input" => input}} = item),
+    do: %{"type" => "custom_tool_call", "call_id" => assistant_tool_call_id(item), "name" => name, "input" => input}
+
+  # A Chat tool message does not say which kind of call it answers, so its result
+  # is coerced as a function output and takes the kind of the latest call with
+  # that ID. Clients may reuse an ID, which is why the order matters.
+  defp put_custom_tool_outputs(%{"input" => items} = payload, %{"messages" => [_message | _rest]}) when is_list(items) do
+    {items, _custom_call_ids} = Enum.map_reduce(items, MapSet.new(), &put_custom_tool_output/2)
+    Map.put(payload, "input", items)
+  end
+
+  defp put_custom_tool_outputs(payload, _chat_payload), do: payload
+
+  defp put_custom_tool_output(%{"type" => "custom_tool_call", "call_id" => id} = item, custom_call_ids),
+    do: {item, MapSet.put(custom_call_ids, id)}
+
+  defp put_custom_tool_output(%{"type" => "function_call", "call_id" => id} = item, custom_call_ids),
+    do: {item, MapSet.delete(custom_call_ids, id)}
+
+  defp put_custom_tool_output(%{"type" => "function_call_output", "call_id" => id} = item, custom_call_ids) do
+    item = if MapSet.member?(custom_call_ids, id), do: Map.put(item, "type", "custom_tool_call_output"), else: item
+    {item, custom_call_ids}
+  end
+
+  defp put_custom_tool_output(item, custom_call_ids), do: {item, custom_call_ids}
+
   defp assistant_tool_call_id(item) do
     clean_string(Map.get(item, "call_id")) || clean_string(Map.get(item, "id"))
   end
@@ -777,6 +805,11 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Chat do
   defp valid_assistant_tool_call?(%{"function" => %{"name" => name, "arguments" => arguments}} = item)
        when is_binary(name) and name != "" and is_binary(arguments) do
     assistant_tool_call_id(item) != nil
+  end
+
+  defp valid_assistant_tool_call?(%{"type" => "custom", "custom" => %{"name" => name, "input" => input}} = item)
+       when is_binary(name) and name != "" and is_binary(input) do
+    clean_string(input) != nil and assistant_tool_call_id(item) != nil
   end
 
   defp valid_assistant_tool_call?(_tool_call), do: false

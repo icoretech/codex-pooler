@@ -2,6 +2,7 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.SSEParser do
   @moduledoc false
 
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol
+  alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.ObjectScan
 
   @event_prefix "event:"
   @type direct_gate :: :chunk_newline | :event_prefix | :json_closing_brace
@@ -11,7 +12,10 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.SSEParser do
           required(:residue_empty?) => boolean(),
           required(:blocks_seen) => non_neg_integer(),
           required(:matched) => line_match() | {:ok, map()},
-          required(:line_skip_leading_lf?) => boolean()
+          required(:line_skip_leading_lf?) => boolean(),
+          required(:object_scan) => ObjectScan.t(),
+          required(:open_line) => :blank | :field | :other,
+          required(:direct_unread?) => boolean()
         }
 
   @spec new_state() :: state()
@@ -21,7 +25,10 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.SSEParser do
       residue_empty?: true,
       blocks_seen: 0,
       matched: nil,
-      line_skip_leading_lf?: false
+      line_skip_leading_lf?: false,
+      object_scan: ObjectScan.new(),
+      open_line: :blank,
+      direct_unread?: true
     }
   end
 
@@ -42,11 +49,30 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.SSEParser do
         residue_empty?: block_state.buffer == "",
         blocks_seen: state.blocks_seen + block_count(blocks),
         matched: line_match,
-        line_skip_leading_lf?: pending_line_skip? or trailing_line_skip?
+        line_skip_leading_lf?: pending_line_skip? or trailing_line_skip?,
+        object_scan: if(state.blocks_seen == 0, do: ObjectScan.advance(state.object_scan, data), else: state.object_scan),
+        open_line: open_line(state.open_line, data),
+        direct_unread?: state.direct_unread? or state.open_line == :field or String.contains?(data, ["event:", "data:", "\r"])
     }
 
     {blocks, state, line_break?}
   end
+
+  # An event is read from its `event:` and `data:` lines. `:field` is an open
+  # line that is, or may become, one of them; bytes that touch neither such a
+  # line nor start one leave the event as it was.
+  defp open_line(previous, data) do
+    cond do
+      String.contains?(data, "\n") -> data |> String.split("\n") |> List.last() |> line_start()
+      previous == :blank -> line_start(data)
+      true -> previous
+    end
+  end
+
+  defp line_start(<<byte, rest::binary>>) when byte in 9..13 or byte == 32, do: line_start(rest)
+  defp line_start(""), do: :blank
+  defp line_start(<<byte, _rest::binary>>) when byte in [?e, ?d] or byte >= 128, do: :field
+  defp line_start(_data), do: :other
 
   defp consume_optional_leading_lf("", true), do: {"", true}
   defp consume_optional_leading_lf(<<"\n", rest::binary>>, true), do: {rest, false}

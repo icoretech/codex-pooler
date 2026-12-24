@@ -2,6 +2,7 @@ defmodule CodexPooler.Gateway.Transports.SSEParserIncrementalTest do
   use ExUnit.Case, async: true
 
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol
+  alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser
 
   @moduletag :sse_parser_incremental
 
@@ -18,6 +19,204 @@ defmodule CodexPooler.Gateway.Transports.SSEParserIncrementalTest do
 
       assert result == {[block], ""}
       assert after_count - before_count < 500_000
+    end
+  end
+
+  # Matching on the growing buffer makes the runtime copy all of it for the next
+  # chunk; left alone, the buffer is reallocated only as it doubles.
+  test "retention checks do not make the growing buffer be copied on every chunk" do
+    text = String.duplicate("i", 16_383)
+
+    limit = fn chunk, state ->
+      {[], state} = StreamProtocol.complete_sse_blocks(state, chunk, bounded?: false)
+      assert StreamProtocol.incomplete_sse_block_limit(state.buffer) == StreamProtocol.max_incomplete_terminal_sse_block_bytes()
+      state
+    end
+
+    public = fn chunk, state ->
+      {"", state} = StreamProtocol.normalize_public_openai_responses_sse_data(chunk, state)
+      state
+    end
+
+    # A chunk that ends in a closing brace looks like the end of the terminal.
+    for {open, chunk} <- [{~s("instructions":"), text <> "i"}, {~s("instructions":"), text <> "}"}, {~s("tools":[), ~s({"name":"#{binary_part(text, 0, 16_372)}"},{})}],
+        chunks = List.duplicate(chunk, 128),
+        label <- ["event: response.completed\n", ""],
+        head = label <> ~s(data: {"type":"response.completed","response":{) <> open,
+        {name, step, state} <- [{"limit", limit, StreamProtocol.new_sse_block_state()}, {"public Responses", public, StreamProtocol.public_openai_responses_stream_state()}] do
+      {allocations, state} =
+        Enum.map_reduce([head | chunks], state, fn chunk, state ->
+          state = step.(chunk, state)
+          {:binary.referenced_byte_size(state.buffer), state}
+        end)
+
+      assert byte_size(state.buffer) == IO.iodata_length([head | chunks])
+      assert allocations |> Enum.uniq() |> length() <= 16, "#{name} copied the buffer for #{inspect({label, open, binary_part(chunk, byte_size(chunk), -1)})}"
+    end
+  end
+
+  # A terminal may arrive without the blank line that ends it, so the public
+  # stream looks for its end on every chunk. Looking must cost the chunk, not
+  # everything retained: a chunk that ends in a closing brace used to assemble
+  # and decode the whole buffer again.
+  test "public Responses buffering work grows with the bytes received, wherever the chunks end" do
+    object = ~s({"name":"tool","parameters":{"type":"object","properties":{}}})
+
+    shapes = [
+      {"objects", ~s(data: {"type":"response.completed","response":{"tools":[), object <> ","},
+      {"text", ~s(data: {"type":"response.completed","response":{"instructions":"), String.duplicate("i", 60) <> "}"},
+      {"refused object", ~s(data: {"type":"response.completed"}), object},
+      {"refused lines", ~s(data: {"type":"response.completed",}), "\n: {}"},
+      {"direct JSON", ~s({"type":"response.completed","response":{"tools":[), object <> ","},
+      {"CRLF lines", ~s(event: response.completed\r\ndata: {"type":"response.completed","a":[), "\r\ndata: {}"},
+      {"CR lines", ~s(event: response.completed\rdata: {"type":"response.completed","a":[), "\rdata: {}"},
+      {"Unicode space before the label", ~s(\u00a0event: response.completed\n\u2003data: {"type":"response.completed","response":{"tools":[), object <> ","},
+      {"Unicode space after the object", ~s(data: {"type":"response.completed",}\u2003), "\n\u3000: {}"}
+    ]
+
+    for {name, head, unit} <- shapes do
+      # Each chunk ends in a closing brace and starts with the rest of its unit.
+      keep = byte_size(String.trim_trailing(unit, ","))
+      <<first::binary-size(^keep), rest::binary>> = unit
+      chunk = rest <> String.duplicate(unit, 63) <> first
+
+      work = fn count ->
+        :erlang.garbage_collect()
+        {:reductions, before_count} = Process.info(self(), :reductions)
+
+        state =
+          Enum.reduce([head <> first | List.duplicate(chunk, count)], StreamProtocol.public_openai_responses_stream_state(), fn chunk, state ->
+            {"", state} = StreamProtocol.normalize_public_openai_responses_sse_data(chunk, state)
+            state
+          end)
+
+        {:reductions, after_count} = Process.info(self(), :reductions)
+        assert byte_size(state.buffer) == byte_size(head <> first) + count * byte_size(chunk)
+        after_count - before_count
+      end
+
+      work.(8)
+      assert work.(256) < 6 * work.(64), "#{name} work grew faster than the bytes received"
+    end
+  end
+
+  # The native routes only observe the stream and keep the bytes they need for
+  # that. Counts what each chunk reallocates, since a copy costs no reductions.
+  test "native observation neither rescans nor recopies a large event, whatever its line endings" do
+    for newline <- ["\n", "\r\n", "\r"], {label, chunks, limit} <- [{"response.completed", 1_200, 67_108_864}, {"response.output_text.delta", 1_900, 8_388_608}] do
+      size = if limit > 8_388_608, do: 40_000, else: 4_000
+      chunk = "data: " <> String.duplicate("i", size - 6 - byte_size(newline)) <> newline
+
+      work = fn count ->
+        :erlang.garbage_collect()
+        {:reductions, before_count} = Process.info(self(), :reductions)
+
+        {allocations, state} =
+          Enum.map_reduce(["event: " <> label <> newline | List.duplicate(chunk, count)], SSEParser.new_observation_state(), fn chunk, state ->
+            {[], state} = SSEParser.observe_blocks(state, chunk)
+            assert :binary.referenced_byte_size(state.buffer) <= limit
+            {:binary.referenced_byte_size(state.buffer), state}
+          end)
+
+        {:reductions, after_count} = Process.info(self(), :reductions)
+        assert SSEParser.observation_metadata(state).residue_bytes == byte_size("event: " <> label) + count * byte_size(chunk)
+        {after_count - before_count, allocations |> Enum.dedup() |> length()}
+      end
+
+      work.(8)
+      {quarter, _allocations} = work.(div(chunks, 4))
+      {whole, allocations} = work.(chunks)
+      assert whole < 6 * quarter, "#{label} with #{inspect(newline)} rescanned what it retains"
+      assert allocations < 60, "#{label} with #{inspect(newline)} copied its buffer #{allocations} times"
+    end
+  end
+
+  test "native observation does not copy the rest of a chunk for every event in it" do
+    event = "data: " <> String.duplicate("x", 200)
+    chunk = String.duplicate(event <> "\n\n", 1_000)
+    {parts, _state} = SSEParser.observe_blocks(SSEParser.new_observation_state(), chunk)
+
+    assert length(parts) == 1_000
+    assert Enum.all?(parts, fn {:block, block, "\n\n"} -> block == event and :binary.referenced_byte_size(block) == byte_size(chunk) end)
+  end
+
+  test "native observation takes its budget from the whole first line, however it is padded or split" do
+    padding = String.duplicate(" ", 1_100)
+    over_ordinary = String.duplicate("y", 9 * 1_048_576)
+    observe = fn chunks -> chunks |> Enum.map_reduce(SSEParser.new_observation_state(), &SSEParser.observe_blocks(&2, &1)) |> elem(0) |> List.flatten() end
+
+    assert [{:overflow, _raw, 8_388_608} | _rest] = observe.(["event: response.output_text.delta" <> padding, "\ndata: ", over_ordinary, "\n\n"])
+    assert [{:block, _block, "\n\n"}] = observe.(["event: response.completed" <> padding, "\ndata: ", over_ordinary, "\n\n"])
+
+    # A space of several bytes, cut by the chunk, is still a space.
+    for spaces <- [1, 400] do
+      wide = String.duplicate("\u2003", spaces)
+      {head, tail} = String.split_at(wide, -1)
+      <<first, rest::binary>> = tail
+      assert [{:block, _block, "\n\n"}] = observe.(["data:" <> head <> <<first>>, rest, "{" <> over_ordinary, "\n\n"])
+    end
+  end
+
+  test "an event label that is not valid text names no public event" do
+    for label <- [<<0xFF>>, "response.completed" <> <<0x80>>] do
+      state = StreamProtocol.public_openai_responses_stream_state()
+      assert {output, _state} = StreamProtocol.normalize_public_openai_responses_sse_data("event: " <> label <> ~s(\ndata: {"id":"synthetic"}\n\n), state)
+      assert String.valid?(output)
+      refute output =~ "synthetic"
+    end
+  end
+
+  # A provider can keep the connection open after a terminal without its blank
+  # line, so the client gets it on the byte that completes it.
+  test "public Responses recognizes a complete terminal on its last byte without a blank line" do
+    text = ~S(braces }{ quote \" backslash \\ data: {} \u007d é)
+    json = ~s({"type":"response.completed","response":{"id":"resp_last_byte_terminal","status":"completed","output":[],"instructions":"#{text}"}})
+    [first, last] = String.split(json, ~s("output":), parts: 2)
+    split = first <> "\ndata: " <> ~s("output":) <> last
+
+    for terminal <- [
+          "event: response.completed\ndata: " <> json,
+          "data:" <> json,
+          json,
+          ": {}\nevent: response.completed\ndata: " <> split,
+          "event: response.completed\r\n data: " <> json,
+          "event: response.completed\nid: {}\ndata: \ndata: " <> json,
+          "event: response.completed\n\u2003\u00a0data:\u3000" <> json
+        ],
+        chunks <- [for(<<byte <- terminal>>, do: <<byte>>), [terminal], Regex.split(~r/(?<=})/, terminal, trim: true)] do
+      {early, [final]} = Enum.split(chunks, -1)
+
+      state =
+        Enum.reduce(early, StreamProtocol.public_openai_responses_stream_state(), fn chunk, state ->
+          assert {"", state} = StreamProtocol.normalize_public_openai_responses_sse_data(chunk, state)
+          state
+        end)
+
+      assert {output, state} = StreamProtocol.normalize_public_openai_responses_sse_data(final, state)
+      assert output =~ "event: response.completed\n"
+      assert output =~ "resp_last_byte_terminal"
+      assert state.terminal_kind == :completed
+    end
+  end
+
+  test "an incomplete block keeps the budget its first line selects" do
+    ordinary = StreamProtocol.max_incomplete_sse_block_bytes()
+    terminal = StreamProtocol.max_incomplete_terminal_sse_block_bytes()
+    padding = String.duplicate("i", 4_096)
+
+    for {head, limit} <- [
+          {"event: response.output_text.delta\ndata: {", ordinary},
+          {"event: response.output_text.delta\r\ndata: {", ordinary},
+          {"data: [", ordinary},
+          {"event: response.completed\ndata: {", terminal},
+          {"event: response.unknown\ndata: {", terminal},
+          {"data: {", terminal},
+          {"{", terminal},
+          {": comment", terminal},
+          {"event: response.output_text.delta", terminal}
+        ] do
+      assert StreamProtocol.incomplete_sse_block_limit(head) == limit
+      assert StreamProtocol.incomplete_sse_block_limit(head <> padding) == limit
     end
   end
 

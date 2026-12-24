@@ -960,7 +960,7 @@ defmodule CodexPoolerWeb.V1.ChatCompletionsControllerTest do
     upstream = start_upstream(FakeUpstream.json_response(%{"id" => "should_not_dispatch"}))
     setup = gateway_setup(upstream)
 
-    for tier <- ["ultrafast", nil, 1, []] do
+    for tier <- ["ultrafast", 1, []] do
       response =
         conn
         |> recycle()
@@ -1081,6 +1081,63 @@ defmodule CodexPoolerWeb.V1.ChatCompletionsControllerTest do
     assert Repo.all(from(d in BridgeDemotion)) == []
     assert Repo.all(from(c in RoutingCircuitState)) == []
     assert FakeUpstream.count(upstream) == 1
+  end
+
+  for {type, terminal} <- [
+        {"response.failed", %{"type" => "response.failed", "response" => %{"id" => "resp_chat_split", "status" => "failed", "error" => %{"code" => "server_error", "message" => "synthetic"}}}},
+        {"error", %{"type" => "error", "error" => %{"type" => "server_error", "code" => "server_error", "message" => "synthetic"}}}
+      ] do
+    @tag :streaming_chat
+    @tag type: type, terminal: terminal
+    test "POST /v1/chat/completions records a failure when #{type} spans two upstream chunks", %{conn: conn, type: type, terminal: terminal} do
+      delta = "event: response.output_text.delta\ndata: " <> CodexPooler.JSON.encode!(%{"type" => "response.output_text.delta", "delta" => "visible"}) <> "\n\n"
+      event = "event: #{type}\ndata: " <> CodexPooler.JSON.encode!(terminal) <> "\n\n"
+      half = div(byte_size(event), 2)
+      <<first::binary-size(^half), second::binary>> = event
+      upstream = start_upstream(FakeUpstream.chunked_response([delta, first, second], headers: [{"content-type", "text/event-stream"}]))
+      setup = gateway_setup(upstream)
+
+      conn = conn |> auth(setup) |> post("/v1/chat/completions", chat_payload(setup) |> Map.put("stream", true))
+
+      assert conn.status == 200
+      assert %{"error" => %{"code" => "server_error"}} = List.last(chat_chunks(conn.resp_body))
+      refute conn.resp_body =~ "data: [DONE]"
+
+      assert [request] = Repo.all(from(r in Request, where: r.pool_id == ^setup.pool.id))
+      assert {request.status, request.last_error_code} == {"failed", "server_error"}
+      assert [attempt] = Repo.all(from(a in Attempt, where: a.request_id == ^request.id))
+      assert {attempt.status, attempt.network_error_code} == {"failed", "server_error"}
+    end
+  end
+
+  for {status, finish_reason} <- [{"completed", "stop"}, {"incomplete", "length"}] do
+    @tag :streaming_chat
+    @tag status: status, finish_reason: finish_reason
+    test "POST /v1/chat/completions stays succeeded when the upstream resets after response.#{status}", %{conn: conn, status: status, finish_reason: finish_reason} do
+      type = "response." <> status
+      response = %{"id" => "resp_chat_reset", "status" => status, "output" => [], "usage" => %{"input_tokens" => 3, "output_tokens" => 1, "total_tokens" => 4}}
+      response = if status == "incomplete", do: Map.put(response, "incomplete_details", %{"reason" => "max_output_tokens"}), else: response
+
+      upstream =
+        start_upstream(
+          FakeUpstream.abrupt_close_mid_stream([
+            {"response.output_text.delta", %{"type" => "response.output_text.delta", "delta" => "visible"}},
+            {type, %{"type" => type, "response" => response}}
+          ])
+        )
+
+      setup = gateway_setup(upstream)
+      conn = conn |> auth(setup) |> post("/v1/chat/completions", chat_payload(setup) |> Map.put("stream", true))
+
+      assert conn.resp_body =~ "data: [DONE]\n\n"
+      assert %{"choices" => [%{"finish_reason" => ^finish_reason}]} = List.last(chat_chunks(conn.resp_body))
+      assert [request] = Repo.all(from(r in Request, where: r.pool_id == ^setup.pool.id))
+      assert {request.status, request.last_error_code} == {"succeeded", nil}
+      assert [attempt] = Repo.all(from(a in Attempt, where: a.request_id == ^request.id))
+      assert attempt.status == "succeeded"
+      assert Repo.all(from(d in BridgeDemotion)) == []
+      assert Repo.all(from(c in RoutingCircuitState)) == []
+    end
   end
 
   @tag :streaming_chat
@@ -2548,6 +2605,55 @@ defmodule CodexPoolerWeb.V1.ChatCompletionsControllerTest do
 
     assert [_, flat_capture] = FakeUpstream.requests(upstream)
     assert flat_capture.json["tools"] == [Map.put(custom, "type", "custom")]
+  end
+
+  for mode <- ~w(full lite) do
+    @tag mode: mode
+    test "POST /v1/chat/completions replays returned custom and function calls with their results in #{mode} mode", %{conn: conn, mode: mode} do
+      calls = [
+        %{"type" => "custom_tool_call", "call_id" => "call_custom", "name" => "code_exec", "input" => "print(1)"},
+        %{"type" => "function_call", "call_id" => "call_function", "name" => "lookup_fixture", "arguments" => "{}"}
+      ]
+
+      completed = %{"type" => "response.completed", "response" => %{"id" => "resp_chat_custom_replay", "status" => "completed", "output" => calls, "usage" => %{"input_tokens" => 2, "output_tokens" => 1, "total_tokens" => 3}}}
+      upstream = start_upstream(FakeUpstream.sse_stream([{"response.completed", completed}]))
+      setup = gateway_setup(upstream)
+      put_chat_model_serving_mode!(setup, mode)
+      payload = Map.put(chat_payload(setup), "tools", [%{"type" => "custom", "custom" => %{"name" => "code_exec"}}, function_tool()])
+
+      message =
+        conn |> auth(setup) |> post("/v1/chat/completions", payload) |> json_response(200) |> get_in(["choices", Access.at(0), "message"])
+
+      results = [
+        %{"role" => "tool", "tool_call_id" => "call_function", "content" => "function result"},
+        %{"role" => "tool", "tool_call_id" => "call_custom", "content" => "custom result"}
+      ]
+
+      replay = conn |> recycle() |> auth(setup) |> post("/v1/chat/completions", Map.update!(payload, "messages", &(&1 ++ [message | results])))
+      assert json_response(replay, 200)["object"] == "chat.completion"
+      assert [_first, captured] = FakeUpstream.requests(upstream)
+
+      assert [
+               %{"type" => "custom_tool_call", "call_id" => "call_custom", "name" => "code_exec", "input" => "print(1)"},
+               %{"type" => "function_call", "call_id" => "call_function", "name" => "lookup_fixture", "arguments" => "{}"},
+               %{"type" => "function_call_output", "call_id" => "call_function", "output" => [%{"type" => "input_text", "text" => "function result"}]},
+               %{"type" => "custom_tool_call_output", "call_id" => "call_custom", "output" => [%{"type" => "input_text", "text" => "custom result"}]}
+             ] = Enum.filter(captured.json["input"], &Map.has_key?(&1, "call_id"))
+    end
+  end
+
+  test "POST /v1/chat/completions rejects malformed custom call replay before dispatch", %{conn: conn} do
+    upstream = start_upstream(FakeUpstream.json_response(%{"id" => "should_not_dispatch"}))
+    setup = gateway_setup(upstream)
+
+    for custom <- [%{"name" => "code_exec", "input" => " "}, %{"name" => "code_exec", "input" => %{}}, %{"name" => "code_exec"}, %{"name" => "", "input" => "print(1)"}, %{"input" => "print(1)"}] do
+      call = %{"id" => "call_custom", "type" => "custom", "custom" => custom}
+      messages = [%{"role" => "assistant", "content" => nil, "tool_calls" => [call]}, %{"role" => "tool", "tool_call_id" => "call_custom", "content" => "synthetic"}]
+      response = conn |> recycle() |> auth(setup) |> post("/v1/chat/completions", Map.update!(chat_payload(setup), "messages", &(&1 ++ messages)))
+      assert %{"error" => %{"code" => "invalid_request", "param" => "messages"}} = json_response(response, 400)
+    end
+
+    assert_no_chat_dispatch!(upstream)
   end
 
   @tag :streaming_chat

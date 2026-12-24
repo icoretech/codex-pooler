@@ -55,6 +55,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses do
     surface = surface(opts)
 
     with {:ok, payload} <- Validation.normalize_payload(payload),
+         payload = Validation.drop_null_fields(payload, :responses),
          :ok <- Validation.reject_high_impact_fields(payload),
          :ok <- Validation.reject_unsupported_fields(payload, :responses),
          :ok <- Validation.require_model(payload),

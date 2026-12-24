@@ -8,6 +8,7 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.StreamAttempt do
   alias CodexPooler.Gateway.Runtime.Streaming.SSEParser
   alias CodexPooler.Gateway.Runtime.Streaming.TerminalOutcome
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol
+  alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.ObjectScan
 
   @max_leading_sse_blocks 32
 
@@ -88,7 +89,9 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.StreamAttempt do
     {blocks, parser, newline?} = SSEParser.complete_blocks(parser, buffer, data)
     parser = match_complete_blocks(parser, blocks)
 
-    case first_retry_window_event(buffer, data, parser, newline?, direct_gates) do
+    {event, parser} = first_retry_window_event(buffer, data, parser, newline?, direct_gates)
+
+    case event do
       {:ok, event} ->
         classify_complete_first_event(buffer, event, assignment_advertised?)
 
@@ -120,27 +123,36 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.StreamAttempt do
     if matched, do: %{parser | matched: matched}, else: parser
   end
 
-  defp first_retry_window_event(_buffer, _data, %{matched: {:ok, event}}, _newline?, _gates),
-    do: {:ok, event}
+  defp first_retry_window_event(_buffer, _data, %{matched: {:ok, event}} = parser, _newline?, _gates), do: {{:ok, event}, parser}
 
-  defp first_retry_window_event(_buffer, _data, %{blocks_seen: blocks_seen}, _newline?, _gates)
+  defp first_retry_window_event(_buffer, _data, %{blocks_seen: blocks_seen} = parser, _newline?, _gates)
        when blocks_seen > @max_leading_sse_blocks,
-       do: :classification_limit
+       do: {:classification_limit, parser}
 
   defp first_retry_window_event(buffer, data, %{blocks_seen: 0} = parser, newline?, gates) do
-    if direct_rescan?(parser, data, newline?, gates) do
-      buffer
-      |> EventSummary.from_direct_candidate()
-      |> TerminalOutcome.direct_retry_window_event()
+    if direct_rescan?(parser, data, newline?, gates),
+      do: direct_event(buffer, parser),
+      else: {residue_result(parser), parser}
+  end
+
+  defp first_retry_window_event(_buffer, _data, parser, _newline?, _gates), do: {residue_result(parser), parser}
+
+  defp residue_result(%{residue_empty?: true}), do: :non_visible_complete
+  defp residue_result(_parser), do: :incomplete
+
+  # Reading the event costs everything retained, so it waits for a complete
+  # object, and for bytes that can change what the last read found.
+  defp direct_event(buffer, %{direct_unread?: true} = parser) do
+    if ObjectScan.closed?(parser.object_scan) do
+      # A split character after the object can still make it decode.
+      parser = %{parser | direct_unread?: parser.object_scan.carry != ""}
+      {buffer |> EventSummary.from_direct_candidate() |> TerminalOutcome.direct_retry_window_event(), parser}
     else
-      if parser.residue_empty?, do: :non_visible_complete, else: :incomplete
+      {:incomplete, parser}
     end
   end
 
-  defp first_retry_window_event(_buffer, _data, %{residue_empty?: true}, _newline?, _gates),
-    do: :non_visible_complete
-
-  defp first_retry_window_event(_buffer, _data, _parser, _newline?, _gates), do: :incomplete
+  defp direct_event(_buffer, parser), do: {:incomplete, parser}
 
   defp direct_rescan?(parser, data, newline?, nil),
     do: SSEParser.direct_rescan?(parser, data, newline?)

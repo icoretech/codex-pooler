@@ -49,11 +49,11 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletions do
           required(:flat_custom_names) => MapSet.t(String.t()),
           required(:flat_custom_indexes) => MapSet.t(non_neg_integer()),
           required(:terminal_seen?) => boolean(),
+          required(:terminal_outcome) => StreamProtocol.terminal_outcome() | nil,
           required(:include_usage?) => boolean(),
-          required(:discarding_oversized?) => boolean()
+          required(:discarding_oversized?) => boolean(),
+          required(:discard_carry) => binary()
         }
-
-  @max_incomplete_chat_sse_block_bytes 1_048_576
 
   @spec stream_state(map()) :: stream_state()
   def stream_state(chat_payload), do: initial_state(chat_payload)
@@ -69,6 +69,10 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletions do
     do: terminal_seen?
 
   def terminal_seen?(_state), do: false
+
+  @doc "The outcome of the accepted upstream terminal; a synthetic terminal records none."
+  @spec terminal_outcome(stream_state()) :: StreamProtocol.terminal_outcome() | nil
+  def terminal_outcome(state), do: state.terminal_outcome
 
   @spec reconciliation_failed?(stream_state()) :: boolean()
   def reconciliation_failed?(state), do: state.reconciliation_failed?
@@ -104,12 +108,10 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletions do
     buffer = sse_block_state.buffer
     state = %{state | buffer: buffer, sse_block_state: sse_block_state}
 
-    if oversized_incomplete_sse_block?(buffer) do
-      BufferTelemetry.record_oversized_incomplete(
-        "public_openai_chat_sse",
-        buffered_size,
-        @max_incomplete_chat_sse_block_bytes
-      )
+    limit = StreamProtocol.incomplete_sse_block_limit(buffer)
+
+    if byte_size(buffer) > limit do
+      BufferTelemetry.record_oversized_incomplete("public_openai_chat_sse", buffered_size, limit)
 
       {iodata, state, _terminal_in_batch?} =
         normalize_complete_blocks(
@@ -125,7 +127,8 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletions do
           state
           | buffer: "",
             sse_block_state: StreamProtocol.new_sse_block_state(),
-            discarding_oversized?: true
+            discarding_oversized?: true,
+            discard_carry: StreamProtocol.trailing_line_ending(buffer)
         }
       }
     else
@@ -136,6 +139,8 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletions do
   def normalize_stream_data(data, state), do: {data, state}
 
   defp discard_oversized_data(data, state) do
+    data = state.discard_carry <> data
+
     case sse_block_separator(data) do
       {index, separator_size, skip_leading_lf?} ->
         discard_size = index + separator_size
@@ -149,6 +154,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletions do
         state = %{
           state
           | discarding_oversized?: false,
+            discard_carry: "",
             buffer: "",
             sse_block_state: sse_block_state
         }
@@ -158,7 +164,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletions do
         {normalized_rest, state}
 
       nil ->
-        {"", state}
+        {"", %{state | discard_carry: StreamProtocol.trailing_line_ending(data)}}
     end
   end
 
@@ -256,7 +262,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletions do
           {snapshots, state}
         else
           {data, state} = terminal_stream_chunk(type, decoded, state)
-          {[snapshots, data], %{state | terminal_seen?: true}}
+          {[snapshots, data], %{state | terminal_seen?: true, terminal_outcome: accepted_terminal_outcome(type, decoded)}}
         end
 
       moderation = moderation_metadata(decoded) ->
@@ -269,8 +275,12 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletions do
 
   defp normalize_stream_event(_type, _decoded, state), do: {[], state}
 
-  defp oversized_incomplete_sse_block?(buffer),
-    do: byte_size(buffer) > @max_incomplete_chat_sse_block_bytes
+  defp accepted_terminal_outcome(type, decoded) do
+    case StreamProtocol.terminal_outcome(type, decoded) do
+      {:ok, outcome} -> outcome
+      nil -> nil
+    end
+  end
 
   defp oversized_incomplete_prefix_chunk(buffer, state) do
     if response_created_prefix?(buffer) do
@@ -559,8 +569,10 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCompletions do
       flat_custom_names: flat_custom_names(chat_payload),
       flat_custom_indexes: MapSet.new(),
       terminal_seen?: false,
+      terminal_outcome: nil,
       include_usage?: get_in(chat_payload, ["stream_options", "include_usage"]) == true,
-      discarding_oversized?: false
+      discarding_oversized?: false,
+      discard_carry: ""
     }
   end
 

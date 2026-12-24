@@ -6,6 +6,8 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser do
   # so the ordinary bound must stay comfortably above real provider event sizes.
   @max_incomplete_sse_block_bytes 8_388_608
   @max_incomplete_terminal_sse_block_bytes 64 * 1024 * 1024
+  @block_limit_prefix_bytes 1_024
+  @observation_tail_bytes 1_048_576
   @ordinary_observation_events ~w(response.created response.in_progress response.output_item.added response.output_item.done response.content_part.added response.content_part.done response.output_text.delta response.output_text.done response.function_call_arguments.delta response.function_call_arguments.done response.custom_tool_call_input.delta response.custom_tool_call_input.done response.reasoning_summary_text.delta response.reasoning_summary_text.done codex.rate_limits)
 
   @type block_state :: %{
@@ -28,11 +30,35 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser do
   def oversized_incomplete_terminal_sse_block?(buffer) when is_binary(buffer),
     do: byte_size(buffer) > @max_incomplete_terminal_sse_block_bytes
 
+  @doc """
+  The retention budget of an incomplete block: ordinary labelled events keep the
+  ordinary budget, possible terminals keep the terminal one.
+
+  A caller can ask again on every chunk because only a copy of the first
+  #{@block_limit_prefix_bytes} bytes is matched. Matching `buffer` itself, even its first bytes, ends
+  the runtime's in-place append, and each following chunk would then copy all
+  that is retained. A first line still undecided within that prefix counts as a
+  possible terminal.
+  """
+  @spec incomplete_sse_block_limit(binary()) :: pos_integer()
+  def incomplete_sse_block_limit(buffer) when is_binary(buffer) do
+    buffer
+    |> binary_part(0, min(byte_size(buffer), @block_limit_prefix_bytes))
+    |> :binary.copy()
+    |> observation_kind()
+    |> observation_limit()
+  end
+
+  @doc "The line ending that closes `data`, which may be the first half of a blank line split across chunks."
+  @spec trailing_line_ending(binary()) :: binary()
+  def trailing_line_ending(data) when is_binary(data), do: observation_carry(data)
+
   @spec new_block_state() :: block_state()
   def new_block_state, do: %{buffer: "", skip_leading_lf?: false}
 
   @type observation_state :: %{
           buffer: binary(),
+          tail: binary(),
           preamble_policy?: boolean(),
           skip_leading_lf?: boolean(),
           skip_lf_passthrough?: boolean(),
@@ -50,7 +76,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser do
   @spec new_observation_state() :: observation_state()
   @spec new_observation_state(keyword()) :: observation_state()
   def new_observation_state(opts \\ []) do
-    %{preamble_policy?: Keyword.get(opts, :preamble_policy?, false), buffer: "", skip_leading_lf?: false, skip_lf_passthrough?: false, discarding?: false, carry: "", event_kind: nil, overflow_count: 0, last_limit_bytes: nil}
+    %{preamble_policy?: Keyword.get(opts, :preamble_policy?, false), buffer: "", tail: "", skip_leading_lf?: false, skip_lf_passthrough?: false, discarding?: false, carry: "", event_kind: nil, overflow_count: 0, last_limit_bytes: nil}
   end
 
   @spec observe_blocks(observation_state(), binary()) :: {[observed_part()], observation_state()}
@@ -64,7 +90,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser do
   def finish_observation(%{buffer: "", carry: ""} = state), do: {[], state}
 
   def finish_observation(state) do
-    buffer = state.buffer
+    buffer = observed_bytes(state, "")
     canonical = canonicalize_line_endings(buffer)
     payload = sse_field(canonical, "data") || canonical
     separator = if match?({:ok, %{}}, CodexPooler.JSON.decode(payload)), do: eof_separator(state.carry), else: ""
@@ -83,7 +109,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser do
 
   @spec observation_metadata(observation_state()) :: map()
   def observation_metadata(state) do
-    %{overflow_count: state.overflow_count, last_limit_bytes: state.last_limit_bytes, discarding: state.discarding?, residue_bytes: byte_size(state.buffer), discard_carry_bytes: byte_size(state.carry)}
+    %{overflow_count: state.overflow_count, last_limit_bytes: state.last_limit_bytes, discarding: state.discarding?, residue_bytes: byte_size(state.buffer) + byte_size(state.tail), discard_carry_bytes: byte_size(state.carry)}
   end
 
   defp observe_native(state, "", parts), do: {parts, state}
@@ -110,23 +136,27 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser do
     end
   end
 
+  # The buffer holds no separator and its last line ending is in the carry, so
+  # only the carry and the new bytes can hold one. Working on those alone keeps
+  # the cost at the bytes received, and the runtime appends to the buffer in
+  # place as long as no part of it is matched or kept.
   defp observe_native(state, data, parts) do
-    combined = if state.carry == "", do: state.buffer <> data, else: state.buffer <> state.carry <> data
-    delimiter = appended_observation_delimiter(state, data, combined)
+    appended = if state.carry == "", do: data, else: state.carry <> data
 
-    case delimiter do
+    case separator(appended) do
       nil ->
-        retain_observation_prefix(state, combined, parts)
+        retain_observation_prefix(state, appended, parts)
 
       {start, after_separator, skip?} ->
-        block = binary_part(combined, 0, start)
-        separator = binary_part(combined, start, after_separator - start)
-        rest = binary_part(combined, after_separator, byte_size(combined) - after_separator)
-        limit = observation_limit(state.event_kind || observation_kind(state, block))
+        block = observed_bytes(state, binary_part(appended, 0, start))
+        separator = binary_part(appended, start, after_separator - start)
+        rest = binary_part(appended, after_separator, byte_size(appended) - after_separator)
+        kind = state.event_kind || observation_kind(state, block)
+        limit = observation_limit(kind)
 
         {part, state} =
           if byte_size(block) > limit,
-            do: {overflow_part(state.event_kind || observation_kind(state, block), [block, separator], limit), overflowed(state, limit)},
+            do: {overflow_part(kind, [block, separator], limit), overflowed(state, limit)},
             else: {{:block, block, separator}, state}
 
         next = %{reset_observation(state, skip?) | skip_lf_passthrough?: skip? and raw_overflow_part?(part)}
@@ -134,27 +164,50 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser do
     end
   end
 
-  defp appended_observation_delimiter(state, data, combined) do
-    if state.carry == "" and appendable_without_scan?(state, data), do: nil, else: observation_delimiter(combined, 0)
-  end
-
-  defp retain_observation_prefix(state, combined, parts) do
-    kind = state.event_kind || observation_kind(state, combined)
+  defp retain_observation_prefix(state, appended, parts) do
+    carry = observation_carry(appended)
+    content = binary_part(appended, 0, byte_size(appended) - byte_size(carry))
+    size = byte_size(state.buffer) + byte_size(state.tail) + byte_size(content)
+    kind = state.event_kind || if(not undecided?(state.buffer, appended), do: observation_kind(state, observed_bytes(state, appended)))
     limit = observation_limit(kind)
-    carry = observation_carry(combined)
-    content_size = byte_size(combined) - byte_size(carry)
 
-    if content_size > limit do
-      next = %{overflowed(state, limit) | buffer: "", discarding?: true, carry: observation_carry(combined), event_kind: nil}
-      {[overflow_part(kind, combined, limit) | parts], next}
+    if size > limit do
+      next = %{overflowed(state, limit) | buffer: "", tail: "", discarding?: true, carry: carry, event_kind: nil}
+      {[overflow_part(kind, observed_bytes(state, appended), limit) | parts], next}
     else
-      content = if carry == "", do: combined, else: binary_part(combined, 0, content_size)
-      # Appended binaries can reserve a parent larger than their visible prefix.
-      # Detach only when that retained parent would exceed this observer's bound.
-      buffer = if state.buffer == "" or :binary.referenced_byte_size(content) > limit, do: :binary.copy(content), else: content
-      {parts, %{state | buffer: buffer, carry: carry, event_kind: kind}}
+      {buffer, tail} = retain_observed(state, content, size, limit)
+      {parts, %{state | buffer: buffer, tail: tail, carry: carry, event_kind: kind}}
     end
   end
+
+  # An appended binary reserves up to twice its visible size, which has to stay
+  # within this observer's bound. Up to half of it the runtime appends in place;
+  # past that, new bytes collect in a small tail, because an exact copy for each
+  # chunk would make a large event quadratic.
+  defp retain_observed(%{buffer: ""}, content, _size, _limit), do: {:binary.copy(content), ""}
+  defp retain_observed(%{tail: "", buffer: buffer}, content, size, limit) when 2 * size <= limit, do: {buffer <> content, ""}
+
+  defp retain_observed(%{buffer: buffer, tail: tail}, content, _size, _limit) do
+    if byte_size(tail) + byte_size(content) > @observation_tail_bytes,
+      do: {IO.iodata_to_binary([buffer, tail, content]), ""},
+      else: {buffer, tail <> content}
+  end
+
+  defp observed_bytes(%{buffer: "", tail: ""}, rest), do: rest
+  defp observed_bytes(%{buffer: buffer, tail: tail}, rest), do: IO.iodata_to_binary([buffer, tail, rest])
+
+  # The first line selects the kind, so while it stays open, and while a `data:`
+  # field holds only spaces, nothing retained has to be read again.
+  defp undecided?("", _appended), do: false
+
+  defp undecided?(buffer, appended) do
+    case buffer |> binary_part(0, min(byte_size(buffer), 5)) |> :binary.copy() do
+      "data:" -> String.trim(appended) == "" and not cut_character?(buffer)
+      start -> byte_size(start) == 5 and not String.contains?(appended, ["\r", "\n"])
+    end
+  end
+
+  defp cut_character?(buffer), do: :binary.last(buffer) >= 0xC0 or :binary.at(buffer, byte_size(buffer) - 2) >= 0xE0
 
   defp raw_overflow_part?({kind, _, _}) when kind in [:overflow, :preamble_overflow], do: true
   defp raw_overflow_part?(_part), do: false
@@ -165,7 +218,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser do
   defp overflow_part(_kind, raw, limit), do: {:overflow, raw, limit}
 
   defp reset_observation(state, skip?),
-    do: %{state | buffer: "", skip_leading_lf?: skip?, skip_lf_passthrough?: false, discarding?: false, carry: "", event_kind: nil}
+    do: %{state | buffer: "", tail: "", skip_leading_lf?: skip?, skip_lf_passthrough?: false, discarding?: false, carry: "", event_kind: nil}
 
   defp overflowed(state, limit),
     do: %{state | overflow_count: min(state.overflow_count + 1, 65_535), last_limit_bytes: limit}
@@ -194,6 +247,8 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser do
     case String.trim_leading(rest) do
       "" -> nil
       <<"{", _::binary>> -> :candidate
+      # The start of a character may turn out to be one more space.
+      <<char, _::binary>> = cut when char >= 0xC2 and byte_size(cut) < 4 -> if(not match?({:incomplete, "", _}, :unicode.characters_to_binary(cut)), do: :ordinary)
       _non_json_object -> :ordinary
     end
   end
@@ -216,6 +271,9 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser do
         end
     end
   end
+
+  # Without a CR, only two LFs in a row are a separator.
+  defp separator(data), do: if(String.contains?(data, ["\r", "\n\n"]), do: observation_delimiter(data, 0))
 
   defp observation_delimiter(data, offset) when offset >= byte_size(data), do: nil
 
@@ -281,7 +339,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser do
       when is_binary(buffer) and is_boolean(skip_leading_lf?) and is_binary(data) do
     bounded? = Keyword.fetch!(opts, :bounded?)
 
-    if appendable_without_scan?(state, data) do
+    if appendable?(state, data) do
       next_state = %{state | buffer: buffer <> data}
       {[], maybe_bound_incomplete_sse_state(next_state, bounded?)}
     else
@@ -299,14 +357,12 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.SSEParser do
     end
   end
 
-  defp appendable_without_scan?(%{buffer: ""}, _data), do: false
-  defp appendable_without_scan?(%{skip_leading_lf?: true}, _data), do: false
-
-  defp appendable_without_scan?(%{buffer: buffer}, data) do
-    not String.ends_with?(buffer, "\r") and
-      not (String.ends_with?(buffer, "\n") and String.starts_with?(data, "\n")) and
-      not String.contains?(data, ["\r", "\n\n"])
-  end
+  # The buffer holds no separator, so one can only start at its last line ending
+  # or later. Scanning the whole buffer again for each chunk that holds a CR
+  # would make a large CRLF event quadratic.
+  defp appendable?(%{buffer: ""}, _data), do: false
+  defp appendable?(%{skip_leading_lf?: true}, _data), do: false
+  defp appendable?(%{buffer: buffer}, data), do: separator(observation_carry(buffer) <> data) == nil
 
   defp consume_optional_leading_lf("", true), do: {"", true}
   defp consume_optional_leading_lf(<<"\n", rest::binary>>, true), do: {rest, false}

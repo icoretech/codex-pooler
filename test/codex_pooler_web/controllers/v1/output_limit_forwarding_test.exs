@@ -98,7 +98,7 @@ defmodule CodexPoolerWeb.V1.OutputLimitForwardingTest do
     assert :ok = FakeUpstream.verify!(upstream)
   end
 
-  for {route, field} <- [{@public, "max_output_tokens"}, {@chat, "max_tokens"}, {@chat, "max_completion_tokens"}], value <- [nil, 0, -1, 1.5, "16", true, %{}] do
+  for {route, field} <- [{@public, "max_output_tokens"}, {@chat, "max_tokens"}, {@chat, "max_completion_tokens"}], value <- [0, -1, 1.5, "16", true, %{}] do
     @tag route: route, field: field, value: value
     test "#{route} rejects malformed #{field}=#{inspect(value)} before dispatch", context do
       assert_public_validation!(context)

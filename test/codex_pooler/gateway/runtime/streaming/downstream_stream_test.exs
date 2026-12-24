@@ -1273,6 +1273,31 @@ defmodule CodexPooler.Gateway.Runtime.Streaming.DownstreamStreamTest do
       end
     end
 
+    test "keeps the outcome of a public Chat terminal split across chunks" do
+      opts =
+        RequestOptions.build(
+          %{public_openai_chat_stream: true, openai_chat_payload: %{"model" => "gpt-example"}},
+          "/v1/chat/completions",
+          %{"stream" => true}
+        )
+
+      outcome = fn type, payload ->
+        event = sse_event(type, Map.put(payload, "type", type))
+        half = div(byte_size(event), 2)
+        <<first::binary-size(^half), second::binary>> = event
+        {_chunk, state} = DownstreamStream.normalize_data(first, "/v1/chat/completions", opts, DownstreamStream.initial_state(:relay, opts))
+        assert DownstreamStream.terminal_outcome(state) == nil
+        {_chunk, state} = DownstreamStream.normalize_data(second, "/v1/chat/completions", opts, state)
+        DownstreamStream.terminal_outcome(state)
+      end
+
+      error = %{"type" => "server_error", "code" => "server_error", "message" => "synthetic"}
+      assert {:failed, %{code: "server_error"}} = outcome.("response.failed", %{"response" => %{"status" => "failed", "error" => error}})
+      assert {:failed, %{code: "server_error"}} = outcome.("error", %{"error" => error})
+      assert outcome.("response.completed", %{"response" => %{"status" => "completed"}}) == :completed
+      assert outcome.("response.incomplete", %{"response" => %{"status" => "incomplete", "incomplete_details" => %{"reason" => "max_output_tokens"}}}) == :incomplete
+    end
+
     test "does not tag terminal-missing interruptions after a public Chat terminal" do
       opts =
         RequestOptions.build(

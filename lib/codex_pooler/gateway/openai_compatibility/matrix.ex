@@ -14,11 +14,22 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Matrix do
     chat: []
   }
 
+  # Fields the OpenAI SDKs type as nullable whose null this adapter would
+  # otherwise refuse. Nullable fields it already accepts as null keep their own
+  # handling: an explicit null `instructions`, for example, is preserved.
+  @null_as_absent_fields %{
+    responses: ~w(background context_management conversation max_output_tokens max_tool_calls moderation previous_response_id prompt reasoning service_tier storage_routing stream_options top_logprobs truncation),
+    chat: ~w(audio frequency_penalty logit_bias logprobs max_completion_tokens max_tokens modalities moderation n prediction presence_penalty reasoning_effort seed service_tier stop stream_options top_logprobs verbosity)
+  }
+
   @spec supported_fields(atom()) :: [String.t()]
   def supported_fields(adapter), do: Map.fetch!(@fields, adapter)
 
   @spec forwarded_fields(atom()) :: [String.t()]
   def forwarded_fields(adapter), do: Map.fetch!(@forwarded_fields, adapter)
+
+  @spec null_as_absent_fields(atom()) :: [String.t()]
+  def null_as_absent_fields(adapter), do: Map.fetch!(@null_as_absent_fields, adapter)
 
   @spec supported_field_matrix() :: %{atom() => [String.t()]}
   def supported_field_matrix, do: @fields

@@ -525,6 +525,13 @@ before upstream dispatch with `400 unsupported_parameter` and the field name in
 `param`; none of them is forwarded or silently dropped. A top-level field the
 adapter does not recognize is rejected the same way.
 
+A `null` value counts as an omitted field, as the OpenAI SDKs type it, for
+`background`, `context_management`, `conversation`, `max_output_tokens`,
+`max_tool_calls`, `moderation`, `previous_response_id`, `prompt`, `reasoning`,
+`service_tier`, `storage_routing`, `stream_options`, `top_logprobs` and
+`truncation`. Any other value of these fields is validated or rejected as
+described above.
+
 ### Chat Completions request compatibility
 
 `POST /v1/chat/completions` accepts normal `messages` requests. It also accepts
@@ -538,12 +545,21 @@ values must match; conflicting values return `invalid_request`. A Responses
 
 Both shapes return Chat Completions JSON or SSE. `stream_options.include_usage`
 controls the terminal streamed usage chunk and is not forwarded upstream.
+
+A `null` value counts as an omitted field for `audio`, `frequency_penalty`,
+`logit_bias`, `logprobs`, `max_completion_tokens`, `max_tokens`, `modalities`,
+`moderation`, `n`, `prediction`, `presence_penalty`, `reasoning_effort`, `seed`,
+`service_tier`, `stop`, `stream_options`, `top_logprobs` and `verbosity`. A
+value other than `null` in an unsupported field, such as `stop` or `seed`, is
+still rejected before dispatch.
+
 Successful function or custom-tool turns return `finish_reason: "tool_calls"`,
 including streams whose terminal event omits the output list.
 
 Buffered Chat replies build `choices[].message.content` from the `output_text`
 parts of Responses message items. Clients can replay that visible text and the
-returned `tool_calls` with the matching tool results. Chat ignores the
+returned `tool_calls`, function and custom calls alike, with the matching tool
+results. A replayed custom call needs a nonblank `input`. Chat ignores the
 provider-specific assistant message fields `reasoning`, `reasoning_text`, and
 `reasoning_content` during replay.
 
@@ -744,7 +760,7 @@ An anchored continuation must still reach the upstream websocket connection that
 
 Streaming `/v1/chat/completions` clients must separately handle a terminal `data: {"error":{...}}` chunk with nested `server_error` fields and no top-level `type`; no `[DONE]` chunk follows that terminal.
 
-For public SSE, an absent, blank, or whitespace-only `event:` label is treated as absent before the label is compared with the JSON `type`. A nonblank mismatch is still rejected. Ordinary incomplete `POST /v1/responses` SSE blocks are capped at 8 MiB so single large provider events, such as reasoning items carrying encrypted content, can finish decoding; structurally recognizable terminal candidates may retain up to 64 MiB so a large terminal split across upstream chunks can finish decoding. Crossing the applicable cap sends one bounded sanitized `type: "error"` event, relays none of that source block, and drops later source frames.
+For public SSE, an absent, blank, or whitespace-only `event:` label is treated as absent before the label is compared with the JSON `type`. A nonblank mismatch is still rejected. Ordinary incomplete `POST /v1/responses` SSE blocks are capped at 8 MiB so single large provider events, such as reasoning items carrying encrypted content, can finish decoding; structurally recognizable terminal candidates may retain up to 64 MiB so a large terminal split across upstream chunks can finish decoding. `POST /v1/chat/completions` retains up to 8 MiB for ordinary labelled events and up to 64 MiB for possible terminals, unlabelled events and unrecognized labels; it drops a block that crosses its cap and continues with the next event. On public Responses, crossing the applicable cap sends one bounded sanitized `type: "error"` event, relays none of that source block, and drops later source frames.
 
 On narrow `GET /v1/responses` websocket compatibility, malformed JSON and JSON values that are not objects are ignored without consuming a sequence number or creating a local terminal. Native backend websocket behavior is unchanged.
 

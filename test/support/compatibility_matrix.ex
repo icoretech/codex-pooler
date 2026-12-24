@@ -392,6 +392,8 @@ defmodule CodexPooler.CompatibilityMatrix do
       chat_reasoning_alias_contract: "nonempty Chat messages accept string reasoning as a bounded reasoning_effort alias, normalize equivalent dual fields and reject conflicts, apply ordinary API-key effort policy, and report reasoning for alias validation and policy errors; object reasoning and other Responses-only fields remain rejected with nonempty messages, while absent or empty messages retain the Responses input fallback",
       chat_visible_content_contract: "buffered Chat joins output_text parts of Responses message items in order; replay carries visible assistant text and tool calls and ignores the assistant reasoning, reasoning_text and reasoning_content extensions",
       chat_tool_snapshot_contract: "Chat SSE completes function arguments and custom input from matching final argument, item, and completed-response snapshots by appending only the verified missing suffix; repeated snapshots do not duplicate output; mismatched identity, shorter snapshots, or divergent prefixes emit one sanitized stream error without success/DONE and fail request/attempt accounting while retaining observed usage",
+      null_optional_field_contract: "public Responses HTTP and websocket and Chat treat null as an omitted field for the optional fields the OpenAI SDKs type as nullable, unsupported ones included, and dispatch the same upstream request; malformed non-null values, non-null unsupported fields and null in non-nullable fields still reject before dispatch; explicit null instructions stay preserved and native backend routes are unchanged",
+      chat_custom_call_replay_contract: "Chat history replays returned custom calls as custom_tool_call items and their tool messages as custom_tool_call_output, following the kind of the latest call with that identifier; blank or malformed custom input rejects on messages before dispatch",
       chat_long_text_contract: "ordinary Chat messages split normalized text fields above 10 MiB into lossless UTF-8 parts inside the same message or tool result; oversized lifted instructions become one leading developer message after instruction lifting; preserve byte concatenation, role, order, media, call identity and final cache breakpoint; opaque fields and direct Responses/input fallback retain their contracts, and oversized annotated text without safe rebasing fails explicitly",
       chat_call_id_contract: "ordinary Chat history maps function/custom call identifiers above 64 UTF-8 bytes to deterministic bounded identifiers shared by calls and outputs; preserve shorter identifiers, content, ordering and independent call identity; reject mapped collisions instead of merging calls; direct Responses and input fallback retain their native identifiers without node-local mapping state",
       programmatic_tool_calling_contract: "closed-world Responses programmatic-tool calling relays program replay history; the hosted programmatic_tool_calling declaration is refused before dispatch when the model is served Full and forwarded in the Lite manifest, a type-only tool_choice naming it is refused in both modes, and it rejects remote MCP and unrelated hosted tools and makes no full OpenAI parity claim",
@@ -3842,7 +3844,8 @@ defmodule CodexPooler.CompatibilityMatrix do
         typed_choice: "nested_type_and_custom_name",
         upstream_translation: "flat_responses_custom",
         completed_output: "nested_chat_custom_call",
-        streamed_input: "free_form_fragments_not_json_parsed"
+        streamed_input: "free_form_fragments_not_json_parsed",
+        replay: "custom_tool_call_and_custom_tool_call_output"
       },
       provider_availability: "selected_model_and_account_dependent",
       broad_openai_tool_parity: false,
@@ -4273,6 +4276,9 @@ defmodule CodexPooler.CompatibilityMatrix do
         chat_late_failure_chunk: "data_error_object",
         chat_omits_done_after_failure: true,
         chat_omits_finish_reason_after_failure: true,
+        chat_split_terminal_accounting: "same_outcome_as_whole_terminal",
+        chat_transport_failure_after_terminal: "keeps_terminal_outcome",
+        chat_oversized_incomplete_sse: %{ordinary_max_buffered_bytes: 8_388_608, terminal_candidate_max_buffered_bytes: 67_108_864, overflow: "block_dropped_and_stream_continues"},
         late_failures_retry: false,
         non_stream_errors: "json_error"
       },

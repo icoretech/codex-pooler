@@ -7,6 +7,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
   alias CodexPooler.Gateway.Transports.NativeCodexResponseControl
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.ErrorCodes
+  alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.ObjectScan
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponsesSequence
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponsesTerminalOutput
   alias CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponsesToolCompletion
@@ -37,6 +38,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
           required(:buffer) => binary(),
           required(:sse_block_state) => StreamProtocol.sse_block_state(),
           required(:buffer_candidate?) => boolean(),
+          required(:object_scan) => ObjectScan.t() | nil,
           required(:created?) => boolean(),
           required(:text_delta?) => boolean(),
           required(:items_relayed?) => boolean(),
@@ -65,6 +67,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
       buffer: "",
       sse_block_state: StreamProtocol.new_sse_block_state(),
       buffer_candidate?: false,
+      object_scan: nil,
       created?: false,
       text_delta?: false,
       items_relayed?: false,
@@ -197,6 +200,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
        | buffer: "",
          sse_block_state: StreamProtocol.new_sse_block_state(),
          buffer_candidate?: false,
+         object_scan: nil,
          passthrough?: false
      }}
   end
@@ -208,18 +212,21 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
       StreamProtocol.complete_sse_blocks(state.sse_block_state, data, bounded?: false)
 
     buffer = sse_block_state.buffer
-    candidate? = incremental_buffer_candidate?(state, previous_buffer, data, blocks, buffer)
+    appended? = blocks == [] and previous_buffer != "" and byte_size(buffer) == byte_size(previous_buffer) + byte_size(data)
+    candidate? = incremental_buffer_candidate?(state, previous_buffer, data, buffer, appended?)
+    {complete?, object_scan} = scan_terminal_buffer(state.object_scan, data, buffer, candidate?, appended?)
 
     state = %{
       state
       | buffer: buffer,
         sse_block_state: sse_block_state,
-        buffer_candidate?: candidate?
+        buffer_candidate?: candidate?,
+        object_scan: object_scan
     }
 
     cond do
-      structurally_complete_terminal_buffer?(buffer, candidate?) ->
-        state = %{state | sse_block_state: StreamProtocol.new_sse_block_state()}
+      complete? ->
+        state = %{state | sse_block_state: StreamProtocol.new_sse_block_state(), object_scan: nil}
         normalize_blocks(blocks ++ [buffer], "", state)
 
       candidate? and StreamProtocol.oversized_incomplete_terminal_sse_block?(buffer) ->
@@ -253,13 +260,12 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
   # flag advances with one scan of the junction window plus the new data
   # instead of rescanning the whole retained buffer; any restructured result
   # recomputes from scratch.
-  defp incremental_buffer_candidate?(state, previous_buffer, data, blocks, buffer) do
+  defp incremental_buffer_candidate?(state, previous_buffer, data, buffer, appended?) do
     cond do
       buffer == "" ->
         false
 
-      blocks == [] and previous_buffer != "" and
-          byte_size(buffer) == byte_size(previous_buffer) + byte_size(data) ->
+      appended? ->
         state.buffer_candidate? or junction_window_candidate?(previous_buffer, data)
 
       true ->
@@ -288,6 +294,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
           | buffer: "",
             sse_block_state: StreamProtocol.new_sse_block_state(),
             buffer_candidate?: false,
+            object_scan: nil,
             passthrough?: false
         }
       )
@@ -420,9 +427,15 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
     end
   end
 
+  # A label that is not valid text names no event; its block is dropped like one
+  # whose label contradicts its data.
   defp normalize_block(block, state) do
     {event_type, decoded} = stream_block_event(block)
 
+    if String.valid?(event_type || ""), do: normalize_event(event_type, decoded, state), else: {[], state, false}
+  end
+
+  defp normalize_event(event_type, decoded, state) do
     state =
       if effective_source_public_type(event_type, decoded) do
         %{state | tool_completion: PublicResponsesToolCompletion.observe(state.tool_completion, Map.put_new(decoded, "type", event_type))}
@@ -1164,6 +1177,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
       | buffer: "",
         sse_block_state: StreamProtocol.new_sse_block_state(),
         buffer_candidate?: false,
+        object_scan: nil,
         created?: false,
         text_delta?: false,
         items_relayed?: false,
@@ -1292,11 +1306,25 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
     %{state | summary: Map.update!(summary, key, fun)}
   end
 
-  @spec structurally_complete_terminal_buffer?(binary(), boolean()) :: boolean()
-  defp structurally_complete_terminal_buffer?("", _candidate?), do: false
+  # A provider can send its terminal without the blank line that ends the block
+  # and keep the connection open, so a complete terminal is recognized on the
+  # chunk that completes it. The scan reads each new byte once and names the
+  # chunks where the buffer can be complete; only those pay for the field
+  # assembly and the JSON decode, which cost everything retained. A buffer that
+  # closed its object and failed to decode cannot decode later either.
+  @spec scan_terminal_buffer(ObjectScan.t() | nil, binary(), binary(), boolean(), boolean()) :: {boolean(), ObjectScan.t() | nil}
+  defp scan_terminal_buffer(_scan, _data, _buffer, false, _appended?), do: {false, nil}
 
-  defp structurally_complete_terminal_buffer?(buffer, candidate?) when is_binary(buffer) do
-    candidate? and (done_marker?(buffer) or decoded_sse_buffer?(buffer))
+  defp scan_terminal_buffer(scan, data, buffer, true, appended?) do
+    scan = if appended? and is_map(scan), do: ObjectScan.advance(scan, data), else: ObjectScan.advance(ObjectScan.new(), buffer)
+
+    cond do
+      done_marker?(buffer) -> {true, nil}
+      not ObjectScan.closed?(scan) -> {false, scan}
+      not maybe_decodable_tail?(buffer) -> {false, scan}
+      decoded_sse_buffer?(buffer) -> {true, nil}
+      true -> {false, %{scan | value: :refused}}
+    end
   end
 
   @spec terminal_buffer_candidate?(binary()) :: boolean()
@@ -1304,8 +1332,14 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
     String.contains?(buffer, @terminal_buffer_markers)
   end
 
+  # These checks run on every chunk of a candidate. Matching the buffer itself,
+  # or a part that is not copied, ends the runtime's in-place append, and each
+  # following chunk would then copy all that is retained. A done marker padded
+  # past the window waits for the blank line that ends its block.
+  @decode_gate_window 1_024
+
   @spec done_marker?(binary()) :: boolean()
-  defp done_marker?(block), do: String.trim(block) == "data: [DONE]"
+  defp done_marker?(buffer), do: byte_size(buffer) <= @decode_gate_window and String.trim(buffer) == "data: [DONE]"
 
   @spec decoded_sse_buffer?(binary()) :: boolean()
   defp decoded_sse_buffer?(buffer) do
@@ -1326,10 +1360,9 @@ defmodule CodexPooler.Gateway.Transports.Streaming.StreamProtocol.PublicResponse
   # and comments are short), so requiring the "}" tail there stays exact for
   # object decoding. A short trailing non-data line always attempts the
   # decode, because earlier data lines may already assemble a complete object.
-  @decode_gate_window 1_024
   defp maybe_decodable_tail?(buffer) do
     window_start = max(byte_size(buffer) - @decode_gate_window, 0)
-    window = binary_part(buffer, window_start, byte_size(buffer) - window_start)
+    window = buffer |> binary_part(window_start, byte_size(buffer) - window_start) |> :binary.copy()
 
     case window |> String.split("\n") |> List.last() do
       ^window when window_start > 0 ->

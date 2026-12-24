@@ -102,6 +102,18 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatCallIdsTest do
     assert Enum.map(normalized, &Map.delete(&1, "call_id")) == Enum.map(items, &Map.delete(&1, "call_id"))
   end
 
+  test "a tool result follows the kind of the latest call that used its ID" do
+    for id <- ["call_reused", String.duplicate("a", 65)] do
+      custom = %{"role" => "assistant", "content" => nil, "tool_calls" => [%{"id" => id, "type" => "custom", "custom" => %{"name" => "code_exec", "input" => "print(1)"}}]}
+      result = %{"role" => "tool", "tool_call_id" => id, "content" => "synthetic-result"}
+      assert {:ok, coerced} = Chat.coerce(payload([custom, result] ++ pair(id) ++ [custom, result]))
+      input = coerced.payload["input"]
+      assert Enum.map(input, & &1["type"]) == ~w(custom_tool_call custom_tool_call_output function_call function_call_output custom_tool_call custom_tool_call_output)
+      assert [bounded] = input |> Enum.map(& &1["call_id"]) |> Enum.uniq()
+      assert byte_size(bounded) <= 64
+    end
+  end
+
   test "direct Responses and Chat input fallback preserve long IDs" do
     original = String.duplicate("r", 65)
     input = [%{"type" => "function_call", "call_id" => original, "name" => "fixture", "arguments" => "{}"}, %{"type" => "function_call_output", "call_id" => original, "output" => "synthetic"}]

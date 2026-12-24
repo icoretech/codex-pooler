@@ -21,7 +21,10 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ChatReasoningAliasTest do
     assert {:ok, coerced} = Chat.coerce(chat_payload(%{"reasoning" => " MEDIUM ", "reasoning_effort" => "medium"}))
     assert coerced.payload["reasoning"]["effort"] == "medium"
 
-    for canonical <- ["high", nil, %{}, 4] do
+    assert {:ok, coerced} = Chat.coerce(chat_payload(%{"reasoning" => "medium", "reasoning_effort" => nil}))
+    assert coerced.payload["reasoning"]["effort"] == "medium"
+
+    for canonical <- ["high", %{}, 4] do
       assert {:error, %{status: 400, param: "reasoning"}} = Chat.coerce(chat_payload(%{"reasoning" => "medium", "reasoning_effort" => canonical}))
     end
   end
