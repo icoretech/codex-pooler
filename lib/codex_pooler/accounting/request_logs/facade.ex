@@ -545,10 +545,10 @@ defmodule CodexPooler.Accounting.RequestLogs do
   defp maybe_filter_request_log_upstream(query, nil), do: query
 
   defp maybe_filter_request_log_upstream(query, upstream_identity_id) do
-    from([_request, _pool, _key, latest, _assignment, identity, _settlement] in query,
-      where:
-        latest.upstream_identity_id == ^upstream_identity_id or
-          identity.id == ^upstream_identity_id
+    # Only the fact's own column: a condition on the joined identity as well
+    # keeps PostgreSQL from starting at the facts' upstream index.
+    from([_request, _pool, _key, latest, _assignment, _identity, _settlement] in query,
+      where: latest.upstream_identity_id == ^upstream_identity_id
     )
   end
 

@@ -40,6 +40,12 @@ defmodule CodexPooler.Accounting.LedgerReads do
     )
   end
 
+  # The newest success of each assignment that has one. The least-recent-success
+  # profile asks on every route plan and nothing prunes attempts, so each
+  # assignment is one probe of `attempts_assignment_success_completed_idx`: an
+  # aggregate over the assignments reads their whole history even with that
+  # index. The conditions repeat the partial index's predicate as literals, which
+  # a generic prepared plan needs to use it.
   @spec latest_success_by_assignment_ids([Ecto.UUID.t()]) :: %{
           optional(Ecto.UUID.t()) => DateTime.t() | nil
         }
@@ -49,11 +55,19 @@ defmodule CodexPooler.Accounting.LedgerReads do
       |> Enum.reject(&is_nil/1)
       |> Enum.uniq()
 
-    Repo.all(
+    latest =
       from attempt in Attempt,
-        where: attempt.pool_upstream_assignment_id in ^assignment_ids and attempt.status == "succeeded",
-        group_by: attempt.pool_upstream_assignment_id,
-        select: {attempt.pool_upstream_assignment_id, max(attempt.completed_at)}
+        where: attempt.pool_upstream_assignment_id == parent_as(:target).id and attempt.status == "succeeded" and not is_nil(attempt.completed_at),
+        order_by: [desc: attempt.completed_at],
+        limit: 1,
+        select: %{completed_at: attempt.completed_at}
+
+    Repo.all(
+      from target in fragment("SELECT unnest(?::uuid[]) AS id", type(^assignment_ids, {:array, :binary_id})),
+        as: :target,
+        inner_lateral_join: attempt in subquery(latest),
+        on: true,
+        select: {type(target.id, :binary_id), attempt.completed_at}
     )
     |> Map.new()
   end

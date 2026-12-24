@@ -202,6 +202,7 @@ defmodule CodexPooler.SchemaContractTest do
           "ledger_entries_api_key_known_settlement_occurred_idx",
           "attempts_open_started_idx",
           "attempts_model_history_started_idx",
+          "attempts_assignment_success_completed_idx",
           "codex_sessions_retirement_idx",
           "codex_turns_started_idx",
           "account_quota_windows_expired_reset_idx"
@@ -214,6 +215,9 @@ defmodule CodexPooler.SchemaContractTest do
 
     assert indexes["attempts_model_history_started_idx"] ==
              "CREATE INDEX attempts_model_history_started_idx ON public.attempts USING btree (started_at, id) WHERE (status <> ALL (ARRAY['queued'::text, 'in_progress'::text]))"
+
+    assert indexes["attempts_assignment_success_completed_idx"] ==
+             "CREATE INDEX attempts_assignment_success_completed_idx ON public.attempts USING btree (pool_upstream_assignment_id, completed_at DESC) WHERE ((status = 'succeeded'::text) AND (completed_at IS NOT NULL))"
 
     assert indexes["codex_sessions_retirement_idx"] ==
              "CREATE INDEX codex_sessions_retirement_idx ON public.codex_sessions USING btree (COALESCE(owner_lease_expires_at, updated_at), id) WHERE (status = ANY (ARRAY['active'::text, 'interrupted'::text]))"

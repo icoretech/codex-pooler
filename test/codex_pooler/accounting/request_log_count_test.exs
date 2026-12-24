@@ -4,6 +4,9 @@ defmodule CodexPooler.Accounting.RequestLogCountTest do
   import CodexPooler.PoolerFixtures
 
   alias CodexPooler.Accounting
+  alias CodexPooler.Accounting.{Request, RequestLogFact}
+
+  @upstream_history 1000
 
   # The request-log total counted every matching row on every load and live
   # refresh: for the all-Pools page that is the whole request history, about
@@ -50,7 +53,7 @@ defmodule CodexPooler.Accounting.RequestLogCountTest do
   end
 
   test "the bounded count reads at most one row past the limit", %{pool: pool} do
-    {sql, params} = capture_count_query(fn -> Accounting.list_request_logs(pool, count_limit: 3) end)
+    {_page, [{sql, params}]} = capture_queries("count(", fn -> Accounting.list_request_logs(pool, count_limit: 3) end)
     assert sql =~ ~r/LIMIT \$\d+/
     assert 4 in params
 
@@ -65,7 +68,50 @@ defmodule CodexPooler.Accounting.RequestLogCountTest do
     assert request_rows == 4, "the bounded count read #{request_rows} request rows: #{inspect(explain)}"
   end
 
-  defp capture_count_query(fun) do
+  # The account filter must reach its own index on the facts: the upstream
+  # cockpit links to this page for new and quiet accounts too, whose few rows
+  # would otherwise be searched for in the whole request history.
+  test "the upstream filter reads only the account's own requests", %{pool: pool, requests: [seed | _requests]} do
+    %{assignment: busy} = upstream_assignment_fixture(pool)
+    %{assignment: quiet} = upstream_assignment_fixture(pool)
+    newest_ids = insert_upstream_history!(seed, busy)
+    CodexPooler.PlannerStatistics.analyze!(["requests", "request_log_facts"])
+
+    list = fn assignment -> Accounting.list_request_logs(pool, limit: 50, count_limit: 10_000, filters: [upstream_identity_id: assignment.upstream_identity_id]) end
+
+    {page, queries} = capture_queries(~s("request_log_facts"), fn -> list.(quiet) end)
+    assert %{items: [], total: 0, total_exact?: true} = page
+    assert [_count_query, _page_query] = queries
+
+    for {sql, params} <- queries do
+      %{rows: [[[explain]]]} = Repo.query!("EXPLAIN (ANALYZE, FORMAT JSON) " <> sql, params)
+      handled = explain["Plan"] |> plan_nodes() |> Enum.sum_by(&handled_rows/1)
+      assert handled <= 10, "an account without requests handled #{handled} plan rows of #{@upstream_history} requests: #{inspect(explain)}"
+    end
+
+    assert %{items: items, total: @upstream_history, total_exact?: true} = list.(busy)
+    assert Enum.map(items, & &1.id) == Enum.take(newest_ids, 50)
+  end
+
+  # Returns the ids of the account's requests, newest first.
+  defp insert_upstream_history!(seed, assignment) do
+    seed_attempt = attempt_fixture(seed, assignment)
+    request = Map.take(seed, Request.__schema__(:fields))
+    fact = RequestLogFact |> Repo.get!(seed.id) |> Map.take(RequestLogFact.__schema__(:fields))
+    assert fact.latest_upstream_identity_id == seed_attempt.upstream_identity_id
+
+    requests =
+      for ordinal <- 1..(@upstream_history - 1) do
+        Map.merge(request, %{id: Ecto.UUID.generate(), correlation_id: "upstream-filter-#{ordinal}-#{System.unique_integer([:positive])}", admitted_at: DateTime.add(seed.admitted_at, -ordinal, :second)})
+      end
+
+    Repo.insert_all(Request, requests)
+    Repo.insert_all(RequestLogFact, Enum.map(requests, &Map.merge(fact, %{request_id: &1.id, latest_attempt_id: nil})))
+    [seed.id | Enum.map(requests, & &1.id)]
+  end
+
+  # The queries this process makes that contain `fragment`, with their parameters.
+  defp capture_queries(fragment, fun) do
     handler_id = {__MODULE__, make_ref()}
     test_pid = self()
     on_exit(fn -> :telemetry.detach(handler_id) end)
@@ -75,16 +121,28 @@ defmodule CodexPooler.Accounting.RequestLogCountTest do
         handler_id,
         [:codex_pooler, :repo, :query],
         fn _event, _measurements, metadata, pid ->
-          if self() == pid and metadata.query =~ "count(", do: send(pid, {:count_query, metadata.query, metadata.params})
+          if self() == pid and metadata.query =~ fragment, do: send(pid, {handler_id, metadata.query, metadata.params})
         end,
         test_pid
       )
 
-    fun.()
+    result = fun.()
     :telemetry.detach(handler_id)
-    assert_received {:count_query, sql, params}
-    {sql, params}
+    {result, drain_queries(handler_id, [])}
   end
+
+  defp drain_queries(handler_id, queries) do
+    receive do
+      {^handler_id, sql, params} -> drain_queries(handler_id, [{sql, params} | queries])
+    after
+      0 -> Enum.reverse(queries)
+    end
+  end
+
+  # A bitmap index scan counts dead entries of earlier tests' rolled-back rows;
+  # the bitmap heap scan above it counts the live ones.
+  defp handled_rows(%{"Node Type" => "Bitmap Index Scan"}), do: 0
+  defp handled_rows(node), do: (node["Actual Rows"] + Map.get(node, "Rows Removed by Filter", 0) + Map.get(node, "Rows Removed by Join Filter", 0) + Map.get(node, "Rows Removed by Index Recheck", 0)) * node["Actual Loops"]
 
   defp plan_nodes(node), do: [node | Enum.flat_map(Map.get(node, "Plans", []), &plan_nodes/1)]
 end
