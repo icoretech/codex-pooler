@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.18.1](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.0...codex-pooler-v0.18.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **admin:** keep operator edits, account dialogs and alert scopes consistent ([038946f](https://github.com/icoretech/codex-pooler/commit/038946fa4cb8d2fa1ae0768fb4bdd0c825940c3b))
+* **alerts:** resolve incidents whose rule, Pool or account no longer applies ([f62e362](https://github.com/icoretech/codex-pooler/commit/f62e362afd417d4ab180313e0bb7ef1493473990))
+* **files:** relay refused uploads and accept unusual file names and images ([b45fa70](https://github.com/icoretech/codex-pooler/commit/b45fa70d9f57bd58ffe85afd8bfa1ef06bdd79a4))
+* **gateway:** release half-open probes and settle unsent requests ([4932d2e](https://github.com/icoretech/codex-pooler/commit/4932d2e26b2b159568e705d2c23b8e521c32fbaf))
+* **gateway:** validate and repair strict schemas in linear time ([70b2ccc](https://github.com/icoretech/codex-pooler/commit/70b2cccb798642dac82982144a116543bc0e9dc5))
+* **ingress:** update Plug to 1.21.0 and keep the runtime body limits ([3461772](https://github.com/icoretech/codex-pooler/commit/3461772a476fc0e0cba799bc9e6229172d68ebaa))
+* **jobs:** expire and delete ended account link flows ([39eae9a](https://github.com/icoretech/codex-pooler/commit/39eae9a1421f7a6e53f3b75aa8472a31efa9267b))
+* **quota:** keep account deadlines across token refreshes ([bdb7a5e](https://github.com/icoretech/codex-pooler/commit/bdb7a5e87327101ef4829364882de1c3b8e6d45c))
+* **streaming:** settle split Chat terminals and buffer large events in linear time ([62d0abe](https://github.com/icoretech/codex-pooler/commit/62d0abecbebb14137c0e14fb8efc3324dc83813e))
+* **websocket:** keep turns alive after a compaction and publish retry receipts ([eb89d05](https://github.com/icoretech/codex-pooler/commit/eb89d0584775b57dd92ad037ccf3893b7270408c))
+
+
+### Performance Improvements
+
+* **accounting:** bound the latest-success and request-log account queries ([f2e511c](https://github.com/icoretech/codex-pooler/commit/f2e511c2c4a672bc5c75f3cf9db182df8cb76b2f))
+* **gateway:** encode request payloads and read stream usage once ([884cdb7](https://github.com/icoretech/codex-pooler/commit/884cdb719b087438c54992d65fe6e2f6facc55f0))
+
+
+### Dependencies
+
+* refresh the docs site and AI SDK probe packages ([7619bb1](https://github.com/icoretech/codex-pooler/commit/7619bb1f174b48adc3a162ba64c25b8619abc66a))
+
 ## [0.18.0](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.17.19...codex-pooler-v0.18.0) (2026-12-23)
 
 
