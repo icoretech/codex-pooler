@@ -1,123 +1,113 @@
 defmodule CodexPooler.Gateway.Payloads.StrictSchema.Repair do
   @moduledoc false
 
-  alias CodexPooler.Gateway.OpenAICompatibility.Error
+  # Inserts a missing `type` where the evidence is unambiguous and the typed
+  # node is valid. Repair works bottom up, and each step also returns the status
+  # of the node it leaves behind, so an outer candidate is judged from its
+  # children instead of being validated again as a whole.
+
+  alias CodexPooler.Gateway.Payloads.StrictSchema.Node
+  alias CodexPooler.Gateway.Payloads.StrictSchema.Verdicts
 
   @opaque_keys ~w($ref anyOf oneOf allOf)
   @object_evidence_keys ~w(properties required additionalProperties)
 
-  @type validator :: (map(), String.t(), map() -> :ok | {:error, Error.reason()})
+  @spec repair(map()) :: map()
+  def repair(%{"tools" => tools} = payload) when is_list(tools), do: %{payload | "tools" => Enum.map(tools, &repair_tool/1)}
+  def repair(payload), do: payload
 
-  @spec repair(map(), validator()) :: {:ok, map()}
-  def repair(%{"tools" => tools} = payload, validator) when is_list(tools) do
-    repaired_tools =
-      tools
-      |> Enum.with_index()
-      |> Enum.map(fn {tool, index} -> repair_tool(tool, index, validator) end)
+  defp repair_tool(%{"type" => "namespace", "tools" => tools} = tool) when is_list(tools), do: %{tool | "tools" => Enum.map(tools, &repair_function_tool/1)}
+  defp repair_tool(tool), do: repair_function_tool(tool)
 
-    {:ok, Map.put(payload, "tools", repaired_tools)}
+  defp repair_function_tool(%{"type" => "function", "name" => name, "strict" => true, "parameters" => parameters} = tool)
+       when is_binary(name) and name != "" and is_map(parameters) do
+    if repairable_child?(parameters), do: %{tool | "parameters" => repair_parameters(parameters)}, else: tool
   end
 
-  def repair(payload, _validator), do: {:ok, payload}
+  defp repair_function_tool(tool), do: tool
 
-  defp repair_tool(%{"type" => "function"} = tool, index, validator) do
-    repair_function_tool(tool, "tools.#{index}.parameters", validator)
+  defp repairable?(schema) when is_map(schema), do: missing_type(schema) != nil or repairable_child?(schema)
+  defp repairable?(_schema), do: false
+
+  defp repairable_child?(schema) do
+    properties = Map.get(schema, "properties")
+    not opaque?(schema) and ((is_map(properties) and Enum.any?(properties, fn {_name, child} -> repairable?(child) end)) or repairable?(Map.get(schema, "items")))
   end
 
-  defp repair_tool(%{"type" => "namespace", "tools" => tools} = tool, index, validator)
-       when is_list(tools) do
-    repaired_tools =
-      tools
-      |> Enum.with_index()
-      |> Enum.map(fn {child_tool, child_index} ->
-        path = "tools.#{index}.tools.#{child_index}.parameters"
-        repair_function_tool(child_tool, path, validator)
+  defp repair_parameters(parameters) do
+    {root, _next_id} = Node.index(parameters, 0)
+    {repaired, _status, _state} = repair_children(root, %{root: root, verdicts: Verdicts.new(root)})
+    repaired
+  end
+
+  defp repair_node({:node, _suffix, _position, {_id, schema, _fields} = node} = child, state) do
+    if opaque?(schema) do
+      {status, state} = verdict(child, state)
+      {schema, status, state}
+    else
+      {repaired, status, state} = repair_children(node, state)
+      repair_type(repaired, status, state)
+    end
+  end
+
+  # Returns the status of the children alone; the node's own checks come after.
+  defp repair_children({id, schema, fields}, state) do
+    {schema, statuses, state} = repair_properties(schema, fields["properties"], state)
+    {schema, items_status, state} = repair_items(schema, fields["items"], state)
+    repaired_keys = for {key, value} <- [{"properties", fields["properties"]}, {"items", fields["items"]}], is_tuple(value), do: key
+
+    {:ok, others} = Node.children({id, schema, Map.drop(fields, repaired_keys)}, :strict, state.root, true)
+    {other_statuses, state} = Enum.map_reduce(others, state, &verdict/2)
+    {schema, worst([items_status | statuses] ++ other_statuses), state}
+  end
+
+  defp repair_properties(schema, {_id, properties, fields}, state) do
+    {properties, statuses, state} =
+      Enum.reduce(fields, {properties, [], state}, fn
+        {name, {_id, _schema, _fields} = child}, {properties, statuses, state} ->
+          {repaired, status, state} = repair_node({:node, "", Node.position(name, true), child}, state)
+          {%{properties | name => repaired}, [status | statuses], state}
+
+        {_name, _not_a_schema}, {properties, statuses, state} ->
+          {properties, [:refused | statuses], state}
       end)
 
-    Map.put(tool, "tools", repaired_tools)
+    {%{schema | "properties" => properties}, statuses, state}
   end
 
-  defp repair_tool(tool, _index, _validator), do: tool
+  defp repair_properties(schema, _properties, state), do: {schema, [], state}
 
-  defp repair_function_tool(
-         %{"type" => "function", "name" => name, "parameters" => parameters} = tool,
-         path,
-         validator
-       )
-       when is_binary(name) and name != "" and is_map(parameters) do
-    if Map.get(tool, "strict") == true do
-      repaired_parameters = repair_schema(parameters, 0, path, parameters, validator)
-      Map.put(tool, "parameters", repaired_parameters)
-    else
-      tool
+  defp repair_items(schema, {_id, _schema, _fields} = child, state) do
+    {repaired, status, state} = repair_node({:node, "", :nested, child}, state)
+    {%{schema | "items" => repaired}, status, state}
+  end
+
+  defp repair_items(schema, _items, state), do: {schema, :ok, state}
+
+  defp repair_type(schema, status, state) do
+    case missing_type(schema) do
+      nil ->
+        {schema, worst([status, own_status(schema)]), state}
+
+      type ->
+        candidate = Map.put(schema, "type", type)
+        status = worst([status, own_status(candidate)])
+        {if(status == :refused, do: schema, else: candidate), status, state}
     end
   end
 
-  defp repair_function_tool(tool, _path, _validator), do: tool
+  defp own_status(schema), do: if(Node.check(schema, :strict, :nested) == :ok, do: :ok, else: :refused)
 
-  defp repair_schema(schema, depth, path, root_schema, validator) do
-    if opaque?(schema) do
-      schema
-    else
-      schema
-      |> repair_properties(depth, path, root_schema, validator)
-      |> repair_items(depth, path, root_schema, validator)
-      |> maybe_repair_type(depth, path, root_schema, validator)
-    end
+  defp verdict(child, state) do
+    {status, verdicts} = Verdicts.nested(child, state.verdicts)
+    {status, %{state | verdicts: verdicts}}
   end
 
-  defp repair_properties(schema, depth, path, root_schema, validator) do
-    case Map.get(schema, "properties") do
-      properties when is_map(properties) ->
-        repaired_properties =
-          Map.new(properties, fn {name, child_schema} ->
-            {name, repair_property(child_schema, depth, path, name, root_schema, validator)}
-          end)
+  defp worst(statuses), do: if(:refused in statuses, do: :refused, else: :ok)
 
-        Map.put(schema, "properties", repaired_properties)
-
-      _properties ->
-        schema
-    end
-  end
-
-  defp repair_property(child_schema, depth, path, name, root_schema, validator)
-       when is_map(child_schema) do
-    repair_schema(
-      child_schema,
-      depth + 1,
-      path <> ".properties." <> name,
-      root_schema,
-      validator
-    )
-  end
-
-  defp repair_property(child_schema, _depth, _path, _name, _root_schema, _validator),
-    do: child_schema
-
-  defp repair_items(schema, depth, path, root_schema, validator) do
-    case Map.get(schema, "items") do
-      items when is_map(items) ->
-        Map.put(
-          schema,
-          "items",
-          repair_schema(items, depth + 1, path <> ".items", root_schema, validator)
-        )
-
-      _items ->
-        schema
-    end
-  end
-
-  defp maybe_repair_type(schema, depth, path, root_schema, validator) do
-    if depth >= 1 and not Map.has_key?(schema, "type") do
-      schema
-      |> inferred_type()
-      |> maybe_insert_type(schema, path, root_schema, validator)
-    else
-      schema
-    end
-  end
+  # The type to insert, or nil when the node has one or its evidence is ambiguous.
+  defp missing_type(schema) when is_map_key(schema, "type"), do: nil
+  defp missing_type(schema), do: if(opaque?(schema), do: nil, else: inferred_type(schema))
 
   defp inferred_type(schema) do
     object_evidence? = Enum.any?(@object_evidence_keys, &Map.has_key?(schema, &1))
@@ -144,17 +134,6 @@ defmodule CodexPooler.Gateway.Payloads.StrictSchema.Repair do
   end
 
   defp unique_string_list?(_values), do: false
-
-  defp maybe_insert_type(nil, schema, _path, _root_schema, _validator), do: schema
-
-  defp maybe_insert_type(type, schema, path, root_schema, validator) do
-    candidate = Map.put(schema, "type", type)
-
-    case validator.(candidate, path, root_schema) do
-      :ok -> candidate
-      {:error, _reason} -> schema
-    end
-  end
 
   defp opaque?(schema), do: Enum.any?(@opaque_keys, &Map.has_key?(schema, &1))
 end

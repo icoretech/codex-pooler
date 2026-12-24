@@ -497,6 +497,148 @@ defmodule CodexPooler.Gateway.Payloads.StrictSchemaRepairTest do
                })
     end
 
+    test "accepts recursion through the document root in every strict target layout" do
+      schema = strict_object_schema(%{"children" => %{"type" => "array", "items" => %{"$ref" => "#"}}})
+
+      Enum.each(strict_target_payloads(schema), fn {target_label, payload, code, param} ->
+        assert :ok = StrictSchema.validate_public_type_vocabulary(payload), target_label
+        assert :ok = StrictSchema.validate_public(payload), target_label
+
+        native_param = param <> ".properties.children.items.$ref"
+        assert {:error, %{code: ^code, param: ^native_param}} = StrictSchema.validate(payload)
+      end)
+    end
+
+    test "refuses a root that is only a ref to itself" do
+      payload = structured_output_payload(%{"$ref" => "#"})
+
+      assert {:error, %{param: "text.format.schema.$ref"}} = StrictSchema.validate_public_type_vocabulary(payload)
+      assert {:error, %{param: "text.format.schema.$ref"}} = StrictSchema.validate(payload)
+    end
+
+    test "names the reason a local ref is refused" do
+      for {ref, reason} <- [
+            {"#/$defs/%zz", "malformed local $ref fragment"},
+            {"#/other/x", "$ref must point into $defs or definitions"},
+            {"https://example.com/schema#/$defs/x", "$ref must be a local JSON Pointer fragment"}
+          ] do
+        payload = structured_output_payload(strict_object_schema(%{"value" => %{"$ref" => ref}}))
+
+        assert {:error, %{param: "text.format.schema.properties.value.$ref", message: message}} = StrictSchema.validate_public(payload)
+        assert message =~ reason
+      end
+    end
+
+    test "accepts productive recursion through an alias definition in either property order" do
+      definitions = %{
+        "alias" => %{"$ref" => "#/$defs/node"},
+        "node" => strict_object_schema(%{"next" => %{"$ref" => "#/$defs/alias"}})
+      }
+
+      for {first, second} <- [{"alias", "node"}, {"node", "alias"}] do
+        properties = %{"a" => %{"$ref" => "#/$defs/" <> first}, "b" => %{"$ref" => "#/$defs/" <> second}}
+        payload = structured_output_payload(strict_object_schema(properties, %{"$defs" => definitions}))
+
+        assert :ok = StrictSchema.validate_public(payload)
+        assert {:error, %{code: "invalid_json_schema"}} = StrictSchema.validate(payload)
+      end
+    end
+
+    test "refuses alias definitions that only lead back to each other" do
+      definitions = %{"first" => %{"$ref" => "#/$defs/second"}, "second" => %{"$ref" => "#/$defs/first"}}
+      payload = structured_output_payload(strict_object_schema(%{"value" => %{"$ref" => "#/$defs/first"}}, %{"$defs" => definitions}))
+
+      assert {:error, %{code: "invalid_json_schema", param: "text.format.schema.properties.value.$ref", message: message}} = StrictSchema.validate_public(payload)
+      assert message =~ "circular local $ref"
+    end
+
+    # Walking a definition again at every ref costs 2^levels for the chain and
+    # about n! for the recursive definitions; the work is measured in reductions
+    # because wall time depends on the machine.
+    test "validation work stays proportional to the schema when definitions share refs" do
+      chain = structured_output_payload(shared_ref_chain_schema(14))
+
+      assert_reductions_below(500_000, fn -> StrictSchema.validate(chain) end)
+      assert_reductions_below(500_000, fn -> StrictSchema.validate_public(chain) end)
+      assert_reductions_below(500_000, fn -> StrictSchema.validate_public(structured_output_payload(mutually_recursive_schema(6))) end)
+      assert_reductions_below(3_000_000, fn -> StrictSchema.validate_public(structured_output_payload(mutually_recursive_schema(30))) end)
+    end
+
+    # A ref to an alias that is still being validated used to walk the whole
+    # alias chain again, and every further ref to it did the same.
+    test "validation work stays proportional to the schema when recursive refs lead through an alias chain" do
+      assert_reductions_below(4_000_000, fn -> StrictSchema.validate_public(structured_output_payload(alias_chain_schema(300, fn _index -> 1 end))) end)
+      assert_reductions_below(4_000_000, fn -> StrictSchema.validate_public(structured_output_payload(alias_chain_schema(300, & &1))) end)
+      assert_reductions_below(4_000_000, fn -> StrictSchema.validate_public_type_vocabulary(structured_output_payload(alias_chain_schema(300, fn _index -> 1 end))) end)
+    end
+
+    test "validation work stays proportional to the schema when refs lead into overlapping parts of it" do
+      leaf = strict_object_schema(Map.new(1..1_000, &{"leaf_#{&1}", %{"type" => "string"}}))
+      nested = Enum.reduce(1..100, leaf, fn _level, child -> %{"type" => "array", "items" => child} end)
+      refs = Map.new(1..100, &{"level_#{&1}", %{"$ref" => "#/$defs/nested" <> String.duplicate("/items", &1)}})
+      payload = structured_output_payload(strict_object_schema(refs, %{"$defs" => %{"nested" => nested}}))
+
+      for validate <- [&StrictSchema.validate/1, &StrictSchema.validate_public/1, &StrictSchema.validate_public_type_vocabulary/1] do
+        assert_reductions_below(1_500_000, fn -> validate.(payload) end)
+      end
+    end
+
+    # Each ref leads to a level that is still open, so it has to complete the
+    # levels below it without going through them again.
+    test "validation work stays proportional to the schema when refs lead back into its open levels" do
+      refs = Enum.map(1..60, &%{"$ref" => "#/$defs/deep" <> String.duplicate("/items", &1)})
+      deep = Enum.reduce(1..2_000, %{"anyOf" => refs}, fn _level, child -> %{"type" => "array", "items" => child} end)
+      payload = structured_output_payload(strict_object_schema(%{"root" => %{"$ref" => "#/$defs/deep"}}, %{"$defs" => %{"deep" => deep}}))
+
+      for validate <- [&StrictSchema.validate_public/1, &StrictSchema.validate_public_type_vocabulary/1] do
+        assert_reductions_below(1_500_000, fn -> validate.(payload) end)
+      end
+    end
+
+    test "bounds the error path of a schema whose refs lead back into its open levels" do
+      depth = 400
+      levels = Enum.map(1..40, &%{"$ref" => "#/$defs/a" <> String.duplicate("/items", &1)})
+      innermost = %{"anyOf" => levels ++ [%{"type" => ""}]}
+      chain = Enum.reduce(1..depth, innermost, fn _level, inner -> %{"type" => "array", "items" => inner} end)
+      schema = strict_object_schema(%{"value" => %{"$ref" => "#/$defs/a"}}, %{"$defs" => %{"a" => chain}})
+
+      assert {:error, %{status: 400, param: param}} = StrictSchema.validate_public(tool_payload(schema))
+      assert String.starts_with?(param, "tools.0.parameters.")
+      assert String.ends_with?(param, "...")
+      assert byte_size(param) < 4_200
+    end
+
+    test "refusing a schema whose refs lead back into its open levels costs in proportion to its size" do
+      # Twice the depth holds twice the refs, each to a level a few further up.
+      work = fn depth ->
+        levels = Enum.map(1..div(depth, 25), &%{"$ref" => "#/$defs/a" <> String.duplicate("/items", &1)})
+        innermost = %{"anyOf" => levels ++ [%{"type" => ""}]}
+        chain = Enum.reduce(1..depth, innermost, fn _level, inner -> %{"type" => "array", "items" => inner} end)
+        payload = tool_payload(strict_object_schema(%{"value" => %{"$ref" => "#/$defs/a"}}, %{"$defs" => %{"a" => chain}}))
+        {:reductions, before_count} = Process.info(self(), :reductions)
+        assert {:error, %{param: _param}} = StrictSchema.validate_public(payload)
+        {:reductions, after_count} = Process.info(self(), :reductions)
+        {after_count - before_count, payload |> CodexPooler.JSON.encode!() |> byte_size()}
+      end
+
+      work.(500)
+      {small, small_bytes} = work.(2_000)
+      {large, large_bytes} = work.(8_000)
+      assert large / large_bytes < 1.3 * small / small_bytes
+    end
+
+    test "bounds the error path by whole segments" do
+      long = String.duplicate("n", 5_000)
+      assert {:error, %{param: "tools.0.parameters.properties...."}} = StrictSchema.validate_public(tool_payload(strict_object_schema(%{long => %{"type" => ""}})))
+    end
+
+    test "names the whole path of an error that stays below the bound" do
+      chain = Enum.reduce(1..200, %{"type" => ""}, fn _level, inner -> %{"type" => "array", "items" => inner} end)
+
+      assert {:error, %{param: param}} = StrictSchema.validate_public(tool_payload(strict_object_schema(%{"value" => chain})))
+      assert param == "tools.0.parameters.properties.value" <> String.duplicate(".items", 200) <> ".type"
+    end
+
     test "does not apply the public root contract to non-strict or generic schemas" do
       array_schema = %{"type" => "array", "items" => %{"type" => "string"}}
 
@@ -594,6 +736,182 @@ defmodule CodexPooler.Gateway.Payloads.StrictSchemaRepairTest do
              ]) == "object"
 
       assert :ok = StrictSchema.validate(repaired)
+    end
+
+    # Every untyped candidate used to walk the definitions it refers to again.
+    test "repair work does not multiply the candidates by the definitions they share" do
+      schema = shared_definition_candidates_schema(100, 30, %{})
+      flat = %{"tools" => [strict_flat_function_tool("shared_flat_fixture", schema)]}
+      namespaced = %{"tools" => [%{"type" => "namespace", "name" => "shared_namespace_fixture", "tools" => [strict_flat_function_tool("shared_child_fixture", schema)]}]}
+
+      for payload <- [flat, namespaced] do
+        assert_reductions_below(8_000_000, fn ->
+          assert {:ok, repaired} = StrictSchema.repair_direct_responses_function_tools(payload)
+          assert :ok = StrictSchema.validate_public(repaired)
+        end)
+      end
+    end
+
+    test "repair work stays bounded when a shared definition is invalid" do
+      schema = shared_definition_candidates_schema(100, 30, %{"node_30" => %{"type" => 7}})
+      payload = %{"tools" => [strict_flat_function_tool("shared_invalid_fixture", schema)]}
+
+      assert_reductions_below(8_000_000, fn ->
+        assert {:error, %{code: "invalid_function_parameters", param: "tools.0.parameters.properties.candidate_001.type"}} = StrictSchema.repair_direct_responses_function_tools(payload)
+        :ok
+      end)
+    end
+
+    # A `$ref` beside definition tables has no verdict to share; one that no
+    # candidate reaches must not stop the others from sharing theirs.
+    test "repair work stays bounded beside a definition whose verdict depends on its position" do
+      positional = %{"$ref" => "#/$defs/node_1", "$defs" => %{}}
+      schema = 100 |> shared_definition_candidates_schema(30, %{}) |> Map.put("x-annotation", [positional, %{"$ref" => "#/x-annotation/0"}, %{"$ref" => "#/$defs/text/x-annotation"}])
+      schema = put_in(schema, ["$defs", "text"], %{"type" => "string", "x-annotation" => positional})
+      payload = %{"tools" => [strict_flat_function_tool("shared_positional_fixture", schema)]}
+
+      assert_reductions_below(8_000_000, fn ->
+        assert {:ok, repaired} = StrictSchema.repair_direct_responses_function_tools(payload)
+        StrictSchema.validate_public(repaired)
+      end)
+    end
+
+    # Nothing is judged for a tool that has nothing to repair, not even refs that
+    # only appear in places no schema position leads to.
+    test "a tool without a repair candidate costs only its validation" do
+      big = strict_object_schema(Map.new(1..1_000, &{"leaf_#{&1}", %{"type" => "string"}}))
+      failing = Map.new(1..500, &{"failing_#{&1}", strict_object_schema(%{"a" => %{"$ref" => "#/$defs/big"}, "b" => %{}})})
+      holder = %{"type" => "string", "default" => failing, "examples" => Enum.map(1..500, &%{"$ref" => "#/$defs/holder/default/failing_#{&1}"})}
+
+      assert_repair_reductions_below(2_000_000, strict_object_schema(%{"value" => %{"type" => "string"}}, %{"$defs" => %{"big" => big, "holder" => holder}}))
+    end
+
+    # Each failing definition reaches the large valid one first, so what a
+    # refused walk learned about valid definitions has to survive it.
+    test "repair work does not multiply failing definitions by the valid one they share" do
+      failing = Map.new(1..200, &{"failing_#{&1}", strict_object_schema(%{"a" => %{"$ref" => "#/$defs/node_1"}, "b" => %{}})})
+      schema = shared_definition_candidates_schema(200, 40, failing)
+      properties = Map.new(schema["properties"], fn {"candidate_" <> number = name, candidate} -> {name, put_in(candidate, ["properties", "value", "$ref"], "#/$defs/failing_#{String.to_integer(number)}")} end)
+
+      assert_reductions_below(3_000_000, fn ->
+        assert {:error, %{param: "tools.0.parameters.properties.candidate_001.type"}} = StrictSchema.repair_direct_responses_function_tools(tool_payload(%{schema | "properties" => properties}))
+        :ok
+      end)
+    end
+
+    # The `$ref` beside `$defs` sits at a fixed place inside each definition, so
+    # it does not make the verdict on the definition depend on who refers to it.
+    test "repair work does not multiply candidates by definitions that hold a ref beside definition tables" do
+      refs = Enum.map(1..40, &%{"$ref" => "#/$defs/node_#{&1}"})
+      node = strict_object_schema(%{"parameters" => %{"$ref" => "#/$defs/node_1", "$defs" => %{}}, "child" => %{"anyOf" => refs}})
+      schema = shared_definition_candidates_schema(200, 40, Map.new(1..40, &{"node_#{&1}", node}))
+
+      assert_repair_reductions_below(5_000_000, schema)
+    end
+
+    test "repair work does not multiply candidates by definitions held under a key named $ref" do
+      refs = Enum.map(1..40, &%{"$ref" => "#/$defs/$ref/properties/node_#{&1}"})
+      node = strict_object_schema(%{"child" => %{"anyOf" => refs}})
+      candidate = Map.delete(strict_object_schema(%{"value" => hd(refs)}), "type")
+      candidates = strict_object_schema(Map.new(1..200, &{"candidate_#{&1}", candidate}))
+      schema = strict_object_schema(%{"$ref" => candidates}, %{"$defs" => %{"$ref" => strict_object_schema(Map.new(1..40, &{"node_#{&1}", node}))}})
+
+      assert_repair_reductions_below(6_000_000, schema)
+    end
+
+    test "repair work does not multiply the depth of nested candidates by what the innermost one holds" do
+      leaf = strict_object_schema(Map.new(1..1_000, &{"leaf_#{&1}", %{"type" => "string"}}))
+      nested = Enum.reduce(1..100, leaf, fn _level, child -> %{"items" => child} end)
+
+      assert_repair_reductions_below(3_000_000, strict_object_schema(%{"nested" => nested}))
+    end
+
+    # Whether these candidates are valid depends on which ref to the definition
+    # named `parameters` a walk meets first, so each one would need a walk of its
+    # own through definitions that lead back to that one.
+    test "repair work does not multiply candidates by definitions that hold a ref allowed at another position" do
+      ref = %{"$ref" => "#/$defs/parameters"}
+      node = fn index -> strict_object_schema(%{"parameters" => ref, "child" => %{"anyOf" => Enum.map(1..40, &%{"$ref" => "#/$defs/node_#{&1}"})}, "index" => %{"type" => "string", "enum" => [index]}}) end
+      definitions = 1..40 |> Map.new(&{"node_#{&1}", node.(&1)}) |> Map.put("parameters", %{"$ref" => "#/$defs/node_1", "$defs" => %{}})
+      schema = fn candidate -> strict_object_schema(Map.new(1..400, &{"candidate_#{&1}", Map.delete(strict_object_schema(candidate), "type")}), %{"$defs" => definitions}) end
+
+      assert_repair_reductions_below(20_000_000, schema.(%{"parameters" => ref}))
+
+      assert_reductions_below(20_000_000, fn ->
+        assert {:error, %{param: "tools.0.parameters.properties.candidate_1.type"}} = StrictSchema.repair_direct_responses_function_tools(tool_payload(schema.(%{"parameters" => ref, "value" => ref})))
+        :ok
+      end)
+    end
+
+    test "a definition allowed at one position stays refused at the others in every order and number" do
+      ref = %{"$ref" => "#/$defs/parameters"}
+      alias_ref = %{"$ref" => "#/$defs/alias"}
+      defs = %{"parameters" => %{"$ref" => "#/$defs/text", "$defs" => %{}}, "alias" => ref, "text" => %{"type" => "string"}}
+      allowed = Map.delete(strict_object_schema(%{"parameters" => ref}), "type")
+      schema = fn properties -> tool_payload(strict_object_schema(properties, %{"$defs" => Map.delete(defs, "alias")})) end
+
+      for name <- ["a", "z"] do
+        assert {:error, %{param: "tools.0.parameters.properties." <> ^name}} = StrictSchema.validate_public(schema.(%{"parameters" => ref, name => ref}))
+      end
+
+      # Following the alias under `parameters` does not vouch for the alias itself.
+      through_alias = tool_payload(strict_object_schema(%{"parameters" => alias_ref}, %{"$defs" => defs}))
+      assert {:error, %{param: "tools.0.parameters.$defs.alias"}} = StrictSchema.validate_public(through_alias)
+      assert {:error, %{param: "tools.0.parameters.$defs.alias"}} = StrictSchema.validate_public_type_vocabulary(through_alias)
+
+      for count <- [1, 15, 16, 17, 40], other <- ["a_v", "v"] do
+        candidates = Map.new(1..count, &{"c#{&1}", allowed})
+        assert {:ok, repaired} = StrictSchema.repair_direct_responses_function_tools(schema.(candidates))
+        assert get_in(repaired, ["tools", Access.at(0), "parameters", "properties", "c1", "type"]) == "object"
+
+        refused = Map.delete(strict_object_schema(%{other => ref, "parameters" => ref}), "type")
+        assert {:error, %{param: "tools.0.parameters.properties.z.type"}} = StrictSchema.repair_direct_responses_function_tools(schema.(Map.put(candidates, "z", refused)))
+      end
+    end
+
+    test "a repaired candidate does not validate an invalid definition for the next one" do
+      untyped = strict_object_evidence()
+      candidate = fn ref -> Map.put(strict_object_evidence(), "properties", %{"value" => ref}) end
+
+      parameters =
+        strict_object_schema(
+          %{
+            "a_valid" => candidate.(%{"$ref" => "#/$defs/valid"}),
+            "b_untyped" => candidate.(%{"$ref" => "#/$defs/untyped"}),
+            "c_reaches_untyped" => candidate.(%{"$ref" => "#/$defs/reaches_untyped"}),
+            "d_valid" => candidate.(%{"$ref" => "#/$defs/valid"})
+          },
+          %{
+            "$defs" => %{
+              "valid" => strict_object_schema(%{"again" => %{"$ref" => "#/$defs/valid"}}),
+              "untyped" => untyped,
+              "reaches_untyped" => strict_object_schema(%{"valid" => %{"$ref" => "#/$defs/valid"}, "untyped" => %{"$ref" => "#/$defs/untyped"}})
+            }
+          }
+        )
+
+      payload = %{"tools" => [strict_flat_function_tool("stale_memo_fixture", parameters)]}
+
+      assert {:error, %{param: "tools.0.parameters.properties.b_untyped.type"}} = StrictSchema.repair_direct_responses_function_tools(payload)
+
+      only_reaches = update_in(payload, ["tools", Access.at(0), "parameters"], &(&1 |> Map.update!("properties", fn properties -> Map.delete(properties, "b_untyped") end) |> Map.put("required", ~w(a_valid c_reaches_untyped d_valid))))
+      assert {:error, %{param: "tools.0.parameters.properties.c_reaches_untyped.type"}} = StrictSchema.repair_direct_responses_function_tools(only_reaches)
+    end
+
+    # The nodes a strict target allows beside a root `$ref` are also accepted at
+    # a property named `parameters`, so a definition of that shape is valid in
+    # one place and not in another and its verdict cannot be shared.
+    test "a definition accepted only under a property named parameters stays invalid elsewhere" do
+      candidate = fn name -> %{"properties" => %{name => %{"$ref" => "#/$defs/alias"}}, "required" => [name], "additionalProperties" => false} end
+
+      parameters =
+        strict_object_schema(
+          %{"first" => candidate.("parameters"), "second" => candidate.("value")},
+          %{"$defs" => %{"alias" => %{"$ref" => "#/$defs/text", "$defs" => %{}}, "text" => %{"type" => "string"}}}
+        )
+
+      payload = %{"tools" => [strict_flat_function_tool("positional_fixture", parameters)]}
+      assert {:error, %{param: "tools.0.parameters.properties.second.type"}} = StrictSchema.repair_direct_responses_function_tools(payload)
     end
 
     test "repairs strict namespace child functions but not the parameters root" do
@@ -925,6 +1243,59 @@ defmodule CodexPooler.Gateway.Payloads.StrictSchemaRepairTest do
       "strict" => true,
       "schema" => schema
     }
+  end
+
+  defp structured_output_payload(schema), do: %{"text" => %{"format" => strict_text_format(schema)}}
+
+  defp shared_ref_chain_schema(levels) do
+    definitions =
+      Map.new(1..levels, fn level ->
+        next = if level == levels, do: %{"type" => "string"}, else: %{"$ref" => "#/$defs/level_#{level + 1}"}
+        {"level_#{level}", strict_object_schema(%{"left" => next, "right" => next})}
+      end)
+
+    strict_object_schema(%{"root" => %{"$ref" => "#/$defs/level_1"}}, %{"$defs" => definitions})
+  end
+
+  defp mutually_recursive_schema(count) do
+    refs = Enum.map(1..count, &%{"$ref" => "#/$defs/node_#{&1}"})
+    node = strict_object_schema(%{"kind" => %{"type" => "string"}, "child" => %{"anyOf" => refs ++ [%{"type" => "null"}]}})
+
+    strict_object_schema(%{"root" => %{"anyOf" => refs}}, %{"$defs" => Map.new(1..count, &{"node_#{&1}", node})})
+  end
+
+  # alias_1 -> alias_2 -> ... -> an object whose properties each refer back into the chain.
+  defp alias_chain_schema(length, target) do
+    object = strict_object_schema(Map.new(1..(length - 1), &{"property_#{&1}", %{"$ref" => "#/$defs/alias_#{target.(&1)}"}}))
+    definitions = Map.new(1..length, &{"alias_#{&1}", if(&1 == length, do: object, else: %{"$ref" => "#/$defs/alias_#{&1 + 1}"})})
+
+    strict_object_schema(%{"root" => %{"$ref" => "#/$defs/alias_1"}}, %{"$defs" => definitions})
+  end
+
+  defp shared_definition_candidates_schema(candidates, definitions, overrides) do
+    refs = Enum.map(1..definitions, &%{"$ref" => "#/$defs/node_#{&1}"})
+    node = strict_object_schema(%{"child" => %{"type" => "array", "items" => %{"anyOf" => refs}}})
+    candidate = Map.delete(strict_object_schema(%{"value" => %{"$ref" => "#/$defs/node_1"}}), "type")
+    properties = Map.new(1..candidates, &{"candidate_" <> String.pad_leading("#{&1}", 3, "0"), candidate})
+
+    strict_object_schema(properties, %{"$defs" => 1..definitions |> Map.new(&{"node_#{&1}", node}) |> Map.merge(overrides)})
+  end
+
+  defp tool_payload(schema), do: %{"tools" => [strict_flat_function_tool("repair_work_fixture", schema)]}
+
+  defp assert_repair_reductions_below(limit, schema) do
+    assert_reductions_below(limit, fn ->
+      assert {:ok, repaired} = StrictSchema.repair_direct_responses_function_tools(tool_payload(schema))
+      StrictSchema.validate_public(repaired)
+    end)
+  end
+
+  defp assert_reductions_below(limit, validation) do
+    {:reductions, before_count} = Process.info(self(), :reductions)
+    assert :ok = validation.()
+    {:reductions, after_count} = Process.info(self(), :reductions)
+
+    assert after_count - before_count < limit
   end
 
   defp strict_target_payloads(schema) do
