@@ -11,6 +11,7 @@ defmodule CodexPooler.Jobs.RuntimeStateCleanup do
   alias CodexPooler.Platform.ExecutionTerminalProofs
   alias CodexPooler.Platform.ForwardedGenerationEnds
   alias CodexPooler.Platform.InstancePresence
+  alias CodexPooler.Upstreams
   alias CodexPooler.Upstreams.Quota.Windows, as: QuotaWindows
   alias CodexPooler.Upstreams.Reconciliation.AccountReconciliation
 
@@ -53,6 +54,7 @@ defmodule CodexPooler.Jobs.RuntimeStateCleanup do
       {:instance_presence, fn -> InstancePresence.prune(now) end},
       {:catalog_sync_runs, fn -> Catalog.cleanup_stale_sync_runs(now) end},
       {:account_reconciliation, fn -> AccountReconciliation.cleanup_stale_state(now) end},
+      {:oauth_flows, fn -> {:ok, %{oauth_flows: Upstreams.cleanup_oauth_flows(now)}} end},
       {:expired_quota_windows, fn -> QuotaWindows.prune_expired_windows(now) end}
     ]
   end
