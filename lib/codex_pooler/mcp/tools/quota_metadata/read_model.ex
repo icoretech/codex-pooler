@@ -58,20 +58,7 @@ defmodule CodexPooler.MCP.Tools.QuotaMetadata.ReadModel do
     limit = bounded_limit(Map.get(opts, :limit) || Map.get(opts, "limit"))
     offset = bounded_offset(Map.get(opts, :offset) || Map.get(opts, "offset"))
     timestamp = Map.get(opts, :at) || Map.get(opts, "at") || now()
-
-    visible_pool_ids = scope |> Pools.list_visible_pools() |> Enum.map(& &1.id)
-
-    identities = Upstreams.list_visible_upstream_identities(scope)
-
-    snapshots =
-      identities
-      |> Enum.map(& &1.id)
-      |> RoutingQuotaSnapshot.load_by_identity_ids(timestamp)
-
-    accounts =
-      identities
-      |> Enum.map(&account_summary(&1, timestamp, visible_pool_ids, snapshots))
-      |> Enum.sort_by(&account_sort_key/1)
+    accounts = visible_accounts(scope, timestamp)
 
     %{
       items: accounts |> Enum.drop(offset) |> Enum.take(limit),
@@ -87,6 +74,22 @@ defmodule CodexPooler.MCP.Tools.QuotaMetadata.ReadModel do
     offset = bounded_offset(Map.get(opts, :offset) || Map.get(opts, "offset"))
 
     %{items: [], count: 0, limit: limit, offset: offset}
+  end
+
+  @spec visible_accounts(Scope.t(), DateTime.t()) :: [map()]
+  def visible_accounts(%Scope{} = scope, timestamp \\ now()) do
+    visible_pool_ids = scope |> Pools.list_visible_pools() |> Enum.map(& &1.id)
+
+    identities = Upstreams.list_visible_upstream_identities(scope)
+
+    snapshots =
+      identities
+      |> Enum.map(& &1.id)
+      |> RoutingQuotaSnapshot.load_by_identity_ids(timestamp)
+
+    identities
+    |> Enum.map(&account_summary(&1, timestamp, visible_pool_ids, snapshots))
+    |> Enum.sort_by(&account_sort_key/1)
   end
 
   @spec account_summary(UpstreamIdentity.t(), DateTime.t()) :: map()

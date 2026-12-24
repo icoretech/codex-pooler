@@ -10,7 +10,6 @@ defmodule CodexPooler.MCP.Tools.QuotaMetadata do
   alias CodexPooler.MCP.Tools.ReadableText
   alias CodexPooler.Pools
   alias CodexPooler.Pools.Pool
-  alias CodexPooler.Upstreams
   alias CodexPooler.Upstreams.Assignments, as: UpstreamAssignments
 
   @default_limit 50
@@ -81,7 +80,7 @@ defmodule CodexPooler.MCP.Tools.QuotaMetadata do
 
       items =
         scope
-        |> all_visible_accounts()
+        |> ReadModel.visible_accounts()
         |> Enum.map(&stringify_keys/1)
         |> apply_filters(filters)
 
@@ -104,7 +103,7 @@ defmodule CodexPooler.MCP.Tools.QuotaMetadata do
     with {:ok, scope} <- scope_from_context(context) do
       accounts =
         scope
-        |> all_visible_accounts()
+        |> ReadModel.visible_accounts()
         |> Enum.map(&stringify_keys/1)
 
       case resolve_account(accounts, selector) do
@@ -189,26 +188,6 @@ defmodule CodexPooler.MCP.Tools.QuotaMetadata do
   end
 
   defp load_pools(scope), do: {:ok, Pools.list_visible_pools(scope)}
-
-  defp all_visible_accounts(scope) do
-    scope
-    |> visible_account_pages(0, [])
-    |> Enum.reverse()
-  end
-
-  defp visible_account_pages(scope, offset, acc) do
-    %{items: items, count: count} =
-      ReadModel.list_accounts(scope, limit: @max_limit, offset: offset)
-
-    acc = Enum.reverse(items) ++ acc
-    next_offset = offset + @max_limit
-
-    if next_offset >= count or items == [] do
-      acc
-    else
-      visible_account_pages(scope, next_offset, acc)
-    end
-  end
 
   defp list_filters(arguments, pools) do
     with {:ok, status} <- enum_filter(arguments, "status", @status_values),
@@ -302,10 +281,12 @@ defmodule CodexPooler.MCP.Tools.QuotaMetadata do
   defp offset_arg(_arguments), do: 0
 
   defp apply_filters(items, filters) do
+    pool_identity_ids = pool_identity_ids(filters)
+
     Enum.filter(items, fn item ->
       Enum.all?(filters, fn
-        {"pool_id", {:visible_pool, pool_id}} ->
-          pool_assigned?(item["id"], pool_id)
+        {"pool_id", {:visible_pool, _pool_id}} ->
+          is_map_key(pool_identity_ids, item["id"])
 
         {"pool_id", :not_visible_pool} ->
           false
@@ -325,18 +306,14 @@ defmodule CodexPooler.MCP.Tools.QuotaMetadata do
     end)
   end
 
-  defp pool_assigned?(identity_id, pool_id) do
-    case Upstreams.get_upstream_identity(identity_id) do
-      nil ->
-        false
-
-      identity ->
-        identity
-        |> UpstreamAssignments.list_pool_assignments_for_identity()
-        |> Enum.reject(&(&1.status == "deleted"))
-        |> Enum.any?(&(&1.pool_id == pool_id))
-    end
+  defp pool_identity_ids(%{"pool_id" => {:visible_pool, pool_id}}) do
+    pool_id
+    |> UpstreamAssignments.list_pool_assignments()
+    |> Enum.reject(&(&1.status == "deleted"))
+    |> Map.new(&{&1.upstream_identity_id, true})
   end
+
+  defp pool_identity_ids(_filters), do: %{}
 
   defp filter_summary(filters) do
     applied =

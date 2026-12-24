@@ -361,7 +361,7 @@ defmodule CodexPooler.Upstreams.Lifecycle.IdentityLifecycle do
             normalize_email(identity.account_email) == email and
               present_string(identity.workspace_id) == normalized.workspace_id
           end)
-          |> Enum.sort_by(&{&1.created_at, &1.id})
+          |> Enum.sort_by(&{created_at_key(&1), &1.id})
 
         case matches do
           [candidate] ->
@@ -386,7 +386,7 @@ defmodule CodexPooler.Upstreams.Lifecycle.IdentityLifecycle do
           identity.chatgpt_account_id == candidate.chatgpt_account_id and
           not is_nil(present_string(identity.workspace_id))
       end)
-      |> Enum.sort_by(&{&1.workspace_id, &1.created_at, &1.id})
+      |> Enum.sort_by(&{&1.workspace_id, created_at_key(&1), &1.id})
       |> List.first()
 
     if is_nil(incoming_workspace_id) and not is_nil(sibling) do
@@ -398,9 +398,12 @@ defmodule CodexPooler.Upstreams.Lifecycle.IdentityLifecycle do
 
   defp sort_account_candidates(candidates) do
     Enum.sort_by(candidates, fn identity ->
-      {if(is_nil(identity.workspace_id), do: 0, else: 1), identity.workspace_id || "", identity.created_at, identity.id}
+      {if(is_nil(identity.workspace_id), do: 0, else: 1), identity.workspace_id || "", created_at_key(identity), identity.id}
     end)
   end
+
+  # Term order on a DateTime struct compares the day before the month and year.
+  defp created_at_key(%UpstreamIdentity{created_at: created_at}), do: DateTime.to_unix(created_at, :microsecond)
 
   defp maybe_select_email_candidate(%UpstreamIdentity{} = candidate, attrs) do
     incoming_workspace_id = attrs |> Map.get(:workspace_id) |> present_string()

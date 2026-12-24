@@ -1549,6 +1549,24 @@ defmodule CodexPooler.MCP.QuotaMetadataTest do
            ]
   end
 
+  test "quota tools read the visible accounts once, whatever their number or Pool filter", %{auth: auth, scope: scope} do
+    pool = pool_fixture()
+    for _index <- 1..101, do: upstream_assignment_fixture(pool)
+    {%{count: 101, items: [account | _rest]}, one_pass} = count_repo_queries(fn -> ReadModel.list_accounts(scope, limit: 10) end)
+
+    for {tool, arguments} <- [
+          {"codex_pooler_list_upstream_quotas", %{"limit" => 10}},
+          {"codex_pooler_list_upstream_quotas", %{"limit" => 10, "pool_id" => pool.id}},
+          {"codex_pooler_get_upstream_quota", %{"selector" => account.id}}
+        ] do
+      {{:ok, result}, queries} = count_repo_queries(fn -> ToolDispatch.call(tool, arguments, %{auth: auth}) end)
+      refute result["isError"]
+      if tool == "codex_pooler_list_upstream_quotas", do: assert(result["structuredContent"]["count"] == 101)
+      # Authentication, settings and the Pool lookup cost a few queries that do not grow with the accounts.
+      assert queries <= one_pass + 10, "#{tool} #{inspect(Map.keys(arguments))} ran #{queries} queries, one pass runs #{one_pass}"
+    end
+  end
+
   test "model quota evidence keeps missing model metadata explicit", %{scope: scope} do
     pool = pool_fixture()
     %{identity: identity} = upstream_assignment_fixture(pool)
@@ -1606,6 +1624,18 @@ defmodule CodexPooler.MCP.QuotaMetadataTest do
     assert text =~ "account scope (request permission and billing source not guaranteed)"
     assert text =~ "provider_credits_disabled"
     refute text =~ "quota_capacity_facts"
+  end
+
+  defp count_repo_queries(fun) do
+    counter = :counters.new(1, [])
+    handler = {__MODULE__, make_ref()}
+    :ok = :telemetry.attach(handler, [:codex_pooler, :repo, :query], fn _event, _measurements, _metadata, _config -> :counters.add(counter, 1, 1) end, nil)
+
+    try do
+      {fun.(), :counters.get(counter, 1)}
+    after
+      :telemetry.detach(handler)
+    end
   end
 
   defp assert_quota_candidates(result, ids) do

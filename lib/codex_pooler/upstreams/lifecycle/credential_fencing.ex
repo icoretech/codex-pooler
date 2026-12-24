@@ -7,7 +7,7 @@ defmodule CodexPooler.Upstreams.Lifecycle.CredentialFencing do
   alias CodexPooler.Repo
   alias CodexPooler.Upstreams.Auth.TokenRefreshMetadata
   alias CodexPooler.Upstreams.Lifecycle.IdentitySlotLock
-  alias CodexPooler.Upstreams.Quota.{AccountAvailabilityStore, CapacityFactsStore, CreditBalanceStore}
+  alias CodexPooler.Upstreams.Quota.{AccountAvailabilityStore, AccountDeadline, CapacityFactsStore, CreditBalanceStore}
   alias CodexPooler.Upstreams.Schemas.{EncryptedSecret, PoolUpstreamAssignment, UpstreamIdentity}
   alias CodexPooler.Upstreams.StatusVocabulary.Assignment, as: AssignmentStatus
   alias CodexPooler.Upstreams.StatusVocabulary.Identity, as: IdentityStatus
@@ -109,10 +109,11 @@ defmodule CodexPooler.Upstreams.Lifecycle.CredentialFencing do
   provider account, so the credential in place keeps the epoch it was put in
   place at, or, without a trusted lineage, the epoch the refresh started at
   (findings#330). The provider's availability, the capacity facts and their
-  retained blockers, and the credit balance describe that account, so the
-  ones current at the epoch the refresh started at move to its new epoch in
-  this same write, with `observed_at` untouched (findings#334); their readers
-  stay strict, so a replacement, which carries nothing, still drops them.
+  retained blockers, the credit balance and the reset deadline of a usage-limit
+  refusal describe that account, so the ones current at the epoch the refresh
+  started at move to its new epoch in this same write, with `observed_at`
+  untouched (findings#334); their readers stay strict, so a replacement, which
+  carries nothing, still drops them.
   """
   @spec prepare_refresh_metadata(UpstreamIdentity.t()) ::
           {:ok, map(), pos_integer()} | {:error, %{code: atom(), message: String.t()}}
@@ -129,6 +130,7 @@ defmodule CodexPooler.Upstreams.Lifecycle.CredentialFencing do
     |> AccountAvailabilityStore.carry_forward(from_epoch, to_epoch)
     |> CapacityFactsStore.carry_forward(from_epoch, to_epoch)
     |> CreditBalanceStore.carry_forward(from_epoch, to_epoch)
+    |> AccountDeadline.carry_forward(from_epoch, to_epoch)
   end
 
   defp prepare_epoch_metadata(%UpstreamIdentity{metadata: %{"permanent_deletion_requested_at" => _}}, _since) do

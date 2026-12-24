@@ -36,6 +36,19 @@ defmodule CodexPooler.Upstreams.Quota.AccountDeadline do
     current |> Ecto.Changeset.change(metadata: Map.put(current.metadata, @key, value)) |> Repo.update()
   end
 
+  @doc """
+  Moves the deadline current at `from_epoch` to `to_epoch`, for a token refresh:
+  the refreshed credential belongs to the same provider account, so the refusal
+  still holds until its reset. Any other value stays as it is.
+  """
+  @spec carry_forward(map(), pos_integer(), pos_integer()) :: map()
+  def carry_forward(metadata, from_epoch, to_epoch) when is_map(metadata) do
+    case load(metadata, from_epoch) do
+      {_observed_at, _reset_at} -> put_in(metadata, [@key, "credential_epoch"], to_epoch)
+      nil -> metadata
+    end
+  end
+
   @spec load(map() | nil, pos_integer()) :: t() | nil
   def load(metadata, epoch) do
     with %{"credential_epoch" => ^epoch, "observed_at" => observed, "reset_at" => reset} when is_binary(observed) and is_binary(reset) <- metadata[@key],

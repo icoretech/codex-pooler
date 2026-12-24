@@ -29,6 +29,7 @@ defmodule CodexPooler.Gateway.Routing.BridgeRing do
   alias CodexPooler.Repo
   alias CodexPooler.Upstreams.Quota.RoutingQuotaSnapshot
   alias CodexPooler.Upstreams.Quota.Windows, as: QuotaWindows
+  alias CodexPooler.Upstreams.Quota.Windows.ResetRecoverySelection
   alias CodexPooler.Upstreams.Schemas.{PoolUpstreamAssignment, UpstreamIdentity}
 
   @default_strategy "bridge_ring"
@@ -1077,6 +1078,7 @@ defmodule CodexPooler.Gateway.Routing.BridgeRing do
 
     snapshot
     |> RoutingQuotaSnapshot.time_visible_raw_windows()
+    |> ResetRecoverySelection.reject_recovered_prior_cycles(snapshot)
     |> QuotaWindows.quota_window_selection_data_from_windows(Keyword.put(quota_scope_opts(model), :at, snapshot.as_of))
     |> Map.get(:routing_windows, [])
     |> quota_capacity_score_for_windows(snapshot.as_of)

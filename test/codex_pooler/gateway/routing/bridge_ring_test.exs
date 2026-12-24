@@ -1024,6 +1024,34 @@ defmodule CodexPooler.Gateway.Routing.BridgeRingTest do
       assert refreshed_plan.selected_assignment_id == second_assignment.id
     end
 
+    for {label, stale_used_percent} <- [{"no header row", nil}, {"a header row at 96%", 96}, {"an exhausted header row", 100}] do
+      test "quota_first scores a confirmed reset on its new cycle with #{label} left from before the reset" do
+        setup = routing_setup(2)
+        [{reset_assignment, reset_identity}, {_low_assignment, low_identity} = low] = setup.candidates
+        now = DateTime.utc_now()
+        consumed_at = DateTime.add(now, -120)
+        polled_at = DateTime.add(now, -30)
+
+        reset_identity = confirm_saved_reset!(reset_identity, consumed_at, polled_at)
+        candidates = [{reset_assignment, reset_identity}, low]
+
+        fresh = weekly_window_at(polled_at, %{credits: nil, used_percent: Decimal.new(1), metadata: %{"credential_epoch" => 1, "rate_limit_allowed" => true, "rate_limit_reached" => false}})
+
+        stale =
+          for used <- List.wrap(unquote(stale_used_percent)),
+              do: weekly_window_at(DateTime.add(consumed_at, -5), %{credits: nil, used_percent: Decimal.new(used), source: "codex_response_headers", reset_at: DateTime.add(now, 86_400)})
+
+        nearly_exhausted = weekly_window_at(polled_at, %{credits: nil, used_percent: Decimal.new(90), reset_at: DateTime.add(now, 86_400)})
+
+        route_state =
+          RouteState.new(%{visible_model: setup.model, candidates: candidates})
+          |> put_test_quota_snapshots(%{reset_identity.id => stale ++ [fresh], low_identity.id => [nearly_exhausted]}, now)
+
+        plan = plan_for(setup, "quota_first", "quota-first-confirmed-reset", candidates: candidates, route_state: route_state)
+        assert plan.selected_assignment_id == reset_assignment.id
+      end
+    end
+
     test "quota_first excludes nonqualifying exhaustion reports from snapshot capacity scoring" do
       setup = routing_setup(2)
       [reported_assignment, positive_assignment] = setup.assignments
@@ -2453,6 +2481,29 @@ defmodule CodexPooler.Gateway.Routing.BridgeRingTest do
     after
       0 -> Enum.reverse(queries)
     end
+  end
+
+  # The state a redeemed saved reset leaves on its identity once a usage poll
+  # after the consume confirmed it.
+  defp confirm_saved_reset!(identity, consumed_at, polled_at) do
+    facts = %CapacityFacts{observed_at: polled_at, credential_epoch: 1, included_permission: :available, credit_permission: :unavailable, denial_category: :none, source_kind: :wham_usage}
+
+    redemption = %{
+      "version" => 1,
+      "phase" => "confirmed_by_quota",
+      "status" => "succeeded",
+      "generation" => 1,
+      "attempt_id" => Ecto.UUID.generate(),
+      "credential_epoch" => 1,
+      "consumed_at" => DateTime.to_iso8601(consumed_at),
+      "finished_at" => consumed_at |> DateTime.add(3) |> DateTime.to_iso8601(),
+      "result" => %{"applied" => true, "code" => "reset"},
+      "provider_replay" => %{"version" => 1, "provider_dispatches" => 1},
+      "included_window_descriptors" => [%{"window_kind" => "secondary", "window_minutes" => 10_080}]
+    }
+
+    metadata = identity.metadata |> Map.put("credential_epoch", 1) |> CapacityFactsStore.transition(facts, 1) |> Map.put("saved_reset_redemption", redemption)
+    identity |> Ecto.Changeset.change(metadata: metadata) |> Repo.update!()
   end
 
   defp weekly_window_at(observed_at, attrs) do

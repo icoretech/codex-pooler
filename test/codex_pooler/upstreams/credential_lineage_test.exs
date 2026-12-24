@@ -24,12 +24,13 @@ defmodule CodexPooler.Upstreams.CredentialLineageTest do
   alias CodexPooler.Upstreams.Assignments.PoolAssignments
   alias CodexPooler.Upstreams.Auth.TokenRefresh
   alias CodexPooler.Upstreams.Lifecycle.CredentialFencing
-  alias CodexPooler.Upstreams.Quota.{AccountAvailabilityStore, CapacityFactsStore, CreditBalanceStore, RoutingQuotaSnapshot}
+  alias CodexPooler.Upstreams.Quota.{AccountAvailabilityStore, AccountDeadline, CapacityFactsStore, CreditBalanceStore, RoutingQuotaSnapshot}
+  alias CodexPooler.Upstreams.Quota.Windows.AccountDenial
   alias CodexPooler.Upstreams.Schemas.UpstreamIdentity
   alias CodexPooler.Upstreams.TokenLinking
 
   @lineage "credential_lineage"
-  @evidence ~w(quota_account_availability quota_capacity_facts quota_capacity_blocker quota_credit_balance)
+  @evidence ~w(quota_account_availability quota_capacity_facts quota_capacity_blocker quota_credit_balance quota_account_deadline)
   @observed_at ~U[2026-10-07 09:00:00.000000Z]
 
   # The refresh path changes nothing but the lineage and the account's quota
@@ -94,9 +95,12 @@ defmodule CodexPooler.Upstreams.CredentialLineageTest do
     test "a refresh carries the account's current quota evidence and #{change} carries none", context do
       fixture = fixture!(%{})
       now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
-      before = ProviderCreditsFixtures.persist_usage!(fixture.identity, ProviderCreditsFixtures.usage_payload(:workspace_blocked, now: now), now)
-      held = %{blocked: true, balance: 25, facts_fresh: true, blockers: 1}
-      dropped = %{blocked: false, balance: nil, facts_fresh: false, blockers: 0}
+      polled = ProviderCreditsFixtures.persist_usage!(fixture.identity, ProviderCreditsFixtures.usage_payload(:workspace_blocked, now: now), now)
+      # A websocket refusal that stated its reset but no window.
+      :ok = AccountDeadline.record(polled, {now, DateTime.add(now, 4 * 3600)})
+      before = Repo.reload!(polled)
+      held = %{blocked: true, balance: 25, facts_fresh: true, blockers: 1, deadline: {now, DateTime.add(now, 4 * 3600)}}
+      dropped = %{blocked: false, balance: nil, facts_fresh: false, blockers: 0, deadline: nil}
       assert current_evidence(before, now) == held
 
       refresh!(fixture)
@@ -121,6 +125,27 @@ defmodule CodexPooler.Upstreams.CredentialLineageTest do
     end
   end
 
+  # The denial routing reads from that deadline: held until its reset while the
+  # account is the same, gone with a new credential.
+  for change <- [:pause, :reactivate, :reimport, :relink] do
+    @tag change: change
+    test "a refused account stays denied across a refresh until its reset and #{change} lifts it", context do
+      fixture = fixture!(%{})
+      now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+      reset_at = DateTime.add(now, 4 * 3600)
+      :ok = AccountDeadline.record(fixture.identity, {now, reset_at})
+      denied? = fn at -> fixture.identity |> Repo.reload!() |> RoutingQuotaSnapshot.from_identity([], at) |> AccountDenial.active() |> is_map() end
+      assert denied?.(DateTime.add(now, 1))
+
+      refresh!(fixture)
+      assert denied?.(DateTime.add(now, 1))
+      refute denied?.(DateTime.add(reset_at, 1))
+
+      change!(context.change, fixture)
+      refute denied?.(DateTime.add(now, 1))
+    end
+  end
+
   # Only a value its own codec reads, recorded at the epoch the refresh started
   # at, moves, each key on its own; older, newer and malformed values stay byte
   # for byte, and a pending identity, whose epoch a refresh keeps, keeps its
@@ -132,7 +157,8 @@ defmodule CodexPooler.Upstreams.CredentialLineageTest do
       "quota_account_availability" => Map.put(current["quota_account_availability"], "extra", true),
       "quota_capacity_facts" => Map.put(current["quota_capacity_facts"], "version", 2),
       "quota_capacity_blocker" => update_in(current["quota_capacity_blocker"]["observations"], fn [observation | rest] -> [Map.put(observation, "credential_epoch", 2) | rest] end),
-      "quota_credit_balance" => Map.put(current["quota_credit_balance"], "balance", "25")
+      "quota_credit_balance" => Map.put(current["quota_credit_balance"], "balance", "25"),
+      "quota_account_deadline" => Map.put(current["quota_account_deadline"], "reset_at", current["quota_account_deadline"]["observed_at"])
     }
 
     for kept <- [evidence(:workspace_blocked, 2), evidence(:workspace_blocked, 4), malformed] do
@@ -244,6 +270,7 @@ defmodule CodexPooler.Upstreams.CredentialLineageTest do
     |> AccountAvailabilityStore.transition(parsed.account_availability, @observed_at, epoch)
     |> CreditBalanceStore.transition(payload, @observed_at, epoch)
     |> CapacityFactsStore.transition(parsed.capacity_facts, epoch)
+    |> Map.put("quota_account_deadline", %{"credential_epoch" => epoch, "observed_at" => DateTime.to_iso8601(@observed_at), "reset_at" => @observed_at |> DateTime.add(3600) |> DateTime.to_iso8601()})
   end
 
   # What a carry writes: the evidence recorded at `from` with its epoch tags, and nothing else, moved to `to`.
@@ -269,7 +296,8 @@ defmodule CodexPooler.Upstreams.CredentialLineageTest do
       blocked: AccountAvailabilityStore.blocked?(snapshot.availability, snapshot.credential_epoch, at),
       balance: snapshot.credit_balance && snapshot.credit_balance.balance,
       facts_fresh: CapacityFactsStore.fresh?(snapshot.capacity_facts, snapshot.credential_epoch, at),
-      blockers: length(snapshot.capacity_blockers)
+      blockers: length(snapshot.capacity_blockers),
+      deadline: AccountDeadline.load(identity.metadata, snapshot.credential_epoch)
     }
   end
 
