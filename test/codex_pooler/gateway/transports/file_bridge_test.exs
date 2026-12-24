@@ -18,6 +18,10 @@ defmodule CodexPooler.Gateway.Transports.FileBridgeTest do
     end
   end
 
+  defmodule AcceptedUpload do
+    def run(request), do: {request, Req.Response.new(status: 201)}
+  end
+
   setup do
     CodexPooler.TestAppEnv.restore_on_exit(FileBridge)
     Application.put_env(:codex_pooler, FileBridge, upload_retry_interval_ms: 0)
@@ -53,6 +57,28 @@ defmodule CodexPooler.Gateway.Transports.FileBridgeTest do
       {:error, :closed} -> :closed
       result -> flunk("upload socket did not close: #{inspect(result)}")
     end
+  end
+
+  test "uploads written under an operator PLUG_TMPDIR are readable and other directories stay refused" do
+    previous = System.get_env("PLUG_TMPDIR")
+    root = Path.join(Mix.Project.build_path(), "plug-tmpdir-#{System.unique_integer([:positive])}")
+    path = Path.join(root, "sample.txt")
+    File.mkdir_p!(root)
+    File.write!(path, "synthetic upload")
+
+    on_exit(fn ->
+      if previous, do: System.put_env("PLUG_TMPDIR", previous), else: System.delete_env("PLUG_TMPDIR")
+      File.rm_rf!(root)
+    end)
+
+    Application.put_env(:codex_pooler, FileBridge, upload_req_options: [adapter: AcceptedUpload])
+    upload = fn -> upload_file("http://127.0.0.1:9/upload", %{"path" => path, "content_type" => "text/plain"}) end
+
+    System.delete_env("PLUG_TMPDIR")
+    assert {:error, %{status: 400, code: "invalid_request", param: "file"}} = upload.()
+
+    System.put_env("PLUG_TMPDIR", root)
+    assert upload.() == :ok
   end
 
   test "presigned upload replays the complete body at the same URL after a storage 503" do

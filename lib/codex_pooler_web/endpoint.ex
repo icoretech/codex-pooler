@@ -10,7 +10,10 @@ defmodule CodexPoolerWeb.Endpoint do
     TrustedProxyRemoteIp
   }
 
+  # Uploads are streamed to disk, and each media route enforces its own configured size.
   @multipart_parser_length 2_147_483_647
+  # Parts without a filename stay in memory, so they never share the upload ceiling.
+  @multipart_field_length 8_000_000
 
   @session_options [
     store: :cookie,
@@ -61,8 +64,16 @@ defmodule CodexPoolerWeb.Endpoint do
                           pass: ["*/*"],
                           json_decoder: Phoenix.json_library()
                         )
+  # The configured ingress byte limit is the whole budget of an authenticated runtime request. Plug's own decode heap
+  # limit would refuse dense JSON far below it, while the same body sent compressed is decoded without that limit.
+  @runtime_json_parser {CodexPoolerWeb.Plugs.RuntimeJsonParser, body_reader: {__MODULE__, :read_plain_json_body, []}, max_parse_heap_size: :infinity}
+  @authenticated_runtime_parser_opts Plug.Parsers.init(
+                                       parsers: [:urlencoded, :multipart, @runtime_json_parser],
+                                       pass: ["*/*"],
+                                       json_decoder: Phoenix.json_library()
+                                     )
   @media_parser_opts Plug.Parsers.init(
-                       parsers: [:urlencoded, {:multipart, length: @multipart_parser_length}, {CodexPoolerWeb.Plugs.RuntimeJsonParser, body_reader: {__MODULE__, :read_plain_json_body, []}}],
+                       parsers: [:urlencoded, {:multipart, length: @multipart_field_length, file_length: @multipart_parser_length}, @runtime_json_parser],
                        pass: ["*/*"],
                        json_decoder: Phoenix.json_library()
                      )
@@ -80,8 +91,9 @@ defmodule CodexPoolerWeb.Endpoint do
   @spec read_plain_json_body(Plug.Conn.t(), keyword()) ::
           CompressedBody.read_result()
   def read_plain_json_body(conn, opts) do
-    # Trusted-proxy resolution also stores settings on browser requests; only the ingress parser scope selects runtime limits.
-    if Map.has_key?(conn.private, :codex_pooler_json_parse_error_scope) do
+    # Ingress marks every runtime path, authenticated or not. Only an authenticated request may use the configured
+    # runtime limits; any other body keeps Plug's small default.
+    if RuntimeIngress.authenticated_runtime_request?(conn) do
       CompressedBody.read_plain_json_body(conn, opts)
     else
       Plug.Conn.read_body(conn, opts)
@@ -89,10 +101,8 @@ defmodule CodexPoolerWeb.Endpoint do
   end
 
   defp parse_body(conn, _opts) do
-    opts = if RuntimeIngress.authenticated_multipart_media_request?(conn), do: @media_parser_opts, else: @ordinary_parser_opts
-
     conn
-    |> Plug.Parsers.call(opts)
+    |> Plug.Parsers.call(parser_opts(conn))
     |> RuntimeIngress.handle_body_read_timeout()
   rescue
     error in [Plug.Parsers.ParseError, Plug.Parsers.RequestTooLargeError, Plug.Conn.InvalidQueryError] ->
@@ -100,6 +110,14 @@ defmodule CodexPoolerWeb.Endpoint do
         {:ok, conn} -> conn
         :unhandled -> reraise error, __STACKTRACE__
       end
+  end
+
+  defp parser_opts(conn) do
+    cond do
+      RuntimeIngress.authenticated_multipart_media_request?(conn) -> @media_parser_opts
+      RuntimeIngress.authenticated_runtime_request?(conn) -> @authenticated_runtime_parser_opts
+      true -> @ordinary_parser_opts
+    end
   end
 
   defp trusted_proxy_remote_ip(conn, opts), do: TrustedProxyRemoteIp.call(conn, opts)

@@ -288,6 +288,22 @@ defmodule CodexPoolerWeb.Runtime.BackendFileValidationTest do
     assert Repo.aggregate(Request, :count) == request_count_before
   end
 
+  test "rejects a file name with a NUL character before upstream dispatch", %{conn: conn} do
+    setup = active_api_key_fixture()
+    upstream = start_upstream(FakeUpstream.file_protocol_success(file_id: "file_nul_name"))
+    active_upstream_assignment_fixture(setup.pool, %{metadata: %{"base_url" => FakeUpstream.url(upstream)}})
+
+    conn =
+      conn
+      |> auth(setup)
+      |> put_req_header("content-type", "application/json")
+      |> post(~p"/backend-api/files", CodexPooler.JSON.encode!(%{"file_name" => "a\0b.txt", "file_size" => 4}))
+
+    assert %{"code" => "invalid_request", "param" => "file_name"} = json_response(conn, 400)["error"]
+    assert FakeUpstream.requests(upstream) == []
+    assert Repo.aggregate(from(request in Request, where: request.pool_id == ^setup.pool.id), :count) == 0
+  end
+
   test "rejects unsupported use_case", %{conn: conn} do
     setup = active_api_key_fixture()
     file_count_before = Repo.aggregate(FileRecord, :count)
@@ -681,7 +697,7 @@ defmodule CodexPoolerWeb.Runtime.BackendFileValidationTest do
 
     File.mkdir!(tmp_root)
     File.write!(sibling, "preserved", [:exclusive])
-    :persistent_term.put(Plug.Upload, {[tmp_root], "test-upload-suffix"})
+    :persistent_term.put(Plug.Upload, [tmp_root])
     :ets.delete(Plug.Upload.Dir, self())
     :ets.delete(Plug.Upload.Path, self())
 

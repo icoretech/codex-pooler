@@ -1,5 +1,5 @@
 FROM node:26.15.1-bookworm-slim AS node
-FROM elixir:1.20.5-otp-29-slim@sha256:88ed0635dc7159f4429349e4b941f06df01deb3e998d75f30386594f2ec19d3b
+FROM elixir:1.20.5-otp-29-slim@sha256:ab1405bf5e3d6402d2bb76e60ebb923118f00538fcb3570320d0743f3bc4ec90
 
 ARG HELM_VERSION=v4.3.3
 COPY --from=node /usr/local/bin/node /usr/local/bin/node

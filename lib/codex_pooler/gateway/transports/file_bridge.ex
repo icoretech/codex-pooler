@@ -357,7 +357,7 @@ defmodule CodexPooler.Gateway.Transports.FileBridge do
 
   defp normalize_transport_result(result, _identity, _opts), do: result
 
-  # Path is the Plug.Upload tempfile, validated to resolve under the system temp dir.
+  # Path is the Plug.Upload tempfile, validated to resolve under one of the roots Plug writes uploads to.
   # sobelow_skip ["Traversal.FileModule"]
   defp readable_file_stream(path) when is_binary(path) do
     with {:ok, path} <- validate_upload_temp_path(path) do
@@ -371,13 +371,20 @@ defmodule CodexPooler.Gateway.Transports.FileBridge do
 
   defp validate_upload_temp_path(path) do
     expanded_path = Path.expand(path)
-    temp_dir = Path.expand(System.tmp_dir!())
 
-    if path_within?(expanded_path, temp_dir) do
+    if Enum.any?(upload_temp_roots(), &path_within?(expanded_path, &1)) do
       {:ok, expanded_path}
     else
       {:error, Error.reason(400, "invalid_request", "file upload is not readable", "file")}
     end
+  end
+
+  # Plug writes uploads under PLUG_TMPDIR when an operator sets it, else under the system temp dir, and falls back to
+  # ./tmp when neither accepts a private directory.
+  defp upload_temp_roots do
+    [System.get_env("PLUG_TMPDIR"), System.tmp_dir(), Path.join(File.cwd!(), "tmp")]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.map(&Path.expand/1)
   end
 
   defp path_within?(path, root) do

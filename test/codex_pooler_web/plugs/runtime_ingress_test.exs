@@ -158,7 +158,7 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
       assert {queried.status, queried.code, queried.jsonrpc, queried.phoenix_renders} == {400, nil, nil, 1}
     end
 
-    oversized = parser_error_request(port, "/unknown-parser-route", "application/json", String.duplicate("a", 8_000_001), nil)
+    oversized = parser_error_request(port, "/unknown-parser-route", "application/json", String.duplicate("a", 1_000_001), nil)
     assert {oversized.status, oversized.code, oversized.jsonrpc, oversized.phoenix_renders} == {413, nil, nil, 1}
     csrf = parser_error_request(port, "/login", "application/json", "{}", nil, [{"accept", "text/html"}])
     assert {csrf.status, csrf.code, csrf.jsonrpc, csrf.phoenix_renders} == {403, nil, nil, 1}
@@ -177,14 +177,16 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
   end
 
   @tag :parser_budget_scope
-  test "ordinary multipart has an eight megabyte budget instead of the media ceiling" do
+  test "ordinary multipart keeps one megabyte in memory and eight megabytes of uploads instead of the media ceiling" do
     setup_runtime_ingress(%OperationalSettings{})
 
-    for path <- ["/unknown-parser-route", "/login", "/admin/unknown-parser-route"] do
-      body = parser_multipart_body(8_000_001)
-      outcome = parser_endpoint_outcome(:post, path, "multipart/form-data; boundary=scope-boundary", body)
-      assert outcome.status == 413
-    end
+    with_parser_upload_directory(fn ->
+      for path <- ["/unknown-parser-route", "/login", "/admin/unknown-parser-route"],
+          body <- [parser_multipart_body(1_000_001), parser_multipart_file_body(8_000_001)] do
+        outcome = parser_endpoint_outcome(:post, path, "multipart/form-data; boundary=scope-boundary", body)
+        assert outcome.status == 413
+      end
+    end)
   end
 
   @tag :parser_budget_scope
@@ -229,8 +231,8 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
     multipart_overhead = 36 + 56 + byte_size("content-disposition") + byte_size(~s(form-data; name="note"))
 
     for path <- ["/unknown-parser-route", "/admin/unknown-parser-route"] do
-      for size <- [7_999_999, 8_000_000, 8_000_001] do
-        expected = if size > 8_000_000, do: 413, else: 404
+      for size <- [999_999, 1_000_000, 1_000_001] do
+        expected = if size > 1_000_000, do: 413, else: 404
         json = parser_scope_request(port, :post, path, "application/json", ~s({"x":") <> String.duplicate("a", size - 8) <> ~s("}))
         assert json.status == expected
         assert json.body_reads > 0
@@ -246,12 +248,96 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
   end
 
   @tag :parser_budget_scope
+  test "live media routes refuse text parts that would hold more than eight megabytes in memory" do
+    setup_runtime_ingress(%OperationalSettings{})
+    setup = active_api_key_fixture()
+    port = start_parser_scope_endpoint!()
+
+    for {size, expected} <- [{7_000_000, 400}, {8_000_001, 413}] do
+      outcome = parser_scope_request(port, :post, "/v1/files", "multipart/form-data; boundary=scope-boundary", parser_multipart_body(size), [{"authorization", setup.authorization}])
+      assert outcome.status == expected
+    end
+
+    assert Repo.aggregate(Request, :count) == 0
+  end
+
+  @tag :parser_budget_scope
+  test "authenticated runtime JSON is bounded by the configured byte limit, not by decode memory" do
+    # One small object per few bytes needs far more heap than Plug's default decode budget at this size.
+    dense = CodexPooler.JSON.encode!(%{"model" => "sample-model", "metadata" => List.duplicate(%{"a" => 1}, 120_000)})
+    setup_runtime_ingress(%OperationalSettings{max_decompressed_body_bytes: byte_size(dense), max_decompression_ratio: 10_000})
+    setup = active_api_key_fixture()
+    port = start_parser_error_endpoint!()
+
+    for path <- ["/v1/responses", "/backend-api/codex/responses"] do
+      plain = parser_error_request(port, path, "application/json", dense, setup.authorization)
+      compressed = parser_error_request(port, path, "application/json", :zlib.gzip(dense), setup.authorization, [{"content-encoding", "gzip"}])
+      assert plain.parsed
+      assert {plain.status, plain.code} == {compressed.status, compressed.code}
+      assert plain.status != 413
+    end
+
+    refused = parser_error_request(port, "/v1/responses", "application/json", dense <> " ", setup.authorization)
+    assert {refused.status, refused.code} == {413, "decompressed_request_too_large"}
+    assert Repo.aggregate(Attempt, :count) == 0
+  end
+
+  @tag :parser_budget_scope
+  test "every authenticated body-carrying runtime route accepts JSON above the one megabyte default" do
+    setup_runtime_ingress(%OperationalSettings{})
+    setup = active_api_key_fixture()
+    port = start_parser_scope_endpoint!()
+    body = ~s({"x":") <> String.duplicate("a", 999_993) <> ~s("})
+    assert byte_size(body) == 1_000_001
+
+    routes =
+      for %{verb: verb, path: path} <- Phoenix.Router.routes(CodexPoolerWeb.Router),
+          verb in [:post, :put, :patch, :delete],
+          String.starts_with?(path, ["/v1/", "/backend-api/", "/api/codex/", "/wham/"]),
+          do: {verb, String.replace(path, ~r/[:*]\w+/, "sample")}
+
+    assert {:post, "/v1/responses"} in routes
+    assert {:post, "/backend-api/codex/responses"} in routes
+
+    # Unsupported /v1 routes answer before their body is read, so only parsed bodies prove the budget.
+    not_parsed =
+      for {method, path} <- routes,
+          outcome = parser_scope_request(port, method, path, "application/json", body, [{"authorization", setup.authorization}]),
+          not outcome.parsed and outcome.code != "unsupported_endpoint",
+          do: {method, path, outcome.status, outcome.code}
+
+    assert not_parsed == []
+  end
+
+  @tag :parser_budget_scope
+  test "unauthenticated runtime JSON never gets the configured byte budget" do
+    setup_runtime_ingress(%OperationalSettings{})
+    setup = active_api_key_fixture()
+    port = start_parser_scope_endpoint!()
+    body = ~s({"x":") <> String.duplicate("a", 999_993) <> ~s("})
+    assert byte_size(body) == 1_000_001
+
+    routes = [post: "/backend-api/codex/unknown", post: "/api/codex/usage", post: "/wham/usage", post: "/backend-api/wham/usage", query: "/backend-api/codex/responses"]
+
+    for {method, path} <- routes, headers <- [[], [{"authorization", "Bearer invalid-key"}]] do
+      refused = parser_scope_request(port, method, path, "application/json", body, headers)
+      assert {method, path, refused.status, refused.code} == {method, path, 413, "request_too_large"}
+      refute refused.parsed
+      assert refused.json_decodes == 0
+    end
+
+    accepted = parser_scope_request(port, :post, "/backend-api/codex/responses", "application/json", body, [{"authorization", setup.authorization}])
+    assert accepted.status != 413
+    assert accepted.parsed
+  end
+
+  @tag :parser_budget_scope
   test "live media allowance requires exact authenticated POST routes and does not expand runtime JSON" do
     setup_runtime_ingress(%OperationalSettings{max_decompressed_body_bytes: 16})
     setup = active_api_key_fixture()
     port = start_parser_scope_endpoint!()
     multipart_type = "multipart/form-data; boundary=scope-boundary"
-    body = parser_multipart_body(8_000_001)
+    body = parser_multipart_file_body(8_000_001)
 
     paths = ["/backend-api/transcribe", "/backend-api/%74ranscribe", "/v1/files", "/%761/files", "/v1/audio/transcriptions", "/v1/audio/%74ranscriptions", "/v1/images/edits", "/v1/images/%65dits"]
 
@@ -2066,7 +2152,7 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
 
   defp start_parser_error_endpoint! do
     observer = self()
-    functions = [{Plug.Conn, :read_body, 2}, {Plug.Conn, :read_part_headers, 2}, {CodexPooler.JSON, :decode, 2}, {CompressedBody, :decode, 2}, {Plug.Upload, :random_file, 1}, {Phoenix.Endpoint.RenderErrors, :__catch__, 5}, {Plug.ErrorHandler, :__catch__, 6}]
+    functions = [{Plug.Conn, :read_body, 2}, {Plug.Conn, :read_part_headers, 2}, {CodexPooler.JSON, :decode, 2}, {CompressedBody, :decode, 2}, {Plug.Upload, :random_file, 1}, {Phoenix.Endpoint.RenderErrors, :__catch__, 5}, {Plug.ErrorHandler, :handle_caught, 6}]
     functions = if function_exported?(@endpoint, :handle_errors, 2), do: [{@endpoint, :handle_errors, 2} | functions], else: functions
     on_exit(fn -> for mfa <- functions, do: :erlang.trace_pattern(mfa, false, [:local]) end)
 
@@ -2150,7 +2236,7 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
       compressed_decodes: Map.get(calls, {CompressedBody, :decode, 2}, 0),
       uploads: Map.get(calls, {Plug.Upload, :random_file, 1}, 0),
       phoenix_renders: Map.get(calls, {Phoenix.Endpoint.RenderErrors, :__catch__, 5}, 0),
-      plug_error_catches: Map.get(calls, {Plug.ErrorHandler, :__catch__, 6}, 0),
+      plug_error_catches: Map.get(calls, {Plug.ErrorHandler, :handle_caught, 6}, 0),
       endpoint_error_handlers: Map.get(calls, {@endpoint, :handle_errors, 2}, 0)
     }
   end
@@ -2176,7 +2262,7 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
     end)
 
     File.mkdir!(root)
-    :persistent_term.put(Plug.Upload, {[root], "parser-budget"})
+    :persistent_term.put(Plug.Upload, [root])
 
     try do
       fun.()
@@ -2241,7 +2327,14 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
     response = Req.request!(method: method, url: "http://127.0.0.1:#{port}" <> path, body: body, headers: [{"connection", "close"}, {"content-type", content_type} | headers], decode_body: false, redirect: false, retry: false)
     observation = parser_scope_observation!()
     assert observation.status == response.status
-    observation
+    Map.put(observation, :code, runtime_error_code(response.body))
+  end
+
+  defp runtime_error_code(body) do
+    case CodexPooler.JSON.decode(body) do
+      {:ok, %{"error" => %{"code" => code}}} -> code
+      _other -> nil
+    end
   end
 
   defp parser_scope_observation! do
@@ -2287,6 +2380,10 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
 
     assert_receive {:parser_outcome, outcome}
     outcome
+  end
+
+  defp parser_multipart_file_body(size) do
+    ~s(--scope-boundary\r\ncontent-disposition: form-data; name="unused"; filename="sample.txt"\r\ncontent-type: text/plain\r\n\r\n) <> String.duplicate("a", size) <> "\r\n--scope-boundary--\r\n"
   end
 
   defp parser_multipart_body(size) do

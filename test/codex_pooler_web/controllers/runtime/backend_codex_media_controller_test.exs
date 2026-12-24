@@ -500,7 +500,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexMediaControllerTest do
       File.rm_rf!(tmp_root)
     end)
 
-    :persistent_term.put(Plug.Upload, {[tmp_root], "test-upload-suffix"})
+    :persistent_term.put(Plug.Upload, [tmp_root])
     :ets.delete(Plug.Upload.Dir, self())
     :ets.delete(Plug.Upload.Path, self())
 

@@ -94,8 +94,11 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress do
   def handle_parser_error(conn, %Plug.Parsers.RequestTooLargeError{}) do
     conn = put_resp_header(conn, "connection", "close")
 
-    case {Path.fetch(conn).scope, Enum.any?(get_req_header(conn, "content-type"), &json_content_type?/1)} do
-      {:passthrough, _json?} ->
+    # The configured limit applies to authenticated JSON only, so nobody else is told to raise it.
+    configured_limit? = authenticated_runtime_request?(conn) and Enum.any?(get_req_header(conn, "content-type"), &json_content_type?/1)
+
+    case {Path.fetch(conn).scope, configured_limit?} do
+      {:passthrough, _configured_limit?} ->
         :unhandled
 
       {_scope, true} ->
@@ -454,6 +457,10 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngress do
   end
 
   defp enforce_audio_transcription_permission(conn), do: conn
+
+  @spec authenticated_runtime_request?(Plug.Conn.t()) :: boolean()
+  def authenticated_runtime_request?(%Plug.Conn{private: %{runtime_api_auth: %{api_key: _key, pool: _pool}}}), do: true
+  def authenticated_runtime_request?(_conn), do: false
 
   @spec authenticated_multipart_media_request?(Plug.Conn.t()) :: boolean()
   def authenticated_multipart_media_request?(%Plug.Conn{method: "POST", private: %{runtime_api_auth: %{api_key: _key, pool: _pool}}} = conn) do
