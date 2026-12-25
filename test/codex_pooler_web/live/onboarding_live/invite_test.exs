@@ -376,6 +376,57 @@ defmodule CodexPoolerWeb.OnboardingLive.InviteTest do
     assert poll_count() == 1
   end
 
+  test "a temporary provider error keeps the device code and polls again until approval" do
+    transient = %{code: :codex_auth_transient, message: "Codex authorization service returned a temporary error", status: 502}
+    configure_codex_auth_client!(%{poll_results: [{:error, transient}, {:ok, token_payload()}]})
+
+    {token, _pool} = invite_fixture()
+    {:ok, view, _html} = live(build_conn(), ~p"/onboarding/invites/#{token}")
+
+    view |> element("#device-onboarding-button") |> render_click()
+    send_current_device_poll(view)
+
+    assert has_element?(view, "#device-user-code", "ABCD-EFGH")
+    assert has_element?(view, "#device-poll-spinner")
+    assert has_element?(view, "#device-poll-status", "Checking again in 5 seconds")
+    refute has_element?(view, "#device-onboarding-button")
+
+    send_current_device_poll(view)
+
+    assert has_element?(view, "#invite-accepted")
+  end
+
+  test "temporary provider errors stop polling once the device code has expired" do
+    configure_codex_auth_client!(%{
+      code_lifetime_seconds: -1,
+      poll_result: {:error, %{code: :codex_auth_transient, message: "temporary", status: 502}}
+    })
+
+    {token, _pool} = invite_fixture()
+    {:ok, view, _html} = live(build_conn(), ~p"/onboarding/invites/#{token}")
+
+    view |> element("#device-onboarding-button") |> render_click()
+    send_current_device_poll(view)
+
+    assert has_element?(view, "#device-poll-status", "authorization window expired")
+    assert has_element?(view, "#device-onboarding-button", "Try device approval again")
+  end
+
+  test "a failed token exchange after approval ends the used device code" do
+    configure_codex_auth_client!(%{
+      poll_result: {:error, %{code: :codex_auth_transient, message: "temporary", status: 502, stage: :token_exchange}}
+    })
+
+    {token, _pool} = invite_fixture()
+    {:ok, view, _html} = live(build_conn(), ~p"/onboarding/invites/#{token}")
+
+    view |> element("#device-onboarding-button") |> render_click()
+    send_current_device_poll(view)
+
+    refute has_element?(view, "#device-authorization")
+    assert has_element?(view, "#device-onboarding-button", "Try device approval again")
+  end
+
   test "invite state controls device authorization rendering" do
     now = ~U[2026-08-12 12:00:00Z]
 
@@ -926,12 +977,14 @@ defmodule CodexPoolerWeb.OnboardingLive.InviteTest do
 
   defmodule FakeCodexAuthClient do
     def request_device_code do
+      lifetime = Agent.get(CodexPoolerWeb.OnboardingLive.InviteTest.FakeCodexAuthState, &Map.get(&1, :code_lifetime_seconds, 600))
+
       {:ok,
        %{
          "device_auth_id" => "dev_123",
          "user_code" => "ABCD-EFGH",
          "verification_url" => "https://auth.openai.com/codex/device",
-         "expires_at" => DateTime.utc_now() |> DateTime.add(600, :second) |> DateTime.to_iso8601(),
+         "expires_at" => DateTime.utc_now() |> DateTime.add(lifetime, :second) |> DateTime.to_iso8601(),
          "poll_interval_seconds" => 5
        }}
     end

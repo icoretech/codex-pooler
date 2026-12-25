@@ -2688,7 +2688,7 @@ msgstr "应用推理强度"
 msgid "Apply only while the role is instance admin; owners keep instance-wide access"
 msgstr "仅在角色为实例管理员时生效；所有者始终拥有实例范围的访问权限"
 
-#: lib/codex_pooler_web/live/onboarding_live/invite.ex:357
+#: lib/codex_pooler_web/live/onboarding_live/invite.ex:375
 #, elixir-autogen, elixir-format
 msgid "Approval is still pending. Checking again in %{count} second."
 msgid_plural "Approval is still pending. Checking again in %{count} seconds."
@@ -3776,7 +3776,7 @@ msgstr "Codex Pooler 项目资源"
 msgid "Codex account connected"
 msgstr "Codex 账号已连接"
 
-#: lib/codex_pooler_web/live/onboarding_live/invite.ex:257
+#: lib/codex_pooler_web/live/onboarding_live/invite.ex:275
 #, elixir-autogen, elixir-format
 msgid "Codex account connected."
 msgstr "Codex 账号已连接。"
@@ -8540,7 +8540,7 @@ msgstr "正常"
 msgid "Older requests could not be loaded. Try again."
 msgstr "无法加载更早的请求。请重试。"
 
-#: lib/codex_pooler_web/live/onboarding_live/invite.ex:309
+#: lib/codex_pooler_web/live/onboarding_live/invite.ex:327
 #, elixir-autogen, elixir-format
 msgid "Onboarding could not continue. Try again or ask for a fresh invite."
 msgstr "无法继续设置。请重试或索取新的邀请。"
@@ -12036,7 +12036,7 @@ msgid "Start device approval"
 msgstr "开始设备批准"
 
 #: lib/codex_pooler_web/live/onboarding_live/invite.ex:117
-#: lib/codex_pooler_web/live/onboarding_live/invite.ex:144
+#: lib/codex_pooler_web/live/onboarding_live/invite.ex:162
 #, elixir-autogen, elixir-format
 msgid "Start device authorization again."
 msgstr "请重新开始设备授权。"
@@ -12442,12 +12442,12 @@ msgstr "可登录此管理区域的账号，以及各自的角色和已分配的
 msgid "The accounts your Pools serve from: token health, quota windows, and the saved-reset bank."
 msgstr "你的 Pool 用于提供服务的账号：令牌健康、配额窗口和已保存的重置储备。"
 
-#: lib/codex_pooler_web/live/onboarding_live/invite.ex:303
+#: lib/codex_pooler_web/live/onboarding_live/invite.ex:321
 #, elixir-autogen, elixir-format
 msgid "The authorization window expired. Start device approval again."
 msgstr "授权窗口已过期。请重新开始设备批准。"
 
-#: lib/codex_pooler_web/live/onboarding_live/invite.ex:306
+#: lib/codex_pooler_web/live/onboarding_live/invite.ex:324
 #, elixir-autogen, elixir-format
 msgid "The authorized Codex account email does not match this invite."
 msgstr "已授权的 Codex 账号电子邮件与此邀请不匹配。"
@@ -12629,7 +12629,7 @@ msgstr "此实例会在每次完整加载页面时从 .impeccable/live/server.js
 msgid "This invite expired before onboarding completed. Ask the operator for a fresh invite."
 msgstr "此邀请在设置完成前已过期。请向运营者索取新的邀请。"
 
-#: lib/codex_pooler_web/live/onboarding_live/invite.ex:286
+#: lib/codex_pooler_web/live/onboarding_live/invite.ex:304
 #, elixir-autogen, elixir-format
 msgid "This invite link cannot be used. Ask the operator for a fresh invite."
 msgstr "此邀请链接无法使用。请向运营者索取新的邀请。"

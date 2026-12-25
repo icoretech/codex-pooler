@@ -122,6 +122,11 @@ defmodule CodexPoolerWeb.OnboardingLive.Invite do
         |> assign(:device_poll_status, pending_message(reason))
         |> schedule_device_poll(reason)
 
+      # A temporary error of the provider says nothing about the code, so the same code is polled
+      # again. After the approval the code is used up, and the token exchange cannot be repeated.
+      {:error, %{code: :codex_auth_transient} = reason} when not is_map_key(reason, :stage) ->
+        retry_device_poll(socket)
+
       {:error, %{code: :codex_device_code_expired} = reason} ->
         socket
         |> put_flash(:error, error_message(reason))
@@ -131,6 +136,19 @@ defmodule CodexPoolerWeb.OnboardingLive.Invite do
         socket
         |> put_flash(:error, error_message(reason))
         |> transition_device_error(error_message(reason))
+    end
+  end
+
+  defp retry_device_poll(socket) do
+    %{expires_at: expires_at, poll_interval_seconds: interval_seconds} = socket.assigns.device_authorization
+
+    if countdown_refresh_seconds(expires_at, socket.assigns.now) == 0 do
+      message = error_message(%{code: :codex_device_code_expired})
+      socket |> put_flash(:error, message) |> transition_device_error(message)
+    else
+      socket
+      |> assign(:device_poll_status, pending_message(%{retry_after_seconds: interval_seconds}))
+      |> schedule_device_poll()
     end
   end
 
