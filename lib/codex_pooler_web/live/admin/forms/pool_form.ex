@@ -263,11 +263,10 @@ defmodule CodexPoolerWeb.Admin.PoolForm do
 
     pool
     |> UpstreamAssignments.list_pool_assignments()
-    |> Enum.reject(&(&1.status == "deleted"))
+    |> Enum.reject(&(&1.status == "deleted" or Map.has_key?(options_by_value, &1.upstream_identity_id)))
     |> Enum.map(&Upstreams.get_upstream_identity(&1.upstream_identity_id))
     |> Enum.reject(&is_nil/1)
     |> Enum.map(&upstream_identity_option/1)
-    |> Enum.reject(&Map.has_key?(options_by_value, option_value(&1)))
     |> then(&(options ++ &1))
   end
 

@@ -153,6 +153,24 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveEditorTest do
     await_traffic(view)
   end
 
+  test "the editor does not read each linked account again on every step", %{conn: conn, scope: scope} do
+    counts =
+      for size <- [1, 6] do
+        pool = pool!(scope, "Linked accounts #{size}")
+        for index <- 1..size, do: upstream_assignment_fixture(pool, %{account_label: "Linked #{size} #{index}"})
+        {:ok, view, _html} = live(conn, ~p"/admin/pools")
+        await_traffic(view)
+        view |> element("#edit-pool-#{pool.id}") |> render_click()
+        render_async(view)
+
+        count = count_queries(view.pid, "upstream_identities", fn -> view |> form("#pool-edit-form") |> put_submitter("#pool-edit-dialog-tab-upstreams") |> render_submit() end)
+        for index <- 1..size, do: assert(has_element?(view, "#pool-edit-upstream-assignment-options", "Linked #{size} #{index}"))
+        count
+      end
+
+    assert [one, one] = counts
+  end
+
   defp pool!(scope, name) do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "#{name |> String.downcase() |> String.replace(" ", "-")}-#{System.unique_integer([:positive])}", name: name})
     pool
@@ -165,6 +183,34 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveEditorTest do
     %SyncRun{}
     |> SyncRun.changeset(%{pool_id: pool.id, trigger_kind: "manual", status: status, started_at: now, finished_at: finished_at, discovered_model_count: 0, upserted_model_count: 0, stale_marked_count: 0, stats: %{}})
     |> Repo.insert!()
+  end
+
+  defp count_queries(pid, source, fun) do
+    parent = self()
+    handler = {__MODULE__, make_ref()}
+    on_exit(fn -> :telemetry.detach(handler) end)
+
+    :ok =
+      :telemetry.attach(
+        handler,
+        [:codex_pooler, :repo, :query],
+        fn _event, _measurements, metadata, _config ->
+          if self() == pid and to_string(metadata[:source]) == source, do: send(parent, {handler, :query})
+        end,
+        nil
+      )
+
+    fun.()
+    :telemetry.detach(handler)
+    drain(handler, 0)
+  end
+
+  defp drain(handler, count) do
+    receive do
+      {^handler, :query} -> drain(handler, count + 1)
+    after
+      0 -> count
+    end
   end
 
   # The traffic read holds a sandbox connection; a test must not end while it runs.
