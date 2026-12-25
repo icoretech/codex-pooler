@@ -78,7 +78,7 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents.Security do
     ~H"""
     <div
       id="settings-totp-setup"
-      class="mt-5 grid gap-4 rounded-box border border-warning/25 bg-warning/10 p-4 lg:grid-cols-[13rem_minmax(0,1fr)]"
+      class="mt-5 grid gap-4 rounded-box border border-base-300 bg-base-200/40 p-4 lg:grid-cols-[13rem_minmax(0,1fr)]"
     >
       <div
         id="settings-totp-setup-tools"
