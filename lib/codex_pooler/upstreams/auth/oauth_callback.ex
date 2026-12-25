@@ -40,6 +40,16 @@ defmodule CodexPooler.Upstreams.Auth.OAuthCallback do
     :unauthorized_pool
   ]
 
+  # The pasted URL was wrong, so the pending flow still waits for the right one.
+  @correctable_codes [
+    :invalid_callback_url,
+    :invalid_callback_origin,
+    :missing_state,
+    :duplicate_callback_param,
+    :missing_callback_result,
+    :invalid_state
+  ]
+
   @callback_control_keys ["state", "code", "error"]
 
   @type failure_code :: atom()
@@ -69,6 +79,11 @@ defmodule CodexPooler.Upstreams.Auth.OAuthCallback do
 
   @spec failure_codes() :: [failure_code()]
   def failure_codes, do: @failure_codes
+
+  @doc "Whether the flow that answered with this error can still complete with another callback URL."
+  @spec correctable?(term()) :: boolean()
+  def correctable?(%{code: code}), do: code in @correctable_codes
+  def correctable?(_reason), do: false
 
   @spec safe_error(failure_code(), keyword()) :: safe_error()
   def safe_error(code, opts \\ []) do

@@ -114,7 +114,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive.OAuthWorkflow do
             )
 
           {:error, reason} ->
-            assign_error(socket, reason)
+            callback_failed(socket, reason)
         end
 
       nil ->
@@ -221,7 +221,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive.OAuthWorkflow do
         )
 
       {:error, reason} ->
-        assign_error(socket, reason)
+        end_flow(socket, reason)
     end
   end
 
@@ -331,6 +331,19 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive.OAuthWorkflow do
   end
 
   defp link_pool_id_for_open(_pools, _params), do: ""
+
+  defp callback_failed(socket, reason) do
+    if OAuthCallback.correctable?(reason), do: assign_error(socket, reason), else: end_flow(socket, reason)
+  end
+
+  # A refused, expired or failed flow cannot complete any more: without it the
+  # dialog shows the error above the ways to start another sign-in.
+  defp end_flow(socket, reason) do
+    socket
+    |> cancel_poll_timer()
+    |> assign(oauth_link_flow: nil, oauth_link_authorization_url: nil)
+    |> assign_error(reason)
+  end
 
   defp assign_error(socket, reason) do
     assign(socket,

@@ -60,7 +60,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive.OAuthRelinkWorkflow do
 
           {:error, reason} ->
             socket
-            |> assign_error(reason)
+            |> callback_failed(reason)
             |> refresh_fun.()
         end
 
@@ -191,7 +191,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive.OAuthRelinkWorkflow do
 
       {:error, reason} ->
         socket
-        |> assign_error(reason)
+        |> end_flow(reason)
         |> refresh_fun.()
     end
   end
@@ -231,6 +231,19 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive.OAuthRelinkWorkflow do
   end
 
   defp schedule_device_poll(socket, _flow), do: socket
+
+  defp callback_failed(socket, reason) do
+    if OAuthCallback.correctable?(reason), do: assign_error(socket, reason), else: end_flow(socket, reason)
+  end
+
+  # A refused, expired or failed flow cannot complete any more: without it the
+  # dialog shows the error above the ways to start another sign-in.
+  defp end_flow(socket, reason) do
+    socket
+    |> cancel_poll_timer()
+    |> assign(oauth_relink_flow: nil, oauth_relink_authorization_url: nil)
+    |> assign_error(reason)
+  end
 
   defp assign_error(socket, reason) do
     assign(socket,
