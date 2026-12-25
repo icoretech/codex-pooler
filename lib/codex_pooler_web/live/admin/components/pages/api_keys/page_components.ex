@@ -58,9 +58,6 @@ defmodule CodexPoolerWeb.Admin.ApiKeyPageComponents do
           </:actions>
         </AdminComponents.dialog_footer>
       </div>
-      <form method="dialog" class="modal-backdrop">
-        <button type="button" phx-click="close_secret">{gettext("close")}</button>
-      </form>
     </dialog>
     """
   end

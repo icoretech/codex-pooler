@@ -214,7 +214,7 @@ defmodule CodexPoolerWeb.Admin.InviteCreationDialog do
           </:actions>
         </AdminComponents.dialog_footer>
       </div>
-      <form id="pool-invite-dialog-backdrop" method="dialog" class="modal-backdrop">
+      <form :if={!@last_invite} id="pool-invite-dialog-backdrop" method="dialog" class="modal-backdrop">
         <button type="button" phx-click="cancel_create_invite">{gettext("close")}</button>
       </form>
     </dialog>

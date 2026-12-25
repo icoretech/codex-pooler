@@ -1774,7 +1774,7 @@ msgstr ""
 msgid "A Pool groups upstream accounts behind shared API keys, routing, and serving modes."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:392
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:389
 #, elixir-autogen, elixir-format
 msgid "A background job is detaching this key's request history; the key disappears when it finishes"
 msgstr ""
@@ -1820,7 +1820,7 @@ msgid "API Keys"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:28
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:84
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:81
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:82
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:157
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:174
@@ -2153,7 +2153,7 @@ msgstr ""
 msgid "Actions for %{label}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:449
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:446
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:709
 #, elixir-autogen, elixir-format
 msgid "Actions for %{name}"
@@ -2579,7 +2579,7 @@ msgid "All expirations"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:234
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:595
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:592
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:152
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:635
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:225
@@ -3421,13 +3421,13 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:48
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:104
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:334
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:122
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:119
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:490
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:201
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:283
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:123
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:401
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:321
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:318
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:158
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:164
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:236
@@ -3723,7 +3723,7 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:187
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:184
 #, elixir-autogen, elixir-format
 msgid "Clear filter"
 msgstr ""
@@ -3798,7 +3798,7 @@ msgstr ""
 msgid "Client endpoint: %{endpoint}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:351
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:348
 #, elixir-autogen, elixir-format
 msgid "Client requests fail until the global MCP service is enabled in system settings."
 msgstr ""
@@ -3808,7 +3808,7 @@ msgstr ""
 msgid "Client user agent"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:305
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:302
 #, elixir-autogen, elixir-format
 msgid "Clients authenticating with prefix %{prefix} start failing immediately. This cannot be undone."
 msgstr ""
@@ -4219,7 +4219,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:727
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:92
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:123
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1164
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1167
 #: lib/codex_pooler_web/live/onboarding_live/invite/components.ex:250
 #, elixir-autogen, elixir-format
 msgid "Copied"
@@ -4228,8 +4228,8 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:113
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:118
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/oauth_dialog_components.ex:277
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1153
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1172
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1156
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1175
 #, elixir-autogen, elixir-format
 msgid "Copy"
 msgstr ""
@@ -4300,7 +4300,7 @@ msgstr ""
 msgid "Copy key"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:333
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:330
 #, elixir-autogen, elixir-format
 msgid "Copy key prefix"
 msgstr ""
@@ -4402,7 +4402,7 @@ msgstr ""
 msgid "Covers compatibility routes and /mcp. /metrics uses its separate bearer boundary."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:234
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:231
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:521
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:533
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:363
@@ -4415,7 +4415,7 @@ msgstr ""
 msgid "Create MCP key"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:226
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:223
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:52
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:32
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:39
@@ -4435,7 +4435,7 @@ msgstr ""
 msgid "Create Pool invite"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:214
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:211
 #, elixir-autogen, elixir-format
 msgid "Create a Pool before adding API keys."
 msgstr ""
@@ -4489,12 +4489,12 @@ msgstr ""
 msgid "Create rule"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:216
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:213
 #, elixir-autogen, elixir-format
 msgid "Create the first API key for an active Pool."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:215
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:212
 #, elixir-autogen, elixir-format
 msgid "Create the first API key for this Pool."
 msgstr ""
@@ -4705,12 +4705,12 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:55
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:111
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:138
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:129
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:515
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:126
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:512
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:130
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:766
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:223
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:328
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:325
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:793
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:243
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:627
@@ -4719,7 +4719,7 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:303
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:300
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:203
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:587
 #, elixir-autogen, elixir-format
@@ -4728,7 +4728,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:29
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:85
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:86
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:83
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:87
 #, elixir-autogen, elixir-format
 msgid "Delete %{name}?"
@@ -4965,7 +4965,7 @@ msgstr ""
 msgid "Disabled Pool"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:346
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:343
 #, elixir-autogen, elixir-format
 msgid "Disabled for this operator"
 msgstr ""
@@ -5103,7 +5103,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:114
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:123
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:462
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:459
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:735
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:380
 #, elixir-autogen, elixir-format
@@ -5281,7 +5281,7 @@ msgstr ""
 msgid "Enabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:345
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:342
 #, elixir-autogen, elixir-format
 msgid "Enabled for this operator"
 msgstr ""
@@ -5517,12 +5517,12 @@ msgstr ""
 msgid "Expired alias ttl seconds"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:546
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:543
 #, elixir-autogen, elixir-format
 msgid "Expired · %{time}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:345
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:342
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:122
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:130
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:563
@@ -5989,12 +5989,12 @@ msgstr ""
 msgid "Generation"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:344
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:341
 #, elixir-autogen, elixir-format
 msgid "Global MCP service disabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:343
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:340
 #, elixir-autogen, elixir-format
 msgid "Global MCP service enabled"
 msgstr ""
@@ -6593,7 +6593,7 @@ msgstr ""
 msgid "It is shown once. Afterwards only the prefix %{prefix} identifies it."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:89
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:86
 #, elixir-autogen, elixir-format
 msgid "It stops working immediately. Request history is retained without a link to this key. Deleting the key cannot be undone."
 msgstr ""
@@ -6782,7 +6782,7 @@ msgstr ""
 msgid "Last update"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:318
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:315
 #, elixir-autogen, elixir-format
 msgid "Last used"
 msgstr ""
@@ -7222,7 +7222,7 @@ msgstr ""
 msgid "MCP hosts can read admin metadata."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:302
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:299
 #, elixir-autogen, elixir-format
 msgid "MCP key"
 msgstr ""
@@ -7563,7 +7563,7 @@ msgstr ""
 msgid "Model Distribution"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:354
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:351
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:20
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:141
 #, elixir-autogen, elixir-format
@@ -7655,7 +7655,7 @@ msgstr ""
 msgid "Model override"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:197
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:194
 #, elixir-autogen, elixir-format
 msgid "Model policy attention: %{count}"
 msgstr ""
@@ -7815,8 +7815,8 @@ msgstr ""
 msgid "Never"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:533
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:538
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:530
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:535
 #, elixir-autogen, elixir-format
 msgid "Never used"
 msgstr ""
@@ -7850,7 +7850,7 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:211
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:208
 #, elixir-autogen, elixir-format
 msgid "No API keys"
 msgstr ""
@@ -8045,8 +8045,8 @@ msgstr ""
 msgid "No expiration dates reported for the available saved resets yet."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:540
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:550
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:537
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:547
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:358
 #, elixir-autogen, elixir-format
 msgid "No expiry"
@@ -8143,7 +8143,7 @@ msgstr ""
 msgid "No model reported (info)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:601
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:598
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:226
 #, elixir-autogen, elixir-format
 msgid "No models"
@@ -8428,7 +8428,7 @@ msgstr ""
 msgid "Not stored in admin history"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:576
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:573
 #, elixir-autogen, elixir-format
 msgid "Notes"
 msgstr ""
@@ -8580,7 +8580,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/controllers/observatory/login_controller.ex:90
 #: lib/codex_pooler_web/controllers/observatory/login_html/new.html.heex:20
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:300
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:297
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:308
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:31
 #: lib/codex_pooler_web/live/observatory_live.ex:22
@@ -8956,7 +8956,7 @@ msgstr ""
 msgid "Operator email could not be sent. Copy the temporary password now."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:583
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:580
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:117
 #, elixir-autogen, elixir-format
 msgid "Operator notes"
@@ -9276,7 +9276,7 @@ msgstr ""
 msgid "Pasted JSON must be %{limit} or smaller"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:472
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:469
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:685
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:231
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:262
@@ -9439,7 +9439,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:55
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:171
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:256
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:253
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:118
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:69
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:28
@@ -9761,7 +9761,7 @@ msgstr ""
 msgid "Prefers upstreams with more usable quota for the requested model."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:324
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:321
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:136
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:81
 #, elixir-autogen, elixir-format
@@ -10859,7 +10859,7 @@ msgstr ""
 msgid "Result"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:483
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:480
 #, elixir-autogen, elixir-format
 msgid "Resume"
 msgstr ""
@@ -10956,7 +10956,7 @@ msgstr ""
 msgid "Review this card before saving."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:504
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:501
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:240
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:290
 #, elixir-autogen, elixir-format
@@ -10999,7 +10999,7 @@ msgstr ""
 msgid "Role must be instance owner or instance admin."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:494
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:491
 #, elixir-autogen, elixir-format
 msgid "Rotate"
 msgstr ""
@@ -11946,7 +11946,7 @@ msgstr ""
 msgid "Show %{label} quota observations; %{percent} remaining; %{detail}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:573
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:570
 #, elixir-autogen, elixir-format
 msgid "Show API key notes"
 msgstr ""
@@ -11961,7 +11961,7 @@ msgstr ""
 msgid "Show Pool visibility for this operator"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:204
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:201
 #, elixir-autogen, elixir-format
 msgid "Show affected keys"
 msgstr ""
@@ -11973,7 +11973,7 @@ msgid_plural "Show all %{count} records"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:170
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:167
 #, elixir-autogen, elixir-format
 msgid "Show all Pools"
 msgstr ""
@@ -11999,7 +11999,7 @@ msgstr ""
 msgid "Show quota status"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:163
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:160
 #, elixir-autogen, elixir-format
 msgid "Showing %{pool}"
 msgstr ""
@@ -12586,7 +12586,7 @@ msgstr ""
 msgid "The feed may be out of date. Automatic refresh continues every five minutes."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:348
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:345
 #, elixir-autogen, elixir-format
 msgid "The instance gate currently allows authenticated MCP clients."
 msgstr ""
@@ -12611,7 +12611,7 @@ msgstr ""
 msgid "The last deletion attempt gave up; delete the Pool again to resume"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:400
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:397
 #, elixir-autogen, elixir-format
 msgid "The last deletion attempt gave up; delete the key again to resume"
 msgstr ""
@@ -13185,7 +13185,7 @@ msgstr ""
 msgid "Type %{label} to confirm"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:110
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:107
 #, elixir-autogen, elixir-format
 msgid "Type %{prefix} to confirm"
 msgstr ""
@@ -13264,7 +13264,7 @@ msgstr ""
 msgid "Unavailable For Legal Reasons"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:180
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:177
 #, elixir-autogen, elixir-format
 msgid "Unavailable model references: %{count}"
 msgstr ""
@@ -14407,7 +14407,7 @@ msgstr ""
 msgid "attempts"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1275
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1278
 #, elixir-autogen, elixir-format
 msgid "attention needed"
 msgstr ""
@@ -14486,13 +14486,11 @@ msgstr ""
 #: lib/codex_pooler_web/components/core_components.ex:54
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:64
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:120
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:62
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:138
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:135
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:218
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:299
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:141
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:283
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:337
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:334
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:174
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:117
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:180
@@ -14618,13 +14616,13 @@ msgstr ""
 msgid "deleted upstream identities cannot be reactivated without reconnecting/importing again"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:394
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:391
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:438
 #, elixir-autogen, elixir-format
 msgid "deleting"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:402
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:399
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:446
 #, elixir-autogen, elixir-format
 msgid "deletion failed"
@@ -14725,7 +14723,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/errors.ex:150
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/errors.ex:151
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1276
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1279
 #, elixir-autogen, elixir-format
 msgid "error"
 msgstr ""
@@ -15212,7 +15210,7 @@ msgstr ""
 msgid "not started"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:361
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:358
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:363
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:473
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:476
@@ -15236,7 +15234,7 @@ msgstr ""
 msgid "off"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1274
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1277
 #, elixir-autogen, elixir-format
 msgid "ok"
 msgstr ""
@@ -15448,7 +15446,7 @@ msgstr ""
 msgid "recovering"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1277
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1280
 #, elixir-autogen, elixir-format
 msgid "redacted"
 msgstr ""

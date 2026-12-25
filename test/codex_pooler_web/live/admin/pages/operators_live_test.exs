@@ -345,6 +345,8 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
 
     assert has_element?(view, "#operator-create-dialog[open]")
     assert has_element?(view, "#operator-create-temporary-password-value", "ManualTempPass123!")
+    # A click beside the dialog, or Escape, must not discard a password that is shown only once.
+    refute has_element?(view, "#operator-create-dialog .modal-backdrop button")
 
     assert_email_sent(fn email ->
       assert email.to == [{"", operator.email}]
@@ -887,6 +889,7 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
 
     assert has_element?(view, "#operator-temporary-password-dialog-receipt")
     assert has_element?(view, "#operator-temporary-password-dialog-value", reset_password)
+    refute has_element?(view, "#operator-password-dialog .modal-backdrop button")
     assert has_element?(view, "#operator-copy-temporary-password")
     assert has_element?(view, "#operator-password-dialog-close")
     assert_admin_dialog_docs_link(view, "operator-temporary-password-dialog-receipt-footer")

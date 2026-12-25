@@ -105,7 +105,7 @@ defmodule CodexPoolerWeb.Admin.OperatorComponents.Dialogs do
           </:actions>
         </AdminComponents.dialog_footer>
       </div>
-      <form method="dialog" class="modal-backdrop">
+      <form :if={!@temporary_password_receipt} method="dialog" class="modal-backdrop">
         <button type="button" phx-click="cancel_create_operator">{gettext("close")}</button>
       </form>
     </dialog>
@@ -274,7 +274,7 @@ defmodule CodexPoolerWeb.Admin.OperatorComponents.Dialogs do
           </:actions>
         </AdminComponents.dialog_footer>
       </div>
-      <form method="dialog" class="modal-backdrop">
+      <form :if={!@password_dialog_receipt} method="dialog" class="modal-backdrop">
         <button type="button" phx-click="cancel_reset">{gettext("close")}</button>
       </form>
     </dialog>

@@ -1684,7 +1684,7 @@ msgstr "7d 请求"
 msgid "A Pool groups upstream accounts behind shared API keys, routing, and serving modes."
 msgstr "Pool 将上游账号组织起来，共享 API 密钥、路由和服务模式。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:392
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:389
 #, elixir-autogen, elixir-format
 msgid "A background job is detaching this key's request history; the key disappears when it finishes"
 msgstr "后台任务正在解除此密钥与请求历史记录的关联；完成后密钥将消失"
@@ -1730,7 +1730,7 @@ msgid "API Keys"
 msgstr "API 密钥"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:28
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:84
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:81
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:82
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:157
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:174
@@ -2063,7 +2063,7 @@ msgstr "操作"
 msgid "Actions for %{label}"
 msgstr "%{label} 的操作"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:449
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:446
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:709
 #, elixir-autogen, elixir-format
 msgid "Actions for %{name}"
@@ -2488,7 +2488,7 @@ msgid "All expirations"
 msgstr "全部到期时间"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:234
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:595
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:592
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:152
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:635
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:225
@@ -3327,13 +3327,13 @@ msgstr "回调 URL"
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:48
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:104
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:334
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:122
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:119
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:490
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:201
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:283
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:123
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:401
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:321
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:318
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:158
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:164
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:236
@@ -3629,7 +3629,7 @@ msgstr "清理将继续在后台进行。"
 msgid "Clear"
 msgstr "清除"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:187
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:184
 #, elixir-autogen, elixir-format
 msgid "Clear filter"
 msgstr "清除筛选"
@@ -3704,7 +3704,7 @@ msgstr "客户端已取消"
 msgid "Client endpoint: %{endpoint}"
 msgstr "客户端端点：%{endpoint}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:351
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:348
 #, elixir-autogen, elixir-format
 msgid "Client requests fail until the global MCP service is enabled in system settings."
 msgstr "在系统设置中启用全局 MCP 服务之前，客户端请求将失败。"
@@ -3714,7 +3714,7 @@ msgstr "在系统设置中启用全局 MCP 服务之前，客户端请求将失�
 msgid "Client user agent"
 msgstr "客户端用户代理"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:305
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:302
 #, elixir-autogen, elixir-format
 msgid "Clients authenticating with prefix %{prefix} start failing immediately. This cannot be undone."
 msgstr "使用前缀 %{prefix} 进行身份验证的客户端将立即无法访问。此操作无法撤销。"
@@ -4125,7 +4125,7 @@ msgstr "冷却时间（分钟）"
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:727
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:92
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:123
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1164
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1167
 #: lib/codex_pooler_web/live/onboarding_live/invite/components.ex:250
 #, elixir-autogen, elixir-format
 msgid "Copied"
@@ -4134,8 +4134,8 @@ msgstr "已复制"
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:113
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:118
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/oauth_dialog_components.ex:277
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1153
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1172
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1156
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1175
 #, elixir-autogen, elixir-format
 msgid "Copy"
 msgstr "复制"
@@ -4206,7 +4206,7 @@ msgstr "复制邀请 URL"
 msgid "Copy key"
 msgstr "复制密钥"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:333
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:330
 #, elixir-autogen, elixir-format
 msgid "Copy key prefix"
 msgstr "复制密钥前缀"
@@ -4308,7 +4308,7 @@ msgstr "无法刷新请求指标"
 msgid "Covers compatibility routes and /mcp. /metrics uses its separate bearer boundary."
 msgstr "涵盖兼容性路由和 /mcp。/metrics 使用独立的 Bearer 身份验证边界。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:234
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:231
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:521
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:533
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:363
@@ -4321,7 +4321,7 @@ msgstr "创建 API 密钥"
 msgid "Create MCP key"
 msgstr "创建 MCP 密钥"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:226
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:223
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:52
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:32
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:39
@@ -4341,7 +4341,7 @@ msgstr "创建 Pool"
 msgid "Create Pool invite"
 msgstr "创建 Pool 邀请"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:214
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:211
 #, elixir-autogen, elixir-format
 msgid "Create a Pool before adding API keys."
 msgstr "添加 API 密钥前，请先创建 Pool。"
@@ -4395,12 +4395,12 @@ msgstr "创建所有者"
 msgid "Create rule"
 msgstr "创建规则"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:216
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:213
 #, elixir-autogen, elixir-format
 msgid "Create the first API key for an active Pool."
 msgstr "为活跃的 Pool 创建第一个 API 密钥。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:215
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:212
 #, elixir-autogen, elixir-format
 msgid "Create the first API key for this Pool."
 msgstr "为此 Pool 创建第一个 API 密钥。"
@@ -4611,12 +4611,12 @@ msgstr "已降级"
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:55
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:111
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:138
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:129
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:515
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:126
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:512
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:130
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:766
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:223
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:328
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:325
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:793
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:243
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:627
@@ -4625,7 +4625,7 @@ msgstr "已降级"
 msgid "Delete"
 msgstr "删除"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:303
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:300
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:203
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:587
 #, elixir-autogen, elixir-format
@@ -4634,7 +4634,7 @@ msgstr "删除 %{label}？"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:29
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:85
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:86
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:83
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:87
 #, elixir-autogen, elixir-format
 msgid "Delete %{name}?"
@@ -4869,7 +4869,7 @@ msgstr "已禁用"
 msgid "Disabled Pool"
 msgstr "已停用的 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:346
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:343
 #, elixir-autogen, elixir-format
 msgid "Disabled for this operator"
 msgstr "已为此运营者停用"
@@ -5007,7 +5007,7 @@ msgstr "每个邀请均允许收件人通过设备码流程将账号关联到一
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:114
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:123
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:462
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:459
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:735
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:380
 #, elixir-autogen, elixir-format
@@ -5185,7 +5185,7 @@ msgstr "为此运营者账号启用仅限元数据的 MCP 访问，并管理带�
 msgid "Enabled"
 msgstr "已启用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:345
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:342
 #, elixir-autogen, elixir-format
 msgid "Enabled for this operator"
 msgstr "已为此运营者启用"
@@ -5421,12 +5421,12 @@ msgstr "过期别名 TTL（s）"
 msgid "Expired alias ttl seconds"
 msgstr "过期别名 TTL（秒）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:546
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:543
 #, elixir-autogen, elixir-format
 msgid "Expired · %{time}"
 msgstr "已过期 · %{time}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:345
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:342
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:122
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:130
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:563
@@ -5889,12 +5889,12 @@ msgstr "生成安全密码"
 msgid "Generation"
 msgstr "生成"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:344
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:341
 #, elixir-autogen, elixir-format
 msgid "Global MCP service disabled"
 msgstr "全局 MCP 服务已停用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:343
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:340
 #, elixir-autogen, elixir-format
 msgid "Global MCP service enabled"
 msgstr "全局 MCP 服务已启用"
@@ -6493,7 +6493,7 @@ msgstr "此密钥仅显示一次。之后只能通过指纹 %{prefix} 识别它�
 msgid "It is shown once. Afterwards only the prefix %{prefix} identifies it."
 msgstr "此令牌仅显示一次。之后只能通过前缀 %{prefix} 识别。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:89
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:86
 #, elixir-autogen, elixir-format
 msgid "It stops working immediately. Request history is retained without a link to this key. Deleting the key cannot be undone."
 msgstr "密钥将立即停止工作。请求历史记录会保留，但不再关联此密钥。删除密钥无法撤销。"
@@ -6680,7 +6680,7 @@ msgstr "上次成功刷新"
 msgid "Last update"
 msgstr "最后更新"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:318
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:315
 #, elixir-autogen, elixir-format
 msgid "Last used"
 msgstr "上次使用"
@@ -7120,7 +7120,7 @@ msgstr "已为此运营者启用 MCP"
 msgid "MCP hosts can read admin metadata."
 msgstr "MCP 主机可以读取管理元数据。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:302
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:299
 #, elixir-autogen, elixir-format
 msgid "MCP key"
 msgstr "MCP 密钥"
@@ -7460,7 +7460,7 @@ msgstr "模型 %{rank} 占比"
 msgid "Model Distribution"
 msgstr "模型分布"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:354
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:351
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:20
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:141
 #, elixir-autogen, elixir-format
@@ -7552,7 +7552,7 @@ msgstr "模型观测历史"
 msgid "Model override"
 msgstr "模型覆盖"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:197
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:194
 #, elixir-autogen, elixir-format
 msgid "Model policy attention: %{count}"
 msgstr "模型策略待处理：%{count}"
@@ -7711,8 +7711,8 @@ msgstr "网络错误"
 msgid "Never"
 msgstr "永不"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:533
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:538
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:530
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:535
 #, elixir-autogen, elixir-format
 msgid "Never used"
 msgstr "从未使用"
@@ -7746,7 +7746,7 @@ msgstr "新密码确认"
 msgid "Next"
 msgstr "下一页"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:211
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:208
 #, elixir-autogen, elixir-format
 msgid "No API keys"
 msgstr "没有 API 密钥"
@@ -7941,8 +7941,8 @@ msgstr "无详细信息"
 msgid "No expiration dates reported for the available saved resets yet."
 msgstr "尚未报告可用的已保存重置的到期日期。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:540
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:550
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:537
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:547
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:358
 #, elixir-autogen, elixir-format
 msgid "No expiry"
@@ -8038,7 +8038,7 @@ msgstr "未报告模型"
 msgid "No model reported (info)"
 msgstr "未报告模型（信息）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:601
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:598
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:226
 #, elixir-autogen, elixir-format
 msgid "No models"
@@ -8323,7 +8323,7 @@ msgstr "尚未设置"
 msgid "Not stored in admin history"
 msgstr "不会存储在管理历史中"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:576
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:573
 #, elixir-autogen, elixir-format
 msgid "Notes"
 msgstr "备注"
@@ -8474,7 +8474,7 @@ msgstr "OAuth Token 交换失败"
 
 #: lib/codex_pooler_web/controllers/observatory/login_controller.ex:90
 #: lib/codex_pooler_web/controllers/observatory/login_html/new.html.heex:20
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:300
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:297
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:308
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:31
 #: lib/codex_pooler_web/live/observatory_live.ex:22
@@ -8849,7 +8849,7 @@ msgstr "运营者邮件"
 msgid "Operator email could not be sent. Copy the temporary password now."
 msgstr "无法发送运营者邮件。请立即复制临时密码。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:583
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:580
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:117
 #, elixir-autogen, elixir-format
 msgid "Operator notes"
@@ -9169,7 +9169,7 @@ msgstr "粘贴内容"
 msgid "Pasted JSON must be %{limit} or smaller"
 msgstr "粘贴的 JSON 大小不得超过 %{limit}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:472
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:469
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:685
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:231
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:262
@@ -9331,7 +9331,7 @@ msgstr "轮询已禁用"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:55
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:171
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:256
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:253
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:118
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:69
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:28
@@ -9653,7 +9653,7 @@ msgstr "优先使用距离上次成功请求时间最久的上游。"
 msgid "Prefers upstreams with more usable quota for the requested model."
 msgstr "优先使用所请求模型的可用配额较多的上游。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:324
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:321
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:136
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:81
 #, elixir-autogen, elixir-format
@@ -10747,7 +10747,7 @@ msgstr "响应状态"
 msgid "Result"
 msgstr "结果"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:483
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:480
 #, elixir-autogen, elixir-format
 msgid "Resume"
 msgstr "恢复"
@@ -10844,7 +10844,7 @@ msgstr "执行其他操作前，请先查看记录的已保存的重置状态"
 msgid "Review this card before saving."
 msgstr "保存前请检查此卡片。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:504
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:501
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:240
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:290
 #, elixir-autogen, elixir-format
@@ -10887,7 +10887,7 @@ msgstr "角色"
 msgid "Role must be instance owner or instance admin."
 msgstr "角色必须为实例所有者或实例管理员。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:494
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:491
 #, elixir-autogen, elixir-format
 msgid "Rotate"
 msgstr "轮换"
@@ -11833,7 +11833,7 @@ msgstr "显示 %{label} 配额观测记录"
 msgid "Show %{label} quota observations; %{percent} remaining; %{detail}"
 msgstr "显示 %{label} 配额观测记录；剩余 %{percent}；%{detail}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:573
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:570
 #, elixir-autogen, elixir-format
 msgid "Show API key notes"
 msgstr "显示 API 密钥备注"
@@ -11848,7 +11848,7 @@ msgstr "显示 Pool 分配：%{count_label}"
 msgid "Show Pool visibility for this operator"
 msgstr "显示此运营者的 Pool 可见性"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:204
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:201
 #, elixir-autogen, elixir-format
 msgid "Show affected keys"
 msgstr "显示受影响的密钥"
@@ -11859,7 +11859,7 @@ msgid "Show all %{count} record"
 msgid_plural "Show all %{count} records"
 msgstr[0] "显示全部 %{count} 条记录"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:170
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:167
 #, elixir-autogen, elixir-format
 msgid "Show all Pools"
 msgstr "显示全部 Pool"
@@ -11885,7 +11885,7 @@ msgstr "显示配额观测记录"
 msgid "Show quota status"
 msgstr "显示配额状态"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:163
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:160
 #, elixir-autogen, elixir-format
 msgid "Showing %{pool}"
 msgstr "正在显示 %{pool}"
@@ -12472,7 +12472,7 @@ msgstr "该条件将不再评估。已触发的告警事件仍可查看，以后
 msgid "The feed may be out of date. Automatic refresh continues every five minutes."
 msgstr "此信息源可能已过期。每五分钟将继续自动刷新。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:348
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:345
 #, elixir-autogen, elixir-format
 msgid "The instance gate currently allows authenticated MCP clients."
 msgstr "实例开关当前允许已通过身份验证的 MCP 客户端访问。"
@@ -12497,7 +12497,7 @@ msgstr "客户端用来访问 Pool 的密钥，每个密钥都有独立的模型
 msgid "The last deletion attempt gave up; delete the Pool again to resume"
 msgstr "上次删除尝试已停止；再次删除 Pool 可继续"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:400
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:397
 #, elixir-autogen, elixir-format
 msgid "The last deletion attempt gave up; delete the key again to resume"
 msgstr "上次删除尝试已停止；再次删除密钥可继续"
@@ -13070,7 +13070,7 @@ msgstr "轮次状态"
 msgid "Type %{label} to confirm"
 msgstr "输入 %{label} 以确认"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:110
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:107
 #, elixir-autogen, elixir-format
 msgid "Type %{prefix} to confirm"
 msgstr "输入 %{prefix} 以确认"
@@ -13149,7 +13149,7 @@ msgstr "不可用（%{status}）"
 msgid "Unavailable For Legal Reasons"
 msgstr "因法律原因不可用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:180
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:177
 #, elixir-autogen, elixir-format
 msgid "Unavailable model references: %{count}"
 msgstr "不可用的模型引用：%{count}"
@@ -14291,7 +14291,7 @@ msgstr "重新激活前至少需要保留一项分配"
 msgid "attempts"
 msgstr "次尝试"
 
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1275
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1278
 #, elixir-autogen, elixir-format
 msgid "attention needed"
 msgstr "需要关注"
@@ -14370,13 +14370,11 @@ msgstr "检查于 %{time}"
 #: lib/codex_pooler_web/components/core_components.ex:54
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:64
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:120
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:62
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:138
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:135
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:218
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:299
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:141
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:283
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:337
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:334
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:174
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:117
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:180
@@ -14502,13 +14500,13 @@ msgstr "已删除"
 msgid "deleted upstream identities cannot be reactivated without reconnecting/importing again"
 msgstr "已删除的上游身份必须重新连接或导入后才能重新激活"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:394
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:391
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:438
 #, elixir-autogen, elixir-format
 msgid "deleting"
 msgstr "正在删除"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:402
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:399
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:446
 #, elixir-autogen, elixir-format
 msgid "deletion failed"
@@ -14609,7 +14607,7 @@ msgstr "强制服务层级无效"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/errors.ex:150
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/errors.ex:151
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1276
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1279
 #, elixir-autogen, elixir-format
 msgid "error"
 msgstr "错误"
@@ -15092,7 +15090,7 @@ msgstr "未报告"
 msgid "not started"
 msgstr "未开始"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:361
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:358
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:363
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:473
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:476
@@ -15116,7 +15114,7 @@ msgstr "互联网与 Pooler 之间的代理数量，包括直接连接的代理�
 msgid "off"
 msgstr "关"
 
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1274
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1277
 #, elixir-autogen, elixir-format
 msgid "ok"
 msgstr "正常"
@@ -15328,7 +15326,7 @@ msgstr "核对于 %{time}"
 msgid "recovering"
 msgstr "正在恢复"
 
-#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1277
+#: lib/codex_pooler_web/live/admin/components/shared/components.ex:1280
 #, elixir-autogen, elixir-format
 msgid "redacted"
 msgstr "已脱敏"

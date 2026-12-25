@@ -279,9 +279,6 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents.MCP do
           </:actions>
         </AdminComponents.dialog_footer>
       </div>
-      <form method="dialog" class="modal-backdrop">
-        <button type="button" phx-click="close_mcp_created_token">{gettext("close")}</button>
-      </form>
     </dialog>
     """
   end

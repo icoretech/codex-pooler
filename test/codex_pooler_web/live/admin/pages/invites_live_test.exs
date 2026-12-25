@@ -424,6 +424,8 @@ defmodule CodexPoolerWeb.Admin.InvitesLiveTest do
 
     raw_token = invite_token_from_html!(html)
     assert has_element?(view, "#invite-url", raw_token)
+    # A click beside the dialog, or Escape, must not discard a link that is shown only once.
+    refute has_element?(view, "#pool-invite-dialog .modal-backdrop button")
 
     {:ok, _remounted_view, remounted_html} = live(conn, ~p"/admin/invites")
     refute remounted_html =~ raw_token

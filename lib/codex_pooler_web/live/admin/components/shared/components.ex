@@ -1115,6 +1115,9 @@ defmodule CodexPoolerWeb.Admin.Components do
   label has to say what it copies - `clipboard_button/1` treats the bare word
   "Copy" as the icon-only case and hides the label from sight.
 
+  A dialog that shows it has no `.modal-backdrop` button: a click beside the
+  dialog and Escape both press that button and would discard the only copy.
+
   `admin-secret-value` is the hook the touch-target floor keys to: the value is
   a `<code>`, so none of the daisyUI component selectors reach it, and without
   it the field stays 32px beside a 44px button on a tablet.

@@ -299,6 +299,8 @@ defmodule CodexPoolerWeb.Admin.SettingsLiveTest do
     [raw_token] = Regex.run(~r/mcp-cxp-[0-9a-f]{12}-[A-Za-z0-9_-]+/, created_html)
     assert has_element?(view, "#settings-mcp-created-token-dialog")
     assert has_element?(view, "#settings-mcp-created-token-value", raw_token)
+    # A click beside the dialog, or Escape, must not discard a value that is shown only once.
+    refute has_element?(view, "#settings-mcp-created-token-dialog .modal-backdrop button")
     assert has_element?(view, "#settings-mcp-key-list", "Desktop MCP")
 
     close_html =
