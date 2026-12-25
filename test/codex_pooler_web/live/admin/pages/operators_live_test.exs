@@ -13,6 +13,7 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
   alias CodexPooler.Pools.OperatorPoolAssignment
   alias CodexPooler.Repo
   alias CodexPoolerWeb.Admin.AvatarComponents
+  alias Swoosh.Adapters.Local.Storage
 
   defmodule RefusingMailAdapter do
     use Swoosh.Adapter
@@ -904,6 +905,18 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
     end)
   end
 
+  test "without email delivery a new operator still gets a password to hand over", %{conn: conn} do
+    without_email_delivery!()
+    {:ok, view, _html} = live(conn, ~p"/admin/operators")
+
+    open_create_dialog(view)
+    view |> form("#operator-create-form", operator: %{email: "no-smtp@example.com"}) |> render_submit()
+
+    assert has_element?(view, "#operator-create-temporary-password-receipt", "Operator email could not be sent. Copy the temporary password now.")
+    password = view |> element("#operator-create-temporary-password-value") |> render() |> extract_temporary_password!()
+    assert Accounts.get_user_by_email_and_password("no-smtp@example.com", password)
+  end
+
   test "an empty manual password is refused instead of being generated", %{conn: conn, scope: scope} do
     %{user: operator, temporary_password: original_password} = operator_fixture(scope, %{"send_email" => "false"})
     {:ok, view, _html} = live(conn, ~p"/admin/operators")
@@ -980,6 +993,21 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
       [_match, temporary_password] -> temporary_password
       _match -> flunk("temporary password was not rendered in the one-time receipt")
     end
+  end
+
+  # A release without SMTP: the local mailbox adapter is configured, and its mailbox does not run.
+  defp without_email_delivery! do
+    CodexPooler.TestAppEnv.restore_on_exit(CodexPooler.Mailer, [])
+
+    on_exit(fn ->
+      Application.delete_env(:swoosh, :local)
+      Supervisor.restart_child(Swoosh.Supervisor, Storage.Manager)
+    end)
+
+    Application.put_env(:codex_pooler, CodexPooler.Mailer, adapter: Swoosh.Adapters.Local)
+    Application.put_env(:swoosh, :local, false)
+    :ok = Supervisor.terminate_child(Swoosh.Supervisor, Storage.Manager)
+    :ok = Storage.Memory.stop()
   end
 
   defp open_create_dialog(view) do

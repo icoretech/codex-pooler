@@ -15,7 +15,13 @@ defmodule CodexPooler.Mailer do
 
   @spec deliver(Swoosh.Email.t(), Keyword.t()) :: {:ok, term()} | {:error, term()}
   def deliver(email, config) do
-    super(email, merge_runtime_config(config))
+    config = merge_runtime_config(config)
+
+    # A release without SMTP keeps the local mailbox adapter while its mailbox does not run, and a
+    # delivery to it would exit the caller with the email, secrets included, in the exit reason.
+    if configured_adapter?(Keyword.get(config, :adapter) || static_adapter()),
+      do: super(email, config),
+      else: {:error, :mailer_not_configured}
   end
 
   @doc """

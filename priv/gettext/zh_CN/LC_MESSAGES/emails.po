@@ -62,7 +62,7 @@ msgstr "渠道 ID：%{id}"
 msgid "Codex Pooler Pool invite"
 msgstr "Codex Pooler Pool 邀请"
 
-#: lib/codex_pooler/platform/mailer.ex:168
+#: lib/codex_pooler/platform/mailer.ex:174
 #, elixir-autogen, elixir-format
 msgid "Codex Pooler SMTP test email"
 msgstr "Codex Pooler SMTP 测试邮件"
@@ -199,7 +199,7 @@ msgstr "此告警仅包含元数据。绝不会包含运行时内容和凭据。
 msgid "This invite is intended only for the Codex account email that received it. Do not forward the link."
 msgstr "此邀请仅供收到邮件的 Codex 账号使用。请勿转发此链接。"
 
-#: lib/codex_pooler/platform/mailer.ex:169
+#: lib/codex_pooler/platform/mailer.ex:175
 #, elixir-autogen, elixir-format
 msgid "This test email confirms Codex Pooler can send email with the current SMTP settings."
 msgstr "这封测试邮件确认 Codex Pooler 可以使用当前 SMTP 设置发送邮件。"

@@ -62,7 +62,7 @@ msgstr ""
 msgid "Codex Pooler Pool invite"
 msgstr ""
 
-#: lib/codex_pooler/platform/mailer.ex:168
+#: lib/codex_pooler/platform/mailer.ex:174
 #, elixir-autogen, elixir-format
 msgid "Codex Pooler SMTP test email"
 msgstr ""
@@ -200,7 +200,7 @@ msgstr ""
 msgid "This invite is intended only for the Codex account email that received it. Do not forward the link."
 msgstr ""
 
-#: lib/codex_pooler/platform/mailer.ex:169
+#: lib/codex_pooler/platform/mailer.ex:175
 #, elixir-autogen, elixir-format
 msgid "This test email confirms Codex Pooler can send email with the current SMTP settings."
 msgstr ""
