@@ -34,6 +34,18 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitActionReasonsLiveTest do
     end
   end
 
+  test "a healthy account with a Pool is not told that a reinvite needs one", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "rail-reasons-reinvite", name: "Rail reasons reinvite"})
+    %{identity: assigned} = upstream_assignment_fixture(pool, %{account_label: "Assigned sample"})
+    unassigned = upstream_identity_fixture(%{account_label: "Unassigned sample"})
+
+    {:ok, view, _html} = live(conn, ~p"/admin/upstreams/#{assigned.id}")
+    assert has_element?(view, "#cockpit-reinvite-upstream-account-#{assigned.id}[disabled][title='credential replacement is not needed']")
+
+    {:ok, view, _html} = live(conn, ~p"/admin/upstreams/#{unassigned.id}")
+    assert has_element?(view, "#cockpit-reinvite-upstream-account-#{unassigned.id}[disabled][title='reinvite requires a Pool assignment']")
+  end
+
   test "an available action has no reason line and nothing dangles from aria-describedby", %{conn: conn, scope: scope} do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "rail-reasons-available", name: "Rail reasons available"})
     %{identity: identity} = upstream_assignment_fixture(pool, %{account_label: "Rail reasons available sample"})

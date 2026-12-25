@@ -882,7 +882,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitReadModel do
       reinvite:
         action(
           recovery_eligible? and account.assignments != [],
-          gettext("reinvite requires a Pool assignment")
+          if(account.assignments == [], do: gettext("reinvite requires a Pool assignment"), else: gettext("credential replacement is not needed"))
         ),
       delete: action(Map.get(account, :can_delete?, false), deletion_unavailable_reason(account)),
       empty?: false,

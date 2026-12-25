@@ -17896,6 +17896,7 @@ msgid "account is not reactivatable"
 msgstr "账号无法重新启用"
 
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:874
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:885
 #, elixir-autogen, elixir-format
 msgid "credential replacement is not needed"
 msgstr "无需替换凭据"
