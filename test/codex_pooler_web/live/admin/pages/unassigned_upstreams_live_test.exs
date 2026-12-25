@@ -9,6 +9,7 @@ defmodule CodexPoolerWeb.Admin.UnassignedUpstreamsLiveTest do
   alias CodexPooler.Accounts.Scope
   alias CodexPooler.Pools
   alias CodexPooler.Upstreams
+  alias CodexPooler.Upstreams.Quota.Windows
 
   setup :register_and_log_in_user
 
@@ -50,6 +51,39 @@ defmodule CodexPoolerWeb.Admin.UnassignedUpstreamsLiveTest do
            )
 
     assert has_element?(detail_view, "#saved-reset-policy-submit[disabled][title='#{reason}']")
+  end
+
+  test "the account page states the quota of an account without a Pool", %{conn: conn} do
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+    known = active_upstream_identity_fixture(%{account_label: "Known quota"})
+    unknown = active_upstream_identity_fixture(%{account_label: "Unknown quota"})
+
+    {:ok, _window} =
+      Windows.record_evidence(
+        known,
+        %{
+          quota_key: "account",
+          quota_scope: "account",
+          quota_family: "account",
+          window_kind: "secondary",
+          window_minutes: 10_080,
+          used_percent: Decimal.new("100"),
+          reset_at: DateTime.add(now, 5, :day),
+          observed_at: now,
+          last_sync_at: now,
+          source: "codex_usage_api",
+          source_precision: "observed",
+          freshness_state: "fresh"
+        },
+        now
+      )
+
+    {:ok, view, _html} = live(conn, ~p"/admin/upstreams/#{known.id}")
+    assert has_element?(view, "#upstream-quota-limits")
+    assert has_element?(view, "#upstream-quota header", "Exhausted")
+
+    {:ok, view, _html} = live(conn, ~p"/admin/upstreams/#{unknown.id}")
+    assert has_element?(view, "#upstream-quota header", "Quota missing")
   end
 
   test "Pool filtering and assigned-admin scope never expose unassigned accounts", %{

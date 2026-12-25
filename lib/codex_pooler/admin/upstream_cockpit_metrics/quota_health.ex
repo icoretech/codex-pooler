@@ -97,7 +97,7 @@ defmodule CodexPooler.Admin.UpstreamCockpitMetrics.QuotaHealth do
       empty?: items == [],
       degraded?: quota_health_degraded?(kpis),
       missing?: kpis.assignment_count > 0 and kpis.missing_evidence_count == kpis.assignment_count,
-      state: quota_health_state(kpis)
+      state: quota_health_state(kpis, readiness)
     }
   end
 
@@ -169,7 +169,9 @@ defmodule CodexPooler.Admin.UpstreamCockpitMetrics.QuotaHealth do
       kpis.routing_usable_count < kpis.assignment_count or kpis.routing_conditional_count > 0
   end
 
-  defp quota_health_state(%{assignment_count: 0}), do: "empty"
+  # The quota belongs to the account, so it is known without a Pool that uses it.
+  defp quota_health_state(%{assignment_count: 0}, readiness), do: quota_assignment_state(readiness)
+  defp quota_health_state(kpis, _readiness), do: quota_health_state(kpis)
 
   defp quota_health_state(%{blocked_count: blocked}) when blocked > 0, do: "blocked"
 
