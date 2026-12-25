@@ -631,7 +631,7 @@ msgstr ""
 msgid "%{client} user agent"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1012
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1016
 #, elixir-autogen, elixir-format
 msgid "%{code} - %{message}"
 msgstr ""
@@ -643,7 +643,7 @@ msgid_plural "%{count} MCP keys exist in this system."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1074
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1078
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:508
 #, elixir-autogen, elixir-format
 msgid "%{count} Pool"
@@ -815,7 +815,7 @@ msgid_plural "%{count} model not served"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:855
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:859
 #, elixir-autogen, elixir-format
 msgid "%{count} model, %{cost}"
 msgid_plural "%{count} models, %{cost}"
@@ -887,7 +887,7 @@ msgstr[1] ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:689
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:188
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1103
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1107
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/token_burn_projection.ex:230
 #, elixir-autogen, elixir-format
 msgid "%{count} request"
@@ -895,7 +895,7 @@ msgid_plural "%{count} requests"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:447
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:450
 #, elixir-autogen, elixir-format
 msgid "%{count} request over seven days; %{failed} failed in the last 24h; failure rate %{rate}; %{cancelled} cancelled by the client, not counted as failures."
 msgid_plural "%{count} requests over seven days; %{failed} failed in the last 24h; failure rate %{rate}; %{cancelled} cancelled by the client, not counted as failures."
@@ -909,7 +909,7 @@ msgid_plural "%{count} retained records"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:849
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:853
 #, elixir-autogen, elixir-format
 msgid "%{count} routing lane"
 msgid_plural "%{count} routing lanes"
@@ -924,7 +924,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card/saved_reset_meter.ex:191
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:791
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:792
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/saved_reset_projection.ex:234
 #, elixir-autogen, elixir-format
 msgid "%{count} saved reset"
@@ -991,7 +991,7 @@ msgstr[1] ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:689
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:187
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:195
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1126
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1130
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card/token_burn_popover.ex:98
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card/token_burn_popover.ex:105
 #, elixir-autogen, elixir-format
@@ -1077,7 +1077,7 @@ msgstr ""
 msgid "%{date} timezone is unavailable; update your timezone in Settings"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:351
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:354
 #, elixir-autogen, elixir-format
 msgid "%{date}: %{succeeded} succeeded, %{failed} failed, %{cancelled} client cancelled, %{count} total request"
 msgid_plural "%{date}: %{succeeded} succeeded, %{failed} failed, %{cancelled} client cancelled, %{count} total requests"
@@ -1232,7 +1232,7 @@ msgid "%{label} included Codex quota remaining %{percent}"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:288
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1093
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1097
 #, elixir-autogen, elixir-format
 msgid "%{label} reauthorized"
 msgstr ""
@@ -1610,7 +1610,7 @@ msgid_plural "%{tokens} reasoning"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1106
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1110
 #, elixir-autogen, elixir-format
 msgid "%{tokens} settled token"
 msgid_plural "%{tokens} settled tokens"
@@ -1621,7 +1621,7 @@ msgstr[1] ""
 #: lib/codex_pooler_web/live/admin/components/pages/stats/leaderboard.ex:162
 #: lib/codex_pooler_web/live/admin/components/pages/stats/token_cost_chart.ex:70
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:67
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1123
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1127
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card/token_burn_popover.ex:95
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card/token_burn_popover.ex:102
 #: lib/codex_pooler_web/live/admin/components/shared/components.ex:913
@@ -1650,7 +1650,7 @@ msgid_plural "%{tokens} total tokens — Cached input: %{cached}; Uncached input
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1118
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1122
 #, elixir-autogen, elixir-format
 msgid "%{tokens}+ token"
 msgid_plural "%{tokens}+ tokens"
@@ -1743,17 +1743,17 @@ msgstr ""
 msgid "1-4 active users"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:296
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:299
 #, elixir-autogen, elixir-format
 msgid "24h client cancelled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:291
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:294
 #, elixir-autogen, elixir-format
 msgid "24h failed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:287
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:290
 #, elixir-autogen, elixir-format
 msgid "24h requests"
 msgstr ""
@@ -1768,7 +1768,7 @@ msgstr ""
 msgid "50+ active users"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:306
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:309
 #, elixir-autogen, elixir-format
 msgid "7d requests"
 msgstr ""
@@ -2036,7 +2036,7 @@ msgstr ""
 msgid "Account actions"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1100
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1104
 #, elixir-autogen, elixir-format
 msgid "Account added"
 msgstr ""
@@ -2046,12 +2046,12 @@ msgstr ""
 msgid "Account data refreshed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:807
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:811
 #, elixir-autogen, elixir-format
 msgid "Account deletion is already in progress."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:840
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:844
 #, elixir-autogen, elixir-format
 msgid "Account did not report plan or quota details"
 msgstr ""
@@ -2067,12 +2067,12 @@ msgid "Account identity"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:244
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:553
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:554
 #, elixir-autogen, elixir-format
 msgid "Account label"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:835
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:839
 #, elixir-autogen, elixir-format
 msgid "Account plan: %{plan}"
 msgstr ""
@@ -2107,12 +2107,12 @@ msgstr ""
 msgid "Account verified"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:763
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:764
 #, elixir-autogen, elixir-format
 msgid "Account-level quota recovery capacity: spent automatically by policy or through one queued manual attempt."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:408
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:411
 #, elixir-autogen, elixir-format
 msgid "Account-level windows and the saved-reset bank"
 msgstr ""
@@ -2152,7 +2152,7 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:661
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:663
 #, elixir-autogen, elixir-format
 msgid "Actions for %{label}"
 msgstr ""
@@ -2248,7 +2248,7 @@ msgstr ""
 msgid "Add a local admin account and decide how the first password is delivered."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1101
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1105
 #, elixir-autogen, elixir-format
 msgid "Added to %{pool}"
 msgstr ""
@@ -2298,7 +2298,7 @@ msgstr ""
 msgid "Advanced filters"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:931
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:932
 #, elixir-autogen, elixir-format
 msgid "Advanced policy settings"
 msgstr ""
@@ -2577,7 +2577,7 @@ msgstr ""
 msgid "All current and future models"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:905
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:906
 #, elixir-autogen, elixir-format
 msgid "All expirations"
 msgstr ""
@@ -2790,7 +2790,7 @@ msgid_plural "Approval is still pending. Checking again in %{count} seconds."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1135
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1139
 #, elixir-autogen, elixir-format
 msgid "Approve again to refresh this account's authorization."
 msgstr ""
@@ -2805,7 +2805,7 @@ msgstr ""
 msgid "Approve in a tab, paste the URL back."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1127
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1131
 #, elixir-autogen, elixir-format
 msgid "Approve in the tab that opened, then paste the callback URL back here."
 msgstr ""
@@ -2856,12 +2856,12 @@ msgstr ""
 msgid "Assign this account to a Pool before it can receive traffic."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:739
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:743
 #, elixir-autogen, elixir-format
 msgid "Assign this account to a visible Pool before creating a reinvite."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1195
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1201
 #, elixir-autogen, elixir-format
 msgid "Assign this account to a visible Pool before relinking."
 msgstr ""
@@ -3107,7 +3107,7 @@ msgstr ""
 msgid "Auto for %{model}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:820
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:821
 #, elixir-autogen, elixir-format
 msgid "Auto redeem"
 msgstr ""
@@ -3122,12 +3122,12 @@ msgstr ""
 msgid "Auto redeem inactive"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:138
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:141
 #, elixir-autogen, elixir-format
 msgid "Auto redeem policy"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:161
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:164
 #, elixir-autogen, elixir-format
 msgid "Auto redeem saved resets"
 msgstr ""
@@ -3176,12 +3176,12 @@ msgstr ""
 msgid "Bad Request"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:703
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:704
 #, elixir-autogen, elixir-format
 msgid "Balance and admission policy for every Pool using this upstream."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:709
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:710
 #, elixir-autogen, elixir-format
 msgid "Balance and availability"
 msgstr ""
@@ -3342,7 +3342,7 @@ msgstr ""
 msgid "Buffered requests"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:274
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:277
 #, elixir-autogen, elixir-format
 msgid "Building request health and Pool contribution for this account."
 msgstr ""
@@ -3436,11 +3436,11 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:164
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:236
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:309
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:565
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:637
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:678
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:718
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1080
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:566
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:638
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:679
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:719
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1084
 #: lib/codex_pooler_web/live/admin/components/shared/components.ex:643
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:93
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:172
@@ -3600,7 +3600,7 @@ msgstr ""
 msgid "Choose Pool"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1138
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1142
 #, elixir-autogen, elixir-format
 msgid "Choose a Pool, then approve the account."
 msgstr ""
@@ -3767,7 +3767,7 @@ msgstr ""
 msgid "Clear stored value"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:227
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:228
 #, elixir-autogen, elixir-format
 msgid "Clear upstream search"
 msgstr ""
@@ -3789,7 +3789,7 @@ msgid "Client"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:98
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:438
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:441
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:828
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:314
 #: lib/codex_pooler_web/live/observatory/presentation.ex:427
@@ -3819,8 +3819,8 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card/quota_observations_dialog.ex:129
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:308
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:954
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1079
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:955
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1083
 #, elixir-autogen, elixir-format
 msgid "Close"
 msgstr ""
@@ -3964,7 +3964,7 @@ msgstr ""
 msgid "Codex device response was incomplete"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:759
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:760
 #, elixir-autogen, elixir-format
 msgid "Codex saved resets · %{label}"
 msgstr ""
@@ -4016,14 +4016,14 @@ msgid "Compatibility"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/oauth_dialog_components.ex:259
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1141
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1145
 #, elixir-autogen, elixir-format
 msgid "Complete link"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:79
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:108
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1140
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1144
 #, elixir-autogen, elixir-format
 msgid "Complete relink"
 msgstr ""
@@ -4423,8 +4423,8 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:52
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:32
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:39
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:76
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:155
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:77
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:156
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:354
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:264
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:729
@@ -4444,7 +4444,7 @@ msgstr ""
 msgid "Create a Pool before adding API keys."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:146
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:147
 #, elixir-autogen, elixir-format
 msgid "Create a Pool before importing upstream auth.json."
 msgstr ""
@@ -4716,9 +4716,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:766
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:223
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:325
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:793
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:797
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:243
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:644
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:645
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:264
 #, elixir-autogen, elixir-format
 msgid "Delete"
@@ -4726,7 +4726,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:300
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:203
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:604
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:605
 #, elixir-autogen, elixir-format
 msgid "Delete %{label}?"
 msgstr ""
@@ -4756,7 +4756,7 @@ msgstr ""
 msgid "Deleted"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1192
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1198
 #, elixir-autogen, elixir-format
 msgid "Deleted accounts cannot be relinked."
 msgstr ""
@@ -4771,13 +4771,13 @@ msgstr ""
 msgid "Deleting account: %{label}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1038
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1042
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:505
 #, elixir-autogen, elixir-format
 msgid "Deletion failed - retry Delete"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1037
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1041
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:504
 #, elixir-autogen, elixir-format
 msgid "Deletion in progress"
@@ -5374,7 +5374,7 @@ msgstr ""
 msgid "Enter and confirm the password you will use for future sign-ins."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1131
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1135
 #, elixir-autogen, elixir-format
 msgid "Enter the code below to approve. This dialog updates when the account is ready."
 msgstr ""
@@ -5590,7 +5590,7 @@ msgid "Extra high"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:96
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:437
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:440
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:100
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:831
 #: lib/codex_pooler_web/live/observatory/presentation.ex:421
@@ -5615,7 +5615,7 @@ msgstr[1] ""
 msgid "Failed requests and account changes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:303
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:306
 #, elixir-autogen, elixir-format
 msgid "Failed requests over the requests that were not cancelled by the client"
 msgstr ""
@@ -5636,7 +5636,7 @@ msgstr ""
 msgid "Failure code"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:301
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:304
 #, elixir-autogen, elixir-format
 msgid "Failure rate"
 msgstr ""
@@ -6210,7 +6210,7 @@ msgstr ""
 msgid "Impeccable live helper"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:339
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:340
 #, elixir-autogen, elixir-format
 msgid "Import"
 msgstr ""
@@ -6232,7 +6232,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:32
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:165
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:335
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:336
 #, elixir-autogen, elixir-format
 msgid "Import auth.json"
 msgstr ""
@@ -6257,7 +6257,7 @@ msgstr ""
 msgid "Import status"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:147
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:148
 #, elixir-autogen, elixir-format
 msgid "Import upstream auth.json to connect an account to a Pool."
 msgstr ""
@@ -6498,7 +6498,7 @@ msgstr ""
 msgid "Invitation email language"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:329
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:330
 #, elixir-autogen, elixir-format
 msgid "Invite"
 msgstr ""
@@ -6508,7 +6508,7 @@ msgstr ""
 msgid "Invite URL"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:325
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:326
 #, elixir-autogen, elixir-format
 msgid "Invite account"
 msgstr ""
@@ -6674,7 +6674,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:243
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:209
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:154
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:552
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:553
 #, elixir-autogen, elixir-format
 msgid "Label"
 msgstr ""
@@ -6717,12 +6717,12 @@ msgstr ""
 msgid "Last 5 minutes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1096
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1100
 #, elixir-autogen, elixir-format
 msgid "Last 5m toward %{pool}: %{tokens} across %{requests}."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1099
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1103
 #, elixir-autogen, elixir-format
 msgid "Last 5m toward %{pool}: %{tokens} across %{requests}; usage still missing for %{missing}."
 msgstr ""
@@ -6920,22 +6920,22 @@ msgstr ""
 msgid "Limits new audio transcription multipart uploads."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:320
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:321
 #, elixir-autogen, elixir-format
 msgid "Link"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:316
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:317
 #, elixir-autogen, elixir-format
 msgid "Link OpenAI account"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1107
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1111
 #, elixir-autogen, elixir-format
 msgid "Link an account"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1108
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1112
 #, elixir-autogen, elixir-format
 msgid "Link an account to %{pool}"
 msgstr ""
@@ -7064,7 +7064,7 @@ msgstr ""
 msgid "Loading request logs"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:269
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:272
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:689
 #, elixir-autogen, elixir-format
 msgid "Loading request metrics"
@@ -7886,13 +7886,13 @@ msgstr ""
 msgid "No Pool invites"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1073
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1077
 #, elixir-autogen, elixir-format
 msgid "No Pools"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:43
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:143
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:144
 #, elixir-autogen, elixir-format
 msgid "No Pools Found"
 msgstr ""
@@ -8045,8 +8045,8 @@ msgstr ""
 msgid "No details available"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:126
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:920
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:129
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:921
 #, elixir-autogen, elixir-format
 msgid "No expiration dates reported for the available saved resets yet."
 msgstr ""
@@ -8191,7 +8191,7 @@ msgstr ""
 msgid "No pending actions"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:71
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:74
 #, elixir-autogen, elixir-format
 msgid "No quota windows are reported for this account yet."
 msgstr ""
@@ -8227,7 +8227,7 @@ msgstr ""
 msgid "No requests in the last 60 minutes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1093
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1097
 #, elixir-autogen, elixir-format
 msgid "No requests toward %{pool} in the last 5 minutes."
 msgstr ""
@@ -8287,7 +8287,7 @@ msgstr ""
 msgid "No traffic in the last %{window}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:143
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:144
 #, elixir-autogen, elixir-format
 msgid "No upstream accounts"
 msgstr ""
@@ -8731,7 +8731,7 @@ msgstr ""
 msgid "Open an authorized provider credits policy before saving"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:501
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:502
 #, elixir-autogen, elixir-format
 msgid "Open cockpit"
 msgstr ""
@@ -9284,7 +9284,7 @@ msgid "Pasted JSON must be %{limit} or smaller"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:469
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:685
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:687
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:231
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:262
 #, elixir-autogen, elixir-format
@@ -9409,7 +9409,7 @@ msgstr ""
 msgid "Phase"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:841
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:845
 #, elixir-autogen, elixir-format
 msgid "Plan and quota not reported"
 msgstr ""
@@ -9459,7 +9459,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/lens/filters.ex:18
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:85
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:167
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:431
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:432
 #: lib/codex_pooler_web/live/admin/components/shared/pool_filter_components.ex:44
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:560
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:383
@@ -9920,13 +9920,13 @@ msgstr ""
 msgid "Provider caching remains available."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:757
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:702
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:761
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:703
 #, elixir-autogen, elixir-format
 msgid "Provider credits"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:76
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:79
 #, elixir-autogen, elixir-format
 msgid "Provider credits policy"
 msgstr ""
@@ -9999,7 +9999,7 @@ msgstr ""
 msgid "Queue limit"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1009
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1013
 #, elixir-autogen, elixir-format
 msgid "Queue manual redemption"
 msgstr ""
@@ -10010,12 +10010,12 @@ msgstr ""
 msgid "Quota"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:37
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:40
 #, elixir-autogen, elixir-format
 msgid "Quota & banked resets"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:31
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:34
 #, elixir-autogen, elixir-format
 msgid "Quota and banked resets"
 msgstr ""
@@ -10037,7 +10037,7 @@ msgstr ""
 msgid "Quota evidence age"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:406
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:409
 #, elixir-autogen, elixir-format
 msgid "Quota evidence is missing for this account"
 msgstr ""
@@ -10059,7 +10059,7 @@ msgstr ""
 msgid "Quota first"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:410
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:413
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/formatting.ex:208
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_projection.ex:1006
 #, elixir-autogen, elixir-format
@@ -10134,7 +10134,7 @@ msgid "Rate limited"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:746
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:697
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:699
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:239
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:407
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:263
@@ -10213,7 +10213,7 @@ msgstr ""
 msgid "Reauth required"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1001
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1005
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/reconciliation_status.ex:102
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/formatting.ex:159
 #, elixir-autogen, elixir-format
@@ -10348,7 +10348,7 @@ msgstr ""
 msgid "Recovery codes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:854
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:855
 #, elixir-autogen, elixir-format
 msgid "Redeem"
 msgstr ""
@@ -10373,7 +10373,7 @@ msgstr ""
 msgid "Redeem saved reset is not available: %{reason}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:243
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:246
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_operation.ex:88
 #, elixir-autogen, elixir-format
 msgid "Refresh"
@@ -10427,13 +10427,13 @@ msgstr ""
 msgid "Refresh reads the recorded status. It does not contact the provider or start another redemption."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:275
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:278
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:546
 #, elixir-autogen, elixir-format
 msgid "Refresh the account data to try again."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:746
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:750
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:206
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:260
 #, elixir-autogen, elixir-format
@@ -10457,8 +10457,8 @@ msgstr ""
 msgid "Refreshing"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:730
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:737
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:734
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:741
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:383
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:391
 #, elixir-autogen, elixir-format
@@ -10493,14 +10493,14 @@ msgid "Release notes"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:290
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1096
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1100
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:750
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:752
 #, elixir-autogen, elixir-format
 msgid "Relink %{label}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:718
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:722
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/reconciliation_status.ex:82
 #, elixir-autogen, elixir-format
 msgid "Relink account"
@@ -10537,29 +10537,29 @@ msgstr ""
 msgid "Remove selected auth.json file"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:812
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:893
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:816
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:897
 #, elixir-autogen, elixir-format
 msgid "Remove this account from all Pools before deleting it."
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:215
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:674
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:676
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:171
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:283
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:572
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:573
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:261
 #, elixir-autogen, elixir-format
 msgid "Rename"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:141
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:535
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:536
 #, elixir-autogen, elixir-format
 msgid "Rename upstream account"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:709
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:711
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:222
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:917
 #, elixir-autogen, elixir-format
@@ -10663,9 +10663,9 @@ msgstr ""
 msgid "Request failures and audit activity for this account will appear here."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:216
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:222
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:345
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:219
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:225
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:348
 #, elixir-autogen, elixir-format
 msgid "Request health"
 msgstr ""
@@ -10680,7 +10680,7 @@ msgstr ""
 msgid "Request log pagination"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:250
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:253
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:436
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:62
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:57
@@ -10708,7 +10708,7 @@ msgid_plural "Request logs, %{requests} or more matching sanitized request logs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:270
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:273
 #, elixir-autogen, elixir-format
 msgid "Request metrics are not available"
 msgstr ""
@@ -10786,7 +10786,7 @@ msgstr ""
 msgid "Requests per minute"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:298
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:301
 #, elixir-autogen, elixir-format
 msgid "Requests the client closed before the response finished; not counted as failures"
 msgstr ""
@@ -11057,7 +11057,7 @@ msgstr ""
 msgid "Routing lanes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:976
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:980
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:591
 #, elixir-autogen, elixir-format
 msgid "Routing readiness is unavailable for this upstream account."
@@ -11076,13 +11076,13 @@ msgstr ""
 msgid "Routing summary"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:973
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:977
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:589
 #, elixir-autogen, elixir-format
 msgid "Routing unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1123
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1127
 #, elixir-autogen, elixir-format
 msgid "Routing, quota, and health for this account live on its cockpit."
 msgstr ""
@@ -11475,10 +11475,10 @@ msgstr ""
 msgid "Save operator URL"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:184
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:679
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:719
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:963
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:187
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:680
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:720
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:964
 #, elixir-autogen, elixir-format
 msgid "Save policy"
 msgstr ""
@@ -11509,7 +11509,7 @@ msgstr ""
 msgid "Saved model is not available in the current routable catalog"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:761
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:762
 #, elixir-autogen, elixir-format
 msgid "Saved reset bank"
 msgstr ""
@@ -11542,7 +11542,7 @@ msgstr ""
 msgid "Saved reset redemption requires a Pool assignment"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1014
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1018
 #, elixir-autogen, elixir-format
 msgid "Saved reset redemption unavailable"
 msgstr ""
@@ -11558,7 +11558,7 @@ msgstr ""
 msgid "Saved reset · %{headline}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:779
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:783
 #, elixir-autogen, elixir-format
 msgid "Saved resets"
 msgstr ""
@@ -11573,8 +11573,8 @@ msgstr ""
 msgid "Saved unavailable models"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:679
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:719
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:680
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:720
 #, elixir-autogen, elixir-format
 msgid "Saving…"
 msgstr ""
@@ -11608,7 +11608,7 @@ msgid "Scope"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:189
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:212
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:213
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:41
 #, elixir-autogen, elixir-format
 msgid "Search"
@@ -11624,7 +11624,7 @@ msgstr ""
 msgid "Search pools..."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:219
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:220
 #, elixir-autogen, elixir-format
 msgid "Search upstreams..."
 msgstr ""
@@ -11661,7 +11661,7 @@ msgstr ""
 msgid "Security"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:439
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:440
 #, elixir-autogen, elixir-format
 msgid "Select Pool"
 msgstr ""
@@ -11807,7 +11807,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:642
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:68
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:145
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:336
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:339
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:84
 #, elixir-autogen, elixir-format
 msgid "Series %{index}"
@@ -11959,7 +11959,7 @@ msgstr ""
 msgid "Show API key notes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:932
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:936
 #, elixir-autogen, elixir-format
 msgid "Show Pool assignments: %{count_label}"
 msgstr ""
@@ -11991,7 +11991,7 @@ msgstr ""
 msgid "Show assigned Pools (%{pools}) for this operator"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:927
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:931
 #, elixir-autogen, elixir-format
 msgid "Show model usage for the last 5 minutes"
 msgstr ""
@@ -12001,8 +12001,8 @@ msgstr ""
 msgid "Show quota observations"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:926
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:929
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:930
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:933
 #, elixir-autogen, elixir-format
 msgid "Show quota status"
 msgstr ""
@@ -12020,7 +12020,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:70
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:147
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:334
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:337
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:97
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:109
 #, elixir-autogen, elixir-format
@@ -12031,7 +12031,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:91
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:146
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:167
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:333
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:336
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:98
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:111
 #, elixir-autogen, elixir-format
@@ -12116,7 +12116,7 @@ msgstr ""
 msgid "Source"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:163
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:166
 #, elixir-autogen, elixir-format
 msgid "Spend banked resets without operator action; the cards below decide when."
 msgstr ""
@@ -12221,7 +12221,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:195
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:41
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:156
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:251
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:252
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:71
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:314
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:561
@@ -12343,8 +12343,8 @@ msgid "Streaming responses"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:95
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:436
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:442
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:439
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:445
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:830
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:313
 #: lib/codex_pooler_web/live/observatory/presentation.ex:420
@@ -12558,7 +12558,7 @@ msgstr ""
 msgid "The accounts that can sign in to this admin area, with their roles and assigned Pools."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:69
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:70
 #, elixir-autogen, elixir-format
 msgid "The accounts your Pools serve from: token health, quota windows, and the saved-reset bank."
 msgstr ""
@@ -12711,17 +12711,17 @@ msgstr ""
 msgid "This Pool has no routable catalog models or retained model overrides yet. Run model sync after assigning an active upstream."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:842
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:846
 #, elixir-autogen, elixir-format
 msgid "This account did not report plan or quota details. Routing still depends on separate quota evidence before dispatch."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1002
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1006
 #, elixir-autogen, elixir-format
 msgid "This account is excluded from routing until credentials are replaced."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:990
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:994
 #, elixir-autogen, elixir-format
 msgid "This account is excluded from runtime routing until token refresh succeeds or credentials are relinked."
 msgstr ""
@@ -12772,7 +12772,7 @@ msgid "This page will not load — that is expected."
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:205
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:606
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:607
 #, elixir-autogen, elixir-format
 msgid "This permanently removes the account, credentials, quotas, Pool assignments, and account-specific statistics from the database. Shared request accounting remains without an account association. This cannot be undone."
 msgstr ""
@@ -12916,7 +12916,7 @@ msgstr ""
 msgid "Token refresh"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:989
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:993
 #, elixir-autogen, elixir-format
 msgid "Token refresh failed"
 msgstr ""
@@ -12933,7 +12933,7 @@ msgstr ""
 msgid "Token refresh queued"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1129
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1133
 #, elixir-autogen, elixir-format
 msgid "Token usage in the last 5 minutes"
 msgstr ""
@@ -13093,7 +13093,7 @@ msgstr ""
 msgid "Traffic over time"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:224
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:227
 #, elixir-autogen, elixir-format
 msgid "Traffic routed through this account · last 7 days"
 msgstr ""
@@ -13103,7 +13103,7 @@ msgstr ""
 msgid "Traffic window"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:239
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:242
 #, elixir-autogen, elixir-format
 msgid "Traffic, contribution, and activity data refresh on page load or on demand"
 msgstr ""
@@ -13187,7 +13187,7 @@ msgid "Turn status"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:224
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:625
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:626
 #, elixir-autogen, elixir-format
 msgid "Type %{label} to confirm"
 msgstr ""
@@ -13315,7 +13315,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/lens/presentation.ex:101
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/attempts.ex:125
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:99
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1043
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1047
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:104
 #: lib/codex_pooler_web/live/admin/read_models/open_ai_incidents_read_model.ex:90
 #: lib/codex_pooler_web/live/observatory/presentation.ex:429
@@ -13328,7 +13328,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:529
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:1282
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:201
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1104
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1112
 #, elixir-autogen, elixir-format
 msgid "Unknown Pool"
 msgstr ""
@@ -13463,7 +13463,7 @@ msgstr ""
 msgid "Update the local account details and whether the next sign in must change password."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:537
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:538
 #, elixir-autogen, elixir-format
 msgid "Update the operator label shown for this upstream account."
 msgstr ""
@@ -13577,7 +13577,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:170
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:202
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:603
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:604
 #: lib/codex_pooler_web/live/admin/components/shared/upstream_naming.ex:31
 #: lib/codex_pooler_web/live/admin/components/shared/upstream_naming.ex:34
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:667
@@ -13716,9 +13716,9 @@ msgid "Upstream account was not found"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:140
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:533
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:670
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:701
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:534
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:671
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:702
 #, elixir-autogen, elixir-format
 msgid "Upstream account · %{label}"
 msgstr ""
@@ -13839,7 +13839,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:473
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:18
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:68
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:69
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:27
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:43
 #, elixir-autogen, elixir-format
@@ -13892,7 +13892,7 @@ msgstr ""
 msgid "Usage records missing"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1114
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1118
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card/token_burn_popover.ex:86
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card/token_burn_popover.ex:116
 #, elixir-autogen, elixir-format
@@ -13995,7 +13995,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:641
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:67
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:144
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:335
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:338
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:83
 #, elixir-autogen, elixir-format
 msgid "Value"
@@ -14151,7 +14151,7 @@ msgstr ""
 msgid "Websocket owner post-detach retention (ms)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:411
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:414
 #, elixir-autogen, elixir-format
 msgid "Weekly-only"
 msgstr ""
@@ -14209,13 +14209,13 @@ msgstr ""
 msgid "Without a model name"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1020
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1025
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1024
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1029
 #, elixir-autogen, elixir-format
 msgid "Workspace %{label}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1033
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1037
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/summary.ex:564
 #, elixir-autogen, elixir-format
 msgid "Workspace reference %{ref}"
@@ -14241,8 +14241,8 @@ msgstr ""
 msgid "Yes — provider reported different names in one response"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:815
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:896
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:819
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:900
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to permanently delete this account."
 msgstr ""
@@ -14475,7 +14475,7 @@ msgstr ""
 msgid "cache n/a"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:441
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:444
 #, elixir-autogen, elixir-format
 msgid "cancellations"
 msgstr ""
@@ -14502,12 +14502,12 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:117
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:180
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:252
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:509
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:581
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:653
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:684
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:724
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:972
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:510
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:582
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:654
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:685
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:725
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:975
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:109
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:188
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:278
@@ -14809,14 +14809,14 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:671
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:45
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:714
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:827
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:831
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:835
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:839
 #, elixir-autogen, elixir-format
 msgid "failed"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:309
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:441
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:444
 #, elixir-autogen, elixir-format
 msgid "failures"
 msgstr ""
@@ -15144,7 +15144,7 @@ msgstr ""
 msgid "next expires %{time}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:812
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:813
 #, elixir-autogen, elixir-format
 msgid "next expires in %{duration}"
 msgstr ""
@@ -15207,7 +15207,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/formatting.ex:42
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_projection.ex:703
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_projection.ex:788
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:976
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:981
 #, elixir-autogen, elixir-format
 msgid "not reported"
 msgstr ""
@@ -15236,7 +15236,7 @@ msgstr ""
 msgid "number of proxies between the internet and the pooler, including the one connected directly; 0 uses trusted-CIDR walking."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:419
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:422
 #, elixir-autogen, elixir-format
 msgid "off"
 msgstr ""
@@ -15246,12 +15246,12 @@ msgstr ""
 msgid "ok"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:418
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:421
 #, elixir-autogen, elixir-format
 msgid "on · blocked/expiring"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:417
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:420
 #, elixir-autogen, elixir-format
 msgid "on · near limit"
 msgstr ""
@@ -15287,7 +15287,7 @@ msgstr ""
 msgid "operator"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:311
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:314
 #, elixir-autogen, elixir-format
 msgid "p50 latency"
 msgstr ""
@@ -15428,7 +15428,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:166
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:52
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:798
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:806
 #, elixir-autogen, elixir-format
 msgid "reauth required"
 msgstr ""
@@ -15532,9 +15532,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:988
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:56
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:61
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:331
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:441
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:442
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:334
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:444
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:445
 #, elixir-autogen, elixir-format
 msgid "requests"
 msgstr ""
@@ -15626,7 +15626,7 @@ msgstr ""
 msgid "selected API keys are not available"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1184
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1188
 #, elixir-autogen, elixir-format
 msgid "selected account"
 msgstr ""
@@ -15787,8 +15787,8 @@ msgid_plural "tokens"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1012
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:797
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:1016
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:805
 #, elixir-autogen, elixir-format
 msgid "token refresh failed"
 msgstr ""
@@ -15851,7 +15851,7 @@ msgstr ""
 msgid "unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:467
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:470
 #, elixir-autogen, elixir-format
 msgid "unclassified failure"
 msgstr ""
@@ -16420,12 +16420,12 @@ msgstr ""
 msgid "HTTP %{status_code}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:903
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:911
 #, elixir-autogen, elixir-format
 msgid "HTTP %{status_code} with Retry-After"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:906
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:914
 #, elixir-autogen, elixir-format
 msgid "HTTP %{status_code} with a provider instruction"
 msgstr ""
@@ -16687,7 +16687,7 @@ msgstr ""
 msgid "Pending upstream accounts are excluded from model routing until setup completes."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:363
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:371
 #, elixir-autogen, elixir-format
 msgid "Pool assignment"
 msgstr ""
@@ -17256,12 +17256,12 @@ msgstr ""
 msgid "Window state"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:908
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:916
 #, elixir-autogen, elixir-format
 msgid "a throttling response with Retry-After"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:909
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:917
 #, elixir-autogen, elixir-format
 msgid "a throttling response with a provider instruction"
 msgstr ""
@@ -17286,7 +17286,7 @@ msgstr ""
 msgid "access token expires not reported"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:858
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:866
 #, elixir-autogen, elixir-format
 msgid "access token expiry unavailable"
 msgstr ""
@@ -17301,17 +17301,17 @@ msgstr ""
 msgid "allowed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1022
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1030
 #, elixir-autogen, elixir-format
 msgid "assignment health preserved"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1023
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1031
 #, elixir-autogen, elixir-format
 msgid "assignment health refreshed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1024
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1032
 #, elixir-autogen, elixir-format
 msgid "assignment health skipped"
 msgstr ""
@@ -17346,7 +17346,7 @@ msgstr ""
 msgid "auto-publishing token linking is not allowed inside a caller-owned transaction"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1017
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1025
 #, elixir-autogen, elixir-format
 msgid "catalog refreshed"
 msgstr ""
@@ -17356,12 +17356,12 @@ msgstr ""
 msgid "catalog sync already running"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1018
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1026
 #, elixir-autogen, elixir-format
 msgid "catalog sync failed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1019
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1027
 #, elixir-autogen, elixir-format
 msgid "catalog sync in progress"
 msgstr ""
@@ -17371,12 +17371,12 @@ msgstr ""
 msgid "catalog sync no longer owns a running claim"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1020
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1028
 #, elixir-autogen, elixir-format
 msgid "catalog sync partially completed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1021
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1029
 #, elixir-autogen, elixir-format
 msgid "catalog sync skipped"
 msgstr ""
@@ -17421,17 +17421,17 @@ msgstr ""
 msgid "evidence stale; showing the last reported value"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:826
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:834
 #, elixir-autogen, elixir-format
 msgid "failed: %{code}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:825
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:833
 #, elixir-autogen, elixir-format
 msgid "failed: %{message}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:824
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:832
 #, elixir-autogen, elixir-format
 msgid "failed: %{message} (%{code})"
 msgstr ""
@@ -17441,7 +17441,7 @@ msgstr ""
 msgid "feature"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1030
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1038
 #, elixir-autogen, elixir-format
 msgid "fresh quota evidence reused"
 msgstr ""
@@ -17452,7 +17452,7 @@ msgstr ""
 msgid "freshness unknown"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:814
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:822
 #, elixir-autogen, elixir-format
 msgid "imported %{time}"
 msgstr ""
@@ -17523,7 +17523,7 @@ msgstr ""
 msgid "not elapsed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:818
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:826
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_projection.ex:176
 #, elixir-autogen, elixir-format
 msgid "not run"
@@ -17570,7 +17570,7 @@ msgstr ""
 msgid "provider reports a rolling window until use starts"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:840
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:848
 #, elixir-autogen, elixir-format
 msgid "provider usage authentication was rejected"
 msgstr ""
@@ -17585,52 +17585,52 @@ msgstr ""
 msgid "quota evidence was not reported"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1026
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1034
 #, elixir-autogen, elixir-format
 msgid "quota refresh authentication unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1027
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1035
 #, elixir-autogen, elixir-format
 msgid "quota refresh failed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1028
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1036
 #, elixir-autogen, elixir-format
 msgid "quota refresh superseded"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1029
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1037
 #, elixir-autogen, elixir-format
 msgid "quota refresh unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1025
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1033
 #, elixir-autogen, elixir-format
 msgid "quota refreshed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:805
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:813
 #, elixir-autogen, elixir-format
 msgid "reauth required: %{code}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:804
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:812
 #, elixir-autogen, elixir-format
 msgid "reauth required: %{message}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:803
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:811
 #, elixir-autogen, elixir-format
 msgid "reauth required: %{message} (%{code})"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:837
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:845
 #, elixir-autogen, elixir-format
 msgid "refresh token is missing"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:838
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:846
 #, elixir-autogen, elixir-format
 msgid "refresh token was revoked"
 msgstr ""
@@ -17656,7 +17656,7 @@ msgid "saved reset redemption requires a Pool assignment"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/saved_reset_projection.ex:164
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:900
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:904
 #, elixir-autogen, elixir-format
 msgid "saved reset redemption requires usable credentials"
 msgstr ""
@@ -17676,7 +17676,7 @@ msgstr ""
 msgid "secondary"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:813
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:821
 #, elixir-autogen, elixir-format
 msgid "started %{time}"
 msgstr ""
@@ -17687,17 +17687,17 @@ msgstr ""
 msgid "starts on use"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:970
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:975
 #, elixir-autogen, elixir-format
 msgid "stored account id not reported"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:967
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:972
 #, elixir-autogen, elixir-format
 msgid "stored account id sha256:%{fingerprint}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:812
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:820
 #, elixir-autogen, elixir-format
 msgid "succeeded %{time}"
 msgstr ""
@@ -17728,22 +17728,22 @@ msgstr ""
 msgid "token linking request is invalid"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:788
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:796
 #, elixir-autogen, elixir-format
 msgid "token refresh %{status}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:802
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:810
 #, elixir-autogen, elixir-format
 msgid "token refresh failed: %{code}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:801
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:809
 #, elixir-autogen, elixir-format
 msgid "token refresh failed: %{message}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:800
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:808
 #, elixir-autogen, elixir-format
 msgid "token refresh failed: %{message} (%{code})"
 msgstr ""
@@ -17758,7 +17758,7 @@ msgstr ""
 msgid "token refresh imported not reported"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:791
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:799
 #, elixir-autogen, elixir-format
 msgid "token refresh not run"
 msgstr ""
@@ -17788,7 +17788,7 @@ msgstr ""
 msgid "trusted upstream account is invalid"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:841
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:849
 #, elixir-autogen, elixir-format
 msgid "upstream OAuth refresh failed"
 msgstr ""
@@ -17818,12 +17818,12 @@ msgstr ""
 msgid "upstream model catalog contains invalid entries"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:839
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:847
 #, elixir-autogen, elixir-format
 msgid "upstream returned an invalid refresh response"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1031
+#: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:1039
 #, elixir-autogen, elixir-format
 msgid "workspace identity mismatch"
 msgstr ""
@@ -17992,7 +17992,7 @@ msgstr ""
 msgid "No requests in the last 5 minutes."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:876
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:879
 #, elixir-autogen, elixir-format
 msgid "OAuth relink requires a Pool assignment"
 msgstr ""
@@ -18027,7 +18027,7 @@ msgstr ""
 msgid "The observed balance does not grant routing. Current evidence does not establish usable provider credit permission; included capacity, ordinary provider permission and authorized reset recovery are evaluated separately."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:890
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:894
 #, elixir-autogen, elixir-format
 msgid "account deletion is already in progress"
 msgstr ""
@@ -18042,7 +18042,7 @@ msgstr ""
 msgid "account is not reactivatable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:872
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:874
 #, elixir-autogen, elixir-format
 msgid "credential replacement is not needed"
 msgstr ""
@@ -18067,7 +18067,7 @@ msgstr ""
 msgid "no upcoming banked reset expirations are available"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:881
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:885
 #, elixir-autogen, elixir-format
 msgid "reinvite requires a Pool assignment"
 msgstr ""
@@ -18789,15 +18789,15 @@ msgstr ""
 msgid "Upstream account usage cap updated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:768
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:87
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:671
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:772
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:90
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:672
 #, elixir-autogen, elixir-format
 msgid "Usage cap"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:195
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:95
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:98
 #, elixir-autogen, elixir-format
 msgid "Usage cap %{percent}% has no effect right now: the account has no current weekly or 30-day quota reading."
 msgstr ""
@@ -18873,7 +18873,8 @@ msgstr ""
 msgid "Used for sign-in and account recovery links in emails."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:529
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:526
+#: lib/codex_pooler_web/live/admin/read_models/upstream_account_actions.ex:24
 #, elixir-autogen, elixir-format
 msgid "You must have access to every Pool using this upstream to relink the account."
 msgstr ""
@@ -18903,12 +18904,17 @@ msgstr ""
 msgid "Reload this card"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:134
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:135
 #, elixir-autogen, elixir-format
 msgid "Clear filters"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:128
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:129
 #, elixir-autogen, elixir-format
 msgid "No upstream accounts match the current filters."
+msgstr ""
+
+#: lib/codex_pooler_web/live/admin/read_models/upstream_account_actions.ex:18
+#, elixir-autogen, elixir-format
+msgid "You must have access to every Pool using this upstream to manage the account."
 msgstr ""

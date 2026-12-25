@@ -5,6 +5,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents do
 
   alias CodexPoolerWeb.Admin.Components, as: AdminComponents
   alias CodexPoolerWeb.Admin.PoolFilterComponents
+  alias CodexPoolerWeb.Admin.UpstreamAccountActions
   alias CodexPoolerWeb.Admin.UpstreamAccountsReadModel.Formatting, as: ResetFormatting
   alias CodexPoolerWeb.Admin.UpstreamAccountsReadModel.SavedResetProjection
   alias CodexPoolerWeb.Admin.UpstreamFilterForm
@@ -958,12 +959,14 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents do
             <AdminComponents.action_button
               id="saved-reset-policy-submit"
               data-saved-reset-action="save-policy"
-              data-server-disabled="false"
+              data-server-disabled={to_string(@policy_unavailable_reason != nil)}
               icon="hero-check"
               label={gettext("Save policy")}
               type="submit"
               form="saved-reset-policy-form"
               variant={:primary}
+              disabled={@policy_unavailable_reason != nil}
+              title={@policy_unavailable_reason}
             />
           </:actions>
         </AdminComponents.dialog_footer>
@@ -976,13 +979,14 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents do
   end
 
   defp assign_saved_reset_summary(%{account: nil} = assigns) do
-    assign(assigns, bank_count: 0, next_expires_in: nil)
+    assign(assigns, bank_count: 0, next_expires_in: nil, policy_unavailable_reason: nil)
   end
 
   defp assign_saved_reset_summary(%{account: account} = assigns) do
     assign(assigns,
       bank_count: account.saved_resets.available_count || 0,
-      next_expires_in: next_expires_in(account.saved_resets)
+      next_expires_in: next_expires_in(account.saved_resets),
+      policy_unavailable_reason: UpstreamAccountActions.manage_unavailable_reason(account.assignments, Map.get(account, :can_manage_provider_credits?, false))
     )
   end
 

@@ -366,7 +366,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
             identity_observability={@account.identity_observability}
             reauth_required?={@account.reauth_required?}
             lifecycle_warning={@lifecycle_warning}
-            relink_identity_id={if Map.get(@account, :can_relink?, false) && oauth_relink_available?(@account), do: @account.identity.id}
+            relink_identity_id={if oauth_relink_available?(@account), do: @account.identity.id}
           />
 
           <UsagePollPause.usage_poll_pause
@@ -641,6 +641,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
     assigns =
       assign(assigns,
         assignment_unavailable_reason: UpstreamAccountActions.assignment_unavailable_reason(assigns.account.assignments),
+        manage_unavailable_reason: UpstreamAccountActions.manage_unavailable_reason(assigns.account.assignments, Map.get(assigns.account, :can_manage_provider_credits?, false)),
+        replace_unavailable_reason: replace_unavailable_reason(assigns.account),
         recovery_eligible?: recovery_eligible?(assigns.account),
         recovery_default_pool_id: recovery_default_pool_id(assigns.account),
         recovery_reinvite_path: ReinviteLink.path_for_account(assigns.account),
@@ -674,8 +676,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
             label={gettext("Rename")}
             phx-click="open_rename_account"
             phx-value-id={@account.identity.id}
-            disabled={@assignment_unavailable_reason != nil or @account.identity.status == "deleted"}
-            title={@assignment_unavailable_reason}
+            disabled={@manage_unavailable_reason != nil or @account.identity.status == "deleted"}
+            title={@manage_unavailable_reason}
           />
         </li>
         <li :if={@account.identity.status != "deleted"}>
@@ -686,8 +688,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
             variant={:warning}
             phx-click="pause_account"
             phx-value-id={@account.identity.id}
-            disabled={@assignment_unavailable_reason != nil or !pausable?(@account.identity.status)}
-            title={@assignment_unavailable_reason}
+            disabled={@manage_unavailable_reason != nil or !pausable?(@account.identity.status)}
+            title={@manage_unavailable_reason}
           />
         </li>
         <li :if={@account.identity.status != "deleted"}>
@@ -698,8 +700,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
             variant={:positive}
             phx-click="reactivate_account"
             phx-value-id={@account.identity.id}
-            disabled={@assignment_unavailable_reason != nil or !reactivatable?(@account.identity.status)}
-            title={@assignment_unavailable_reason}
+            disabled={@manage_unavailable_reason != nil or !reactivatable?(@account.identity.status)}
+            title={@manage_unavailable_reason}
           />
         </li>
         <li :if={@recovery_eligible?}>
@@ -709,6 +711,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
             label={gettext("Replace auth.json")}
             phx-click="open_import_auth_json"
             phx-value-pool-id={@recovery_default_pool_id}
+            disabled={@replace_unavailable_reason != nil}
+            title={@replace_unavailable_reason}
           />
         </li>
         <li :if={@recovery_eligible?}>
@@ -746,8 +750,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
             label={gettext("Refresh token")}
             phx-click="refresh_account"
             phx-value-id={@account.identity.id}
-            disabled={@assignment_unavailable_reason != nil or !refreshable?(@account.identity.status)}
-            title={@assignment_unavailable_reason}
+            disabled={@manage_unavailable_reason != nil or !refreshable?(@account.identity.status)}
+            title={@manage_unavailable_reason}
           />
         </li>
         <li :if={Map.get(@account, :can_manage_provider_credits?, false) and @account.identity.status != "deleted"}>
@@ -1180,12 +1184,14 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
 
   defp recovery_default_pool_id(_account), do: nil
 
-  @spec oauth_relink_available?(map()) :: boolean()
-  defp oauth_relink_available?(%{identity: %{status: status}, assignments: assignments})
-       when is_list(assignments),
-       do: status != "deleted" and assignments != []
+  @spec replace_unavailable_reason(map()) :: String.t() | nil
+  defp replace_unavailable_reason(%{assignments: [_ | _] = assignments} = account),
+    do: UpstreamAccountActions.manage_unavailable_reason(assignments, Map.get(account, :can_relink?, false))
 
-  defp oauth_relink_available?(_account), do: false
+  defp replace_unavailable_reason(_account), do: nil
+
+  @spec oauth_relink_available?(map()) :: boolean()
+  defp oauth_relink_available?(account), do: is_nil(oauth_relink_unavailable_reason(account))
 
   @spec oauth_relink_unavailable_reason(map()) :: String.t() | nil
   defp oauth_relink_unavailable_reason(%{identity: %{status: "deleted"}}),
@@ -1194,7 +1200,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
   defp oauth_relink_unavailable_reason(%{assignments: []}),
     do: gettext("Assign this account to a visible Pool before relinking.")
 
-  defp oauth_relink_unavailable_reason(_account), do: nil
+  defp oauth_relink_unavailable_reason(account),
+    do: UpstreamAccountActions.relink_unavailable_reason(Map.get(account, :can_relink?, false))
 
   defp pausable?("active"), do: true
   defp pausable?("refresh_due"), do: true

@@ -522,11 +522,11 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
     cockpit = socket.assigns.cockpit
 
     cond do
+      not cockpit.can_relink? and cockpit.assignments.items != [] ->
+        put_flash(socket, :error, gettext("You must have access to every Pool using this upstream to relink the account."))
+
       not cockpit.actions.oauth_relink.available? ->
         put_unavailable_action_error(socket, :oauth_relink)
-
-      not cockpit.can_relink? ->
-        put_flash(socket, :error, gettext("You must have access to every Pool using this upstream to relink the account."))
 
       cockpit.flags.reauth_required? ->
         socket |> assign(:recovery_relink?, true) |> OAuthRelinkWorkflow.open()

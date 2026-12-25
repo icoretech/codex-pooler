@@ -869,12 +869,16 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitReadModel do
         ),
       redeem_saved_reset: redeem_saved_reset,
       download_reset_calendar: action(SavedResetCalendar.available?(account.identity), gettext("no upcoming banked reset expirations are available")),
-      replace_auth_json: action(recovery_eligible?, gettext("credential replacement is not needed")),
+      replace_auth_json:
+        recovery_eligible?
+        |> action(gettext("credential replacement is not needed"))
+        |> UpstreamAccountActions.restrict(UpstreamAccountActions.manage_unavailable_reason(account.assignments, account.can_relink?)),
       oauth_relink:
         action(
           status != "deleted" and account.assignments != [],
           gettext("OAuth relink requires a Pool assignment")
-        ),
+        )
+        |> UpstreamAccountActions.restrict(UpstreamAccountActions.relink_unavailable_reason(account.can_relink?)),
       reinvite:
         action(
           recovery_eligible? and account.assignments != [],
@@ -907,9 +911,10 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitReadModel do
   defp action(false, reason), do: %{available?: false, reason: reason}
 
   defp assignment_action(account, available?, reason) do
-    available?
-    |> action(reason)
-    |> UpstreamAccountActions.require_assignment(account.assignments)
+    case UpstreamAccountActions.manage_unavailable_reason(account.assignments, account.can_manage_provider_credits?) do
+      nil -> action(available?, reason)
+      unavailable_reason -> action(false, unavailable_reason)
+    end
   end
 
   defp sections(flags, assignments, charts, recent_events, actions) do

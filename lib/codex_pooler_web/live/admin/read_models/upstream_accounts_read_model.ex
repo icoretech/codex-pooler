@@ -23,6 +23,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamAccountsReadModel do
   alias CodexPooler.Upstreams.Schemas.{PoolUpstreamAssignment, UpstreamIdentity}
   alias CodexPooler.Upstreams.Secrets
 
+  alias CodexPoolerWeb.Admin.UpstreamAccountActions
+
   alias CodexPoolerWeb.Admin.UpstreamAccountsReadModel.{
     Filter,
     Formatting,
@@ -230,10 +232,16 @@ defmodule CodexPoolerWeb.Admin.UpstreamAccountsReadModel do
       |> account_snapshot(assignments, token_burns, datetime_preferences, Map.fetch!(quota_snapshots, identity.id), Map.get(request_summaries, identity.id))
       |> Map.put(:can_manage_provider_credits?, access.manage_lifecycle?)
       |> Map.put(:can_relink?, access.replace_credentials?)
+      |> restrict_saved_reset_redemption()
       |> Map.put(:deletion_state, deletion_state)
       |> Map.put(:can_delete?, Map.get(deletion_permissions, identity.id, false) and deletion_state != :in_progress)
     end)
     |> Filter.apply(filters)
+  end
+
+  defp restrict_saved_reset_redemption(account) do
+    reason = UpstreamAccountActions.manage_unavailable_reason(account.assignments, account.can_manage_provider_credits?)
+    Map.update!(account, :saved_reset_redemption_action, &UpstreamAccountActions.restrict(&1, reason))
   end
 
   defp narrow_to_identity(identities, nil), do: identities

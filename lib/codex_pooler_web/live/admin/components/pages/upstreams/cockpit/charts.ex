@@ -23,7 +23,10 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Charts do
   @spec quota_section(map()) :: Phoenix.LiveView.Rendered.t()
   def quota_section(assigns) do
     assigns =
-      assign(assigns, :reported_limits, reported_quota_limits(assigns.cockpit.quota_limits))
+      assign(assigns,
+        reported_limits: reported_quota_limits(assigns.cockpit.quota_limits),
+        policy_unavailable_reason: UpstreamAccountActions.manage_unavailable_reason(assigns.cockpit.assignments.items, assigns.cockpit.can_manage_provider_credits?)
+      )
 
     ~H"""
     <section
@@ -180,13 +183,13 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Charts do
             <AdminComponents.action_button
               id="saved-reset-policy-submit"
               data-saved-reset-action="save-policy"
-              data-server-disabled={to_string(@cockpit.assignments.empty?)}
+              data-server-disabled={to_string(@policy_unavailable_reason != nil)}
               label={gettext("Save policy")}
               icon="hero-check"
               type="submit"
               variant={:primary}
-              disabled={@cockpit.assignments.empty?}
-              title={UpstreamAccountActions.assignment_unavailable_reason(@cockpit.assignments.items)}
+              disabled={@policy_unavailable_reason != nil}
+              title={@policy_unavailable_reason}
             />
           </div>
         </.form>
