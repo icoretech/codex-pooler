@@ -659,7 +659,7 @@ msgid "%{count} affected key"
 msgid_plural "%{count} affected keys"
 msgstr[0] "%{count} 个受影响的密钥"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:416
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:418
 #, elixir-autogen, elixir-format
 msgid "%{count} attempt"
 msgid_plural "%{count} attempts"
@@ -672,7 +672,7 @@ msgid "%{count} available"
 msgid_plural "%{count} available"
 msgstr[0] "%{count} 个可用"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:652
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:654
 #, elixir-autogen, elixir-format
 msgid "%{count} banked reset available"
 msgid_plural "%{count} banked resets available"
@@ -708,7 +708,7 @@ msgid "%{count} completed item"
 msgid_plural "%{count} completed items"
 msgstr[0] "%{count} 个已完成项目"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:722
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:724
 #, elixir-autogen, elixir-format
 msgid "%{count} credit-backed quota probe"
 msgid_plural "%{count} credit-backed quota probe"
@@ -769,7 +769,7 @@ msgid "%{count} lane"
 msgid_plural "%{count} lanes"
 msgstr[0] "%{count} 个通道"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:116
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:119
 #, elixir-autogen, elixir-format
 msgid "%{count} min"
 msgid_plural "%{count} min"
@@ -782,7 +782,7 @@ msgid "%{count} minute"
 msgid_plural "%{count} minutes"
 msgstr[0] "%{count} 分钟"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:717
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:719
 #, elixir-autogen, elixir-format
 msgid "%{count} model not served"
 msgid_plural "%{count} model not served"
@@ -794,13 +794,13 @@ msgid "%{count} model, %{cost}"
 msgid_plural "%{count} models, %{cost}"
 msgstr[0] "%{count} 个模型，%{cost}"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:418
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:420
 #, elixir-autogen, elixir-format
 msgid "%{count} needs attention"
 msgid_plural "%{count} needs attention"
 msgstr[0] "%{count} 次需要关注"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:649
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:651
 #, elixir-autogen, elixir-format
 msgid "%{count} new reset"
 msgid_plural "%{count} new resets"
@@ -812,25 +812,25 @@ msgid "%{count} options"
 msgid_plural "%{count} options"
 msgstr[0] "%{count} 个选项"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:720
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:722
 #, elixir-autogen, elixir-format
 msgid "%{count} quota evidence missing"
 msgid_plural "%{count} quota evidence missing"
 msgstr[0] "%{count} 个缺少配额证据"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:718
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:720
 #, elixir-autogen, elixir-format
 msgid "%{count} quota exhausted"
 msgid_plural "%{count} quota exhausted"
 msgstr[0] "%{count} 个配额已耗尽"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:719
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:721
 #, elixir-autogen, elixir-format
 msgid "%{count} quota stale"
 msgid_plural "%{count} quota stale"
 msgstr[0] "%{count} 个配额已过时"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:723
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:725
 #, elixir-autogen, elixir-format
 msgid "%{count} quota usable"
 msgid_plural "%{count} quota usable"
@@ -842,7 +842,7 @@ msgid "%{count} reasoning token"
 msgid_plural "%{count} reasoning tokens"
 msgstr[0] "%{count} 个推理 Token"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:724
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:726
 #, elixir-autogen, elixir-format
 msgid "%{count} reauthorization required"
 msgid_plural "%{count} reauthorization required"
@@ -875,7 +875,7 @@ msgid "%{count} routing lane"
 msgid_plural "%{count} routing lanes"
 msgstr[0] "%{count} 个路由通道"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:399
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:424
 #, elixir-autogen, elixir-format
 msgid "%{count} rule"
 msgid_plural "%{count} rules"
@@ -901,7 +901,7 @@ msgid "%{count} selected model is unavailable"
 msgid_plural "%{count} selected models are unavailable"
 msgstr[0] "%{count} 个所选模型不可用"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:417
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:419
 #, elixir-autogen, elixir-format
 msgid "%{count} sent"
 msgid_plural "%{count} sent"
@@ -948,7 +948,7 @@ msgid "%{count} token"
 msgid_plural "%{count} tokens"
 msgstr[0] "%{count} 个 Token"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:725
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:727
 #, elixir-autogen, elixir-format
 msgid "%{count} token refresh failed"
 msgid_plural "%{count} token refresh failed"
@@ -991,7 +991,7 @@ msgid "%{count} usage record missing"
 msgid_plural "%{count} usage records missing"
 msgstr[0] "缺少 %{count} 条用量记录"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:721
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:723
 #, elixir-autogen, elixir-format
 msgid "%{count} weekly-only quota evidence"
 msgid_plural "%{count} weekly-only quota evidence"
@@ -1038,7 +1038,7 @@ msgstr "默认 %{default} · 最多 %{maximum} · 因上游而异"
 msgid "%{description} (in %{duration})"
 msgstr "%{description}（%{duration}后）"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:617
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:619
 #, elixir-autogen, elixir-format
 msgid "%{detail} Assignment states: %{states}."
 msgstr "%{detail} 分配状态：%{states}。"
@@ -1589,7 +1589,7 @@ msgstr[0] "%{unread} 条未读通知"
 msgid "%{upstream} traffic share"
 msgstr "%{upstream} 流量占比"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:415
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:440
 #, elixir-autogen, elixir-format
 msgid "%{window} at %{threshold}"
 msgstr "%{window}达到 %{threshold}"
@@ -2028,7 +2028,7 @@ msgstr "账号级窗口和已保存的重置储备"
 msgid "Acknowledge"
 msgstr "确认"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:152
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:154
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:53
 #, elixir-autogen, elixir-format
 msgid "Acknowledged"
@@ -2051,7 +2051,7 @@ msgstr "不支持此操作筛选条件"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:53
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:157
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:60
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:63
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:131
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:200
 #, elixir-autogen, elixir-format
@@ -2144,7 +2144,7 @@ msgstr "操作者类型"
 msgid "Actor type filter is not supported"
 msgstr "不支持此操作者类型筛选条件"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:449
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:451
 #, elixir-autogen, elixir-format
 msgid "Adapter"
 msgstr "适配器"
@@ -2260,50 +2260,50 @@ msgstr "告警通知"
 msgid "Alert channel"
 msgstr "告警渠道"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:543
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:544
 #, elixir-autogen, elixir-format
 msgid "Alert channel changed before it could be deleted. Reopen the dialog to review the latest values"
 msgstr "删除前告警渠道已更改，请重新打开对话框查看最新值"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:489
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:490
 #, elixir-autogen, elixir-format
 msgid "Alert channel changed. Reopen it before disabling"
 msgstr "告警渠道已更改，请重新打开后再禁用"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:680
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:682
 #, elixir-autogen, elixir-format
 msgid "Alert channel changed. Reopen it before saving"
 msgstr "告警渠道已更改，请重新打开后再保存"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:549
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:550
 #, elixir-autogen, elixir-format
 msgid "Alert channel could not be deleted"
 msgstr "无法删除告警渠道"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:494
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:495
 #, elixir-autogen, elixir-format
 msgid "Alert channel could not be disabled"
 msgstr "无法禁用告警渠道"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:681
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:683
 #, elixir-autogen, elixir-format
 msgid "Alert channel could not be saved"
 msgstr "无法保存告警渠道"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:321
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:648
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:650
 #, elixir-autogen, elixir-format
 msgid "Alert channel created"
 msgstr "告警渠道已创建"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:325
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:537
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:538
 #, elixir-autogen, elixir-format
 msgid "Alert channel deleted"
 msgstr "告警渠道已删除"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:324
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:484
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:485
 #, elixir-autogen, elixir-format
 msgid "Alert channel disabled"
 msgstr "告警渠道已禁用"
@@ -2314,20 +2314,20 @@ msgid "Alert channel enabled"
 msgstr "告警渠道已启用"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:322
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:647
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:649
 #, elixir-autogen, elixir-format
 msgid "Alert channel updated"
 msgstr "告警渠道已更新"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:435
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:519
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:679
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:436
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:520
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:681
 #, elixir-autogen, elixir-format
 msgid "Alert channel was not found"
 msgstr "找不到告警渠道"
 
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:865
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:569
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:571
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:105
 #, elixir-autogen, elixir-format
 msgid "Alert condition matched"
@@ -2339,23 +2339,23 @@ msgid "Alert incident"
 msgstr "告警事件"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:326
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:268
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:269
 #, elixir-autogen, elixir-format
 msgid "Alert incident acknowledged"
 msgstr "告警事件已确认"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:273
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:274
 #, elixir-autogen, elixir-format
 msgid "Alert incident could not be acknowledged"
 msgstr "无法确认告警事件"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:287
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:288
 #, elixir-autogen, elixir-format
 msgid "Alert incident could not be resolved"
 msgstr "无法解决告警事件"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:327
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:282
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:283
 #, elixir-autogen, elixir-format
 msgid "Alert incident resolved"
 msgstr "告警事件已解决"
@@ -2372,55 +2372,55 @@ msgstr "告警管理"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:28
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:231
-#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:152
+#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:154
 #, elixir-autogen, elixir-format
 msgid "Alert rule"
 msgstr "告警规则"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:406
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:407
 #, elixir-autogen, elixir-format
 msgid "Alert rule changed before it could be deleted. Reopen the dialog to review the latest values"
 msgstr "删除前告警规则已更改，请重新打开对话框查看最新值"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:361
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:362
 #, elixir-autogen, elixir-format
 msgid "Alert rule changed. Reopen it before disabling"
 msgstr "告警规则已更改，请重新打开后再禁用"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:669
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:671
 #, elixir-autogen, elixir-format
 msgid "Alert rule changed. Reopen it before saving"
 msgstr "告警规则已更改，请重新打开后再保存"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:412
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:413
 #, elixir-autogen, elixir-format
 msgid "Alert rule could not be deleted"
 msgstr "无法删除告警规则"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:366
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:367
 #, elixir-autogen, elixir-format
 msgid "Alert rule could not be disabled"
 msgstr "无法禁用告警规则"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:670
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:672
 #, elixir-autogen, elixir-format
 msgid "Alert rule could not be saved"
 msgstr "无法保存告警规则"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:316
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:645
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:647
 #, elixir-autogen, elixir-format
 msgid "Alert rule created"
 msgstr "告警规则已创建"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:320
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:400
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:401
 #, elixir-autogen, elixir-format
 msgid "Alert rule deleted"
 msgstr "告警规则已删除"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:319
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:356
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:357
 #, elixir-autogen, elixir-format
 msgid "Alert rule disabled"
 msgstr "告警规则已禁用"
@@ -2431,14 +2431,14 @@ msgid "Alert rule enabled"
 msgstr "告警规则已启用"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:317
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:644
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:646
 #, elixir-autogen, elixir-format
 msgid "Alert rule updated"
 msgstr "告警规则已更新"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:305
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:385
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:667
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:306
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:386
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:669
 #, elixir-autogen, elixir-format
 msgid "Alert rule was not found"
 msgstr "找不到告警规则"
@@ -2462,7 +2462,7 @@ msgstr[0] "最近 24h 的全部 %{count} 个请求均由客户端取消"
 msgid "All Pools"
 msgstr "所有 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:412
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:437
 #, elixir-autogen, elixir-format
 msgid "All assignments %{state}"
 msgstr "全部分配%{state}"
@@ -2487,7 +2487,7 @@ msgstr "所有当前和未来模型"
 msgid "All expirations"
 msgstr "全部到期时间"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:247
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:250
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:592
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:152
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:635
@@ -2496,7 +2496,7 @@ msgstr "全部到期时间"
 msgid "All models"
 msgstr "所有模型"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:265
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:268
 #, elixir-autogen, elixir-format
 msgid "All route classes"
 msgstr "所有路由类别"
@@ -2605,7 +2605,7 @@ msgstr "任意账号"
 msgid "Any actor"
 msgstr "所有操作者"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:689
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:691
 #, elixir-autogen, elixir-format
 msgid "Any channel"
 msgstr "所有渠道"
@@ -2633,7 +2633,7 @@ msgstr "所有结果"
 msgid "Any quota window"
 msgstr "任意配额窗口"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:682
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:684
 #, elixir-autogen, elixir-format
 msgid "Any rule"
 msgstr "所有规则"
@@ -2643,13 +2643,13 @@ msgstr "所有规则"
 msgid "Any sent model"
 msgstr "任意发送模型"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:668
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:670
 #, elixir-autogen, elixir-format
 msgid "Any severity"
 msgstr "任意严重程度"
 
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:339
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:675
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:677
 #, elixir-autogen, elixir-format
 msgid "Any state"
 msgstr "任意状态"
@@ -2735,7 +2735,7 @@ msgstr "已归档"
 msgid "Archived Pool"
 msgstr "已归档的 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:26
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:29
 #, elixir-autogen, elixir-format
 msgid "Ask an instance owner to assign an active Pool before creating alert rules."
 msgstr "请先联系实例所有者分配一个有效 Pool，再创建告警规则。"
@@ -2786,7 +2786,7 @@ msgstr "已分配的 Pool 无效。"
 msgid "Assigned pool ids"
 msgstr "已分配的 Pool ID"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:418
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:443
 #, elixir-autogen, elixir-format
 msgid "Assigned upstream %{state}"
 msgstr "已分配上游%{state}"
@@ -2831,7 +2831,7 @@ msgstr "分配 ID"
 msgid "Assignment paused"
 msgstr "分配已暂停"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:561
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:563
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:96
 #, elixir-autogen, elixir-format
 msgid "Assignments match an attention state"
@@ -3326,7 +3326,7 @@ msgstr "回调 URL"
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:283
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:48
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:104
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:347
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:372
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:119
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:490
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:201
@@ -3443,7 +3443,7 @@ msgstr "此窗口未记录响应期间的变化。记录的变化次数为零，
 msgid "Channel"
 msgstr "渠道"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:219
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:221
 #, elixir-autogen, elixir-format
 msgid "Channel filter is not available"
 msgstr "此渠道筛选条件不可用"
@@ -3460,7 +3460,7 @@ msgstr "渠道状态"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:176
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:258
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:450
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:452
 #, elixir-autogen, elixir-format
 msgid "Channel type"
 msgstr "渠道类型"
@@ -3497,7 +3497,7 @@ msgstr "检查暂停至"
 msgid "Choose Auto unless an upstream requires an override"
 msgstr "除非上游需要覆盖，否则请选择自动"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:173
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:176
 #, elixir-autogen, elixir-format
 msgid "Choose Pool"
 msgstr "选择 Pool"
@@ -3958,7 +3958,7 @@ msgstr "测试半开熔断器时允许的并发探测尝试数。"
 msgid "Concurrent user presets"
 msgstr "并发用户预设"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:189
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:192
 #, elixir-autogen, elixir-format
 msgid "Condition"
 msgstr "条件"
@@ -4110,13 +4110,13 @@ msgstr "控制故障上游何时退出常规路由，以及何时重新具备路
 msgid "Controls whether operator MCP bearer tokens can use the metadata-only /mcp endpoint."
 msgstr "控制运营者的 MCP Bearer Token 是否可以使用仅提供元数据的 /mcp 端点。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:59
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:62
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:114
 #, elixir-autogen, elixir-format
 msgid "Cooldown"
 msgstr "冷却中"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:227
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:230
 #, elixir-autogen, elixir-format
 msgid "Cooldown minutes"
 msgstr "冷却时间（分钟）"
@@ -4361,12 +4361,13 @@ msgstr "为每个受信任的 MCP 主机创建带标签的密钥。原始令牌�
 msgid "Create a one-time invite link for a Codex account and assign it to a Pool."
 msgstr "为 Codex 账号创建一次性邀请链接，并将其分配给一个 Pool。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:46
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:49
 #, elixir-autogen, elixir-format
 msgid "Create a rule for an active Pool to start tracking serving risk and quota evidence."
 msgstr "为一个有效 Pool 创建规则，开始跟踪服务风险和配额证据。"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:37
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:350
 #, elixir-autogen, elixir-format
 msgid "Create an email or webhook channel before linking alerts to delivery targets."
 msgstr "请先创建电子邮件或 Webhook 渠道，再将告警关联到投递目标。"
@@ -4389,8 +4390,8 @@ msgstr "创建运营者"
 msgid "Create owner"
 msgstr "创建所有者"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:393
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:396
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:418
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:421
 #, elixir-autogen, elixir-format
 msgid "Create rule"
 msgstr "创建规则"
@@ -4451,7 +4452,7 @@ msgid "Credits"
 msgstr "额度"
 
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:36
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:141
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:143
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:42
 #, elixir-autogen, elixir-format
 msgid "Critical"
@@ -4610,7 +4611,7 @@ msgstr "已降级"
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:130
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:55
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:111
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:138
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:141
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:126
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:512
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:130
@@ -4685,7 +4686,7 @@ msgid "Deletion in progress"
 msgstr "正在删除"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:155
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:458
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:460
 #, elixir-autogen, elixir-format
 msgid "Delivery"
 msgstr "投递"
@@ -4696,7 +4697,7 @@ msgid "Delivery attempt %{count} · %{time}"
 msgid_plural "Delivery attempt %{count} · %{time}"
 msgstr[0] "投递尝试 %{count} · %{time}"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:668
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:670
 #, elixir-autogen, elixir-format
 msgid "Delivery channel was not found"
 msgstr "找不到投递渠道"
@@ -4835,7 +4836,7 @@ msgid "Digit %{index} of %{total}"
 msgstr "第 %{index} 位，共 %{total} 位"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:123
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:131
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:134
 #, elixir-autogen, elixir-format
 msgid "Disable"
 msgstr "禁用"
@@ -5006,7 +5007,7 @@ msgid "Each invite lets its recipient link an account into a Pool through the de
 msgstr "每个邀请均允许收件人通过设备码流程将账号关联到一个 Pool。"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:115
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:123
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:126
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:459
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:735
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:380
@@ -5045,7 +5046,7 @@ msgstr "编辑各项限制，或将一组设置重置为标准运行时默认值
 msgid "Edit operator"
 msgstr "编辑运营者"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:392
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:417
 #, elixir-autogen, elixir-format
 msgid "Edit rule"
 msgstr "编辑规则"
@@ -5198,17 +5199,17 @@ msgstr "已为此运营者启用"
 msgid "Endpoint"
 msgstr "端点"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:453
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:455
 #, elixir-autogen, elixir-format
 msgid "Endpoint fingerprint"
 msgstr "端点指纹"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:451
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:453
 #, elixir-autogen, elixir-format
 msgid "Endpoint host"
 msgstr "端点主机"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:452
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:454
 #, elixir-autogen, elixir-format
 msgid "Endpoint path"
 msgstr "端点路径"
@@ -5526,7 +5527,7 @@ msgstr "失败的请求，不计入客户端取消的请求"
 msgid "Failure"
 msgstr "失败"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:459
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:461
 #, elixir-autogen, elixir-format
 msgid "Failure code"
 msgstr "失败代码"
@@ -5749,7 +5750,7 @@ msgstr "防火墙概览"
 msgid "Firewall, trusted proxy, and compressed-body controls for compatibility routes."
 msgstr "兼容性路由的防火墙、可信代理和压缩请求体控制。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:421
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:446
 #, elixir-autogen, elixir-format
 msgid "First banked reset observed"
 msgstr "首次观察到储备重置"
@@ -5926,7 +5927,7 @@ msgstr "重置分组会将默认值加载到表单中。保存此卡片后才会
 msgid "HTTP Version Not Supported"
 msgstr "不支持的 HTTP 版本"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:456
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:458
 #, elixir-autogen, elixir-format
 msgid "HTTP status"
 msgstr "HTTP 状态"
@@ -6177,7 +6178,7 @@ msgstr "进行中"
 msgid "Incident"
 msgstr "告警事件"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:262
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:264
 #, elixir-autogen, elixir-format
 msgid "Incident filter is not valid"
 msgstr "告警事件筛选条件无效"
@@ -6231,7 +6232,7 @@ msgid "Ineligible"
 msgstr "不符合条件"
 
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:34
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:143
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:145
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:44
 #, elixir-autogen, elixir-format
 msgid "Info"
@@ -6727,7 +6728,7 @@ msgstr "排行榜排序"
 msgid "Least recent success"
 msgstr "最久未成功"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:271
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:274
 #, elixir-autogen, elixir-format
 msgid "Leave blank for all route classes. This uses worst-wins evaluation across every class."
 msgstr "留空表示所有路由类别。评估时以所有类别中的最差状态为准。"
@@ -7079,7 +7080,7 @@ msgstr "检测到循环"
 msgid "Low"
 msgstr "低"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:558
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:560
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:93
 #, elixir-autogen, elixir-format
 msgid "Low usable assignment coverage"
@@ -7403,13 +7404,13 @@ msgstr "最低 Codex 版本 %{version}"
 msgid "Minimal"
 msgstr "最低"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:409
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:434
 #, elixir-autogen, elixir-format
 msgid "Minimum %{count} usable assignments"
 msgid_plural "Minimum %{count} usable assignments"
 msgstr[0] "至少 %{count} 个可用分配"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:289
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:292
 #, elixir-autogen, elixir-format
 msgid "Minimum usable assignments"
 msgstr "最少可用分配"
@@ -7568,7 +7569,7 @@ msgstr "模型主配额窗口"
 msgid "Model reported at end"
 msgstr "结束时报告的模型"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:246
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:249
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_projection.ex:551
 #, elixir-autogen, elixir-format
 msgid "Model scope"
@@ -7718,7 +7719,7 @@ msgstr "永不"
 msgid "Never used"
 msgstr "从未使用"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:567
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:569
 #, elixir-autogen, elixir-format
 msgid "New banked reset evidence"
 msgstr "新的储备重置证据"
@@ -7854,7 +7855,7 @@ msgstr "暂无告警渠道"
 msgid "No alert incidents"
 msgstr "暂无告警事件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:45
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:48
 #, elixir-autogen, elixir-format
 msgid "No alert rules"
 msgstr "暂无告警规则"
@@ -7920,8 +7921,8 @@ msgstr "当前没有路由选择此类别。"
 msgid "No cutoff (uniform pricing)"
 msgstr "无阈值（统一计价）"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:406
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:412
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:408
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:414
 #, elixir-autogen, elixir-format
 msgid "No delivery attempts"
 msgstr "暂无投递尝试"
@@ -8003,7 +8004,7 @@ msgstr "没有输入 Token"
 msgid "No invites match the current filters."
 msgstr "没有符合当前筛选条件的邀请。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:25
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:28
 #, elixir-autogen, elixir-format
 msgid "No manageable Pools"
 msgstr "没有可管理的 Pool"
@@ -8197,9 +8198,9 @@ msgstr "没有上游身份"
 msgid "No upstream identities are visible in this scope."
 msgstr "当前范围内没有可见的上游身份。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:423
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:448
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:23
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:555
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:557
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:90
 #, elixir-autogen, elixir-format
 msgid "No usable assignments"
@@ -8308,9 +8309,9 @@ msgstr "未发送（后端模型默认值）"
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:50
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:56
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:125
-#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:161
-#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:165
-#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:171
+#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:163
+#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:167
+#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:173
 #, elixir-autogen, elixir-format
 msgid "Not set"
 msgstr "未设置"
@@ -8932,7 +8933,7 @@ msgstr "可选客户端接口"
 msgid "Optional limits for one model; key-wide limits still apply."
 msgstr "单个模型的可选限制；密钥全局限制仍然适用。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:384
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:409
 #, elixir-autogen, elixir-format
 msgid "Optional. Leave blank to evaluate all models for this Pool; set a model id to scope assignment coverage or quota evidence."
 msgstr "可选。留空表示评估此 Pool 的所有模型；设置模型 ID 可限定分配覆盖范围或配额证据。"
@@ -9216,7 +9217,7 @@ msgstr[0] "已在 %{count} 个用量主机上暂停；显示的是最晚截止�
 msgid "Paused while hidden"
 msgstr "标签页隐藏时已暂停"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:455
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:457
 #, elixir-autogen, elixir-format
 msgid "Payload bytes"
 msgstr "载荷字节数"
@@ -9256,32 +9257,32 @@ msgstr "允许使用此 Pool 的请求生成和编辑图像。"
 msgid "Permits speech-to-text transcription for requests using this Pool."
 msgstr "允许使用此 Pool 的请求进行语音转文字。"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:596
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:598
 #, elixir-autogen, elixir-format
 msgid "Persisted assignment and quota evidence show all enabled assignments in the selected attention state."
 msgstr "已持久化的分配和配额证据显示，所有已启用的分配均处于所选的需关注状态。"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:588
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:590
 #, elixir-autogen, elixir-format
 msgid "Persisted metadata shows new banked reset evidence on an upstream account: %{account}."
 msgstr "已持久化的元数据显示，上游账号 %{account} 出现新的储备重置证据。"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:574
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:576
 #, elixir-autogen, elixir-format
 msgid "Persisted quota evidence crossed the configured threshold for at least one manageable impacted Pool."
 msgstr "至少一个可管理的受影响 Pool 的已持久化配额证据超过配置的阈值。"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:600
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:602
 #, elixir-autogen, elixir-format
 msgid "Persisted routing evidence shows fewer usable assignments than this rule requires."
 msgstr "已持久化的路由证据显示，可用分配数量少于此规则要求。"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:604
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:606
 #, elixir-autogen, elixir-format
 msgid "Persisted routing evidence shows no currently usable assignment for this condition."
 msgstr "已持久化的路由证据显示，此条件下当前没有可用的分配。"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:578
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:580
 #, elixir-autogen, elixir-format
 msgid "Persisted upstream account state matched an alert condition for at least one manageable impacted Pool."
 msgstr "至少一个可管理的受影响 Pool 的已持久化上游账号状态匹配告警条件。"
@@ -9331,8 +9332,8 @@ msgstr "策略分区"
 msgid "Polling disabled"
 msgstr "轮询已禁用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:55
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:171
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:58
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:174
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:253
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:118
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:69
@@ -9408,7 +9409,7 @@ msgstr "Pool 详情"
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:62
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:75
 #: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:391
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:271
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:273
 #, elixir-autogen, elixir-format
 msgid "Pool filter did not match an available Pool"
 msgstr "Pool 筛选条件不匹配任何可用 Pool"
@@ -9470,7 +9471,7 @@ msgstr "Pool 邀请已撤销"
 msgid "Pool is already active"
 msgstr "Pool 已处于活跃状态"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:666
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:668
 #, elixir-autogen, elixir-format
 msgid "Pool is not available for this operator"
 msgstr "此运营者无法使用该 Pool"
@@ -9568,7 +9569,7 @@ msgstr "Pool 可见性"
 msgid "Pool was not found"
 msgstr "未找到 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:38
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:41
 #, elixir-autogen, elixir-format
 msgid "Pool-first alert definitions evaluated from persisted metadata only."
 msgstr "以 Pool 为基础的告警定义，仅根据已持久化的元数据进行评估。"
@@ -9749,7 +9750,7 @@ msgstr "计价规则"
 msgid "Pricing version"
 msgstr "计价版本"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:182
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:185
 #, elixir-autogen, elixir-format
 msgid "Primary Pool serving risk"
 msgstr "主 Pool 服务风险"
@@ -9983,7 +9984,7 @@ msgstr "配额阈值（%）"
 msgid "Quota threshold on assigned upstreams"
 msgstr "已分配上游的配额阈值"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:563
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:565
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:98
 #, elixir-autogen, elixir-format
 msgid "Quota threshold reached"
@@ -9994,7 +9995,7 @@ msgstr "已达到配额阈值"
 msgid "Quota unknown"
 msgstr "配额未知"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:310
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:313
 #, elixir-autogen, elixir-format
 msgid "Quota window"
 msgstr "配额窗口"
@@ -10061,7 +10062,7 @@ msgstr "可以开始导入"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:246
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/attempts.ex:137
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:457
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:459
 #, elixir-autogen, elixir-format
 msgid "Reason"
 msgstr "原因"
@@ -10148,7 +10149,7 @@ msgstr "最近请求结果"
 msgid "Recheck Helper"
 msgstr "重新检查辅助工具"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:454
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:456
 #, elixir-autogen, elixir-format
 msgid "Recipient domain"
 msgstr "收件人域名"
@@ -10713,7 +10714,7 @@ msgstr "解决"
 msgid "Resolve the policy warnings before saving"
 msgstr "保存前请解决策略警告"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:153
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:155
 #: lib/codex_pooler_web/live/admin/read_models/open_ai_incidents_read_model.ex:89
 #, elixir-autogen, elixir-format
 msgid "Resolved"
@@ -10804,7 +10805,7 @@ msgstr "请重试以加载所选筛选条件下的模型声明。"
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:85
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/attempts.ex:93
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:354
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:460
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:462
 #, elixir-autogen, elixir-format
 msgid "Retryable"
 msgstr "可重试"
@@ -10909,8 +10910,8 @@ msgstr "此 Pool 目录中的可路由模型。"
 msgid "Route"
 msgstr "路由"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:57
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:263
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:60
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:266
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:176
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/bulkhead_editor.ex:109
 #, elixir-autogen, elixir-format
@@ -10976,12 +10977,12 @@ msgid "Routing: %{status}"
 msgstr "路由：%{status}"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:72
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:54
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:57
 #, elixir-autogen, elixir-format
 msgid "Rule"
 msgstr "规则"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:211
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:213
 #, elixir-autogen, elixir-format
 msgid "Rule filter is not available"
 msgstr "此规则筛选条件不可用"
@@ -10991,24 +10992,24 @@ msgstr "此规则筛选条件不可用"
 msgid "Rule kind"
 msgstr "规则类型"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:181
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:184
 #, elixir-autogen, elixir-format
 msgid "Rule name"
 msgstr "规则名称"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:220
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:223
 #, elixir-autogen, elixir-format
 msgid "Rule state"
 msgstr "规则状态"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:281
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:284
 #, elixir-autogen, elixir-format
 msgid "Rule-specific fields"
 msgstr "规则专属字段"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components.ex:38
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components.ex:46
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:37
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:40
 #, elixir-autogen, elixir-format
 msgid "Rules"
 msgstr "规则"
@@ -11365,7 +11366,7 @@ msgstr "保存运营者 URL"
 msgid "Save policy"
 msgstr "保存策略"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:395
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:420
 #, elixir-autogen, elixir-format
 msgid "Save rule"
 msgstr "保存规则"
@@ -11794,14 +11795,14 @@ msgid "Settled usage cost"
 msgstr "已结算用量成本"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:54
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:201
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:211
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:204
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:214
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:259
 #, elixir-autogen, elixir-format
 msgid "Severity"
 msgstr "严重程度"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:195
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:197
 #, elixir-autogen, elixir-format
 msgid "Severity filter is not supported"
 msgstr "不支持此严重程度筛选条件"
@@ -12065,7 +12066,7 @@ msgstr "更早启动：当 Pool 中每个符合条件的账号都达到每周或
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:51
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:63
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:56
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:59
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:260
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:55
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:59
@@ -12074,7 +12075,7 @@ msgid "State"
 msgstr "状态"
 
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:199
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:203
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:205
 #, elixir-autogen, elixir-format
 msgid "State filter is not supported"
 msgstr "不支持此状态筛选条件"
@@ -12374,7 +12375,7 @@ msgstr "目标"
 msgid "Target Pool"
 msgstr "目标 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:301
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:304
 #, elixir-autogen, elixir-format
 msgid "Target state"
 msgstr "目标状态"
@@ -12555,7 +12556,7 @@ msgstr[0] "服务商在尝试 %{attempts} 的同一响应中报告了不同的�
 msgid "The release migration Job and local dev seed still import the vendored JSON file; the scheduler resolves this URL when each pricing import job runs."
 msgstr "发布迁移 Job 和本地开发种子数据仍导入随应用提供的 JSON 文件；调度器会在每个定价导入任务运行时解析此 URL。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:154
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:157
 #, elixir-autogen, elixir-format
 msgid "The rule form is always available on this tab. Edit an existing row or save the inline values below."
 msgstr "此选项卡始终显示规则表单。您可以编辑现有行，或保存下方填写的值。"
@@ -12611,7 +12612,7 @@ msgstr "在令牌刷新成功或凭据重新关联之前，此账号不会参与
 msgid "This card disappears when complete."
 msgstr "完成后此卡片将消失。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:386
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:411
 #, elixir-autogen, elixir-format
 msgid "This condition does not use model scope. Clear the stored value and save if this rule was created before the form was simplified."
 msgstr "此条件不使用模型范围。如果此规则是在表单简化之前创建的，请清除已存储的值并保存。"
@@ -12657,12 +12658,12 @@ msgstr "此页面无法加载 — 这是预期行为。"
 msgid "This permanently removes the account, credentials, quotas, Pool assignments, and account-specific statistics from the database. Shared request accounting remains without an account association. This cannot be undone."
 msgstr "这将从数据库中永久移除账号、凭据、配额、Pool 分配和账号专属统计。共享请求记账将保留，但不再关联此账号。此操作无法撤销。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:340
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:343
 #, elixir-autogen, elixir-format
 msgid "This rule fires when persisted saved-reset metadata first shows a banked saved reset for an assigned upstream account."
 msgstr "当已持久化的已保存重置元数据首次显示某个已分配上游账号有储备重置时，此规则会触发。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:330
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:333
 #, elixir-autogen, elixir-format
 msgid "This rule fires when the selected Pool has no usable upstream assignments for the optional model scope."
 msgstr "当所选 Pool 在指定模型范围内没有可用的上游分配时，此规则会触发。"
@@ -12677,7 +12678,7 @@ msgstr "当前会话"
 msgid "This setting never creates or exposes tokens."
 msgstr "此设置不会创建或暴露 Token。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:58
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:61
 #, elixir-autogen, elixir-format
 msgid "Threshold"
 msgstr "阈值"
@@ -13236,8 +13237,8 @@ msgid "Unknown sent model"
 msgstr "未知发送模型"
 
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:856
-#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:155
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:144
+#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:157
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:146
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:45
 #, elixir-autogen, elixir-format
 msgid "Unknown severity"
@@ -13245,16 +13246,16 @@ msgstr "未知严重程度"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:91
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:75
-#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:158
-#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:162
+#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:160
+#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:164
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:364
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:154
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:156
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:54
 #, elixir-autogen, elixir-format
 msgid "Unknown state"
 msgstr "未知状态"
 
-#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:168
+#: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:170
 #, elixir-autogen, elixir-format
 msgid "Unknown window"
 msgstr "未知窗口"
@@ -13463,8 +13464,8 @@ msgstr "上游"
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:667
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1638
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:302
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:534
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:585
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:536
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:587
 #, elixir-autogen, elixir-format
 msgid "Upstream account"
 msgstr "上游账号"
@@ -13613,7 +13614,7 @@ msgstr "上游账号"
 msgid "Upstream accounts unavailable"
 msgstr "上游账号不可用"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:564
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:566
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:100
 #, elixir-autogen, elixir-format
 msgid "Upstream auth attention needed"
@@ -13856,7 +13857,7 @@ msgstr "登录前仅用于此浏览器"
 msgid "Used only when manual mode is selected"
 msgstr "仅在选择手动模式时使用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:319
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:322
 #, elixir-autogen, elixir-format
 msgid "Used threshold percent"
 msgstr "使用率阈值"
@@ -13970,7 +13971,7 @@ msgid "Waiting for confirmation"
 msgstr "等待确认"
 
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:35
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:142
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:144
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:43
 #, elixir-autogen, elixir-format
 msgid "Warning"
@@ -14231,7 +14232,7 @@ msgstr "管理员统计数据需要经过身份验证的运营者"
 msgid "all visible pools"
 msgstr "所有可见 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:104
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:107
 #, elixir-autogen, elixir-format
 msgid "any"
 msgstr "任意"
@@ -14535,7 +14536,7 @@ msgid "disabled"
 msgstr "已禁用"
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:75
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:713
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:715
 #, elixir-autogen, elixir-format
 msgid "discarded"
 msgstr "已丢弃"
@@ -14687,7 +14688,7 @@ msgstr "外部 Token"
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:624
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:671
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:45
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:712
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:714
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:827
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:831
 #, elixir-autogen, elixir-format
@@ -14849,7 +14850,7 @@ msgstr "上次已知 %{remaining}"
 msgid "later reported name: %{model}"
 msgstr "随后报告的名称：%{model}"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:419
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:421
 #, elixir-autogen, elixir-format
 msgid "latest %{status}"
 msgstr "最近%{status}"
@@ -14859,7 +14860,7 @@ msgstr "最近%{status}"
 msgid "latest attempt %{age}"
 msgstr "最近尝试 %{age}"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:665
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:667
 #, elixir-autogen, elixir-format
 msgid "latest expires %{time}"
 msgstr "最晚到期 %{time}"
@@ -15014,7 +15015,7 @@ msgstr "网络：离线"
 msgid "network: online"
 msgstr "网络：在线"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:664
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:666
 #, elixir-autogen, elixir-format
 msgid "next expires %{time}"
 msgstr "下次到期 %{time}"
@@ -15025,7 +15026,7 @@ msgid "next expires in %{duration}"
 msgstr "下一次将在 %{duration} 后到期"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/format.ex:60
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:481
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:483
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_observations.ex:304
 #, elixir-autogen, elixir-format
 msgid "no"
@@ -15199,7 +15200,7 @@ msgstr "已暂停"
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:161
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:39
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:740
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:714
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:716
 #, elixir-autogen, elixir-format
 msgid "pending"
 msgstr "待处理"
@@ -15440,7 +15441,7 @@ msgstr "已保留"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer.ex:94
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:73
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:711
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:713
 #, elixir-autogen, elixir-format
 msgid "retryable"
 msgstr "可重试"
@@ -15535,7 +15536,7 @@ msgstr "selected_models 包含无效值"
 msgid "selected_models requires at least one selected value"
 msgstr "selected_models 至少需要一个所选值"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:710
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:712
 #, elixir-autogen, elixir-format
 msgid "sent"
 msgstr "已发送"
@@ -15734,7 +15735,7 @@ msgstr "未分类的失败"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/route_path.ex:126
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:415
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:747
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:715
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:717
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_observations.ex:329
 #, elixir-autogen, elixir-format
 msgid "unknown"
@@ -15899,8 +15900,8 @@ msgid "write failed %{failure}"
 msgstr "写入失败 %{failure}"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/format.ex:60
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:481
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:503
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:483
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:505
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_observations.ex:303
 #, elixir-autogen, elixir-format
 msgid "yes"
@@ -15927,7 +15928,7 @@ msgid "— no model"
 msgstr "— 无模型"
 
 #. Open means an unresolved alert incident, not the action for opening a page.
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:149
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:151
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:50
 #, elixir-autogen, elixir-format
 msgctxt "incident state"
@@ -16228,7 +16229,7 @@ msgstr "当前服务商额度权限、账号身份生命周期和分配可用性
 msgid "Deadline passed — checking quota"
 msgstr "已过截止时间 — 正在检查配额"
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:429
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:431
 #, elixir-autogen, elixir-format
 msgid "Deleted channel"
 msgstr "已删除的渠道"
@@ -18755,3 +18756,8 @@ msgstr "此列表仅显示您打开的告警事件。"
 #, elixir-autogen, elixir-format
 msgid "No incidents are shown because a filter is not available"
 msgstr "由于某个筛选条件不可用，未显示任何告警事件"
+
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:348
+#, elixir-autogen, elixir-format
+msgid "Delivery channels"
+msgstr "投递渠道"

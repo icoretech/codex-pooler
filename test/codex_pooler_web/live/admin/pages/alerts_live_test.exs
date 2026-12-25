@@ -363,6 +363,48 @@ defmodule CodexPoolerWeb.Admin.AlertsLiveTest do
     end
   end
 
+  test "a rule and a channel made on this page deliver an incident", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "alerts-linked", name: "Alerts Linked"})
+    {:ok, view, _html} = live(conn, ~p"/admin/alerts?tab=channels")
+    view |> form("#alerts-channel-form", alert_channel: %{display_name: "Operations", email_to: "ops@example.com"}) |> render_submit()
+    assert {:ok, [%{id: channel_id}]} = Alerts.list_channels(scope)
+
+    view |> element("#alerts-tab-rules") |> render_click()
+    view |> form("#alerts-rule-form", alert_rule: %{pool_id: pool.id, display_name: "Delivered", channel_ids: [channel_id]}) |> render_change()
+    view |> form("#alerts-rule-form") |> render_submit()
+    rule = Repo.one!(AlertRule)
+
+    incident = alert_incident_fixture(pool: pool)
+    alert_incident_target_fixture(incident, rule, pool)
+    assert [%{channel_id: ^channel_id}] = Alerts.list_incident_delivery_channels_due(incident)
+
+    # The editor opens with the stored choice, so a rename keeps it.
+    view |> element("#alert-rule-edit-#{rule.id}") |> render_click()
+    assert has_element?(view, "#alert-rule-channel-#{channel_id}[checked]")
+    view |> form("#alerts-rule-form", alert_rule: %{display_name: "Renamed"}) |> render_submit()
+    assert [%{channel_id: ^channel_id}] = Alerts.list_incident_delivery_channels_due(incident)
+
+    view |> element("#alert-rule-edit-#{rule.id}") |> render_click()
+    view |> form("#alerts-rule-form", alert_rule: %{channel_ids: [""]}) |> render_submit()
+    assert Repo.get!(AlertRule, rule.id).display_name == "Renamed"
+    assert Alerts.list_incident_delivery_channels_due(incident) == []
+  end
+
+  test "a channel deleted elsewhere leaves the rule editor usable", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "alerts-channel-gone", name: "Alerts Channel Gone"})
+    channel = alert_channel_fixture(created_by_user_id: scope.user.id)
+    {:ok, view, _html} = live(conn, ~p"/admin/alerts")
+    view |> form("#alerts-rule-form", alert_rule: %{pool_id: pool.id, display_name: "Linked", channel_ids: [channel.id]}) |> render_change()
+    assert {:ok, _deleted} = Alerts.delete_channel(scope, channel.id)
+
+    view |> form("#alerts-rule-form") |> render_submit()
+    assert has_element?(view, "#flash-error", "Delivery channel was not found")
+    refute has_element?(view, "#alert-rule-channel-#{channel.id}")
+
+    view |> form("#alerts-rule-form") |> render_submit()
+    assert %AlertRule{display_name: "Linked"} = Repo.one!(AlertRule)
+  end
+
   test "disables an active alert rule", %{conn: conn, scope: scope} do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "alerts-disable", name: "Alerts Disable"})
 

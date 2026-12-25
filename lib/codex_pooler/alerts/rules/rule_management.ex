@@ -41,6 +41,30 @@ defmodule CodexPooler.Alerts.Rules.RuleManagement do
   def list_rules(_scope, _opts),
     do: {:error, Authorization.access_error(:invalid_request, "user scope is required")}
 
+  @doc """
+  The channels each visible rule delivers to, among the channels the scope can
+  see. A rule without such a link is absent.
+  """
+  @spec list_rule_channel_ids(Scope.t()) :: %{optional(Ecto.UUID.t()) => [Ecto.UUID.t()]}
+  def list_rule_channel_ids(%Scope{} = scope) do
+    case Authorization.authorized_pool_filter(scope, nil) do
+      {:ok, pool_ids} ->
+        Repo.all(
+          from link in AlertRuleChannel,
+            join: rule in AlertRule,
+            on: rule.id == link.alert_rule_id,
+            where: rule.pool_id in ^pool_ids and link.alert_channel_id in subquery(visible_channel_ids(scope)),
+            select: {rule.id, link.alert_channel_id}
+        )
+        |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+
+      {:error, _reason} ->
+        %{}
+    end
+  end
+
+  defp visible_channel_ids(scope), do: from(channel in ChannelManagement.scope_query(scope), select: channel.id)
+
   @spec create_rule(term(), map()) :: rule_result()
   def create_rule(%Scope{} = scope, attrs) when is_map(attrs) do
     with {:ok, pool_id} <- pool_id_from_attrs(attrs),
@@ -209,12 +233,14 @@ defmodule CodexPooler.Alerts.Rules.RuleManagement do
     end
   end
 
+  # The submitted ids choose among the channels the operator can see, so a link to
+  # another operator's channel stays: the editor cannot show it.
   defp sync_rule_channels(%Scope{} = scope, %AlertRule{} = rule, channel_ids, timestamp)
        when is_list(channel_ids) do
     channel_ids = Enum.filter(channel_ids, &is_binary/1) |> Enum.uniq()
 
     with {:ok, channel_ids} <- authorize_rule_channel_ids(scope, channel_ids) do
-      Repo.delete_all(from link in AlertRuleChannel, where: link.alert_rule_id == ^rule.id)
+      Repo.delete_all(from link in AlertRuleChannel, where: link.alert_rule_id == ^rule.id and link.alert_channel_id in subquery(visible_channel_ids(scope)))
 
       links =
         Enum.map(channel_ids, fn channel_id ->

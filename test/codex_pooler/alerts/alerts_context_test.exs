@@ -791,6 +791,29 @@ defmodule CodexPooler.Alerts.AlertsContextTest do
     refute resolved.id in dismissed_ids
   end
 
+  test "choosing a rule's channels keeps its links to channels the operator cannot see" do
+    %{user: owner} = bootstrap_owner_fixture(%{"email" => unique_user_email()})
+    owner_scope = Scope.for_user(owner)
+    pool = pool_fixture()
+    %{user: admin} = operator_fixture(owner, %{"email" => unique_user_email()})
+    operator_pool_assignment_fixture(admin, pool, created_by_user_id: owner.id)
+    admin_scope = Scope.for_user(admin)
+    owner_channel = alert_channel_fixture(created_by_user_id: owner.id)
+    admin_channel = alert_channel_fixture(created_by_user_id: admin.id)
+    {:ok, rule} = Alerts.create_rule(owner_scope, rule_attrs(pool, %{channel_ids: [owner_channel.id]}))
+    assert Alerts.list_rule_channel_ids(admin_scope) == %{}
+
+    assert {:ok, _rule} = Alerts.update_rule(admin_scope, rule.id, %{channel_ids: [admin_channel.id]})
+    assert Alerts.list_rule_channel_ids(admin_scope) == %{rule.id => [admin_channel.id]}
+    assert Enum.sort(Alerts.list_rule_channel_ids(owner_scope)[rule.id]) == Enum.sort([owner_channel.id, admin_channel.id])
+
+    assert {:ok, _rule} = Alerts.update_rule(admin_scope, rule.id, %{channel_ids: []})
+    assert Alerts.list_rule_channel_ids(owner_scope) == %{rule.id => [owner_channel.id]}
+
+    assert {:ok, _rule} = Alerts.update_rule(owner_scope, rule.id, %{channel_ids: []})
+    assert Alerts.list_rule_channel_ids(owner_scope) == %{}
+  end
+
   test "read and dismiss recurrence semantics follow incident last_seen_at" do
     %{user: owner} = bootstrap_owner_fixture(%{"email" => unique_user_email()})
     owner_scope = Scope.for_user(owner)

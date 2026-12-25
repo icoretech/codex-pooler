@@ -3,6 +3,7 @@ defmodule CodexPooler.Alerts do
   Alert rule, delivery channel, incident, and notification context facade.
   """
 
+  alias CodexPooler.Accounts.Scope
   alias CodexPooler.Alerts.Authorization
   alias CodexPooler.Alerts.ChannelManagement
   alias CodexPooler.Alerts.Delivery.DeliveryScheduling
@@ -47,6 +48,9 @@ defmodule CodexPooler.Alerts do
 
   @spec list_rules(term(), keyword()) :: {:ok, [AlertRule.t()]} | {:error, access_error()}
   defdelegate list_rules(scope, opts \\ []), to: RuleManagement
+
+  @spec list_rule_channel_ids(Scope.t()) :: %{optional(Ecto.UUID.t()) => [Ecto.UUID.t()]}
+  defdelegate list_rule_channel_ids(scope), to: RuleManagement
 
   @spec create_rule(term(), map()) :: rule_result()
   defdelegate create_rule(scope, attrs), to: RuleManagement

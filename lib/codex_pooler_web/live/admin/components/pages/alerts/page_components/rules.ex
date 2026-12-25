@@ -3,7 +3,9 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Rules do
 
   use CodexPoolerWeb, :html
 
+  alias CodexPooler.Alerts.Schemas.AlertChannel
   alias CodexPooler.Alerts.Schemas.AlertRule
+  alias CodexPoolerWeb.Admin.AlertChannelForm
   alias CodexPoolerWeb.Admin.AlertRuleForm
   alias CodexPoolerWeb.Admin.BadgeComponents, as: AdminBadges
   alias CodexPoolerWeb.Admin.Components, as: AdminComponents
@@ -14,6 +16,7 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Rules do
   attr :pool_lookup, :map, required: true
   attr :rule_form_mode, :atom, required: true
   attr :rule_form, :any, required: true
+  attr :channels, :list, required: true
 
   @spec rules_section(map()) :: Phoenix.LiveView.Rendered.t()
   def rules_section(assigns) do
@@ -340,6 +343,28 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Rules do
               {gettext("This rule fires when persisted saved-reset metadata first shows a banked saved reset for an assigned upstream account.")}
             </p>
           </div>
+
+          <fieldset id="alert-rule-channels" class="grid min-w-0 gap-2">
+            <legend class="label mb-1 text-sm">{gettext("Delivery channels")}</legend>
+            <p :if={@channels == []} class="px-1 text-xs leading-5 text-base-content/55">
+              {gettext("Create an email or webhook channel before linking alerts to delivery targets.")}
+            </p>
+            <input type="hidden" name="alert_rule[channel_ids][]" value="" />
+            <label :for={channel <- @channels} class="flex min-w-0 cursor-pointer items-center gap-3 text-sm">
+              <input
+                id={"alert-rule-channel-#{channel.id}"}
+                type="checkbox"
+                name="alert_rule[channel_ids][]"
+                value={channel.id}
+                checked={channel.id in List.wrap(AlertRuleForm.value(@rule_form[:channel_ids]))}
+                class="checkbox checkbox-primary checkbox-sm shrink-0"
+              />
+              <span class="min-w-0 flex-1 truncate">{channel.display_name}</span>
+              <span class="shrink-0 text-xs text-base-content/55">
+                {if channel.state == AlertChannel.active_state(), do: AlertChannelForm.channel_type_label(channel.channel_type), else: AlertChannelForm.state_label(channel.state)}
+              </span>
+            </label>
+          </fieldset>
 
           <div class="flex flex-wrap justify-end gap-2">
             <AdminComponents.action_button

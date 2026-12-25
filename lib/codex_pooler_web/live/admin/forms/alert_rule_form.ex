@@ -85,6 +85,7 @@ defmodule CodexPoolerWeb.Admin.AlertRuleForm do
   def edit_form(%AlertRule{} = rule, attrs \\ %{}, opts \\ []) do
     rule
     |> attrs_from_rule()
+    |> Map.put("channel_ids", Keyword.get(opts, :channel_ids, []))
     |> Map.merge(attrs |> Map.new() |> put_cleared_model())
     |> normalize_attrs(default_severity: rule.severity)
     |> to_form(as: :alert_rule, errors: Keyword.get(opts, :errors, []))
@@ -116,7 +117,8 @@ defmodule CodexPoolerWeb.Admin.AlertRuleForm do
       "min_usable_assignments",
       "target_state",
       "window_selector",
-      "threshold_used_percent"
+      "threshold_used_percent",
+      "channel_ids"
     ])
     |> normalize_blank_optional_values(Keyword.get(opts, :mode, :create))
   end
@@ -186,6 +188,7 @@ defmodule CodexPoolerWeb.Admin.AlertRuleForm do
       "severity" => default_severity_for_rule_kind(string_value(attrs, "rule_kind", @default_rule_kind)),
       "cooldown_minutes" => AlertRule.default_cooldown_minutes(),
       "state" => @default_state,
+      "channel_ids" => [],
       "model" => "",
       "route_class" => "",
       "min_usable_assignments" => "2",
@@ -259,6 +262,8 @@ defmodule CodexPoolerWeb.Admin.AlertRuleForm do
   end
 
   defp normalize_value(value) when is_binary(value), do: String.trim(value)
+  # The picker posts a blank entry with the checked channels, so that clearing the last one is posted too.
+  defp normalize_value(values) when is_list(values), do: Enum.reject(values, &(&1 == ""))
   defp normalize_value(value), do: value
 
   defp string_value(attrs, key, default) do

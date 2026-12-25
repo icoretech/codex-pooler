@@ -106,6 +106,7 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModelTest do
                :manageable_pools,
                :pool_lookup,
                :rules,
+               :rule_channel_ids,
                :channels,
                :incidents,
                :filter_form,

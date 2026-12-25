@@ -201,6 +201,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
             pool_lookup={@pool_lookup}
             rule_form_mode={@rule_form_mode}
             rule_form={@rule_form}
+            channels={@channels}
           />
 
           <Channels.channels_section
@@ -296,7 +297,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
           editing_rule: rule,
           deleting_rule: nil,
           rule_delete_form: AlertRuleForm.delete_form(nil),
-          rule_form: AlertRuleForm.edit_form(rule)
+          rule_form: AlertRuleForm.edit_form(rule, %{}, channel_ids: Map.get(socket.assigns.rule_channel_ids, rule.id, []))
         )
 
       nil ->
@@ -565,6 +566,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
       manageable_pools: state.manageable_pools,
       pool_lookup: state.pool_lookup,
       rules: state.rules,
+      rule_channel_ids: state.rule_channel_ids,
       channels: state.channels,
       mailer_configured?: Mailer.configured?(),
       incidents: state.incidents,
@@ -638,7 +640,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
   defp drop_unchanged_state(%{"state" => state} = attrs, %{state: state}), do: Map.delete(attrs, "state")
   defp drop_unchanged_state(attrs, _entity), do: attrs
 
-  defp refresh_after_stale_update(socket, :stale_update), do: assign_alert_state(socket)
+  defp refresh_after_stale_update(socket, code) when code in [:stale_update, :channel_not_found], do: assign_alert_state(socket)
   defp refresh_after_stale_update(socket, _code), do: socket
 
   defp success_message(:edit), do: gettext("Alert rule updated")
