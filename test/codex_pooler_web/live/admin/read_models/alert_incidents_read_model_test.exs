@@ -118,7 +118,8 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModelTest do
                :rule_filter_options,
                :channel_filter_options,
                :total_count,
-               :page_size
+               :page_size,
+               :page
              ])
 
     assert page.filter_values == %{
@@ -133,6 +134,7 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModelTest do
     assert page.filter_errors == []
     assert page.total_count == 1
     assert page.page_size == 50
+    assert page.page == 1
     assert [row] = page.incidents
 
     assert row |> Map.keys() |> MapSet.new() ==

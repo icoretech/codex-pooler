@@ -13,6 +13,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
   alias CodexPoolerWeb.Admin.AlertsPageComponents.Dialogs, as: AlertsDialogs
   alias CodexPoolerWeb.Admin.Components, as: AdminComponents
   alias CodexPoolerWeb.Admin.LiveUpdatesHooks
+  alias CodexPoolerWeb.Admin.LogPagination
   alias CodexPoolerWeb.Admin.NotificationCenterHooks
   alias CodexPoolerWeb.DateTimeDisplay
 
@@ -157,13 +158,14 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
 
   # The filter values hold only what the page accepted, so a value set before
   # the change and blank after it names something the viewer can no longer see.
+  # The page counted incidents of the lost filter, so the list starts over.
   defp drop_lost_incident_filters(socket, previous_filter_values) do
     lost = for {key, value} <- previous_filter_values, value != "", socket.assigns.incident_filter_values[key] == "", do: key
 
     if lost == [] do
       socket
     else
-      push_patch(socket, to: ~p"/admin/alerts?#{Map.drop(socket.assigns.current_params, lost)}")
+      push_patch(socket, to: ~p"/admin/alerts?#{Map.drop(socket.assigns.current_params, ["page" | lost])}")
     end
   end
 
@@ -226,6 +228,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
             incidents={@incidents}
             incident_total_count={@incident_total_count}
             incident_page_size={@incident_page_size}
+            incident_page={@incident_page}
             datetime_preferences={DateTimeDisplay.preferences_for_user(@current_scope.user)}
           />
         </section>
@@ -579,9 +582,24 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
       incident_rule_filter_options: state.rule_filter_options,
       incident_channel_filter_options: state.channel_filter_options,
       incident_total_count: state.total_count,
-      incident_page_size: state.page_size
+      incident_page_size: state.page_size,
+      incident_page: state.page
     )
+    |> leave_page_past_the_end(state)
   end
+
+  # A page past the end is empty while older incidents exist: a bookmark names
+  # one, and so does the last page once its incidents no longer match the filter.
+  # A filter error empties the list for another reason and keeps the address.
+  defp leave_page_past_the_end(%{assigns: %{selected_tab: "incidents"}} = socket, %{filter_errors: []} = state) do
+    last_page = LogPagination.last_page(%{total: state.total_count, limit: state.page_size})
+
+    if state.page > last_page,
+      do: push_patch(socket, to: ~p"/admin/alerts?#{AlertIncidentsReadModel.page_params(state.filter_values, last_page)}"),
+      else: socket
+  end
+
+  defp leave_page_past_the_end(socket, _state), do: socket
 
   defp reset_rule_form(socket) do
     assign(socket, :rule_form, AlertRuleForm.create_form(socket.assigns.manageable_pools))

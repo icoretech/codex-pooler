@@ -167,6 +167,25 @@ defmodule CodexPoolerWeb.Admin.RemainingAdminPagesViewerVisibilityTest do
     assert assigns(view).incident_filter_values["severity"] == "critical"
   end
 
+  # The page number counted the pages of the lost Pool's incidents.
+  test "alerts return to the first incident page when they drop a revoked Pool's filter", %{scope: scope} do
+    [kept, revoked] = for label <- ["alerts-page-kept", "alerts-page-revoked"], do: pool!(scope, label)
+    for _ <- 1..51, do: alert_incident_fixture(pool: revoked)
+    kept_incident = alert_incident_fixture(pool: kept)
+    %{user: admin, conn: conn} = operator_conn!(scope, "instance_admin", [kept, revoked])
+
+    view = open!(conn, ~p"/admin/alerts?#{%{"tab" => "incidents", "pool_id" => revoked.id, "page" => "2"}}")
+    assert has_element?(view, "#alerts-incidents-pagination", "Page 2 of 2")
+
+    assert {:ok, _admin} = Accounts.update_operator(scope, admin, %{"pool_ids" => [kept.id]})
+
+    settle!(view)
+    assert patched_query(view, "/admin/alerts") == %{"tab" => "incidents"}
+    settle!(view)
+    assert has_element?(view, "#alert-incident-#{kept_incident.id}")
+    refute has_element?(view, "#alerts-incidents-pagination")
+  end
+
   test "alerts keep an incident filter on a Pool the viewer still sees", %{scope: scope} do
     [kept, revoked] = for label <- ["alerts-filter-stay", "alerts-filter-gone"], do: pool!(scope, label)
     %{user: admin, conn: conn} = operator_conn!(scope, "instance_admin", [kept, revoked])

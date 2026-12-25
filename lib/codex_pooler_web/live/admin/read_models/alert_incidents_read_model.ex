@@ -20,6 +20,11 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
   alias CodexPoolerWeb.DateTimeDisplay
 
   @page_size 50
+
+  # A page number is address-bar input on its way to becoming an SQL OFFSET,
+  # which overflows int64 and raises when it is not capped.
+  @max_page 10_000
+
   @email_like_regex ~r/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/
   @jwt_like_regex ~r/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/
   @sensitive_identity_regex ~r/(?i)\b(authorization|bearer|cookie|api[_-]?key|access[_-]?token|refresh[_-]?token|password|prompt|secret|token)\b/
@@ -98,7 +103,8 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
           required(:rule_filter_options) => [option()],
           required(:channel_filter_options) => [option()],
           required(:total_count) => non_neg_integer(),
-          required(:page_size) => pos_integer()
+          required(:page_size) => pos_integer(),
+          required(:page) => pos_integer()
         }
 
   @spec load(Scope.t(), map()) :: page_state()
@@ -107,7 +113,8 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
     rules = visible_rules(scope)
     channels = visible_channels(scope)
     {filters, form_values, filter_errors} = parse_filters(params, pools, rules, channels)
-    page = load_incidents(scope, filters, filter_errors)
+    page_number = page_number(params)
+    page = load_incidents(scope, filters, filter_errors, page_number)
     rows = incident_rows(scope, page.incidents, page.relationship_pool_ids)
 
     %{
@@ -126,7 +133,8 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
       rule_filter_options: rule_filter_options(rules),
       channel_filter_options: channel_filter_options(channels),
       total_count: page.total_count,
-      page_size: @page_size
+      page_size: @page_size,
+      page: page_number
     }
   end
 
@@ -138,6 +146,14 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
     |> Map.new()
     |> Map.put("tab", "incidents")
   end
+
+  @doc """
+  The parameters of one page of the filtered list. The first page is the address
+  without a page, which is also where a changed filter leads.
+  """
+  @spec page_params(map(), pos_integer()) :: map()
+  def page_params(filter_values, 1), do: query_params(filter_values)
+  def page_params(filter_values, page), do: filter_values |> query_params() |> Map.put("page", page)
 
   @spec severity_label(String.t() | nil) :: String.t()
   def severity_label("critical"), do: gettext("Critical")
@@ -296,10 +312,20 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
     end
   end
 
-  defp load_incidents(_scope, _filters, [_error | _errors]), do: empty_incident_page()
+  defp page_number(params) do
+    with value when is_binary(value) <- Map.get(params, "page"),
+         {page, ""} <- Integer.parse(String.trim(value)),
+         true <- page > 1 do
+      min(page, @max_page)
+    else
+      _other -> 1
+    end
+  end
 
-  defp load_incidents(scope, filters, []) do
-    case AlertIncidentRelationships.list_incident_page(scope, filters, limit: @page_size) do
+  defp load_incidents(_scope, _filters, [_error | _errors], _page_number), do: empty_incident_page()
+
+  defp load_incidents(scope, filters, [], page_number) do
+    case AlertIncidentRelationships.list_incident_page(scope, filters, limit: @page_size, offset: (page_number - 1) * @page_size) do
       {:ok, page} -> page
       {:error, _reason} -> empty_incident_page()
     end

@@ -4,8 +4,10 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
   use CodexPoolerWeb, :html
 
   alias CodexPooler.Alerts.Schemas.AlertIncident
+  alias CodexPoolerWeb.Admin.AlertIncidentsReadModel
   alias CodexPoolerWeb.Admin.BadgeComponents, as: AdminBadges
   alias CodexPoolerWeb.Admin.Components, as: AdminComponents
+  alias CodexPoolerWeb.Admin.LogPagination
   alias CodexPoolerWeb.Admin.PoolFilterComponents
   alias CodexPoolerWeb.DateTimeDisplay
   alias Phoenix.LiveView.JS
@@ -22,6 +24,7 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
   attr :incidents, :list, required: true
   attr :incident_total_count, :integer, required: true
   attr :incident_page_size, :integer, required: true
+  attr :incident_page, :integer, required: true
   attr :datetime_preferences, :map, required: true
 
   @spec incidents_section(map()) :: Phoenix.LiveView.Rendered.t()
@@ -116,11 +119,20 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
         <.show_all_incidents />
       </div>
 
+      <LogPagination.pager
+        :if={@incident_total_count > @incident_page_size}
+        id="alerts-incidents-pagination"
+        label={gettext("Incident pagination")}
+        page={LogPagination.metadata(%{total: @incident_total_count, limit: @incident_page_size, offset: (@incident_page - 1) * @incident_page_size})}
+        previous_path={if(@incident_page > 1, do: incident_page_path(@incident_filter_values, @incident_page - 1))}
+        next_path={incident_page_path(@incident_filter_values, @incident_page + 1)}
+      />
+
       <AdminComponents.admin_surface
         id="alerts-incidents-list"
         title={gettext("Incidents")}
         description={gettext("Recent alert incidents projected through the current operator's Pool visibility.")}
-        count={incident_count_label(@incident_total_count, @incident_page_size)}
+        count={ngettext("%{count} incident", "%{count} incidents", @incident_total_count)}
         overflow={:visible}
       >
         <AdminComponents.empty_state
@@ -246,11 +258,7 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
     """
   end
 
-  defp incident_count_label(total, page_size) when total > page_size,
-    do: ngettext("%{shown} of %{count} incident", "%{shown} of %{count} incidents", total, shown: page_size)
-
-  defp incident_count_label(total, _page_size),
-    do: ngettext("%{count} incident", "%{count} incidents", total)
+  defp incident_page_path(filter_values, page), do: ~p"/admin/alerts?#{AlertIncidentsReadModel.page_params(filter_values, page)}"
 
   attr :incident, :map, required: true
   attr :prefix, :string, required: true
