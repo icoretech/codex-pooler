@@ -1839,7 +1839,7 @@ msgid "API key changed while this form was open. Close and reopen Edit before sa
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:304
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:480
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:482
 #, elixir-autogen, elixir-format
 msgid "API key created"
 msgstr ""
@@ -1850,7 +1850,7 @@ msgid "API key data could not be loaded. Empty results may be incomplete."
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:311
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:204
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:206
 #, elixir-autogen, elixir-format
 msgid "API key deleted"
 msgstr ""
@@ -1860,12 +1860,12 @@ msgstr ""
 msgid "API key deletion requested"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:154
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:156
 #, elixir-autogen, elixir-format
 msgid "API key disabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:158
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:160
 #, elixir-autogen, elixir-format
 msgid "API key enabled"
 msgstr ""
@@ -1907,30 +1907,30 @@ msgid "API key resumed"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:308
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:162
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:164
 #, elixir-autogen, elixir-format
 msgid "API key revoked"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:205
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:207
 #, elixir-autogen, elixir-format
 msgid "API key revoked. Its deletion started; the key disappears once its request history has been detached."
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:309
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:236
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:238
 #, elixir-autogen, elixir-format
 msgid "API key rotated"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:305
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:505
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:507
 #, elixir-autogen, elixir-format
 msgid "API key updated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:168
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:220
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:170
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:222
 #, elixir-autogen, elixir-format
 msgid "API key was not found"
 msgstr ""
@@ -1939,7 +1939,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:19
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:34
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:23
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:346
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:348
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:750
 #, elixir-autogen, elixir-format
 msgid "API keys"
@@ -4404,7 +4404,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:231
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:521
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:533
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:363
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:365
 #, elixir-autogen, elixir-format
 msgid "Create API key"
 msgstr ""
@@ -4420,7 +4420,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:39
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:78
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:158
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:354
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:356
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:264
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:711
 #, elixir-autogen, elixir-format
@@ -12595,7 +12595,7 @@ msgstr ""
 msgid "The invite URL stops working immediately. Upstream accounts already onboarded through it keep working."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:347
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:349
 #, elixir-autogen, elixir-format
 msgid "The keys clients use to reach a Pool, each with its own model access and policies."
 msgstr ""
@@ -13179,7 +13179,7 @@ msgstr ""
 msgid "Type %{slug} to confirm"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:216
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:218
 #, elixir-autogen, elixir-format
 msgid "Type the API key prefix to confirm deletion"
 msgstr ""
@@ -14244,7 +14244,7 @@ msgid "You will return to the account list when complete."
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:143
-#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:282
+#: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:284
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:211
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:141
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:147

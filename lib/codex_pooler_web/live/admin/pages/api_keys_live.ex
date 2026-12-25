@@ -101,7 +101,9 @@ defmodule CodexPoolerWeb.Admin.ApiKeysLive do
   end
 
   def handle_event("open_create_api_key", _params, socket) do
-    params = ApiKeyPolicyForm.empty_params(socket.assigns.pools, operator_timezone(socket))
+    # The Pool the page is filtered to comes first, so the new key starts in the Pool on screen.
+    pools = List.wrap(socket.assigns.selected_pool) ++ socket.assigns.pools
+    params = ApiKeyPolicyForm.empty_params(pools, operator_timezone(socket))
 
     {:noreply,
      socket

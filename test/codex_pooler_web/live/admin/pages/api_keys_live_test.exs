@@ -383,6 +383,26 @@ defmodule CodexPoolerWeb.Admin.ApiKeysLiveTest do
     refute html =~ disabled_raw_key
   end
 
+  # The dialog opened from "Create the first API key for this Pool" had the first Pool of the
+  # list chosen, whatever Pool the page showed.
+  test "a new key starts in the Pool the page is filtered to", %{conn: conn, scope: scope} do
+    {:ok, first} = Pools.create_pool(scope, %{slug: "a-first", name: "A first"})
+    {:ok, shown} = Pools.create_pool(scope, %{slug: "b-shown", name: "B shown"})
+    {:ok, view, _html} = live(conn, ~p"/admin/api-keys?pool_id=#{shown.id}")
+
+    assert has_element?(view, "#api-key-empty-state", "Create the first API key for this Pool.")
+    view |> element("#api-key-empty-create-action") |> render_click()
+    assert has_element?(view, "#api_key_pool_id option[value='#{shown.id}'][selected]")
+
+    view |> form("#api-key-form", api_key: %{display_name: "Key of the shown Pool"}) |> render_submit()
+    assert Repo.get_by!(APIKey, display_name: "Key of the shown Pool").pool_id == shown.id
+
+    view |> element("#api-key-secret-dialog-close") |> render_click()
+    view |> element("#api-key-clear-pool-filter") |> render_click()
+    view |> element("#api-key-page-create-action") |> render_click()
+    assert has_element?(view, "#api_key_pool_id option[value='#{first.id}'][selected]")
+  end
+
   test "renders explicit API key lifecycle metadata in grouped rows", %{conn: conn, scope: scope} do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "row-lifecycle", name: "Row Lifecycle"})
 
