@@ -15,7 +15,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:914
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:911
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:257
 #, elixir-autogen, elixir-format
 msgid "%{action} is not available: %{reason}"
@@ -3985,12 +3985,12 @@ msgstr "配置的服务模式"
 msgid "Confirm new password"
 msgstr "确认新密码"
 
-#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:72
+#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:110
 #, elixir-autogen, elixir-format
 msgid "Confirm saved reset redemption before continuing"
 msgstr "继续前请确认兑换已保存的重置"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:105
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:108
 #, elixir-autogen, elixir-format
 msgid "Confirm saved reset redemption before queueing it"
 msgstr "加入队列前请确认兑换已保存的重置"
@@ -4298,7 +4298,7 @@ msgstr "成本详细信息不可用"
 msgid "Could not cancel OAuth flow: %{reason}"
 msgstr "无法取消 OAuth 流程：%{reason}"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:447
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:444
 #, elixir-autogen, elixir-format
 msgid "Could not refresh request metrics"
 msgstr "无法刷新请求指标"
@@ -7809,7 +7809,7 @@ msgid "No active Pool assignments"
 msgstr "无已启用的 Pool 分配"
 
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:524
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:933
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:930
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:1286
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:1298
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:158
@@ -8443,7 +8443,7 @@ msgid "OAuth flow was superseded"
 msgstr "OAuth 流程已被替代"
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:214
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:918
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:915
 #, elixir-autogen, elixir-format
 msgid "OAuth relink"
 msgstr "OAuth 重新关联"
@@ -10253,7 +10253,7 @@ msgstr "为此账号兑换一次已保存的重置？服务商可能会在配额
 msgid "Redeem saved reset"
 msgstr "兑换已保存的重置"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:177
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:180
 #, elixir-autogen, elixir-format
 msgid "Redeem saved reset is not available: %{reason}"
 msgstr "无法兑换已保存的重置：%{reason}"
@@ -10447,7 +10447,7 @@ msgstr "重命名上游账号"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:712
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:22
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:222
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:917
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:914
 #, elixir-autogen, elixir-format
 msgid "Replace auth.json"
 msgstr "替换 auth.json"
@@ -10835,9 +10835,9 @@ msgstr "检查有效策略"
 msgid "Review errors before saving this card."
 msgstr "保存此卡片前请检查错误。"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:157
-#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:95
-#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:164
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:160
+#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:133
+#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:202
 #, elixir-autogen, elixir-format
 msgid "Review the recorded saved reset status before taking another action"
 msgstr "执行其他操作前，请先查看记录的已保存的重置状态"
@@ -11397,30 +11397,30 @@ msgstr "已保存的模型不在当前可路由目录中"
 msgid "Saved reset bank"
 msgstr "已保存的重置储备"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:40
-#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:42
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:43
+#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:80
 #, elixir-autogen, elixir-format
 msgid "Saved reset policy updated"
 msgstr "已保存的重置策略已更新"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:126
-#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:124
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:129
+#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:162
 #, elixir-autogen, elixir-format
 msgid "Saved reset redemption is already queued"
 msgstr "已保存的重置兑换已在队列中"
 
-#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:76
+#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:114
 #, elixir-autogen, elixir-format
 msgid "Saved reset redemption is not available"
 msgstr "无法兑换已保存的重置"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:133
-#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:125
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:136
+#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:163
 #, elixir-autogen, elixir-format
 msgid "Saved reset redemption queued"
 msgstr "已保存的重置兑换已加入队列"
 
-#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:190
+#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:228
 #, elixir-autogen, elixir-format
 msgid "Saved reset redemption requires a Pool assignment"
 msgstr "兑换已保存的重置需要先分配到 Pool"
@@ -11430,8 +11430,8 @@ msgstr "兑换已保存的重置需要先分配到 Pool"
 msgid "Saved reset redemption unavailable"
 msgstr "已保存的重置兑换不可用"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:146
-#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:152
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:149
+#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:190
 #, elixir-autogen, elixir-format
 msgid "Saved reset request was not accepted. Use Refresh to see the current account state."
 msgstr "已保存的重置请求未被接受。请使用刷新查看当前账号状态。"
@@ -13504,7 +13504,7 @@ msgstr "上游账号筛选条件未匹配可见的上游账号"
 msgid "Upstream account imported"
 msgstr "上游账号已导入"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:662
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:659
 #, elixir-autogen, elixir-format
 msgid "Upstream account is no longer available"
 msgstr "上游账号已不可用"
@@ -13531,7 +13531,7 @@ msgstr "无法加载上游账号选项。Pool 表单可能不完整。"
 msgid "Upstream account paused"
 msgstr "上游账号已暂停"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:657
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:654
 #, elixir-autogen, elixir-format
 msgid "Upstream account permanently deleted"
 msgstr "上游账号已永久删除"
@@ -13578,11 +13578,11 @@ msgstr "上游账号令牌刷新已加入队列"
 #: lib/codex_pooler_web/live/admin/pages/provider_credits_workflow.ex:38
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:93
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:248
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:577
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:574
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:98
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:187
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:53
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:99
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:56
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:102
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:371
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:446
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:510
@@ -13590,9 +13590,9 @@ msgstr "上游账号令牌刷新已加入队列"
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:629
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/account_lifecycle_workflow.ex:63
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/oauth_workflow.ex:48
-#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:64
-#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:109
-#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:140
+#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:102
+#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:147
+#: lib/codex_pooler_web/live/admin/pages/upstreams_live/saved_reset_workflow.ex:178
 #: lib/codex_pooler_web/live/admin/pages/usage_cap_workflow.ex:39
 #, elixir-autogen, elixir-format
 msgid "Upstream account was not found"
@@ -14153,8 +14153,8 @@ msgstr "完成后将返回账号列表。"
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:211
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:140
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:146
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:662
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:806
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:659
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:803
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:157
 #, elixir-autogen, elixir-format
 msgid "Your Pool access changed"
@@ -14207,9 +14207,9 @@ msgstr "账号"
 msgid "account label"
 msgstr "账号标签"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:913
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:910
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:256
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:176
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:179
 #, elixir-autogen, elixir-format
 msgid "action is unavailable"
 msgstr "操作不可用"
@@ -18730,8 +18730,8 @@ msgstr "30 天"
 msgid "Remember this device"
 msgstr "记住此设备"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:535
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:809
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:532
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:806
 #, elixir-autogen, elixir-format
 msgid "This account no longer requires reauthentication."
 msgstr "此账号已无需重新认证。"
@@ -18741,7 +18741,7 @@ msgstr "此账号已无需重新认证。"
 msgid "Used for sign-in and account recovery links in emails."
 msgstr "用于生成电子邮件中的登录和账号恢复链接。"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:526
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:523
 #: lib/codex_pooler_web/live/admin/read_models/upstream_account_actions.ex:24
 #, elixir-autogen, elixir-format
 msgid "You must have access to every Pool using this upstream to relink the account."

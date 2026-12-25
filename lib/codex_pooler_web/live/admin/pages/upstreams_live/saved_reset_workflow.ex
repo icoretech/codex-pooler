@@ -11,6 +11,44 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive.SavedResetWorkflow do
   alias CodexPoolerWeb.Admin.UpstreamAccountsReadModel.SavedResetProjection
   alias CodexPoolerWeb.Admin.UpstreamsLive.WorkflowError
 
+  @policy_types %{
+    auto_redeem_enabled: :boolean,
+    trigger_mode: :string,
+    quota_threshold_percent: :integer,
+    min_blocked_minutes: :integer,
+    keep_credits: :integer
+  }
+  @policy_numbers [:quota_threshold_percent, :min_blocked_minutes, :keep_credits]
+
+  @doc """
+  The auto-redeem policy as the operator typed it. The domain update reads a
+  missing or invalid number as its default, so a form refuses one here.
+  """
+  @spec policy_changeset(map(), map(), atom() | nil) :: Ecto.Changeset.t()
+  def policy_changeset(policy, attrs \\ %{}, action \\ nil) do
+    data = %{
+      auto_redeem_enabled: Map.get(policy, :enabled?, false),
+      trigger_mode: Map.get(policy, :trigger_mode, "blocked"),
+      quota_threshold_percent: Map.get(policy, :quota_threshold_percent, 95),
+      min_blocked_minutes: Map.get(policy, :min_blocked_minutes, 60),
+      keep_credits: Map.get(policy, :keep_credits, 0)
+    }
+
+    {data, @policy_types}
+    |> Ecto.Changeset.cast(trim_values(attrs), Map.keys(@policy_types))
+    |> Ecto.Changeset.validate_required(@policy_numbers)
+    |> Ecto.Changeset.validate_inclusion(:trigger_mode, ["blocked", "threshold"])
+    |> Ecto.Changeset.validate_number(:quota_threshold_percent,
+      greater_than_or_equal_to: 1,
+      less_than_or_equal_to: 100
+    )
+    |> Ecto.Changeset.validate_number(:min_blocked_minutes, greater_than_or_equal_to: 0)
+    |> Ecto.Changeset.validate_number(:keep_credits, greater_than_or_equal_to: 0)
+    |> Map.put(:action, action)
+  end
+
+  defp trim_values(attrs), do: Map.new(attrs, fn {key, value} -> {key, if(is_binary(value), do: String.trim(value), else: value)} end)
+
   @spec assign_form(Phoenix.LiveView.Socket.t(), Ecto.Changeset.t()) ::
           Phoenix.LiveView.Socket.t()
   def assign_form(socket, changeset) do

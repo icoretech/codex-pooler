@@ -2282,7 +2282,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLiveTest do
     |> element("#saved-reset-policy-form")
     |> render_submit(%{
       "saved_reset_policy" => %{
-        "auto_redeem_enabled" => "on",
+        "auto_redeem_enabled" => "true",
         "trigger_mode" => "threshold",
         "quota_threshold_percent" => "90",
         "min_blocked_minutes" => " 15 ",

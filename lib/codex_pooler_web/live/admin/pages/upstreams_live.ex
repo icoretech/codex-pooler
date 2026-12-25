@@ -587,7 +587,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive do
     case socket.assigns.editing_saved_reset_policy do
       %{identity: %UpstreamIdentity{id: identity_id}} ->
         changeset =
-          saved_reset_policy_changeset(current_saved_reset_policy(socket), params, :validate)
+          SavedResetWorkflow.policy_changeset(current_saved_reset_policy(socket), params, :validate)
 
         if changeset.valid? do
           {:noreply,
@@ -1390,43 +1390,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive do
   @spec saved_reset_policy_form(map(), map(), atom() | nil) :: Phoenix.HTML.Form.t()
   defp saved_reset_policy_form(policy, attrs \\ %{}, action \\ nil) do
     policy
-    |> saved_reset_policy_changeset(attrs, action)
+    |> SavedResetWorkflow.policy_changeset(attrs, action)
     |> Phoenix.Component.to_form(as: :saved_reset_policy)
-  end
-
-  @spec saved_reset_policy_changeset(map(), map(), atom() | nil) :: Ecto.Changeset.t()
-  defp saved_reset_policy_changeset(policy, attrs, action) do
-    data = %{
-      auto_redeem_enabled: Map.get(policy, :enabled?, false),
-      trigger_mode: Map.get(policy, :trigger_mode, "blocked"),
-      quota_threshold_percent: Map.get(policy, :quota_threshold_percent, 95),
-      min_blocked_minutes: Map.get(policy, :min_blocked_minutes, 60),
-      keep_credits: Map.get(policy, :keep_credits, 0)
-    }
-
-    {data,
-     %{
-       auto_redeem_enabled: :boolean,
-       trigger_mode: :string,
-       quota_threshold_percent: :integer,
-       min_blocked_minutes: :integer,
-       keep_credits: :integer
-     }}
-    |> Ecto.Changeset.cast(attrs, [
-      :auto_redeem_enabled,
-      :trigger_mode,
-      :quota_threshold_percent,
-      :min_blocked_minutes,
-      :keep_credits
-    ])
-    |> Ecto.Changeset.validate_inclusion(:trigger_mode, ["blocked", "threshold"])
-    |> Ecto.Changeset.validate_number(:quota_threshold_percent,
-      greater_than_or_equal_to: 1,
-      less_than_or_equal_to: 100
-    )
-    |> Ecto.Changeset.validate_number(:min_blocked_minutes, greater_than_or_equal_to: 0)
-    |> Ecto.Changeset.validate_number(:keep_credits, greater_than_or_equal_to: 0)
-    |> Map.put(:action, action)
   end
 
   @spec current_saved_reset_policy(Phoenix.LiveView.Socket.t()) :: map()

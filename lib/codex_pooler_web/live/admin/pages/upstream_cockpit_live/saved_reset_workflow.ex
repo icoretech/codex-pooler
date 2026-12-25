@@ -8,35 +8,38 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive.SavedResetWorkflow do
 
   alias CodexPooler.Upstreams
   alias CodexPoolerWeb.Admin.UpstreamAccountsReadModel.SavedResetProjection
+  alias CodexPoolerWeb.Admin.UpstreamsLive.SavedResetWorkflow, as: PolicyForm
   alias CodexPoolerWeb.Admin.UpstreamsLive.WorkflowError
 
   @reason "admin_upstream_cockpit_live"
 
-  @spec policy_form(map()) :: Phoenix.HTML.Form.t()
-  def policy_form(policy) when is_map(policy) do
-    to_form(
-      %{
-        "auto_redeem_enabled" => Map.get(policy, :enabled?, false),
-        "trigger_mode" => Map.get(policy, :trigger_mode, "blocked"),
-        "quota_threshold_percent" => Map.get(policy, :quota_threshold_percent, 95),
-        "min_blocked_minutes" => Map.get(policy, :min_blocked_minutes, 60),
-        "keep_credits" => Map.get(policy, :keep_credits, 0)
-      },
-      as: :saved_reset_policy
-    )
+  @spec policy_form(map(), map(), atom() | nil) :: Phoenix.HTML.Form.t()
+  def policy_form(policy, params \\ %{}, action \\ nil) when is_map(policy) do
+    policy
+    |> PolicyForm.policy_changeset(params, action)
+    |> to_form(as: :saved_reset_policy)
   end
 
   @spec save_policy(Phoenix.LiveView.Socket.t(), map(), (Phoenix.LiveView.Socket.t() ->
                                                            Phoenix.LiveView.Socket.t())) ::
           Phoenix.LiveView.Socket.t()
   def save_policy(socket, params, reload_fun) do
+    changeset = PolicyForm.policy_changeset(socket.assigns.cockpit.saved_reset_policy, params, :validate)
+
+    if changeset.valid?,
+      do: update_policy(socket, Ecto.Changeset.apply_changes(changeset), reload_fun),
+      else: assign(socket, :saved_reset_policy_form, to_form(changeset, as: :saved_reset_policy))
+  end
+
+  defp update_policy(socket, attrs, reload_fun) do
     case Upstreams.update_saved_reset_policy_for_scope(
            socket.assigns.current_scope,
            socket.assigns.cockpit.identity.id,
-           params
+           attrs
          ) do
       {:ok, _result} ->
         socket
+        |> assign(:saved_reset_policy_dirty?, false)
         |> put_flash(:info, gettext("Saved reset policy updated"))
         |> reload_fun.()
 

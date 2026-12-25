@@ -363,16 +363,13 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
   def handle_event("validate_saved_reset_policy", %{"saved_reset_policy" => params}, socket) do
     {:noreply,
      assign(socket,
-       saved_reset_policy_form: Phoenix.Component.to_form(params, as: :saved_reset_policy),
+       saved_reset_policy_form: SavedResetWorkflow.policy_form(socket.assigns.cockpit.saved_reset_policy, params, :validate),
        saved_reset_policy_dirty?: true
      )}
   end
 
   def handle_event("save_saved_reset_policy", %{"saved_reset_policy" => params}, socket) do
-    {:noreply,
-     socket
-     |> assign(:saved_reset_policy_dirty?, false)
-     |> SavedResetWorkflow.save_policy(params, &load_cockpit/1)}
+    {:noreply, SavedResetWorkflow.save_policy(socket, params, &load_cockpit/1)}
   end
 
   def handle_event(
