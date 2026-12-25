@@ -324,9 +324,12 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive do
   def handle_event("save_pool", %{"pool_edit" => pool_params}, socket) do
     {:noreply,
      PoolEditorWorkflow.save(socket, pool_params, fn socket, pool ->
-       socket
-       |> assign(:editing_pool, pool)
-       |> reload_upstreams()
+       if pool.status == "active" do
+         reload_upstreams(socket)
+       else
+         # The editor opens only an active Pool, so it closes on one that was just disabled or archived.
+         socket |> PoolEditorWorkflow.close() |> reload_upstreams() |> push_patch(to: upstreams_path(socket))
+       end
      end)}
   end
 

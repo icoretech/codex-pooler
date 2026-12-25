@@ -42,6 +42,23 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveEditorTest do
     await_traffic(view)
   end
 
+  # The editor stayed open on a Pool it cannot edit until the page noticed and closed it with
+  # "Your Pool access changed", which nobody had changed.
+  test "saving a Pool as disabled or archived closes the editor", %{conn: conn, scope: scope} do
+    for {path, status} <- [{"/admin/pools", "disabled"}, {"/admin/pools", "archived"}, {"/admin/upstreams", "disabled"}] do
+      pool = pool!(scope, "Closing #{status}")
+      {:ok, view, _html} = live(conn, "#{path}?edit_pool_id=#{pool.id}&step=details")
+      view |> form("#pool-edit-form", pool_edit: %{status: status}) |> render_submit()
+
+      assert Repo.get!(Pool, pool.id).status == status
+      assert_patch(view, path)
+      assert has_element?(view, "#flash-info", "Pool updated")
+      refute render(view) =~ "Your Pool access changed"
+      refute has_element?(view, "#pool-edit-dialog")
+      if path == "/admin/pools", do: await_traffic(view), else: render_async(view)
+    end
+  end
+
   defp pool!(scope, name) do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "#{name |> String.downcase() |> String.replace(" ", "-")}-#{System.unique_integer([:positive])}", name: name})
     pool

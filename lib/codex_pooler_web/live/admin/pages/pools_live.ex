@@ -253,8 +253,7 @@ defmodule CodexPoolerWeb.Admin.PoolsLive do
        socket
        |> put_flash(:info, gettext("Pool updated"))
        |> clear_pool_traffic_refresh()
-       |> assign(:editing_pool, pool)
-       |> assign_stored_edit_form(pool)
+       |> show_saved_pool(pool)
        |> load_structural()
        |> start_pool_traffic_load()}
     else
@@ -1287,6 +1286,10 @@ defmodule CodexPoolerWeb.Admin.PoolsLive do
     form = PoolForm.edit_form(pool)
     assign(socket, edit_form: form, edit_base: PoolForm.edit_base(form))
   end
+
+  # The editor opens only an active Pool, so it closes on one that was just disabled or archived.
+  defp show_saved_pool(socket, %{status: "active"} = pool), do: socket |> assign(:editing_pool, pool) |> assign_stored_edit_form(pool)
+  defp show_saved_pool(socket, _pool), do: socket |> clear_editing() |> push_patch(to: pool_path(socket.assigns.pool_filters))
 
   defp editor_base(%{assigns: %{editing_pool: %{id: pool_id}, edit_base: base}}, pool_id), do: base
   defp editor_base(_socket, _pool_id), do: nil
