@@ -8917,11 +8917,6 @@ msgstr "运营者"
 msgid "Optional client surfaces"
 msgstr "可选客户端接口"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:73
-#, elixir-autogen, elixir-format
-msgid "Optional limits for one model; key-wide limits still apply."
-msgstr "单个模型的可选限制；密钥全局限制仍然适用。"
-
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:409
 #, elixir-autogen, elixir-format
 msgid "Optional. Leave blank to evaluate all models for this Pool; set a model id to scope assignment coverage or quota evidence."
@@ -18830,3 +18825,8 @@ msgstr "无法加载流量数据。下次更新时会重试。"
 #, elixir-autogen, elixir-format
 msgid "No API keys match the current filters."
 msgstr "没有符合当前筛选条件的 API 密钥。"
+
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:73
+#, elixir-autogen, elixir-format
+msgid "Optional, for one model. It replaces the whole default policy, so a blank field here is no cap, and it counts the usage of the whole key. The active request cap still applies."
+msgstr "可选，仅针对一个模型。它会完全取代默认策略，因此此处留空表示没有上限；用量按整个密钥计算。活跃请求上限仍然适用。"

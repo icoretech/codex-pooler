@@ -7,6 +7,7 @@ defmodule CodexPoolerWeb.Admin.ApiKeysLivePolicyTest do
   alias CodexPooler.Access
   alias CodexPooler.Access.APIKey
   alias CodexPooler.Access.APIKeyPolicyBinding
+  alias CodexPooler.Accounting.ReservationPolicy
   alias CodexPooler.Catalog.SyncRun
   alias CodexPooler.Pools
   alias CodexPooler.Repo
@@ -118,6 +119,28 @@ defmodule CodexPoolerWeb.Admin.ApiKeysLivePolicyTest do
       refute has_element?(view, "#api-key-review-errors")
       refute has_element?(view, "#api-key-submit[disabled]")
     end
+  end
+
+  # "Key-wide limits still apply" read as if the daily and weekly caps above stayed in force.
+  test "the Limits step says that a model override replaces the default policy", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "override-replaces", name: "Override replaces"})
+
+    {:ok, %{api_key: key}} =
+      Access.create_api_key(scope, pool, %{
+        display_name: "Override replaces",
+        default_policy: %{max_tokens_per_day: 1_000},
+        model_policies: [%{model_identifier: "sample-model", max_requests_per_minute: 5}]
+      })
+
+    assert ReservationPolicy.policy_for_update(key, "other-model").max_tokens_per_day == 1_000
+    assert %{max_requests_per_minute: 5, max_tokens_per_day: nil} = ReservationPolicy.policy_for_update(key, "sample-model")
+
+    {:ok, view, _html} = live(conn, ~p"/admin/api-keys")
+    view |> element("#edit-api-key-#{key.id}") |> render_click()
+    select_api_key_section(view, :limits)
+    assert has_element?(view, "#api-key-model-limits", "It replaces the whole default policy")
+    assert has_element?(view, "#api-key-model-limits", "counts the usage of the whole key")
+    refute has_element?(view, "#api-key-model-limits", "key-wide limits still apply")
   end
 
   @tag :create_once_secret

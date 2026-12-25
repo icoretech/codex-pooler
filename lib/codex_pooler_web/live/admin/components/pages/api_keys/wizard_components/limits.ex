@@ -70,7 +70,7 @@ defmodule CodexPoolerWeb.Admin.ApiKeyWizardComponents.Limits do
             {gettext("Model override")}
           </h3>
           <p class="text-xs text-base-content/60">
-            {gettext("Optional limits for one model; key-wide limits still apply.")}
+            {gettext("Optional, for one model. It replaces the whole default policy, so a blank field here is no cap, and it counts the usage of the whole key. The active request cap still applies.")}
           </p>
         </div>
         <.policy_grid

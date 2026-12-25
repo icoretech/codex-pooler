@@ -9024,11 +9024,6 @@ msgstr ""
 msgid "Optional client surfaces"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:73
-#, elixir-autogen, elixir-format
-msgid "Optional limits for one model; key-wide limits still apply."
-msgstr ""
-
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:409
 #, elixir-autogen, elixir-format
 msgid "Optional. Leave blank to evaluate all models for this Pool; set a model id to scope assignment coverage or quota evidence."
@@ -18960,4 +18955,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:208
 #, elixir-autogen, elixir-format
 msgid "No API keys match the current filters."
+msgstr ""
+
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:73
+#, elixir-autogen, elixir-format
+msgid "Optional, for one model. It replaces the whole default policy, so a blank field here is no cap, and it counts the usage of the whole key. The active request cap still applies."
 msgstr ""
