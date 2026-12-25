@@ -708,6 +708,28 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLiveTest do
            )
   end
 
+  # Only the page that started a flow can finish it, so a page that finds the flow in
+  # the database must not promise that it completes by itself.
+  for {kind, attrs, hint} <- [
+        {"device", %{device_user_code: "KDWZ-WAIT", verification_uri: "https://provider.example/verify"}, "The page that started this relink checks the provider until the code is confirmed."},
+        {"browser", %{}, "Paste the callback URL in the dialog that started this relink to finish."}
+      ] do
+    @tag kind: kind, attrs: attrs, hint: hint
+    test "the relink card of a #{kind} flow says where it has to be finished", %{conn: conn, scope: scope, kind: kind, attrs: attrs, hint: hint} do
+      {:ok, pool} = Pools.create_pool(scope, %{slug: "cockpit-relink-hint-#{kind}", name: "Cockpit Relink Hint"})
+      %{identity: identity} = upstream_assignment_fixture(pool)
+      flow = insert_oauth_flow!(pool, identity, scope.user, Map.put(attrs, :flow_kind, kind))
+      {:ok, view, _html} = live(conn, ~p"/admin/upstreams/#{identity.id}")
+
+      assert has_element?(view, "#upstream-cockpit-relink", hint)
+      assert has_element?(view, "#upstream-cockpit-relink", "cancel this flow and start again")
+
+      view |> element("#upstream-cockpit-relink-cancel") |> render_click()
+      assert Repo.reload!(flow).status == "cancelled"
+      refute has_element?(view, "#upstream-cockpit-relink")
+    end
+  end
+
   test "does not render a relink card without an actively pending flow", %{
     conn: conn,
     scope: scope

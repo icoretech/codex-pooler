@@ -4041,11 +4041,6 @@ msgstr ""
 msgid "Completed; excludes client cancellations"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/summary.ex:237
-#, elixir-autogen, elixir-format
-msgid "Completion arrives via callback once the sign-in finishes."
-msgstr ""
-
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:323
 #, elixir-autogen, elixir-format
 msgid "Concurrent probe attempts allowed while testing a half-open circuit."
@@ -12639,11 +12634,6 @@ msgstr ""
 msgid "The link only lives in the browser tab where it was opened — it can't be reissued here."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/summary.ex:234
-#, elixir-autogen, elixir-format
-msgid "The pooler polls the provider until the code is confirmed."
-msgstr ""
-
 #: lib/codex_pooler_web/live/admin/pages/lens_live.ex:196
 #, elixir-autogen, elixir-format
 msgid "The previous snapshot is still displayed. Retry to load the current data."
@@ -18931,4 +18921,14 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:227
 #, elixir-autogen, elixir-format
 msgid "Traffic routed through this account · last 7 days (UTC)"
+msgstr ""
+
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/summary.ex:237
+#, elixir-autogen, elixir-format
+msgid "Paste the callback URL in the dialog that started this relink to finish. If that dialog is closed, cancel this flow and start again."
+msgstr ""
+
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/summary.ex:234
+#, elixir-autogen, elixir-format
+msgid "The page that started this relink checks the provider until the code is confirmed. If that page is closed, cancel this flow and start again."
 msgstr ""

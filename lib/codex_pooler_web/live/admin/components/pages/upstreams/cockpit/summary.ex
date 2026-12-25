@@ -231,10 +231,10 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Summary do
   defp relink_waiting_title(_kind), do: gettext("Waiting for authorization")
 
   defp relink_waiting_hint("device"),
-    do: gettext("The pooler polls the provider until the code is confirmed.")
+    do: gettext("The page that started this relink checks the provider until the code is confirmed. If that page is closed, cancel this flow and start again.")
 
   defp relink_waiting_hint(_kind),
-    do: gettext("Completion arrives via callback once the sign-in finishes.")
+    do: gettext("Paste the callback URL in the dialog that started this relink to finish. If that dialog is closed, cancel this flow and start again.")
 
   defp relink_checked_label(%{last_polled_at: %DateTime{} = polled_at}, now),
     do: gettext("checked %{time}", time: ResetFormatting.relative_time_label(polled_at, now))

@@ -3943,11 +3943,6 @@ msgstr "已完成"
 msgid "Completed; excludes client cancellations"
 msgstr "已完成；不包括客户端取消"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/summary.ex:237
-#, elixir-autogen, elixir-format
-msgid "Completion arrives via callback once the sign-in finishes."
-msgstr "登录完成后将通过回调完成关联。"
-
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:323
 #, elixir-autogen, elixir-format
 msgid "Concurrent probe attempts allowed while testing a half-open circuit."
@@ -12521,11 +12516,6 @@ msgstr "最近一次核对未能成功完成。"
 msgid "The link only lives in the browser tab where it was opened — it can't be reissued here."
 msgstr "此链接仅保留在最初打开它的浏览器标签页中 — 无法在这里重新生成。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/summary.ex:234
-#, elixir-autogen, elixir-format
-msgid "The pooler polls the provider until the code is confirmed."
-msgstr "Pooler 将轮询服务商，直到代码得到确认。"
-
 #: lib/codex_pooler_web/live/admin/pages/lens_live.ex:196
 #, elixir-autogen, elixir-format
 msgid "The previous snapshot is still displayed. Retry to load the current data."
@@ -18797,3 +18787,13 @@ msgstr "最近 24 小时的错误"
 #, elixir-autogen, elixir-format
 msgid "Traffic routed through this account · last 7 days (UTC)"
 msgstr "通过此账号路由的流量 · 最近 7 天（UTC）"
+
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/summary.ex:237
+#, elixir-autogen, elixir-format
+msgid "Paste the callback URL in the dialog that started this relink to finish. If that dialog is closed, cancel this flow and start again."
+msgstr "请在发起此次重新关联的对话框中粘贴回调 URL 以完成操作。如果该对话框已关闭，请取消此流程并重新开始。"
+
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/summary.ex:234
+#, elixir-autogen, elixir-format
+msgid "The page that started this relink checks the provider until the code is confirmed. If that page is closed, cancel this flow and start again."
+msgstr "发起此次重新关联的页面会持续向提供商查询，直到代码得到确认。如果该页面已关闭，请取消此流程并重新开始。"
