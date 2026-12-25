@@ -10209,11 +10209,6 @@ msgstr ""
 msgid "Recent activity is not available"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:134
-#, elixir-autogen, elixir-format
-msgid "Recent alert incidents projected through the current operator's Pool visibility."
-msgstr ""
-
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:163
 #, elixir-autogen, elixir-format
 msgid "Recent outcomes"
@@ -19018,4 +19013,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:125
 #, elixir-autogen, elixir-format
 msgid "Incident pagination"
+msgstr ""
+
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:134
+#, elixir-autogen, elixir-format
+msgid "Alert incidents of the Pools you can see, newest first."
 msgstr ""

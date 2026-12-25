@@ -29,6 +29,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLiveIncidentPagingTest do
     assert has_element?(view, "#{@pager}-range", "1-50 of 101")
     assert has_element?(view, "#{@previous}[aria-disabled='true']")
     assert has_element?(view, "#alerts-incidents-list", "101 incidents")
+    refute has_element?(view, "#alerts-incidents-list", "Recent alert incidents")
 
     view |> element(@next) |> render_click()
     assert_patch(view, ~p"/admin/alerts?page=2&tab=incidents")

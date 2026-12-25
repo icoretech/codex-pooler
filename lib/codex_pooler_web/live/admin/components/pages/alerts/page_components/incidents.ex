@@ -131,7 +131,7 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
       <AdminComponents.admin_surface
         id="alerts-incidents-list"
         title={gettext("Incidents")}
-        description={gettext("Recent alert incidents projected through the current operator's Pool visibility.")}
+        description={gettext("Alert incidents of the Pools you can see, newest first.")}
         count={ngettext("%{count} incident", "%{count} incidents", @incident_total_count)}
         overflow={:visible}
       >
