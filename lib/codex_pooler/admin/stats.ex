@@ -8,7 +8,6 @@ defmodule CodexPooler.Admin.Stats do
 
   alias CodexPooler.Accounting.Reporting, as: AccountingReporting
   alias CodexPooler.Accounts.Scope
-  alias CodexPooler.Admin.ActivityReadModel
   alias CodexPooler.Admin.GatewayReadModel
 
   alias CodexPooler.Admin.Stats.{
@@ -171,16 +170,6 @@ defmodule CodexPooler.Admin.Stats do
     turns =
       GatewayReadModel.turns_for_pool_ids(pool_ids, normalized.started_at, normalized.ended_at)
 
-    activity_summary =
-      ActivityReadModel.activity_summary_for_pool_ids(
-        pool_ids,
-        normalized.started_at,
-        normalized.ended_at
-      )
-
-    recent_activity = activity_summary.recent_activity
-    activity_counts = activity_summary.source_counts
-
     upstream_accounts =
       Quota.ReadModel.account_summaries_for_pool_ids(pool_ids, normalized.ended_at)
 
@@ -207,8 +196,7 @@ defmodule CodexPooler.Admin.Stats do
         top_api_keys: Tables.top_api_keys(usage.keys, pools),
         upstreams: Tables.upstream_table(usage.upstreams, upstream_accounts),
         recent_failures: recent_failures,
-        daily_rollups: Tables.daily_rollup_table(daily_rollups),
-        recent_activity: recent_activity
+        daily_rollups: Tables.daily_rollup_table(daily_rollups)
       },
       charts: %{
         requests: Charts.request_series(request_buckets, chart_context),
@@ -227,7 +215,6 @@ defmodule CodexPooler.Admin.Stats do
           usage.source_count,
           daily_rollups,
           turns,
-          activity_counts,
           model_usage_report.source,
           length(model_usage)
         )
@@ -278,8 +265,7 @@ defmodule CodexPooler.Admin.Stats do
         top_api_keys: [],
         upstreams: [],
         recent_failures: [],
-        daily_rollups: [],
-        recent_activity: []
+        daily_rollups: []
       },
       charts: %{
         requests: [],
@@ -291,7 +277,7 @@ defmodule CodexPooler.Admin.Stats do
         summary: quota_summary,
         accounts: []
       },
-      sources: SourceSummary.build(0, 0, 0, [], [], %{audit_events: 0, jobs: 0}, nil, 0),
+      sources: SourceSummary.build(0, 0, 0, [], [], nil, 0),
       empty_states: [
         %{
           code: :no_reporting_pools,

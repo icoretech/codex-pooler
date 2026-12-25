@@ -114,7 +114,6 @@ product	test/codex_pooler/accounts/operator_password_lifecycle_test.exs	157
 product	test/codex_pooler/accounts/scope_test.exs	30
 product	test/codex_pooler/accounts/totp_setting_inspect_test.exs	9
 product	test/codex_pooler/accounts_test.exs	402
-product	test/codex_pooler/admin/activity_read_model_test.exs	40
 product	test/codex_pooler/admin/alert_incident_relationships_test.exs	60
 product	test/codex_pooler/admin/alert_notification_query_test.exs	275
 product	test/codex_pooler/admin/pool_traffic_gate_test.exs	94

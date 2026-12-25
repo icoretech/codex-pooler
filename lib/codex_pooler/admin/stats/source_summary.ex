@@ -7,7 +7,6 @@ defmodule CodexPooler.Admin.Stats.SourceSummary do
           non_neg_integer(),
           [map()],
           [map()],
-          map(),
           term(),
           non_neg_integer()
         ) ::
@@ -18,7 +17,6 @@ defmodule CodexPooler.Admin.Stats.SourceSummary do
         settlements,
         daily_rollups,
         turns,
-        activity_counts,
         model_usage_source,
         model_usage_rows
       ) do
@@ -28,8 +26,6 @@ defmodule CodexPooler.Admin.Stats.SourceSummary do
       settlements: settlements,
       daily_rollups: length(daily_rollups),
       codex_turns: Enum.sum(Enum.map(turns, & &1.count)),
-      audit_events: activity_counts.audit_events,
-      jobs: activity_counts.jobs,
       model_usage_source: model_usage_source,
       model_usage_rows: model_usage_rows,
       usage_source: if(daily_rollups == [], do: :raw_ledger_fallback, else: :raw_ledger_with_rollup_context)
