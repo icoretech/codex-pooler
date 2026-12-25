@@ -2783,7 +2783,7 @@ msgstr ""
 msgid "Apply only while the role is instance admin; owners keep instance-wide access"
 msgstr ""
 
-#: lib/codex_pooler_web/live/onboarding_live/invite.ex:375
+#: lib/codex_pooler_web/live/onboarding_live/invite.ex:384
 #, elixir-autogen, elixir-format
 msgid "Approval is still pending. Checking again in %{count} second."
 msgid_plural "Approval is still pending. Checking again in %{count} seconds."
@@ -8650,7 +8650,7 @@ msgstr ""
 msgid "Older requests could not be loaded. Try again."
 msgstr ""
 
-#: lib/codex_pooler_web/live/onboarding_live/invite.ex:327
+#: lib/codex_pooler_web/live/onboarding_live/invite.ex:336
 #, elixir-autogen, elixir-format
 msgid "Onboarding could not continue. Try again or ask for a fresh invite."
 msgstr ""
@@ -12560,12 +12560,12 @@ msgstr ""
 msgid "The accounts your Pools serve from: token health, quota windows, and the saved-reset bank."
 msgstr ""
 
-#: lib/codex_pooler_web/live/onboarding_live/invite.ex:321
+#: lib/codex_pooler_web/live/onboarding_live/invite.ex:330
 #, elixir-autogen, elixir-format
 msgid "The authorization window expired. Start device approval again."
 msgstr ""
 
-#: lib/codex_pooler_web/live/onboarding_live/invite.ex:324
+#: lib/codex_pooler_web/live/onboarding_live/invite.ex:333
 #, elixir-autogen, elixir-format
 msgid "The authorized Codex account email does not match this invite."
 msgstr ""
@@ -12748,7 +12748,7 @@ msgstr ""
 msgid "This invite expired before onboarding completed. Ask the operator for a fresh invite."
 msgstr ""
 
-#: lib/codex_pooler_web/live/onboarding_live/invite.ex:304
+#: lib/codex_pooler_web/live/onboarding_live/invite.ex:314
 #, elixir-autogen, elixir-format
 msgid "This invite link cannot be used. Ask the operator for a fresh invite."
 msgstr ""

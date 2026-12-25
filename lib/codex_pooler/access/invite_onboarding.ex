@@ -5,7 +5,7 @@ defmodule CodexPooler.Access.InviteOnboarding do
 
   import Ecto.Query
 
-  alias CodexPooler.Access.{Invite, Invites}
+  alias CodexPooler.Access.{Invite, InviteAcceptance, Invites}
   alias CodexPooler.Accounts.{Scope, User}
   alias CodexPooler.Repo
   alias CodexPooler.Upstreams
@@ -17,6 +17,9 @@ defmodule CodexPooler.Access.InviteOnboarding do
   alias CodexPooler.Upstreams.Lifecycle.InternalLifecycle
   alias CodexPooler.Upstreams.{PreparedAccount, Secrets, SecretStore, TokenLinking}
   alias CodexPooler.Upstreams.Schemas.{PoolUpstreamAssignment, UpstreamIdentity}
+  alias CodexPooler.Upstreams.StatusVocabulary.Assignment, as: AssignmentStatus
+
+  @assignment_deleted AssignmentStatus.deleted_status()
 
   @type invite_error :: {:error, term()}
   @type pending_account :: %{
@@ -47,6 +50,21 @@ defmodule CodexPooler.Access.InviteOnboarding do
          verification: verification
        }}
     end
+  end
+
+  @doc "Whether the invite was used and the account it connected is still linked to its Pool."
+  @spec connected?(String.t()) :: boolean()
+  def connected?(token) when is_binary(token) do
+    token_hash = Invites.hash_invite_token(token)
+
+    Repo.exists?(
+      from invite in Invite,
+        join: acceptance in InviteAcceptance,
+        on: acceptance.invite_id == invite.id,
+        join: assignment in PoolUpstreamAssignment,
+        on: assignment.id == acceptance.pool_upstream_assignment_id,
+        where: invite.token_hash == ^token_hash and invite.status == "accepted" and assignment.status != ^@assignment_deleted
+    )
   end
 
   @spec poll_device(String.t(), Ecto.UUID.t() | String.t()) ::

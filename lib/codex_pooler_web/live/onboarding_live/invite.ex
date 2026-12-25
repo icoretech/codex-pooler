@@ -295,15 +295,24 @@ defmodule CodexPoolerWeb.OnboardingLive.Invite do
         assign(socket, contract: contract, invite_state: :ready, error_message: nil)
 
       {:error, _reason} ->
-        if expired_invite?(token) do
-          assign(socket, contract: nil, invite_state: :expired, error_message: nil)
-        else
-          assign(socket,
-            contract: nil,
-            invite_state: :invalid,
-            error_message: gettext("This invite link cannot be used. Ask the operator for a fresh invite.")
-          )
-        end
+        assign_unusable_invite(socket, token)
+    end
+  end
+
+  defp assign_unusable_invite(socket, token) do
+    cond do
+      expired_invite?(token) ->
+        assign(socket, contract: nil, invite_state: :expired, error_message: nil)
+
+      InviteOnboarding.connected?(token) ->
+        transition_accepted(socket, completed_onboarding(nil, public_origin(socket)))
+
+      true ->
+        assign(socket,
+          contract: nil,
+          invite_state: :invalid,
+          error_message: gettext("This invite link cannot be used. Ask the operator for a fresh invite.")
+        )
     end
   end
 

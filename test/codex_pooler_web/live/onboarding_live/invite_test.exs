@@ -582,6 +582,32 @@ defmodule CodexPoolerWeb.OnboardingLive.InviteTest do
     assert assignment.metadata["quota_priming"]["status"] == "unknown"
   end
 
+  test "reopening a used invite link shows the connected account and its config again" do
+    configure_codex_auth_client!(%{poll_result: {:ok, token_payload()}})
+    {token, _pool} = invite_fixture()
+
+    {:ok, view, _html} = live(build_conn(), ~p"/onboarding/invites/#{token}")
+    view |> element("#device-onboarding-button") |> render_click()
+    send_current_device_poll(view)
+    config = view |> element("#invite-config-toml") |> render()
+
+    {:ok, reopened, html} = live(build_conn(), ~p"/onboarding/invites/#{token}")
+
+    assert has_element?(reopened, "#invite-accepted", "Codex account connected")
+    assert reopened |> element("#invite-config-toml") |> render() == config
+    refute has_element?(reopened, "#device-onboarding-button")
+    refute has_element?(reopened, "#invite-error")
+    refute html =~ "codex-user@example.com"
+    refute html =~ "access-token"
+
+    # An account that was removed since is no longer connected.
+    Repo.update_all(PoolUpstreamAssignment, set: [status: "deleted"])
+    {:ok, removed, _html} = live(build_conn(), ~p"/onboarding/invites/#{token}")
+
+    assert has_element?(removed, "#invite-error", "Ask the operator for a fresh invite.")
+    refute has_element?(removed, "#invite-accepted")
+  end
+
   test "completed onboarding hands out the documented Codex provider config for the deployment's public origin" do
     CodexPooler.TestAppEnv.restore_on_exit(CodexPoolerWeb.OnboardingLive.Invite)
     Application.put_env(:codex_pooler, CodexPoolerWeb.OnboardingLive.Invite, public_origin: "https://pooler.example.test/")
