@@ -38,7 +38,7 @@ defmodule CodexPoolerWeb.Admin.RequestLogFilterForm do
       (status_filters(status) ++
          [
            upstream_identity_id: upstream_id,
-           model: blank_to_nil(form_values["model"]),
+           requested_model: blank_to_nil(form_values["model"]),
            request_id: blank_to_nil(form_values["request_id"]),
            date_from: date_from,
            date_to: date_to

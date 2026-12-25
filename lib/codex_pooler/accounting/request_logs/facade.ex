@@ -496,6 +496,7 @@ defmodule CodexPooler.Accounting.RequestLogs do
     |> maybe_filter_request_log_client_cancelled(Map.get(filters, :client_cancelled))
     |> maybe_filter_request_log_upstream(Map.get(filters, :upstream_identity_id))
     |> maybe_filter_request_log_model(Map.get(filters, :model))
+    |> maybe_filter_request_log_requested_model(Map.get(filters, :requested_model))
     |> maybe_filter_request_log_request_id(Map.get(filters, :request_id))
     |> maybe_filter_request_log_date_from(Map.get(filters, :date_from))
     |> maybe_filter_request_log_date_to(Map.get(filters, :date_to))
@@ -552,6 +553,7 @@ defmodule CodexPooler.Accounting.RequestLogs do
     )
   end
 
+  # `:model` is a typed part of a name, `:requested_model` one whole name.
   defp maybe_filter_request_log_model(query, nil), do: query
 
   defp maybe_filter_request_log_model(query, model) do
@@ -561,6 +563,11 @@ defmodule CodexPooler.Accounting.RequestLogs do
       where: ilike(request.requested_model, ^pattern)
     )
   end
+
+  defp maybe_filter_request_log_requested_model(query, nil), do: query
+
+  defp maybe_filter_request_log_requested_model(query, model),
+    do: from([request, ...] in query, where: request.requested_model == ^model)
 
   defp maybe_filter_request_log_request_id(query, nil), do: query
 
