@@ -330,6 +330,8 @@ defmodule CodexPooler.Alerts.Incidents.IncidentNotifications do
     incident_ids =
       Repo.all(
         from incident in visible_incident_notifications_query(operator_id, pool_ids),
+          # Two windows of one operator lock the receipts in the same order.
+          order_by: incident.id,
           select: incident.id
       )
 
