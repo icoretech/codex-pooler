@@ -20,7 +20,7 @@ defmodule CodexPoolerWeb.Admin.PoolModelServingComponents do
 
   attr :status, :atom,
     default: :idle,
-    values: [:idle, :loading, :ready, :empty, :error, :stale]
+    values: [:idle, :loading, :ready, :empty, :error, :stale, :syncing]
 
   attr :dirty?, :boolean, default: false
   attr :sync_pending?, :boolean, default: false
@@ -69,6 +69,15 @@ defmodule CodexPoolerWeb.Admin.PoolModelServingComponents do
         role="alert"
         title={gettext("Model catalog needs attention")}
         description={gettext("The latest catalog state could not be confirmed. Saved choices remain available when present, and invalid changes are never applied.")}
+      />
+
+      <AdminComponents.extended_notice
+        :if={@status == :syncing}
+        id="pool-model-serving-state-syncing"
+        icon="hero-arrow-path"
+        role="status"
+        title={gettext("Model sync is running")}
+        description={gettext("Until it finishes, the list shows the models of the last finished sync.")}
       />
 
       <AdminComponents.extended_notice

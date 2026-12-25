@@ -6,6 +6,7 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveEditorTest do
 
   alias CodexPooler.Access
   alias CodexPooler.Access.APIKey
+  alias CodexPooler.Catalog.SyncRun
   alias CodexPooler.Pools
   alias CodexPooler.Pools.Pool
   alias CodexPooler.Repo
@@ -133,9 +134,37 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveEditorTest do
     await_traffic(view)
   end
 
+  test "a running model sync is not reported as an old catalog", %{conn: conn, scope: scope} do
+    pool = pool!(scope, "Syncing models")
+    %{assignment: assignment} = upstream_assignment_fixture(pool)
+    model_fixture(pool, %{exposed_model_id: "gpt-syncing", metadata: %{"source_assignment_ids" => [assignment.id]}})
+    sync_run!(pool, "succeeded")
+    sync_run!(pool, "running")
+
+    {:ok, view, _html} = live(conn, ~p"/admin/pools")
+    view |> element("#edit-pool-#{pool.id}") |> render_click()
+    view |> form("#pool-edit-form") |> put_submitter("#pool-edit-dialog-tab-models") |> render_submit()
+    render_async(view)
+
+    assert has_element?(view, "[data-role='pool-model-serving-row']")
+    refute has_element?(view, "#pool-model-serving-panel", "may be stale")
+    refute has_element?(view, "#pool-model-serving-panel", "older than the expected refresh window")
+    assert has_element?(view, "#pool-model-serving-state-syncing", "Model sync is running")
+    await_traffic(view)
+  end
+
   defp pool!(scope, name) do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "#{name |> String.downcase() |> String.replace(" ", "-")}-#{System.unique_integer([:positive])}", name: name})
     pool
+  end
+
+  defp sync_run!(pool, status) do
+    now = DateTime.utc_now()
+    finished_at = if status != "running", do: now
+
+    %SyncRun{}
+    |> SyncRun.changeset(%{pool_id: pool.id, trigger_kind: "manual", status: status, started_at: now, finished_at: finished_at, discovered_model_count: 0, upserted_model_count: 0, stale_marked_count: 0, stats: %{}})
+    |> Repo.insert!()
   end
 
   # The traffic read holds a sandbox connection; a test must not end while it runs.

@@ -1503,9 +1503,8 @@ defmodule CodexPoolerWeb.Admin.PoolsLive do
   defp model_serving_status(%{status: :failed}, _rows), do: :error
   defp model_serving_status(_catalog_state, []), do: :empty
 
-  defp model_serving_status(%{status: status}, _rows)
-       when status in [:stale, :syncing, :unavailable],
-       do: :stale
+  defp model_serving_status(%{status: :syncing}, _rows), do: :syncing
+  defp model_serving_status(%{status: status}, _rows) when status in [:stale, :unavailable], do: :stale
 
   defp model_serving_status(_catalog_state, _rows), do: :ready
 
