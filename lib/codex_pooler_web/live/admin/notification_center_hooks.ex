@@ -42,6 +42,11 @@ defmodule CodexPoolerWeb.Admin.NotificationCenterHooks do
   # reloaded for (findings#206 row 206-325).
   @viewer_visibility_key :alert_notification_viewer_visibility
 
+  # Set only on a page that lists incidents: `:idle`, or `:pending` while the
+  # message for the last invalidations is on its way.
+  @incident_follow_key :alert_notification_incident_follow
+  @incident_follow_delay_ms 250
+
   @spec on_mount(:default, map(), map(), Socket.t()) :: {:cont, Socket.t()}
   def on_mount(:default, _params, _session, %Socket{} = socket) do
     socket =
@@ -81,6 +86,18 @@ defmodule CodexPoolerWeb.Admin.NotificationCenterHooks do
     else
       socket
     end
+  end
+
+  @doc """
+  Makes a connected page follow the incidents it lists. After an invalidation
+  the notification center reloads for, the page receives
+  `{#{inspect(__MODULE__)}, :incidents_changed}` in its `handle_info/2` and
+  re-reads its list. One evaluation can change many incidents, so the
+  invalidations of #{@incident_follow_delay_ms} ms share one message.
+  """
+  @spec follow_incidents(Socket.t()) :: Socket.t()
+  def follow_incidents(%Socket{} = socket) do
+    if Phoenix.LiveView.connected?(socket), do: Phoenix.LiveView.put_private(socket, @incident_follow_key, :idle), else: socket
   end
 
   @spec assign_notification_center(Socket.t()) :: Socket.t()
@@ -126,6 +143,10 @@ defmodule CodexPoolerWeb.Admin.NotificationCenterHooks do
        when is_tuple(message) and tuple_size(message) > 0 and elem(message, 0) == NotificationEvents do
     {:halt, reload_notification_center(socket)}
   end
+
+  # The page takes the message itself; the next invalidation schedules another one.
+  defp handle_notification_event({__MODULE__, :incidents_changed}, socket),
+    do: {:cont, Phoenix.LiveView.put_private(socket, @incident_follow_key, :idle)}
 
   defp handle_notification_event(_message, socket), do: {:cont, socket}
 
@@ -200,8 +221,16 @@ defmodule CodexPoolerWeb.Admin.NotificationCenterHooks do
     socket
     |> sync_pool_subscriptions()
     |> notify_viewer_visibility_change()
+    |> notify_incident_change()
     |> assign_notification_center()
   end
+
+  defp notify_incident_change(%Socket{private: %{@incident_follow_key => :idle}} = socket) do
+    Process.send_after(self(), {__MODULE__, :incidents_changed}, @incident_follow_delay_ms)
+    Phoenix.LiveView.put_private(socket, @incident_follow_key, :pending)
+  end
+
+  defp notify_incident_change(%Socket{} = socket), do: socket
 
   # The operator topic was subscribed before the page read its baseline, so a
   # change committed after that read reaches this comparison; one committed

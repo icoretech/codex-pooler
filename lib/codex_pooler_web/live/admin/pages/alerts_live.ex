@@ -11,6 +11,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
   alias CodexPoolerWeb.Admin.AlertsPageComponents.{Channels, Incidents, Rules}
   alias CodexPoolerWeb.Admin.AlertsPageComponents.Dialogs, as: AlertsDialogs
   alias CodexPoolerWeb.Admin.Components, as: AdminComponents
+  alias CodexPoolerWeb.Admin.LiveUpdatesHooks
   alias CodexPoolerWeb.Admin.NotificationCenterHooks
 
   @default_tab "rules"
@@ -39,6 +40,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
       |> reset_rule_form()
       |> reset_channel_form()
       |> NotificationCenterHooks.follow_viewer_visibility()
+      |> NotificationCenterHooks.follow_incidents()
 
     {:ok, socket}
   end
@@ -138,6 +140,15 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
     socket = if new_rule_on_lost_pool?(socket), do: reset_rule_form(socket), else: socket
     {:noreply, if(closed?, do: put_flash(socket, :info, gettext("Your Pool access changed")), else: socket)}
   end
+
+  # The notification center of this page updates as incidents open, repeat and
+  # resolve, so the incident list next to it does too. The other tabs show no
+  # incidents and read them when the tab opens.
+  def handle_info({NotificationCenterHooks, :incidents_changed}, %{assigns: %{selected_tab: "incidents"}} = socket),
+    do: LiveUpdatesHooks.unless_paused(socket, &assign_alert_state/1)
+
+  def handle_info({NotificationCenterHooks, :incidents_changed}, socket), do: {:noreply, socket}
+  def handle_info(:live_updates_resumed, socket), do: {:noreply, assign_alert_state(socket)}
 
   defp close_if({socket, _closed?}, true, close), do: {close.(socket), true}
   defp close_if({socket, closed?}, false, _close), do: {socket, closed?}
