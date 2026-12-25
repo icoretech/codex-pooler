@@ -734,6 +734,22 @@ defmodule CodexPoolerWeb.Admin.AlertsLiveTest do
     assert has_element?(view, "#alert-channel-disable-#{channel.id}")
   end
 
+  test "an email channel without email delivery says that it cannot deliver", %{conn: conn, scope: scope} do
+    CodexPooler.TestAppEnv.restore_on_exit(CodexPooler.Mailer, [])
+    {:ok, view, _html} = live(conn, ~p"/admin/alerts?tab=channels")
+    refute has_element?(view, "#alert-channel-email-unavailable")
+
+    Application.put_env(:codex_pooler, CodexPooler.Mailer, adapter: nil)
+    {:ok, view, _html} = live(conn, ~p"/admin/alerts?tab=channels")
+    assert has_element?(view, "#alert-channel-email-unavailable", "Email delivery is unavailable until SMTP is configured.")
+
+    view |> form("#alerts-channel-form", alert_channel: %{display_name: "Undelivered", email_to: "ops-alerts@example.com"}) |> render_submit()
+    assert {:ok, [_channel]} = Alerts.list_channels(scope)
+
+    view |> form("#alerts-channel-form", alert_channel: %{channel_type: "webhook"}) |> render_change()
+    refute has_element?(view, "#alert-channel-email-unavailable")
+  end
+
   test "creates a webhook channel with masked endpoint and write-only signing secret", %{
     conn: conn,
     scope: scope

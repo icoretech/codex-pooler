@@ -690,7 +690,7 @@ msgid "%{count} cached input token"
 msgid_plural "%{count} cached input tokens"
 msgstr[0] "%{count} 个缓存输入 Token"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:303
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:311
 #, elixir-autogen, elixir-format
 msgid "%{count} channel"
 msgid_plural "%{count} channels"
@@ -2049,7 +2049,7 @@ msgstr "操作"
 msgid "Action filter is not supported"
 msgstr "不支持此操作筛选条件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:52
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:53
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:155
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:60
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:131
@@ -2239,7 +2239,7 @@ msgstr "每 %{interval} 受影响的尝试 · UTC。指标可能重叠。比较�
 msgid "After OpenAI redirects, copy the full URL from the browser address bar and paste it here."
 msgstr "OpenAI 重定向后，复制浏览器地址栏中的完整 URL 并粘贴到这里。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:267
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:275
 #, elixir-autogen, elixir-format
 msgid "After save, only scheme, host, masked path prefix, fingerprint, and key-version metadata are shown."
 msgstr "保存后仅显示协议、主机、已掩码的路径前缀、指纹和密钥版本元数据。"
@@ -2260,50 +2260,50 @@ msgstr "告警通知"
 msgid "Alert channel"
 msgstr "告警渠道"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:539
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:541
 #, elixir-autogen, elixir-format
 msgid "Alert channel changed before it could be deleted. Reopen the dialog to review the latest values"
 msgstr "删除前告警渠道已更改，请重新打开对话框查看最新值"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:485
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:487
 #, elixir-autogen, elixir-format
 msgid "Alert channel changed. Reopen it before disabling"
 msgstr "告警渠道已更改，请重新打开后再禁用"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:675
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:678
 #, elixir-autogen, elixir-format
 msgid "Alert channel changed. Reopen it before saving"
 msgstr "告警渠道已更改，请重新打开后再保存"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:545
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:547
 #, elixir-autogen, elixir-format
 msgid "Alert channel could not be deleted"
 msgstr "无法删除告警渠道"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:490
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:492
 #, elixir-autogen, elixir-format
 msgid "Alert channel could not be disabled"
 msgstr "无法禁用告警渠道"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:676
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:679
 #, elixir-autogen, elixir-format
 msgid "Alert channel could not be saved"
 msgstr "无法保存告警渠道"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:321
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:643
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:646
 #, elixir-autogen, elixir-format
 msgid "Alert channel created"
 msgstr "告警渠道已创建"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:325
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:533
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:535
 #, elixir-autogen, elixir-format
 msgid "Alert channel deleted"
 msgstr "告警渠道已删除"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:324
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:480
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:482
 #, elixir-autogen, elixir-format
 msgid "Alert channel disabled"
 msgstr "告警渠道已禁用"
@@ -2314,14 +2314,14 @@ msgid "Alert channel enabled"
 msgstr "告警渠道已启用"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:322
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:642
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:645
 #, elixir-autogen, elixir-format
 msgid "Alert channel updated"
 msgstr "告警渠道已更新"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:431
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:515
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:674
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:433
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:517
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:677
 #, elixir-autogen, elixir-format
 msgid "Alert channel was not found"
 msgstr "找不到告警渠道"
@@ -2339,23 +2339,23 @@ msgid "Alert incident"
 msgstr "告警事件"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:326
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:264
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:266
 #, elixir-autogen, elixir-format
 msgid "Alert incident acknowledged"
 msgstr "告警事件已确认"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:269
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:271
 #, elixir-autogen, elixir-format
 msgid "Alert incident could not be acknowledged"
 msgstr "无法确认告警事件"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:283
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:285
 #, elixir-autogen, elixir-format
 msgid "Alert incident could not be resolved"
 msgstr "无法解决告警事件"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:327
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:278
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:280
 #, elixir-autogen, elixir-format
 msgid "Alert incident resolved"
 msgstr "告警事件已解决"
@@ -2377,50 +2377,50 @@ msgstr "告警管理"
 msgid "Alert rule"
 msgstr "告警规则"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:402
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:404
 #, elixir-autogen, elixir-format
 msgid "Alert rule changed before it could be deleted. Reopen the dialog to review the latest values"
 msgstr "删除前告警规则已更改，请重新打开对话框查看最新值"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:357
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:359
 #, elixir-autogen, elixir-format
 msgid "Alert rule changed. Reopen it before disabling"
 msgstr "告警规则已更改，请重新打开后再禁用"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:664
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:667
 #, elixir-autogen, elixir-format
 msgid "Alert rule changed. Reopen it before saving"
 msgstr "告警规则已更改，请重新打开后再保存"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:408
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:410
 #, elixir-autogen, elixir-format
 msgid "Alert rule could not be deleted"
 msgstr "无法删除告警规则"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:362
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:364
 #, elixir-autogen, elixir-format
 msgid "Alert rule could not be disabled"
 msgstr "无法禁用告警规则"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:665
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:668
 #, elixir-autogen, elixir-format
 msgid "Alert rule could not be saved"
 msgstr "无法保存告警规则"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:316
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:640
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:643
 #, elixir-autogen, elixir-format
 msgid "Alert rule created"
 msgstr "告警规则已创建"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:320
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:396
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:398
 #, elixir-autogen, elixir-format
 msgid "Alert rule deleted"
 msgstr "告警规则已删除"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:319
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:352
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:354
 #, elixir-autogen, elixir-format
 msgid "Alert rule disabled"
 msgstr "告警规则已禁用"
@@ -2431,21 +2431,21 @@ msgid "Alert rule enabled"
 msgstr "告警规则已启用"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:317
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:639
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:642
 #, elixir-autogen, elixir-format
 msgid "Alert rule updated"
 msgstr "告警规则已更新"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:301
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:381
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:662
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:303
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:383
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:665
 #, elixir-autogen, elixir-format
 msgid "Alert rule was not found"
 msgstr "找不到告警规则"
 
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:108
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:25
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:188
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:26
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:189
 #, elixir-autogen, elixir-format
 msgid "Alerts"
 msgstr "告警"
@@ -3323,7 +3323,7 @@ msgstr "缓存输入 Token 除以全部输入 Token"
 msgid "Callback URL"
 msgstr "回调 URL"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:275
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:283
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:48
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:104
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:347
@@ -3436,7 +3436,7 @@ msgstr "更改会自动保存。"
 msgid "Changes within responses were not recorded in this window. Zero recorded changes does not prove every response kept the same model name."
 msgstr "此窗口未记录响应期间的变化。记录的变化次数为零，并不能证明每个响应都保持相同的模型名称。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:48
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:49
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:79
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:72
 #, elixir-autogen, elixir-format
@@ -3448,17 +3448,17 @@ msgstr "渠道"
 msgid "Channel filter is not available"
 msgstr "此渠道筛选条件不可用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:167
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:168
 #, elixir-autogen, elixir-format
 msgid "Channel name"
 msgstr "渠道名称"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:184
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:185
 #, elixir-autogen, elixir-format
 msgid "Channel state"
 msgstr "渠道状态"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:175
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:176
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:258
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:447
 #, elixir-autogen, elixir-format
@@ -3467,7 +3467,7 @@ msgstr "渠道类型"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components.ex:39
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components.ex:44
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:27
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:28
 #, elixir-autogen, elixir-format
 msgid "Channels"
 msgstr "告警渠道"
@@ -3654,7 +3654,7 @@ msgstr "清除请求 ID 筛选条件"
 msgid "Clear stored password"
 msgstr "清除已存储的密码"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:259
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:267
 #, elixir-autogen, elixir-format
 msgid "Clear stored signing secret"
 msgstr "清除已存储的签名密钥"
@@ -4366,13 +4366,13 @@ msgstr "为 Codex 账号创建一次性邀请链接，并将其分配给一个 P
 msgid "Create a rule for an active Pool to start tracking serving risk and quota evidence."
 msgstr "为一个有效 Pool 创建规则，开始跟踪服务风险和配额证据。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:36
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:37
 #, elixir-autogen, elixir-format
 msgid "Create an email or webhook channel before linking alerts to delivery targets."
 msgstr "请先创建电子邮件或 Webhook 渠道，再将告警关联到投递目标。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:293
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:296
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:301
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:304
 #, elixir-autogen, elixir-format
 msgid "Create channel"
 msgstr "创建渠道"
@@ -4607,7 +4607,7 @@ msgstr "配置 Pool 归属、模型访问、强制请求字段和限制，然后
 msgid "Degraded"
 msgstr "已降级"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:129
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:130
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:55
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:111
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:138
@@ -4696,12 +4696,12 @@ msgid "Delivery attempt %{count} · %{time}"
 msgid_plural "Delivery attempt %{count} · %{time}"
 msgstr[0] "投递尝试 %{count} · %{time}"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:663
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:666
 #, elixir-autogen, elixir-format
 msgid "Delivery channel was not found"
 msgstr "找不到投递渠道"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:194
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:195
 #, elixir-autogen, elixir-format
 msgid "Delivery endpoint"
 msgstr "投递端点"
@@ -4834,7 +4834,7 @@ msgstr "不同模型"
 msgid "Digit %{index} of %{total}"
 msgstr "第 %{index} 位，共 %{total} 位"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:122
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:123
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:131
 #, elixir-autogen, elixir-format
 msgid "Disable"
@@ -5005,7 +5005,7 @@ msgstr "每个类别在每个节点上都有独立的并发和队列额度。一
 msgid "Each invite lets its recipient link an account into a Pool through the device-code flow."
 msgstr "每个邀请均允许收件人通过设备码流程将账号关联到一个 Pool。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:114
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:115
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:123
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:459
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:735
@@ -5030,7 +5030,7 @@ msgstr "编辑 API 密钥"
 msgid "Edit Pool"
 msgstr "编辑 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:292
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:300
 #, elixir-autogen, elixir-format
 msgid "Edit channel"
 msgstr "编辑渠道"
@@ -5106,7 +5106,7 @@ msgstr "符合条件"
 msgid "Email"
 msgstr "电子邮件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:28
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:29
 #, elixir-autogen, elixir-format
 msgid "Email and webhook delivery targets with write-only endpoint secrets."
 msgstr "电子邮件和 Webhook 投递目标，端点密钥仅可写入。"
@@ -5116,23 +5116,24 @@ msgstr "电子邮件和 Webhook 投递目标，端点密钥仅可写入。"
 msgid "Email could not be sent. Share the URL manually."
 msgstr "邮件发送失败，请手动分享 URL。"
 
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:212
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:187
 #, elixir-autogen, elixir-format
 msgid "Email delivery is unavailable until SMTP is configured."
 msgstr "配置 SMTP 后才可发送邮件。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:211
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:219
 #, elixir-autogen, elixir-format
 msgid "Email language"
 msgstr "邮件语言"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:77
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:78
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:156
 #, elixir-autogen, elixir-format
 msgid "Email language: %{language}"
 msgstr "邮件语言：%{language}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:202
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:203
 #, elixir-autogen, elixir-format
 msgid "Email recipient"
 msgstr "收件人"
@@ -5190,7 +5191,7 @@ msgstr "已启用"
 msgid "Enabled for this operator"
 msgstr "已为此运营者启用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:49
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:50
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:43
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:106
 #, elixir-autogen, elixir-format
@@ -5706,7 +5707,7 @@ msgstr "最终响应事件"
 msgid "Find responses where the provider reports a different model than the one sent, or changes the model name during the response."
 msgstr "查找服务商报告的模型与发送模型不同，或在响应期间模型名称发生变化的响应。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:91
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:92
 #, elixir-autogen, elixir-format
 msgid "Fingerprint %{fingerprint}"
 msgstr "指纹 %{fingerprint}"
@@ -6731,13 +6732,13 @@ msgstr "最久未成功"
 msgid "Leave blank for all route classes. This uses worst-wins evaluation across every class."
 msgstr "留空表示所有路由类别。评估时以所有类别中的最差状态为准。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:233
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:241
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:339
 #, elixir-autogen, elixir-format
 msgid "Leave blank to preserve"
 msgstr "留空以保留原值"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:298
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:306
 #, elixir-autogen, elixir-format
 msgid "Leave blank to preserve stored webhook URL"
 msgstr "留空以保留已存储的 Webhook URL"
@@ -7843,7 +7844,7 @@ msgstr "无活跃通知"
 msgid "No active upstream accounts are available yet."
 msgstr "暂无活跃的上游账号。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:35
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:36
 #, elixir-autogen, elixir-format
 msgid "No alert channels"
 msgstr "暂无告警渠道"
@@ -8758,7 +8759,7 @@ msgstr "操作"
 msgid "Operation failed"
 msgstr "操作失败"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:168
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:169
 #, elixir-autogen, elixir-format
 msgid "Operations alerts"
 msgstr "运维告警"
@@ -9468,7 +9469,7 @@ msgstr "Pool 邀请已撤销"
 msgid "Pool is already active"
 msgstr "Pool 已处于活跃状态"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:661
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:664
 #, elixir-autogen, elixir-format
 msgid "Pool is not available for this operator"
 msgstr "此运营者无法使用该 Pool"
@@ -11016,7 +11017,7 @@ msgstr "规则"
 msgid "Rules pointing at it stop delivering there. Delivery attempts already made stay available."
 msgstr "关联规则将停止向此渠道投递。已有的投递尝试仍可查看。"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:189
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:190
 #, elixir-autogen, elixir-format
 msgid "Rules that watch Pools and upstream accounts, delivering incidents by email or signed webhook."
 msgstr "监控 Pool 和上游账号的规则，通过电子邮件或签名 Webhook 投递告警事件。"
@@ -11314,7 +11315,7 @@ msgstr "保存音频限制"
 msgid "Save catalog source"
 msgstr "保存目录来源"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:295
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:303
 #, elixir-autogen, elixir-format
 msgid "Save channel"
 msgstr "保存渠道"
@@ -11531,7 +11532,7 @@ msgstr "需要第二重验证"
 msgid "Second factor required."
 msgstr "需要第二重验证。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:51
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:52
 #, elixir-autogen, elixir-format
 msgid "Secret"
 msgstr "密钥"
@@ -11948,12 +11949,12 @@ msgstr "正在以 %{email} 身份登录。"
 msgid "Signing in..."
 msgstr "正在登录…"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:232
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:240
 #, elixir-autogen, elixir-format
 msgid "Signing secret"
 msgstr "签名密钥"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:107
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:108
 #, elixir-autogen, elixir-format
 msgid "Signing secret %{status}"
 msgstr "签名密钥%{status}"
@@ -12061,7 +12062,7 @@ msgstr "正在开始设备批准…"
 msgid "Starts earlier: once every eligible account in the Pool reaches the configured percentage of the weekly or monthly account quota window."
 msgstr "更早启动：当 Pool 中每个符合条件的账号都达到每周或每月账号配额窗口的配置百分比时。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:50
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:51
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:61
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:56
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:260
@@ -12170,7 +12171,7 @@ msgstr "步骤 %{index}"
 msgid "Stops scheduled and queued reconciliation jobs before they call upstream accounts in development."
 msgstr "在开发环境中，阻止定时和排队中的账号核对任务调用上游账号。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:145
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:146
 #, elixir-autogen, elixir-format
 msgid "Store delivery endpoints without revealing full webhook URLs or signing secrets after save."
 msgstr "保存投递端点后，不会显示完整的 Webhook URL 或签名密钥。"
@@ -12190,7 +12191,7 @@ msgstr "请保存应用的根 URL，而不是登录路径。邮件链接会在�
 msgid "Stored password"
 msgstr "已存储的密码"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:241
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:249
 #, elixir-autogen, elixir-format
 msgid "Stored signing secret: %{status}"
 msgstr "已存储的签名密钥：%{status}"
@@ -14004,7 +14005,7 @@ msgstr "WebSocket 会话"
 msgid "Webhook"
 msgstr "Webhook"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:223
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:231
 #, elixir-autogen, elixir-format
 msgid "Webhook URL"
 msgstr "Webhook URL"
@@ -14142,7 +14143,7 @@ msgstr "请先登录以访问此页面。"
 msgid "You will return to the account list when complete."
 msgstr "完成后将返回账号列表。"
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:141
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:142
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:282
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:211
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:140
@@ -15047,8 +15048,8 @@ msgstr "尚无已结算的成功请求"
 msgid "not available"
 msgstr "不可用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:313
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:318
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:321
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:326
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:402
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:404
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/metrics.ex:101

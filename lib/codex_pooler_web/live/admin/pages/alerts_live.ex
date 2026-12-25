@@ -4,6 +4,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
   alias CodexPooler.Alerts
   alias CodexPooler.Alerts.Schemas.AlertChannel
   alias CodexPooler.Alerts.Schemas.AlertRule
+  alias CodexPooler.Mailer
   alias CodexPoolerWeb.Admin.AlertChannelForm
   alias CodexPoolerWeb.Admin.AlertIncidentsReadModel
   alias CodexPoolerWeb.Admin.AlertRuleForm
@@ -207,6 +208,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
             channel_form_mode={@channel_form_mode}
             channel_form={@channel_form}
             editing_channel={@editing_channel}
+            mailer_configured?={@mailer_configured?}
           />
 
           <Incidents.incidents_section
@@ -562,6 +564,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
       pool_lookup: state.pool_lookup,
       rules: state.rules,
       channels: state.channels,
+      mailer_configured?: Mailer.configured?(),
       incidents: state.incidents,
       incident_filter_form: state.filter_form,
       incident_filter_values: state.filter_values,

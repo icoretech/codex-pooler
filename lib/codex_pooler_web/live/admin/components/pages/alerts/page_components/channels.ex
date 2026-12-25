@@ -13,6 +13,7 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Channels do
   attr :channel_form_mode, :atom, required: true
   attr :channel_form, :any, required: true
   attr :editing_channel, :any, default: nil
+  attr :mailer_configured?, :boolean, required: true
 
   @spec channels_section(map()) :: Phoenix.LiveView.Rendered.t()
   def channels_section(assigns) do
@@ -203,6 +204,13 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Channels do
               placeholder="alerts@example.com"
               required
             />
+            <p
+              :if={AlertChannelForm.value(@channel_form[:channel_type]) == "email" and !@mailer_configured?}
+              id="alert-channel-email-unavailable"
+              class="text-xs leading-5 text-warning"
+            >
+              {gettext("Email delivery is unavailable until SMTP is configured.")}
+            </p>
             <.input
               :if={AlertChannelForm.value(@channel_form[:channel_type]) == "email"}
               id="alert-channel-locale"
