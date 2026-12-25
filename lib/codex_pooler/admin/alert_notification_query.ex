@@ -8,7 +8,6 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
   alias CodexPooler.Accounts.Scope
   alias CodexPooler.Alerts
   alias CodexPooler.Alerts.Schemas.AlertIncident
-  alias CodexPooler.Alerts.Schemas.AlertIncidentReceipt
   alias CodexPooler.Alerts.Schemas.AlertIncidentTarget
   alias CodexPooler.Pools.Pool
   alias CodexPooler.Repo
@@ -37,7 +36,6 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
           required(:unread_count) => non_neg_integer(),
           required(:page_size) => pos_integer()
         }
-  @typep query_row :: {AlertIncident.t(), AlertIncidentReceipt.t() | nil}
 
   @spec load(term()) :: page_state()
   def load(%Scope{user: %{id: operator_id}} = scope) when is_binary(operator_id) do
@@ -52,39 +50,20 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
 
   @spec load_visible_notifications(Scope.t(), [Ecto.UUID.t()]) :: page_state()
   defp load_visible_notifications(scope, pool_ids) do
-    query = visible_notifications_query(scope.user.id, pool_ids)
-    rows = query |> load_rows() |> notification_rows(pool_ids, scope)
-    unread_count = unread_count(query)
+    query = Alerts.visible_incident_notifications_query(scope.user.id, pool_ids)
+    unread_ids = unread_incident_ids(query, pool_ids)
 
     %{
-      rows: rows,
-      unread_count: unread_count,
+      rows: query |> load_incidents() |> notification_rows(unread_ids, pool_ids, scope),
+      unread_count: MapSet.size(unread_ids),
       page_size: @page_size
     }
   end
 
-  @spec visible_notifications_query(Ecto.UUID.t(), [Ecto.UUID.t()]) :: Ecto.Query.t()
-  defp visible_notifications_query(operator_id, pool_ids) do
-    from incident in AlertIncident,
-      as: :incident,
-      left_join: receipt in AlertIncidentReceipt,
-      on: receipt.operator_id == ^operator_id and receipt.incident_id == incident.id,
-      where: incident.state in ^visible_incident_states(),
-      where:
-        exists(
-          from target in AlertIncidentTarget,
-            where: target.incident_id == parent_as(:incident).id and target.pool_id in ^pool_ids,
-            select: 1
-        ),
-      where:
-        is_nil(receipt.id) or is_nil(receipt.dismissed_at) or
-          receipt.dismissed_at < incident.last_seen_at
-  end
-
-  @spec load_rows(Ecto.Query.t()) :: [query_row()]
-  defp load_rows(query) do
+  @spec load_incidents(Ecto.Query.t()) :: [AlertIncident.t()]
+  defp load_incidents(query) do
     Repo.all(
-      from [incident, receipt] in query,
+      from [incident: incident] in query,
         order_by: [
           asc:
             fragment(
@@ -99,27 +78,23 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
           desc: incident.last_seen_at,
           asc: incident.id
         ],
-        limit: ^@page_size,
-        select: {incident, receipt}
+        limit: ^@page_size
     )
   end
 
-  @spec unread_count(Ecto.Query.t()) :: non_neg_integer()
-  defp unread_count(query) do
-    Repo.one(
-      from [incident, receipt] in query,
-        where: is_nil(receipt.id) or is_nil(receipt.read_at) or receipt.read_at < incident.last_seen_at,
-        select: count(incident.id)
-    ) || 0
+  @spec unread_incident_ids(Ecto.Query.t(), [Ecto.UUID.t()]) :: MapSet.t(Ecto.UUID.t())
+  defp unread_incident_ids(query, pool_ids) do
+    unread_query = Alerts.where_incident_notification_unread(query, pool_ids)
+    MapSet.new(Repo.all(from [incident: incident] in unread_query, select: incident.id))
   end
 
-  @spec notification_rows([query_row()], [Ecto.UUID.t()], Scope.t()) :: [row()]
-  defp notification_rows(rows, pool_ids, scope) do
+  @spec notification_rows([AlertIncident.t()], MapSet.t(Ecto.UUID.t()), [Ecto.UUID.t()], Scope.t()) :: [row()]
+  defp notification_rows(rows, unread_ids, pool_ids, scope) do
     impacted_pools_by_incident = impacted_pools_by_incident(rows, pool_ids)
     impacted_pool_counts_by_incident = impacted_pool_counts_by_incident(rows, pool_ids)
     accounts = relink_accounts(rows, scope)
 
-    Enum.map(rows, fn {incident, receipt} ->
+    Enum.map(rows, fn incident ->
       counts =
         Map.get(impacted_pool_counts_by_incident, incident.id, empty_impacted_pool_counts())
 
@@ -134,13 +109,13 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
         hidden_impacted_pool_count: counts.hidden,
         total_impacted_pool_count: counts.total,
         last_seen_at: incident.last_seen_at,
-        unread?: Alerts.incident_notification_unread?(incident, receipt)
+        unread?: MapSet.member?(unread_ids, incident.id)
       }
     end)
   end
 
   defp relink_accounts(rows, scope) do
-    candidates = for {incident, _receipt} <- rows, id = Alerts.reauth_identity_id(incident), uniq: true, do: id
+    candidates = for incident <- rows, id = Alerts.reauth_identity_id(incident), uniq: true, do: id
     access = Upstreams.identity_assignment_access(scope, candidates)
     permitted = for {id, %{replace_credentials?: true}} <- access, do: id
     current_relink_accounts(permitted)
@@ -154,13 +129,13 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
     |> Map.new(&{&1.id, &1})
   end
 
-  @spec impacted_pools_by_incident([query_row()], [Ecto.UUID.t()]) :: %{
+  @spec impacted_pools_by_incident([AlertIncident.t()], [Ecto.UUID.t()]) :: %{
           optional(Ecto.UUID.t()) => [impacted_pool()]
         }
   defp impacted_pools_by_incident([], _pool_ids), do: %{}
 
   defp impacted_pools_by_incident(rows, pool_ids) do
-    incident_ids = rows |> Enum.map(fn {incident, _receipt} -> incident.id end) |> Enum.uniq()
+    incident_ids = Enum.map(rows, & &1.id)
 
     Repo.all(
       from target in AlertIncidentTarget,
@@ -183,7 +158,7 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
     end)
   end
 
-  @spec impacted_pool_counts_by_incident([query_row()], [Ecto.UUID.t()]) :: %{
+  @spec impacted_pool_counts_by_incident([AlertIncident.t()], [Ecto.UUID.t()]) :: %{
           optional(Ecto.UUID.t()) => %{
             required(:visible) => non_neg_integer(),
             required(:hidden) => non_neg_integer(),
@@ -193,7 +168,7 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
   defp impacted_pool_counts_by_incident([], _pool_ids), do: %{}
 
   defp impacted_pool_counts_by_incident(rows, pool_ids) do
-    incident_ids = rows |> Enum.map(fn {incident, _receipt} -> incident.id end) |> Enum.uniq()
+    incident_ids = Enum.map(rows, & &1.id)
     visible_pool_ids = MapSet.new(pool_ids)
 
     Repo.all(
@@ -225,10 +200,6 @@ defmodule CodexPooler.Admin.AlertNotificationQuery do
       {:error, _reason} = error -> error
     end
   end
-
-  @spec visible_incident_states() :: [String.t()]
-  defp visible_incident_states,
-    do: [AlertIncident.open_state(), AlertIncident.acknowledged_state()]
 
   @spec empty_page_state() :: page_state()
   defp empty_page_state do

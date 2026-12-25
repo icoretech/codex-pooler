@@ -42,6 +42,12 @@ Disabling a rule also removes its links to open incidents, and an incident with 
 
 Rules of a disabled or archived Pool do not alert. Their open incidents resolve on the next evaluation pass, unless an active Pool's rule still targets them. Evaluation resumes when the Pool is active again, and a condition that still holds then opens a new incident, but a saved reset that already alerted stays quiet.
 
+## Notification bell
+
+The bell lists the open and acknowledged incidents of the Pools you can see. Reading or dismissing a notification affects only you and does not change the incident. It stays read or dismissed for as long as the incident lasts, however often the condition is evaluated. If the incident resolves and the condition returns, a new incident opens with a new notification.
+
+One case brings a notification back earlier: an account incident that reaches another Pool you can see. Saved-reset notifications do not come back for another Pool, only for a newer reset. Dismissed incidents stay listed under **Alerts → Incidents**. Email and webhook deliveries do not depend on the bell.
+
 ## Pool signals
 
 Pool alerts usually mean a routing boundary isn't ready for the clients that depend on it.

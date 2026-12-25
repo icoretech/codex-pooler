@@ -7805,11 +7805,6 @@ msgstr "无已启用的 Pool 分配"
 msgid "No active Pools available"
 msgstr "没有可用的启用 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:851
-#, elixir-autogen, elixir-format
-msgid "No active alerts"
-msgstr "无活跃告警"
-
 #: lib/codex_pooler_web/live/admin/components/pages/incidents/page_components.ex:70
 #, elixir-autogen, elixir-format
 msgid "No active incidents"
@@ -18890,3 +18885,8 @@ msgstr "关闭 TOTP？"
 #, elixir-autogen, elixir-format
 msgid "Turn on TOTP"
 msgstr "启用 TOTP"
+
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:851
+#, elixir-autogen, elixir-format
+msgid "No unread alerts"
+msgstr "无未读告警"

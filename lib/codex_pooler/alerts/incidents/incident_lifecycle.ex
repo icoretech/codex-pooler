@@ -353,7 +353,9 @@ defmodule CodexPooler.Alerts.Incidents.IncidentLifecycle do
           first_matched_at: timestamp,
           last_matched_at: timestamp,
           metadata: target.metadata,
-          created_at: timestamp,
+          # An evaluation carries the time it started. Notifications ask when the Pool
+          # joined the incident, which can follow a receipt written meanwhile.
+          created_at: DateTime.utc_now(),
           updated_at: timestamp
         })
         |> Repo.insert()

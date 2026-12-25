@@ -814,45 +814,30 @@ defmodule CodexPooler.Alerts.AlertsContextTest do
     assert Alerts.list_rule_channel_ids(owner_scope) == %{}
   end
 
-  test "read and dismiss recurrence semantics follow incident last_seen_at" do
+  test "a dismissed incident is dismissed again only after it resolves and the condition returns" do
     %{user: owner} = bootstrap_owner_fixture(%{"email" => unique_user_email()})
     owner_scope = Scope.for_user(owner)
     pool = pool_fixture(%{slug: "alerts-receipt-recurrence", name: "Alerts Receipt Recurrence"})
-    first_seen_at = DateTime.add(now(), -120, :second)
+    {:ok, rule} = Alerts.create_rule(owner_scope, rule_attrs(pool, %{}))
+    timestamp = DateTime.add(now(), -600, :second)
 
-    incident =
-      bell_incident_fixture(pool, "alert:receipt:recurrence", %{
-        first_seen_at: first_seen_at,
-        last_seen_at: first_seen_at
-      })
-
-    assert {:ok, read_receipt} = Alerts.mark_incident_notification_read(owner_scope, incident.id)
-    assert Alerts.incident_notification_read?(incident, read_receipt)
-    refute Alerts.incident_notification_unread?(incident, read_receipt)
-
-    assert {:ok, dismissed_receipt} =
-             Alerts.dismiss_incident_notification(owner_scope, incident.id)
-
-    assert Alerts.incident_notification_dismissed?(incident, dismissed_receipt)
-
-    recurred_at = DateTime.add(dismissed_receipt.dismissed_at, 1, :microsecond)
-
-    recurred_incident =
-      incident
-      |> AlertIncident.changeset(%{
-        last_seen_at: recurred_at,
-        occurrence_count: incident.occurrence_count + 1,
-        updated_at: recurred_at
-      })
-      |> Repo.update!()
-
-    refute Alerts.incident_notification_read?(recurred_incident, dismissed_receipt)
-    assert Alerts.incident_notification_unread?(recurred_incident, dismissed_receipt)
-    refute Alerts.incident_notification_dismissed?(recurred_incident, dismissed_receipt)
-
+    assert :ok = evaluate_rule_job(rule, timestamp)
+    incident = Repo.one!(from row in AlertIncident, where: row.pool_id == ^pool.id)
+    assert {:ok, _receipt} = Alerts.mark_incident_notification_read(owner_scope, incident.id)
     assert {:ok, 1} = Alerts.dismiss_all_visible_incident_notifications(owner_scope)
-    updated_receipt = Repo.get!(AlertIncidentReceipt, dismissed_receipt.id)
-    assert Alerts.incident_notification_dismissed?(recurred_incident, updated_receipt)
+
+    assert :ok = evaluate_rule_job(rule, DateTime.add(now(), 300, :second))
+    lasting = Repo.one!(from row in AlertIncident, where: row.pool_id == ^pool.id)
+    assert lasting.id == incident.id
+    assert lasting.occurrence_count == 2
+    assert {:ok, 0} = Alerts.dismiss_all_visible_incident_notifications(owner_scope)
+
+    assert {:ok, _resolved} = Alerts.resolve_incident(owner_scope, incident.id)
+    assert {:ok, 0} = Alerts.dismiss_all_visible_incident_notifications(owner_scope)
+    assert :ok = evaluate_rule_job(rule, DateTime.add(now(), 600, :second))
+    assert Repo.get!(AlertIncident, incident.id).state == "resolved"
+    assert {:ok, 1} = Alerts.dismiss_all_visible_incident_notifications(owner_scope)
+    assert Repo.aggregate(from(receipt in AlertIncidentReceipt, where: receipt.operator_id == ^owner.id), :count) == 2
   end
 
   defp rule_attrs(pool, overrides) do

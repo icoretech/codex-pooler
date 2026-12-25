@@ -7913,11 +7913,6 @@ msgstr ""
 msgid "No active Pools available"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:851
-#, elixir-autogen, elixir-format
-msgid "No active alerts"
-msgstr ""
-
 #: lib/codex_pooler_web/live/admin/components/pages/incidents/page_components.ex:70
 #, elixir-autogen, elixir-format
 msgid "No active incidents"
@@ -19024,4 +19019,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:150
 #, elixir-autogen, elixir-format
 msgid "Turn on TOTP"
+msgstr ""
+
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:851
+#, elixir-autogen, elixir-format
+msgid "No unread alerts"
 msgstr ""

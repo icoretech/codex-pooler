@@ -29,6 +29,8 @@ defmodule CodexPoolerWeb.Admin.AdminShellNotificationsTest do
       assert has_element?(view, "#admin-notifications-list.max-h-96.overflow-y-auto")
       assert has_element?(view, "#admin-notifications-list", "No active notifications")
 
+      assert has_element?(view, "#admin-notifications-summary", "No unread alerts")
+
       assert has_element?(
                view,
                "#admin-notifications-list [data-role='admin-notifications-empty-icon'] .hero-check-circle"
@@ -44,7 +46,7 @@ defmodule CodexPoolerWeb.Admin.AdminShellNotificationsTest do
     {:ok, view, html} = live(put_locale(conn, "zh-CN"), ~p"/admin/settings")
 
     assert has_element?(view, "#admin-notifications-list", "无活跃通知")
-    assert has_element?(view, "#admin-notifications-summary", "无活跃告警")
+    assert has_element?(view, "#admin-notifications-summary", "无未读告警")
     assert has_element?(view, "#admin-notifications-button[aria-label='通知：无未读通知']")
     assert has_element?(view, "#admin-websocket-state-button[aria-label='实时更新：正在同步']")
     assert has_element?(view, "#admin-live-updates-toggle[aria-label='暂停实时更新']")
@@ -221,7 +223,8 @@ defmodule CodexPoolerWeb.Admin.AdminShellNotificationsTest do
     receipt =
       Repo.get_by!(AlertIncidentReceipt, operator_id: scope.user.id, incident_id: incident.id)
 
-    assert Alerts.incident_notification_read?(incident, receipt)
+    assert receipt.read_at
+    refute receipt.dismissed_at
     assert Repo.get!(AlertIncident, incident.id).state == incident.state
 
     {:ok, alerts_view, _html} = live(conn, ~p"/admin/alerts?tab=incidents")
@@ -284,7 +287,8 @@ defmodule CodexPoolerWeb.Admin.AdminShellNotificationsTest do
     result = view |> element("#admin-notification-open-#{incident.id}") |> render_click()
 
     receipt = Repo.get_by!(AlertIncidentReceipt, operator_id: scope.user.id, incident_id: incident.id)
-    assert Alerts.incident_notification_read?(incident, receipt)
+    assert receipt.read_at
+    refute receipt.dismissed_at
     assert Repo.get!(AlertIncident, incident.id).state == incident.state
 
     {:ok, alerts_view, _html} = follow_redirect(result, conn)
@@ -330,6 +334,43 @@ defmodule CodexPoolerWeb.Admin.AdminShellNotificationsTest do
     refute has_element?(first_view, "#admin-notification-row-#{incident.id}")
     refute has_element?(second_view, "#admin-notification-row-#{incident.id}")
     assert Repo.get!(AlertIncident, incident.id).state == incident.state
+  end
+
+  test "a dismissed notification stays away while the condition lasts and returns with the next incident", %{conn: conn} do
+    pool = pool_fixture()
+    rule = alert_rule_fixture(pool)
+    dedupe_key = unique_dedupe("lasting")
+    {:ok, view, _html} = live(conn, ~p"/admin/settings")
+
+    incident = record_match!(rule, dedupe_key)
+    assert has_element?(view, "#admin-notifications-badge", "1")
+    view |> element("#admin-notification-mark-read-#{incident.id}") |> render_click()
+    refute has_element?(view, "#admin-notifications-badge")
+
+    assert record_match!(rule, dedupe_key).id == incident.id
+    assert has_element?(view, "#admin-notification-row-#{incident.id}")
+    refute has_element?(view, "#admin-notification-mark-read-#{incident.id}")
+    refute has_element?(view, "#admin-notifications-badge")
+
+    view |> element("#admin-notification-dismiss-#{incident.id}") |> render_click()
+    assert record_match!(rule, dedupe_key).id == incident.id
+    refute has_element?(view, "[data-role='admin-notification-row']")
+    refute has_element?(view, "#admin-notifications-dismiss-all")
+    assert has_element?(view, "#admin-notifications-summary", "No unread alerts")
+
+    {:ok, reloaded, _html} = live(conn, ~p"/admin/settings")
+    refute has_element?(reloaded, "[data-role='admin-notification-row']")
+
+    assert {:ok, %{state: "resolved"}} = Alerts.clear_incident_condition(dedupe_key)
+    returned = record_match!(rule, dedupe_key)
+    refute returned.id == incident.id
+    assert has_element?(view, "#admin-notification-mark-read-#{returned.id}")
+    assert has_element?(view, "#admin-notifications-badge", "1")
+
+    view |> element("#admin-notifications-dismiss-all") |> render_click()
+    assert record_match!(rule, dedupe_key).id == returned.id
+    refute has_element?(view, "[data-role='admin-notification-row']")
+    refute has_element?(view, "#admin-notifications-badge")
   end
 
   test "hidden, unknown, and malformed notification actions fail without navigation or receipts", %{scope: scope} do
@@ -417,6 +458,21 @@ defmodule CodexPoolerWeb.Admin.AdminShellNotificationsTest do
 
     assert has_element?(admin_view, "#admin-notification-row-#{shared_incident.id}")
     assert Alerts.dismiss_all_visible_incident_notifications(admin_scope) == {:ok, 1}
+  end
+
+  defp record_match!(rule, dedupe_key) do
+    assert {:ok, incident} =
+             Alerts.record_incident_match(%{
+               dedupe_key: dedupe_key,
+               scope_type: "pool",
+               rule_kind: rule.rule_kind,
+               severity: "critical",
+               pool_id: rule.pool_id,
+               matched_at: DateTime.utc_now(),
+               targets: [%{rule_id: rule.id, pool_id: rule.pool_id}]
+             })
+
+    incident
   end
 
   defp assert_notification_row(view, incident, opts) do

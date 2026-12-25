@@ -126,6 +126,24 @@ defmodule CodexPoolerWeb.Admin.AlertNotificationsReadModelTest do
   end
 
   @tag :saved_reset_banked_first_seen
+  test "a dismissed saved reset returns only for a newer reset, not for another Pool of the account", %{scope: scope} do
+    {pool, other_pool} = {pool_fixture(), pool_fixture()}
+    %{identity: identity} = upstream_assignment_fixture(pool)
+    {rule, other_rule} = {saved_reset_rule_fixture(pool), saved_reset_rule_fixture(other_pool)}
+    dedupe_key = unique_saved_reset_dedupe(identity)
+    match = fn rule, pool, seen_at -> rule |> saved_reset_match_attrs(pool, identity, dedupe_key, now()) |> put_in([:safe_evidence_snapshot, "latest_reset_first_seen_at"], seen_at) end
+
+    assert {:ok, %{incident: first}} = Alerts.record_incident_once(match.(rule, pool, "2026-07-02T00:00:00Z"))
+    assert {:ok, _receipt} = Alerts.dismiss_incident_notification(scope, first.id)
+
+    assert {:ok, %{inserted?: false, target_inserted?: true}} = Alerts.record_incident_once(match.(other_rule, other_pool, "2026-07-02T00:00:00Z"))
+    assert %{rows: [], unread_count: 0} = AlertNotificationsReadModel.load(scope)
+
+    assert {:ok, %{incident: %{id: newer_id}, inserted?: true}} = Alerts.record_incident_once(match.(rule, pool, "2026-07-03T00:00:00Z"))
+    assert %{rows: [%{id: ^newer_id, unread?: true}], unread_count: 1} = AlertNotificationsReadModel.load(scope)
+  end
+
+  @tag :saved_reset_banked_first_seen
   test "saved reset first-seen notification rows count duplicate same-pool targets once",
        %{scope: owner_scope} do
     {:ok, pool} =
@@ -331,7 +349,7 @@ defmodule CodexPoolerWeb.Admin.AlertNotificationsReadModelTest do
     assert page.badge_count == 55
   end
 
-  test "read and dismissed receipts reappear unread after recurrence", %{scope: scope} do
+  test "read and dismissed receipts hold while the incident keeps matching", %{scope: scope} do
     {:ok, pool} =
       Pools.create_pool(scope, %{slug: unique_slug("receipts"), name: "Receipts Pool"})
 
@@ -363,8 +381,7 @@ defmodule CodexPoolerWeb.Admin.AlertNotificationsReadModelTest do
     })
     |> Repo.update!()
 
-    assert %{rows: [%{id: ^incident_id, unread?: true}], unread_count: 1} =
-             AlertNotificationsReadModel.load(scope)
+    assert %{rows: [], unread_count: 0, badge_count: 0, empty?: true} = AlertNotificationsReadModel.load(scope)
   end
 
   defp bell_incident_fixture(pool, attrs) do

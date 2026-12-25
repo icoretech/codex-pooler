@@ -21,7 +21,6 @@ defmodule CodexPooler.Alerts do
     AlertChannel,
     AlertDeliveryAttempt,
     AlertIncident,
-    AlertIncidentReceipt,
     AlertRule
   }
 
@@ -104,17 +103,11 @@ defmodule CodexPooler.Alerts do
   @spec reauth_identity_id(AlertIncident.t()) :: Ecto.UUID.t() | nil
   defdelegate reauth_identity_id(incident), to: AlertIncident
 
-  @spec incident_notification_read?(AlertIncident.t(), AlertIncidentReceipt.t() | nil) ::
-          boolean()
-  defdelegate incident_notification_read?(incident, receipt), to: IncidentNotifications
+  @spec visible_incident_notifications_query(Ecto.UUID.t(), [Ecto.UUID.t()]) :: Ecto.Query.t()
+  defdelegate visible_incident_notifications_query(operator_id, pool_ids), to: IncidentNotifications
 
-  @spec incident_notification_unread?(AlertIncident.t(), AlertIncidentReceipt.t() | nil) ::
-          boolean()
-  defdelegate incident_notification_unread?(incident, receipt), to: IncidentNotifications
-
-  @spec incident_notification_dismissed?(AlertIncident.t(), AlertIncidentReceipt.t() | nil) ::
-          boolean()
-  defdelegate incident_notification_dismissed?(incident, receipt), to: IncidentNotifications
+  @spec where_incident_notification_unread(Ecto.Query.t(), [Ecto.UUID.t()]) :: Ecto.Query.t()
+  defdelegate where_incident_notification_unread(query, pool_ids), to: IncidentNotifications
 
   @spec record_incident_match(IncidentLifecycle.match_attrs() | map()) ::
           IncidentLifecycle.record_result()

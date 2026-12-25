@@ -848,7 +848,7 @@ defmodule CodexPoolerWeb.Admin.Components.Shell do
     cond do
       notification_badge_count(center) > 0 -> ngettext("%{unread} unread", "%{unread} unread", notification_badge_count(center), unread: notification_badge_label(center))
       notification_has_rows?(center) -> gettext("All visible alerts are read")
-      true -> gettext("No active alerts")
+      true -> gettext("No unread alerts")
     end
   end
 

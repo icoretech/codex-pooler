@@ -17,8 +17,11 @@ defmodule CodexPooler.Alerts.Incidents.IncidentNotifications do
     AlertRuleChannel
   }
 
+  alias CodexPooler.Alerts.StatusVocabulary.Rule, as: RuleStatus
   alias CodexPooler.Pools.Pool
   alias CodexPooler.Repo
+
+  @saved_reset_first_seen_rule_kind RuleStatus.saved_reset_first_seen_rule_kind()
 
   @type access_error :: Authorization.access_error()
   @type incident_ref :: AlertIncident.t() | %{required(:id) => Ecto.UUID.t()} | Ecto.UUID.t()
@@ -206,29 +209,45 @@ defmodule CodexPooler.Alerts.Incidents.IncidentNotifications do
   def dismiss_all_visible_incident_notifications(_scope),
     do: {:error, Authorization.access_error(:invalid_request, "user scope is required")}
 
-  @spec incident_notification_read?(AlertIncident.t(), AlertIncidentReceipt.t() | nil) ::
-          boolean()
-  def incident_notification_read?(%AlertIncident{}, nil), do: false
+  @doc """
+  The notifications an operator has not dismissed, among the open and
+  acknowledged incidents of `pool_ids`, with the bindings `:incident` and
+  `:receipt`. `where_incident_notification_unread/2` narrows it to the unread ones.
 
-  def incident_notification_read?(%AlertIncident{} = incident, %AlertIncidentReceipt{
-        read_at: read_at
-      }) do
-    timestamp_covers_incident?(read_at, incident.last_seen_at)
+  A receipt lasts as long as its incident: a condition that keeps matching only
+  moves `last_seen_at`, and one that returns after the incident resolved opens
+  another incident, which has no receipt. The one thing announced again is an
+  account incident that reaches a Pool of `pool_ids` it had not reached when the
+  receipt was written. A saved reset is announced once for the account, so another
+  Pool adds nothing to it. An incident keeps the severity it opened with.
+  """
+  @spec visible_incident_notifications_query(Ecto.UUID.t(), [Ecto.UUID.t()]) :: Ecto.Query.t()
+  def visible_incident_notifications_query(operator_id, pool_ids) do
+    from incident in bell_eligible_incidents_query_for_pool_ids(pool_ids),
+      left_join: receipt in AlertIncidentReceipt,
+      as: :receipt,
+      on: receipt.operator_id == ^operator_id and receipt.incident_id == incident.id,
+      where: is_nil(receipt.dismissed_at) or exists(pools_reached_since(:dismissed_at, pool_ids))
   end
 
-  @spec incident_notification_unread?(AlertIncident.t(), AlertIncidentReceipt.t() | nil) ::
-          boolean()
-  def incident_notification_unread?(%AlertIncident{} = incident, receipt),
-    do: not incident_notification_read?(incident, receipt)
+  @spec where_incident_notification_unread(Ecto.Query.t(), [Ecto.UUID.t()]) :: Ecto.Query.t()
+  def where_incident_notification_unread(query, pool_ids),
+    do: from([receipt: receipt] in query, where: is_nil(receipt.read_at) or exists(pools_reached_since(:read_at, pool_ids)))
 
-  @spec incident_notification_dismissed?(AlertIncident.t(), AlertIncidentReceipt.t() | nil) ::
-          boolean()
-  def incident_notification_dismissed?(%AlertIncident{}, nil), do: false
-
-  def incident_notification_dismissed?(%AlertIncident{} = incident, %AlertIncidentReceipt{
-        dismissed_at: dismissed_at
-      }) do
-    timestamp_covers_incident?(dismissed_at, incident.last_seen_at)
+  defp pools_reached_since(receipt_field, pool_ids) do
+    from target in AlertIncidentTarget,
+      as: :target,
+      where: parent_as(:incident).rule_kind != ^@saved_reset_first_seen_rule_kind,
+      where: target.incident_id == parent_as(:incident).id and target.pool_id in ^pool_ids and is_nil(target.resolved_at),
+      where: target.created_at > field(parent_as(:receipt), ^receipt_field),
+      where:
+        not exists(
+          from earlier in AlertIncidentTarget,
+            where: earlier.incident_id == parent_as(:target).incident_id and earlier.pool_id == parent_as(:target).pool_id,
+            where: earlier.created_at <= field(parent_as(:receipt), ^receipt_field),
+            select: 1
+        ),
+      select: 1
   end
 
   @spec safe_projected_metadata_for_admin(map()) :: map()
@@ -262,18 +281,6 @@ defmodule CodexPooler.Alerts.Incidents.IncidentNotifications do
           select: 1
       )
     )
-    |> order_by([incident], desc: incident.last_seen_at, desc: incident.id)
-  end
-
-  defp visible_incident_notifications_query(operator_id, pool_ids) do
-    base_query = bell_eligible_incidents_query_for_pool_ids(pool_ids)
-
-    from incident in base_query,
-      left_join: receipt in AlertIncidentReceipt,
-      on: receipt.operator_id == ^operator_id and receipt.incident_id == incident.id,
-      where:
-        is_nil(receipt.id) or is_nil(receipt.dismissed_at) or
-          receipt.dismissed_at < incident.last_seen_at
   end
 
   defp maybe_filter_incident_state(query, nil), do: query
@@ -447,13 +454,6 @@ defmodule CodexPooler.Alerts.Incidents.IncidentNotifications do
 
   defp incident_transition_attrs(:resolve, timestamp),
     do: %{state: "resolved", resolved_at: timestamp, updated_at: timestamp}
-
-  defp timestamp_covers_incident?(nil, _last_seen_at), do: false
-
-  defp timestamp_covers_incident?(%DateTime{} = timestamp, %DateTime{} = last_seen_at),
-    do: DateTime.compare(timestamp, last_seen_at) in [:gt, :eq]
-
-  defp timestamp_covers_incident?(_timestamp, _last_seen_at), do: false
 
   defp incident_visible?(%AlertIncident{pool_id: pool_id}, pool_ids) when is_binary(pool_id),
     do: pool_id in pool_ids
