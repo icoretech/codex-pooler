@@ -264,6 +264,8 @@ defmodule CodexPoolerWeb.Dev.ComponentShowcaseDialogs do
     account = %{
       identity: identity,
       label: "design-review-account",
+      assignments: [%{id: "dev-showcase-assignment"}],
+      can_manage_provider_credits?: true,
       saved_resets: SavedResetProjection.snapshot(identity, preferences),
       saved_reset_operation: SavedResetOperationProjection.project(%{snapshot_at: DateTime.utc_now(), datetime_preferences: preferences})
     }
