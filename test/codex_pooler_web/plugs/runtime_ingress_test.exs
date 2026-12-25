@@ -2193,6 +2193,7 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
 
       send(observer, {:parser_error_finished, self(), not match?(%Plug.Conn.Unfetched{}, result.body_params)})
       Process.delete(:parser_error_sent_conn)
+      await_parser_error_client_close(conn)
       result
     end
 
@@ -2206,6 +2207,17 @@ defmodule CodexPoolerWeb.Plugs.RuntimeIngressTest do
     end)
 
     port
+  end
+
+  # A refused body is left unread, and closing a socket with unread bytes resets the connection, which can
+  # discard the answer before the client reads it. Every request here asks for "connection: close", so the
+  # client closes once it has the whole answer, and what it still sends until then is dropped.
+  defp await_parser_error_client_close(%Plug.Conn{adapter: {Bandit.Adapter, %{transport: %{socket: socket}}}} = conn) do
+    case ThousandIsland.Socket.recv(socket, 0, 5_000) do
+      {:ok, _unread} -> await_parser_error_client_close(conn)
+      {:error, reason} when reason in [:closed, :econnreset, :enotconn] -> :ok
+      {:error, reason} -> raise "the client did not close after the answer: #{inspect(reason)}"
+    end
   end
 
   defp parser_error_request(port, path, content_type, body, authorization, extra_headers \\ []) do
