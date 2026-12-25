@@ -1247,19 +1247,19 @@ defmodule CodexPoolerWeb.Admin.Components do
   end
 
   defp dropdown_action_item_class(:danger) do
-    "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-error transition-colors hover:bg-error/10 disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-base-content/35"
+    "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-error transition-colors hover:bg-error/10 disabled:pointer-events-auto disabled:hover:bg-transparent disabled:cursor-not-allowed disabled:text-base-content/35"
   end
 
   defp dropdown_action_item_class(:positive) do
-    "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-success transition-colors hover:bg-success/10 disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-base-content/35"
+    "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-success transition-colors hover:bg-success/10 disabled:pointer-events-auto disabled:hover:bg-transparent disabled:cursor-not-allowed disabled:text-base-content/35"
   end
 
   defp dropdown_action_item_class(:warning) do
-    "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-warning transition-colors hover:bg-warning/10 disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-base-content/35"
+    "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-warning transition-colors hover:bg-warning/10 disabled:pointer-events-auto disabled:hover:bg-transparent disabled:cursor-not-allowed disabled:text-base-content/35"
   end
 
   defp dropdown_action_item_class(_variant) do
-    "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-base-content/80 transition-colors hover:bg-base-200 hover:text-base-content disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-base-content/35"
+    "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-base-content/80 transition-colors hover:bg-base-200 hover:text-base-content disabled:pointer-events-auto disabled:hover:bg-transparent disabled:cursor-not-allowed disabled:text-base-content/35"
   end
 
   defp status_badge_class(:ok),
