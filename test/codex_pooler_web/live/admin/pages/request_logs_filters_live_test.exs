@@ -29,6 +29,13 @@ defmodule CodexPoolerWeb.Admin.RequestLogsFiltersLiveTest do
     refute has_element?(view, "#request-log-row-#{long.id}")
   end
 
+  # Every change of the field replaces the page: a history entry, the filter
+  # options and a search of a partial id over the whole request history.
+  test "a typed request id waits for a pause instead of searching at every key", %{conn: conn} do
+    view = open!(conn, ~p"/admin/request-logs")
+    assert has_element?(view, "#filters_request_id[phx-debounce]")
+  end
+
   defp open!(conn, path) do
     {:ok, view, _html} = live(conn, path)
     settle!(view)

@@ -393,6 +393,7 @@ defmodule CodexPoolerWeb.Admin.RequestLogsLive do
           value={@value}
           placeholder={gettext("Correlation or row id")}
           aria-label={gettext("Request ID")}
+          phx-debounce="300"
           class="min-w-0 grow text-xs font-normal"
         />
         <button
