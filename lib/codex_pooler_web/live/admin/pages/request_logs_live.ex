@@ -359,6 +359,7 @@ defmodule CodexPoolerWeb.Admin.RequestLogsLive do
               request_logs={@request_logs}
               loading?={@request_logs_loading?}
               loaded?={@request_logs_loaded?}
+              outdated?={@request_logs_loading? and match?(%{stage: :filter_patch}, @request_logs_preparation)}
               datetime_preferences={@datetime_preferences}
               current_params={@current_params}
               pin_at={@request_log_pin_at}

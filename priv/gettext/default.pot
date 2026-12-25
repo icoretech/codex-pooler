@@ -1326,7 +1326,7 @@ msgstr ""
 msgid "%{rate} of input"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:218
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:219
 #, elixir-autogen, elixir-format
 msgid "%{requests} newer"
 msgid_plural "%{requests} newer"
@@ -1356,7 +1356,7 @@ msgid_plural "%{requests} requests"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:218
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:219
 #, elixir-autogen, elixir-format
 msgid "%{requests}+ newer"
 msgid_plural "%{requests}+ newer"
@@ -2686,7 +2686,7 @@ msgstr ""
 msgid "An automatic client interruption or connection loss can produce this outcome. It does not imply zero usage. Excluded from failure totals."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:1018
+#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:1019
 #, elixir-autogen, elixir-format
 msgid "Any account"
 msgstr ""
@@ -2708,7 +2708,7 @@ msgid "Any event"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:135
-#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:989
+#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:990
 #, elixir-autogen, elixir-format
 msgid "Any model"
 msgstr ""
@@ -3152,7 +3152,7 @@ msgstr ""
 msgid "Awaiting acceptance"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:219
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:220
 #, elixir-autogen, elixir-format
 msgid "Back to latest"
 msgstr ""
@@ -3738,7 +3738,7 @@ msgstr ""
 msgid "Clear pool search"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:407
+#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:408
 #, elixir-autogen, elixir-format
 msgid "Clear request id filter"
 msgstr ""
@@ -3793,7 +3793,7 @@ msgstr ""
 msgid "Client cancelled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:474
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:475
 #, elixir-autogen, elixir-format
 msgid "Client endpoint: %{endpoint}"
 msgstr ""
@@ -4357,13 +4357,13 @@ msgstr ""
 msgid "Correlation id"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:394
+#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:395
 #, elixir-autogen, elixir-format
 msgid "Correlation or row id"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:227
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:139
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:140
 #: lib/codex_pooler_web/live/admin/components/pages/stats/kpi_strip.ex:57
 #: lib/codex_pooler_web/live/admin/components/pages/stats/leaderboard.ex:40
 #: lib/codex_pooler_web/live/admin/components/pages/stats/token_cost_chart.ex:35
@@ -5087,7 +5087,7 @@ msgstr ""
 msgid "Each Pool assignment must pass assignment → health → quota to receive traffic"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:138
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:139
 #, elixir-autogen, elixir-format
 msgid "Each bar shows this request's token composition; cache percentage is calculated over input tokens"
 msgstr ""
@@ -5310,7 +5310,7 @@ msgstr ""
 msgid "Endpoint path"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:136
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:137
 #, elixir-autogen, elixir-format
 msgid "Endpoint · Transport · Client"
 msgstr ""
@@ -5427,7 +5427,7 @@ msgstr ""
 msgid "Errored"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:137
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:138
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation/issues.ex:23
 #, elixir-autogen, elixir-format
 msgid "Errors · Warnings"
@@ -6377,12 +6377,12 @@ msgstr ""
 msgid "Inspect event details for %{event}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:386
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:387
 #, elixir-autogen, elixir-format
 msgid "Inspect request %{id}, %{time}, %{status}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:387
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:388
 #, elixir-autogen, elixir-format
 msgid "Inspect request %{id}, %{time}, %{status} in %{latency}"
 msgstr ""
@@ -7055,7 +7055,7 @@ msgstr ""
 msgid "Loading recent activity"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:67
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:68
 #, elixir-autogen, elixir-format
 msgid "Loading request logs"
 msgstr ""
@@ -7076,7 +7076,7 @@ msgstr ""
 msgid "Loading stats"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:68
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:69
 #, elixir-autogen, elixir-format
 msgid "Loading the latest requests for the selected filters."
 msgstr ""
@@ -7711,7 +7711,7 @@ msgstr ""
 msgid "Model warnings explained"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:134
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:135
 #, elixir-autogen, elixir-format
 msgid "Model · Effort · Speed"
 msgstr ""
@@ -7847,7 +7847,7 @@ msgstr ""
 msgid "New password confirmation"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:225
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:226
 #, elixir-autogen, elixir-format
 msgid "Next"
 msgstr ""
@@ -8192,7 +8192,7 @@ msgstr ""
 msgid "No quota windows are reported for this account yet."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:419
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:420
 #, elixir-autogen, elixir-format
 msgid "No reasoning effort recorded; the backend used the model default"
 msgstr ""
@@ -8213,7 +8213,7 @@ msgstr ""
 msgid "No request data"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:85
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:86
 #, elixir-autogen, elixir-format
 msgid "No request logs"
 msgstr ""
@@ -8753,7 +8753,7 @@ msgstr ""
 msgid "Open related record"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:222
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:223
 #, elixir-autogen, elixir-format
 msgid "Open request %{id}"
 msgstr ""
@@ -9152,7 +9152,7 @@ msgstr ""
 msgid "Owner lease renewal (s)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:217
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:218
 #: lib/codex_pooler_web/live/admin/components/shared/log_pagination.ex:90
 #, elixir-autogen, elixir-format
 msgid "Page %{page} of %{total}"
@@ -9776,7 +9776,7 @@ msgstr ""
 msgid "Prefix %{prefix} · Created %{created}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:224
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:225
 #, elixir-autogen, elixir-format
 msgid "Previous"
 msgstr ""
@@ -10512,7 +10512,7 @@ msgstr ""
 msgid "Reload any admin page to attach the live client."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:78
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:79
 #, elixir-autogen, elixir-format
 msgid "Reload the page or adjust the filters to try again."
 msgstr ""
@@ -10628,7 +10628,7 @@ msgstr ""
 msgid "Request Header Fields Too Large"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:395
+#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:396
 #, elixir-autogen, elixir-format
 msgid "Request ID"
 msgstr ""
@@ -10671,7 +10671,7 @@ msgstr ""
 msgid "Request id"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:214
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:215
 #, elixir-autogen, elixir-format
 msgid "Request log pagination"
 msgstr ""
@@ -10685,19 +10685,19 @@ msgstr ""
 msgid "Request logs"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:77
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:78
 #, elixir-autogen, elixir-format
 msgid "Request logs are not available"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:117
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:118
 #, elixir-autogen, elixir-format
 msgid "Request logs, %{requests} matching sanitized request log"
 msgid_plural "Request logs, %{requests} matching sanitized request logs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:115
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:116
 #, elixir-autogen, elixir-format
 msgid "Request logs, %{requests} or more matching sanitized request logs"
 msgid_plural "Request logs, %{requests} or more matching sanitized request logs"
@@ -11746,7 +11746,7 @@ msgstr ""
 msgid "Send a deterministic test email to the signed-in operator with the unsaved SMTP values from this form."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:86
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:87
 #, elixir-autogen, elixir-format
 msgid "Send a request through a Pool or adjust the filters to find existing log rows."
 msgstr ""
@@ -12008,7 +12008,7 @@ msgstr ""
 msgid "Showing %{pool}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:216
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:217
 #: lib/codex_pooler_web/live/admin/components/shared/log_pagination.ex:99
 #, elixir-autogen, elixir-format
 msgid "Showing %{range}"
@@ -12264,7 +12264,7 @@ msgstr ""
 msgid "Status polling is disabled in System settings. Showing the last known incidents."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:368
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:369
 #, elixir-autogen, elixir-format
 msgid "Status:"
 msgstr ""
@@ -12820,7 +12820,7 @@ msgstr ""
 msgid "Time window"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:133
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:134
 #, elixir-autogen, elixir-format
 msgid "Time · Status"
 msgstr ""
@@ -12840,7 +12840,7 @@ msgstr ""
 msgid "Timeout (ms)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:215
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:216
 #, elixir-autogen, elixir-format
 msgid "Times %{timezone}"
 msgstr ""
@@ -12984,7 +12984,7 @@ msgstr ""
 msgid "Tokens · Cache"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:138
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:139
 #, elixir-autogen, elixir-format
 msgid "Tokens · Cached"
 msgstr ""
@@ -13131,7 +13131,7 @@ msgstr ""
 msgid "Transcription"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:468
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:469
 #, elixir-autogen, elixir-format
 msgid "Translated from %{source} to %{destination}"
 msgstr ""
@@ -13650,7 +13650,7 @@ msgstr ""
 msgid "Upstream account permanently deleted"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:301
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:302
 #, elixir-autogen, elixir-format
 msgid "Upstream account plan: %{plan}"
 msgstr ""
@@ -13828,7 +13828,7 @@ msgstr ""
 msgid "Upstream token refresh proactive enabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:135
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:136
 #, elixir-autogen, elixir-format
 msgid "Upstream · Pool · Key"
 msgstr ""
@@ -14582,7 +14582,7 @@ msgid "dd/mm/yyyy"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display.ex:262
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:421
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:422
 #, elixir-autogen, elixir-format
 msgid "default"
 msgstr ""
@@ -14899,7 +14899,7 @@ msgid_plural "in %{count} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:379
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:380
 #, elixir-autogen, elixir-format
 msgid "in %{latency}"
 msgstr ""
@@ -15809,7 +15809,7 @@ msgstr ""
 msgid "tokens/5m"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:480
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:481
 #, elixir-autogen, elixir-format
 msgid "translated to"
 msgstr ""
@@ -15924,7 +15924,7 @@ msgstr ""
 msgid "upstream access token is present"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:1027
+#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:1028
 #, elixir-autogen, elixir-format
 msgid "upstream account"
 msgstr ""
@@ -16044,7 +16044,7 @@ msgstr ""
 msgid "— it %{failure}: %{reason}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:409
+#: lib/codex_pooler_web/live/admin/components/pages/request_logs/presentation.ex:410
 #, elixir-autogen, elixir-format
 msgid "— no model"
 msgstr ""

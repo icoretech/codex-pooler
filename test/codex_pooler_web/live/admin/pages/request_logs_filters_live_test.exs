@@ -53,6 +53,62 @@ defmodule CodexPoolerWeb.Admin.RequestLogsFiltersLiveTest do
     assert has_element?(view, "#request-log-detail-attempt-1")
   end
 
+  test "rows of the previous filter do not pass for the answer to the new one", %{conn: conn} = context do
+    request = request_fixture(context, %{status: "succeeded"})
+    view = open!(conn, ~p"/admin/request-logs")
+    refute has_element?(view, "#admin-request-logs.opacity-50")
+
+    release = hold_request_queries!(view)
+    view |> element("#request-log-status-filter [data-status='failed']") |> render_click()
+    assert has_element?(view, "#admin-request-logs.opacity-50 #request-log-row-#{request.id}")
+    release.()
+    settle!(view)
+    refute has_element?(view, "#admin-request-logs.opacity-50")
+    refute has_element?(view, "#request-log-row-#{request.id}")
+
+    # A live refresh keeps the same question, so its rows stay a valid answer.
+    view = open!(conn, ~p"/admin/request-logs")
+    release = hold_request_queries!(view)
+    send(view.pid, :refresh_request_logs_from_events)
+    assert has_element?(view, "#admin-request-logs-live[aria-busy='true']")
+    refute has_element?(view, "#admin-request-logs.opacity-50")
+    release.()
+    settle!(view)
+  end
+
+  # Keeps the page's own queries over `requests` waiting until the returned
+  # function runs, so the state between a change and its result can be read.
+  defp hold_request_queries!(view) do
+    handler_id = {__MODULE__, make_ref()}
+    test_pid = self()
+    view_pid = view.pid
+    on_exit(fn -> :telemetry.detach(handler_id) end)
+
+    :ok =
+      :telemetry.attach(
+        handler_id,
+        [:codex_pooler, :repo, :query],
+        fn _event, _measurements, metadata, _config ->
+          if metadata[:source] == "requests" and view_pid in Process.get(:"$callers", []) do
+            owner_ref = Process.monitor(test_pid)
+            send(test_pid, {handler_id, self()})
+
+            receive do
+              {^handler_id, :release} -> Process.demonitor(owner_ref, [:flush])
+              {:DOWN, ^owner_ref, :process, ^test_pid, _reason} -> exit(:shutdown)
+            end
+          end
+        end,
+        nil
+      )
+
+    fn ->
+      assert_receive {^handler_id, query_pid}, @detection_timeout_ms
+      :telemetry.detach(handler_id)
+      send(query_pid, {handler_id, :release})
+    end
+  end
+
   defp open!(conn, path) do
     {:ok, view, _html} = live(conn, path)
     settle!(view)

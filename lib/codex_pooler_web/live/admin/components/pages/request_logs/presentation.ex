@@ -42,6 +42,7 @@ defmodule CodexPoolerWeb.Admin.RequestLogsPresentation do
   attr :request_logs, :map, required: true
   attr :loading?, :boolean, default: false
   attr :loaded?, :boolean, default: true
+  attr :outdated?, :boolean, default: false, doc: "the rows still answer the previous filters"
   attr :datetime_preferences, :map, required: true
   attr :current_params, :map, required: true
   attr :pin_at, :any, default: nil
@@ -57,7 +58,7 @@ defmodule CodexPoolerWeb.Admin.RequestLogsPresentation do
       |> assign(:has_issues?, Enum.any?(assigns.request_logs.items, &Issues.has_issues?(&1, assigns.datetime_preferences)))
 
     ~H"""
-    <div id="admin-request-logs" class="grid min-w-0 gap-3">
+    <div id="admin-request-logs" class={["grid min-w-0 gap-3 transition-opacity", @outdated? && "opacity-50 delay-150"]}>
       <div
         :if={@request_logs.items == [] && @loading? && !@loaded?}
         id="request-log-loading-state-wrapper"
