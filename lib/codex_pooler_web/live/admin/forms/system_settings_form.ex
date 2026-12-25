@@ -472,7 +472,19 @@ defmodule CodexPoolerWeb.Admin.SystemSettingsForm do
     |> Enum.find("gateway", &SystemSettingsGroupContract.known?/1)
   end
 
+  # A posted form holds text, without the fields its card does not show, while
+  # the snapshot holds the stored values.
   defp dirty_member?(form_params, group_snapshots, group) do
-    Map.get(form_params, group, %{}) != Map.get(group_snapshots, group, %{})
+    snapshot = Map.get(group_snapshots, group, %{})
+
+    form_params
+    |> Map.get(group, %{})
+    |> Enum.any?(fn {field, value} -> is_map_key(snapshot, field) and comparable(value) != comparable(snapshot[field]) end)
   end
+
+  defp comparable(nil), do: ""
+  defp comparable(values) when is_list(values), do: Enum.map(values, &comparable/1)
+  defp comparable(%{} = values), do: Map.new(values, fn {key, value} -> {to_string(key), comparable(value)} end)
+  defp comparable(value) when is_binary(value), do: if(String.trim(value) == "", do: "", else: value)
+  defp comparable(value), do: to_string(value)
 end
