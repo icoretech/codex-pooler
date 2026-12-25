@@ -220,30 +220,38 @@ config :swoosh, :json_library, CodexPooler.JSON
 
 config :req, :default_options, decoders: [json: &CodexPooler.JSON.decode/1, json_api: &CodexPooler.JSON.decode/1]
 
-config :phoenix, :filter_parameters, [
+filtered_parameters = [
   "access_token",
   "api_key",
   "auth_json",
   "authorization",
   "bearer_token",
   "bearer_token_action",
+  "callback_url",
   "client_secret",
   "content",
   "cookie",
   "device_code",
   "encrypted_content",
+  "endpoint_url",
   "file",
   "image",
   "input",
   "messages",
   "password",
   "password_action",
+  "password_confirmation",
   "prompt",
   "recovery_code",
   "refresh_token",
   "token",
-  "totp_code"
+  "totp_code",
+  "webhook_signing_secret"
 ]
+
+# Phoenix looks for "name=" in a submitted string, but a LiveView form sends its fields as
+# "form[name]=" or, from a browser, "form%5Bname%5D=".
+config :phoenix, :filter_parameters, Enum.flat_map(filtered_parameters, &[&1, &1 <> "]", &1 <> "%5D"])
 
 config :mime, :types, %{
   "text/event-stream" => ["event-stream"]
