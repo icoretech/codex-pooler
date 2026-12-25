@@ -912,7 +912,7 @@ msgid_plural "%{count} routing lanes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:384
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:399
 #, elixir-autogen, elixir-format
 msgid "%{count} rule"
 msgid_plural "%{count} rules"
@@ -1677,7 +1677,7 @@ msgstr[1] ""
 msgid "%{upstream} traffic share"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:400
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:415
 #, elixir-autogen, elixir-format
 msgid "%{window} at %{threshold}"
 msgstr ""
@@ -2553,7 +2553,7 @@ msgstr[1] ""
 msgid "All Pools"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:397
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:412
 #, elixir-autogen, elixir-format
 msgid "All assignments %{state}"
 msgstr ""
@@ -2578,7 +2578,7 @@ msgstr ""
 msgid "All expirations"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:234
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:247
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:592
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:152
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:635
@@ -2587,7 +2587,7 @@ msgstr ""
 msgid "All models"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:252
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:265
 #, elixir-autogen, elixir-format
 msgid "All route classes"
 msgstr ""
@@ -2878,7 +2878,7 @@ msgstr ""
 msgid "Assigned pool ids"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:403
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:418
 #, elixir-autogen, elixir-format
 msgid "Assigned upstream %{state}"
 msgstr ""
@@ -3420,7 +3420,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:275
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:48
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:104
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:334
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:347
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:119
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:490
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:201
@@ -4210,7 +4210,7 @@ msgstr ""
 msgid "Cooldown"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:214
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:227
 #, elixir-autogen, elixir-format
 msgid "Cooldown minutes"
 msgstr ""
@@ -4483,8 +4483,8 @@ msgstr ""
 msgid "Create owner"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:378
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:381
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:393
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:396
 #, elixir-autogen, elixir-format
 msgid "Create rule"
 msgstr ""
@@ -5141,7 +5141,7 @@ msgstr ""
 msgid "Edit operator"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:377
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:392
 #, elixir-autogen, elixir-format
 msgid "Edit rule"
 msgstr ""
@@ -5848,7 +5848,7 @@ msgstr ""
 msgid "Firewall, trusted proxy, and compressed-body controls for compatibility routes."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:406
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:421
 #, elixir-autogen, elixir-format
 msgid "First banked reset observed"
 msgstr ""
@@ -6828,7 +6828,7 @@ msgstr ""
 msgid "Least recent success"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:258
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:271
 #, elixir-autogen, elixir-format
 msgid "Leave blank for all route classes. This uses worst-wins evaluation across every class."
 msgstr ""
@@ -7504,14 +7504,14 @@ msgstr ""
 msgid "Minimal"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:394
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:409
 #, elixir-autogen, elixir-format
 msgid "Minimum %{count} usable assignments"
 msgid_plural "Minimum %{count} usable assignments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:276
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:289
 #, elixir-autogen, elixir-format
 msgid "Minimum usable assignments"
 msgstr ""
@@ -7670,7 +7670,7 @@ msgstr ""
 msgid "Model reported at end"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:233
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:246
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_projection.ex:551
 #, elixir-autogen, elixir-format
 msgid "Model scope"
@@ -8301,7 +8301,7 @@ msgstr ""
 msgid "No upstream identities are visible in this scope."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:408
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:423
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:23
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:552
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:90
@@ -9037,7 +9037,7 @@ msgstr ""
 msgid "Optional limits for one model; key-wide limits still apply."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:369
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:384
 #, elixir-autogen, elixir-format
 msgid "Optional. Leave blank to evaluate all models for this Pool; set a model id to scope assignment coverage or quota evidence."
 msgstr ""
@@ -10101,7 +10101,7 @@ msgstr ""
 msgid "Quota unknown"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:297
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:310
 #, elixir-autogen, elixir-format
 msgid "Quota window"
 msgstr ""
@@ -11020,7 +11020,7 @@ msgid "Route"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:57
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:250
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:263
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:176
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/bulkhead_editor.ex:109
 #, elixir-autogen, elixir-format
@@ -11106,12 +11106,12 @@ msgstr ""
 msgid "Rule name"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:207
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:220
 #, elixir-autogen, elixir-format
 msgid "Rule state"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:268
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:281
 #, elixir-autogen, elixir-format
 msgid "Rule-specific fields"
 msgstr ""
@@ -11476,7 +11476,7 @@ msgstr ""
 msgid "Save policy"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:380
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:395
 #, elixir-autogen, elixir-format
 msgid "Save rule"
 msgstr ""
@@ -11905,7 +11905,8 @@ msgid "Settled usage cost"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:52
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:200
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:201
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:211
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:259
 #, elixir-autogen, elixir-format
 msgid "Severity"
@@ -12486,7 +12487,7 @@ msgstr ""
 msgid "Target Pool"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:288
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:301
 #, elixir-autogen, elixir-format
 msgid "Target state"
 msgstr ""
@@ -12724,7 +12725,7 @@ msgstr ""
 msgid "This card disappears when complete."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:371
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:386
 #, elixir-autogen, elixir-format
 msgid "This condition does not use model scope. Clear the stored value and save if this rule was created before the form was simplified."
 msgstr ""
@@ -12770,12 +12771,12 @@ msgstr ""
 msgid "This permanently removes the account, credentials, quotas, Pool assignments, and account-specific statistics from the database. Shared request accounting remains without an account association. This cannot be undone."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:327
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:340
 #, elixir-autogen, elixir-format
 msgid "This rule fires when persisted saved-reset metadata first shows a banked saved reset for an assigned upstream account."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:317
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:330
 #, elixir-autogen, elixir-format
 msgid "This rule fires when the selected Pool has no usable upstream assignments for the optional model scope."
 msgstr ""
@@ -13969,7 +13970,7 @@ msgstr ""
 msgid "Used only when manual mode is selected"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:306
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:319
 #, elixir-autogen, elixir-format
 msgid "Used threshold percent"
 msgstr ""

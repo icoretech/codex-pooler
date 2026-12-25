@@ -273,13 +273,7 @@ defmodule CodexPooler.Alerts.Evaluation.EvaluationCandidate do
     %{rule_id: rule.id, pool_id: pool_id, metadata: stringify_metadata(metadata)}
   end
 
-  defp severity_for(%AlertRule{
-         rule_kind: "upstream_auth_state",
-         target_state: "reauth_required"
-       }),
-       do: "critical"
-
-  defp severity_for(%AlertRule{severity: severity}), do: severity
+  defp severity_for(%AlertRule{} = rule), do: AlertRule.fixed_severity(rule.rule_kind, rule.target_state) || rule.severity
 
   defp model_opts(nil), do: []
   defp model_opts(model), do: [model: model]

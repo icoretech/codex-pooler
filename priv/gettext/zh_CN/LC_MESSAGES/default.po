@@ -875,7 +875,7 @@ msgid "%{count} routing lane"
 msgid_plural "%{count} routing lanes"
 msgstr[0] "%{count} 个路由通道"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:384
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:399
 #, elixir-autogen, elixir-format
 msgid "%{count} rule"
 msgid_plural "%{count} rules"
@@ -1589,7 +1589,7 @@ msgstr[0] "%{unread} 条未读通知"
 msgid "%{upstream} traffic share"
 msgstr "%{upstream} 流量占比"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:400
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:415
 #, elixir-autogen, elixir-format
 msgid "%{window} at %{threshold}"
 msgstr "%{window}达到 %{threshold}"
@@ -2462,7 +2462,7 @@ msgstr[0] "最近 24h 的全部 %{count} 个请求均由客户端取消"
 msgid "All Pools"
 msgstr "所有 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:397
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:412
 #, elixir-autogen, elixir-format
 msgid "All assignments %{state}"
 msgstr "全部分配%{state}"
@@ -2487,7 +2487,7 @@ msgstr "所有当前和未来模型"
 msgid "All expirations"
 msgstr "全部到期时间"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:234
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:247
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:592
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:152
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:635
@@ -2496,7 +2496,7 @@ msgstr "全部到期时间"
 msgid "All models"
 msgstr "所有模型"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:252
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:265
 #, elixir-autogen, elixir-format
 msgid "All route classes"
 msgstr "所有路由类别"
@@ -2786,7 +2786,7 @@ msgstr "已分配的 Pool 无效。"
 msgid "Assigned pool ids"
 msgstr "已分配的 Pool ID"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:403
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:418
 #, elixir-autogen, elixir-format
 msgid "Assigned upstream %{state}"
 msgstr "已分配上游%{state}"
@@ -3326,7 +3326,7 @@ msgstr "回调 URL"
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:275
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:48
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:104
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:334
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:347
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:119
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:490
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:201
@@ -4116,7 +4116,7 @@ msgstr "控制运营者的 MCP Bearer Token 是否可以使用仅提供元数据
 msgid "Cooldown"
 msgstr "冷却中"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:214
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:227
 #, elixir-autogen, elixir-format
 msgid "Cooldown minutes"
 msgstr "冷却时间（分钟）"
@@ -4389,8 +4389,8 @@ msgstr "创建运营者"
 msgid "Create owner"
 msgstr "创建所有者"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:378
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:381
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:393
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:396
 #, elixir-autogen, elixir-format
 msgid "Create rule"
 msgstr "创建规则"
@@ -5045,7 +5045,7 @@ msgstr "编辑各项限制，或将一组设置重置为标准运行时默认值
 msgid "Edit operator"
 msgstr "编辑运营者"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:377
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:392
 #, elixir-autogen, elixir-format
 msgid "Edit rule"
 msgstr "编辑规则"
@@ -5748,7 +5748,7 @@ msgstr "防火墙概览"
 msgid "Firewall, trusted proxy, and compressed-body controls for compatibility routes."
 msgstr "兼容性路由的防火墙、可信代理和压缩请求体控制。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:406
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:421
 #, elixir-autogen, elixir-format
 msgid "First banked reset observed"
 msgstr "首次观察到储备重置"
@@ -6726,7 +6726,7 @@ msgstr "排行榜排序"
 msgid "Least recent success"
 msgstr "最久未成功"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:258
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:271
 #, elixir-autogen, elixir-format
 msgid "Leave blank for all route classes. This uses worst-wins evaluation across every class."
 msgstr "留空表示所有路由类别。评估时以所有类别中的最差状态为准。"
@@ -7402,13 +7402,13 @@ msgstr "最低 Codex 版本 %{version}"
 msgid "Minimal"
 msgstr "最低"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:394
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:409
 #, elixir-autogen, elixir-format
 msgid "Minimum %{count} usable assignments"
 msgid_plural "Minimum %{count} usable assignments"
 msgstr[0] "至少 %{count} 个可用分配"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:276
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:289
 #, elixir-autogen, elixir-format
 msgid "Minimum usable assignments"
 msgstr "最少可用分配"
@@ -7567,7 +7567,7 @@ msgstr "模型主配额窗口"
 msgid "Model reported at end"
 msgstr "结束时报告的模型"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:233
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:246
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_projection.ex:551
 #, elixir-autogen, elixir-format
 msgid "Model scope"
@@ -8196,7 +8196,7 @@ msgstr "没有上游身份"
 msgid "No upstream identities are visible in this scope."
 msgstr "当前范围内没有可见的上游身份。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:408
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:423
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:23
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:552
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:90
@@ -8930,7 +8930,7 @@ msgstr "可选客户端接口"
 msgid "Optional limits for one model; key-wide limits still apply."
 msgstr "单个模型的可选限制；密钥全局限制仍然适用。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:369
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:384
 #, elixir-autogen, elixir-format
 msgid "Optional. Leave blank to evaluate all models for this Pool; set a model id to scope assignment coverage or quota evidence."
 msgstr "可选。留空表示评估此 Pool 的所有模型；设置模型 ID 可限定分配覆盖范围或配额证据。"
@@ -9992,7 +9992,7 @@ msgstr "已达到配额阈值"
 msgid "Quota unknown"
 msgstr "配额未知"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:297
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:310
 #, elixir-autogen, elixir-format
 msgid "Quota window"
 msgstr "配额窗口"
@@ -10908,7 +10908,7 @@ msgid "Route"
 msgstr "路由"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:57
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:250
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:263
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:176
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/bulkhead_editor.ex:109
 #, elixir-autogen, elixir-format
@@ -10994,12 +10994,12 @@ msgstr "规则类型"
 msgid "Rule name"
 msgstr "规则名称"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:207
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:220
 #, elixir-autogen, elixir-format
 msgid "Rule state"
 msgstr "规则状态"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:268
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:281
 #, elixir-autogen, elixir-format
 msgid "Rule-specific fields"
 msgstr "规则专属字段"
@@ -11363,7 +11363,7 @@ msgstr "保存运营者 URL"
 msgid "Save policy"
 msgstr "保存策略"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:380
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:395
 #, elixir-autogen, elixir-format
 msgid "Save rule"
 msgstr "保存规则"
@@ -11792,7 +11792,8 @@ msgid "Settled usage cost"
 msgstr "已结算用量成本"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:52
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:200
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:201
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:211
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:259
 #, elixir-autogen, elixir-format
 msgid "Severity"
@@ -12372,7 +12373,7 @@ msgstr "目标"
 msgid "Target Pool"
 msgstr "目标 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:288
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:301
 #, elixir-autogen, elixir-format
 msgid "Target state"
 msgstr "目标状态"
@@ -12609,7 +12610,7 @@ msgstr "在令牌刷新成功或凭据重新关联之前，此账号不会参与
 msgid "This card disappears when complete."
 msgstr "完成后此卡片将消失。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:371
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:386
 #, elixir-autogen, elixir-format
 msgid "This condition does not use model scope. Clear the stored value and save if this rule was created before the form was simplified."
 msgstr "此条件不使用模型范围。如果此规则是在表单简化之前创建的，请清除已存储的值并保存。"
@@ -12655,12 +12656,12 @@ msgstr "此页面无法加载 — 这是预期行为。"
 msgid "This permanently removes the account, credentials, quotas, Pool assignments, and account-specific statistics from the database. Shared request accounting remains without an account association. This cannot be undone."
 msgstr "这将从数据库中永久移除账号、凭据、配额、Pool 分配和账号专属统计。共享请求记账将保留，但不再关联此账号。此操作无法撤销。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:327
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:340
 #, elixir-autogen, elixir-format
 msgid "This rule fires when persisted saved-reset metadata first shows a banked saved reset for an assigned upstream account."
 msgstr "当已持久化的已保存重置元数据首次显示某个已分配上游账号有储备重置时，此规则会触发。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:317
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:330
 #, elixir-autogen, elixir-format
 msgid "This rule fires when the selected Pool has no usable upstream assignments for the optional model scope."
 msgstr "当所选 Pool 在指定模型范围内没有可用的上游分配时，此规则会触发。"
@@ -13854,7 +13855,7 @@ msgstr "登录前仅用于此浏览器"
 msgid "Used only when manual mode is selected"
 msgstr "仅在选择手动模式时使用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:306
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:319
 #, elixir-autogen, elixir-format
 msgid "Used threshold percent"
 msgstr "使用率阈值"

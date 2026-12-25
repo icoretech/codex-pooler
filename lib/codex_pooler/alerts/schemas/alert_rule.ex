@@ -158,6 +158,15 @@ defmodule CodexPooler.Alerts.Schemas.AlertRule do
   @spec disabled_state() :: state()
   defdelegate disabled_state(), to: RuleStatus
 
+  @doc """
+  The severity every incident of a condition gets whatever its rule says, or nil
+  when the rule's own severity counts. An account waiting for reauthorization is
+  always critical.
+  """
+  @spec fixed_severity(rule_kind(), target_state() | nil) :: severity() | nil
+  def fixed_severity("upstream_auth_state", "reauth_required"), do: "critical"
+  def fixed_severity(_rule_kind, _target_state), do: nil
+
   @spec saved_reset_first_seen_baseline_at(t()) :: DateTime.t() | nil
   def saved_reset_first_seen_baseline_at(%__MODULE__{} = rule) do
     if rule.rule_kind == @saved_reset_first_seen_rule_kind do

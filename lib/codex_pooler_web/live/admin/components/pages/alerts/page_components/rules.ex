@@ -194,12 +194,25 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Rules do
 
           <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
             <.input
+              :if={!fixed_severity(@rule_form)}
               id="alert-rule-severity"
               field={@rule_form[:severity]}
               type="select"
               label={gettext("Severity")}
               options={AlertRuleForm.severity_options()}
             />
+            <div :if={severity = fixed_severity(@rule_form)}>
+              <input type="hidden" name="alert_rule[severity]" value={AlertRuleForm.value(@rule_form[:severity])} />
+              <.input
+                id="alert-rule-severity"
+                field={@rule_form[:severity]}
+                value={severity}
+                type="select"
+                label={gettext("Severity")}
+                options={AlertRuleForm.severity_options()}
+                disabled
+              />
+            </div>
             <.input
               id="alert-rule-state"
               field={@rule_form[:state]}
@@ -348,6 +361,8 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Rules do
     </div>
     """
   end
+
+  defp fixed_severity(form), do: AlertRule.fixed_severity(AlertRuleForm.value(form[:rule_kind]), AlertRuleForm.value(form[:target_state]))
 
   defp model_scope_visible?(rule_kind, model) do
     model_scope_supported?(rule_kind) or present_string?(model)

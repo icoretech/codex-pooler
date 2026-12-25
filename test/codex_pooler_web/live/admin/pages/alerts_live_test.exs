@@ -237,6 +237,28 @@ defmodule CodexPoolerWeb.Admin.AlertsLiveTest do
     assert edited_rule.cooldown_minutes == 45
   end
 
+  # An account waiting for reauthorization is critical whatever the rule says, so
+  # the editor must not offer another severity for that condition.
+  for {target_state, shown} <- [{"reauth_required", "critical"}, {"refresh_failed", "info"}] do
+    test "the severity shown for a #{target_state} rule is the one its incidents get", %{conn: conn, scope: scope} do
+      {:ok, pool} = Pools.create_pool(scope, %{slug: "alerts-auth-severity", name: "Alerts Auth Severity"})
+      upstream_assignment_fixture(pool, %{identity_status: unquote(target_state)})
+      {:ok, view, _html} = live(conn, ~p"/admin/alerts")
+
+      view |> form("#alerts-rule-form", alert_rule: %{pool_id: pool.id, severity: "info"}) |> render_change()
+      view |> form("#alerts-rule-form", alert_rule: %{rule_kind: "upstream_auth_state"}) |> render_change()
+      view |> form("#alerts-rule-form", alert_rule: %{target_state: unquote(target_state), display_name: "Auth"}) |> render_change()
+      view |> form("#alerts-rule-form") |> render_submit()
+
+      rule = Repo.one!(AlertRule)
+      view |> element("#alert-rule-edit-#{rule.id}") |> render_click()
+
+      assert [%{action: :match, match_attrs: %{severity: unquote(shown)}}] = Alerts.evaluate_rule(rule)
+      assert has_element?(view, "#alert-rule-severity option[selected][value='#{unquote(shown)}']")
+      assert has_element?(view, "#alert-rule-severity[disabled]") == (unquote(target_state) == "reauth_required")
+    end
+  end
+
   test "edits an existing alert rule from the rules table", %{conn: conn, scope: scope} do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "alerts-edit", name: "Alerts Edit"})
 
