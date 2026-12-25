@@ -396,13 +396,18 @@ defmodule CodexPooler.Audit do
 
   defp maybe_filter_target(query, nil), do: query
 
+  # An operator is shown by email, so an event about one is also found by the
+  # email it recorded or, when it recorded none, by the account's own.
   defp maybe_filter_target(query, target) do
     pattern = LikePattern.contains(target)
+    operator_ids = from(user in User, where: ilike(user.email, ^pattern), select: user.id)
 
     from([event, ...] in query,
       where:
         ilike(event.target_type, ^pattern) or
-          fragment("?::text ILIKE ?", event.target_id, ^pattern)
+          fragment("?::text ILIKE ?", event.target_id, ^pattern) or
+          (event.target_type == "user" and
+             (fragment("?->>'email' ILIKE ?", event.details, ^pattern) or event.target_id in subquery(operator_ids)))
     )
   end
 
