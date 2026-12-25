@@ -280,7 +280,7 @@ For a single team or operator this is simply an efficiency and needs no action. 
 
 ## API Keys Step
 
-The API keys step selects existing Pool API keys assigned to the Pool. Assigning a key lets that client credential use this Pool. Creating or rotating the raw key happens on the API keys page, where the raw secret is shown only once.
+The API keys step takes existing Pool API keys into the Pool. A key belongs to exactly one Pool, so ticking a key moves it here from the Pool it is in, and its client uses this Pool from then on. A key that already belongs to the Pool stays ticked; it leaves only when it is moved to another Pool. Creating or rotating the raw key happens on the API keys page, where the raw secret is shown only once.
 
 Use separate Pool API keys for separate clients, environments, or automation boundaries. That makes rotation and investigation easier without changing the Pool's upstream configuration.
 

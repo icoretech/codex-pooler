@@ -702,6 +702,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive do
         current_step={@pool_editor_step}
         upstream_options={@pool_editor_upstream_options}
         api_key_options={@pool_editor_api_key_options}
+        own_api_key_ids={PoolForm.own_api_key_ids(@pool_edit_base)}
         model_serving_form={@pool_model_serving_form}
         model_serving_status={@pool_model_serving_status}
         model_serving_dirty?={@pool_model_serving_dirty?}

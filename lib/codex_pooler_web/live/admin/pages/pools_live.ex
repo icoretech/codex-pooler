@@ -816,6 +816,7 @@ defmodule CodexPoolerWeb.Admin.PoolsLive do
           current_step={@pool_wizard_step}
           upstream_options={PoolForm.edit_upstream_identity_options(@editing_pool, @upstream_identity_options)}
           api_key_options={@api_key_options}
+          own_api_key_ids={PoolForm.own_api_key_ids(@edit_base)}
           model_serving_form={@model_serving_form}
           model_serving_status={@model_serving_status}
           model_serving_dirty?={@model_serving_dirty?}

@@ -163,6 +163,12 @@ defmodule CodexPoolerWeb.Admin.PoolForm do
   @spec edit_base(Phoenix.HTML.Form.t()) :: %{String.t() => term()}
   def edit_base(%Phoenix.HTML.Form{params: params}), do: Map.take(params, @routing_fields ++ ~w(name upstream_identity_ids api_key_ids))
 
+  # The keys the Pool had when its editor was opened. A key cannot be without a Pool, so the
+  # editor can take keys in but never let one of these go.
+  @spec own_api_key_ids(map() | nil) :: [Ecto.UUID.t()]
+  def own_api_key_ids(%{"api_key_ids" => ids}) when is_list(ids), do: ids
+  def own_api_key_ids(_base), do: []
+
   def edit_form(pool, attrs \\ %{}, errors \\ []) do
     attrs = Map.new(attrs)
     settings = PoolRouting.routing_settings_by_pool_ids([pool.id]) |> Map.fetch!(pool.id)

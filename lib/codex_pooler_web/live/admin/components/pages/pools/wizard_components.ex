@@ -103,7 +103,7 @@ defmodule CodexPoolerWeb.Admin.PoolWizardComponents do
       },
       "api-keys" => %{
         title: gettext("API Keys"),
-        description: gettext("Select the API keys assigned to this Pool.")
+        description: gettext("Ticking a key moves it here from the Pool it is in. A key of this Pool leaves only when it is moved to another one.")
       },
       "models" => %{
         title: gettext("Model serving modes"),
@@ -127,6 +127,7 @@ defmodule CodexPoolerWeb.Admin.PoolWizardComponents do
   attr :current_step, :string, required: true
   attr :upstream_options, :list, required: true
   attr :api_key_options, :list, required: true
+  attr :own_api_key_ids, :list, default: []
   attr :model_serving_form, :any, default: nil
   attr :model_serving_status, :atom, default: :idle
   attr :model_serving_dirty?, :boolean, default: false
@@ -365,6 +366,7 @@ defmodule CodexPoolerWeb.Admin.PoolWizardComponents do
                 id={@access_options_id}
                 field={@form[:api_key_ids]}
                 options={@api_key_options}
+                locked_values={@own_api_key_ids}
                 empty_label={gettext("No API keys are available yet.")}
                 filter_placeholder={gettext("Filter keys…")}
                 count_id={@access_count_id}
@@ -456,6 +458,7 @@ defmodule CodexPoolerWeb.Admin.PoolWizardComponents do
   attr :id, :string, required: true
   attr :field, Phoenix.HTML.FormField, required: true
   attr :options, :list, required: true
+  attr :locked_values, :list, default: []
   attr :empty_label, :string, required: true
   attr :filter_placeholder, :string, default: nil
   attr :count_id, :string, required: true
@@ -509,14 +512,22 @@ defmodule CodexPoolerWeb.Admin.PoolWizardComponents do
         <label
           :for={option <- @options}
           id={"#{@id}-card-#{PoolForm.dom_token(PoolForm.option_value(option))}"}
-          class="flex min-h-10 min-w-0 cursor-pointer items-center gap-3 rounded-box border border-base-300 bg-base-100 px-3 py-1.5 transition-colors hover:border-primary/50 hover:bg-primary/5 has-[:checked]:border-primary/40 has-[:checked]:bg-primary/5"
+          class="flex min-h-10 min-w-0 cursor-pointer items-center gap-3 rounded-box border border-base-300 bg-base-100 px-3 py-1.5 transition-colors hover:border-primary/50 hover:bg-primary/5 has-[:checked]:border-primary/40 has-[:checked]:bg-primary/5 has-[:disabled]:cursor-default"
         >
+          <%!-- A disabled box is not submitted; the hidden value keeps its tick in the draft. --%>
+          <input
+            :if={PoolForm.option_value(option) in @locked_values}
+            type="hidden"
+            name={PoolForm.field_array_name(@field)}
+            value={PoolForm.option_value(option)}
+          />
           <input
             type="checkbox"
             class="checkbox checkbox-primary checkbox-sm shrink-0"
             name={PoolForm.field_array_name(@field)}
             value={PoolForm.option_value(option)}
             checked={PoolForm.selected_value?(@field.value, PoolForm.option_value(option))}
+            disabled={PoolForm.option_value(option) in @locked_values}
           />
           <span class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
             <span class="truncate text-sm font-medium text-base-content">
