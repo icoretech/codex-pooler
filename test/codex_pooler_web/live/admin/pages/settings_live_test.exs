@@ -275,7 +275,6 @@ defmodule CodexPoolerWeb.Admin.SettingsLiveTest do
     assert has_element?(view, "#settings-mcp-usage-warning", "Usage is not tracked per key")
   end
 
-  @tag slow: "creates a real operator credential and remounts the settings page to prove the raw secret is shown only once"
   test "an owner reaches the MCP system settings from the global gate", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/admin/settings?tab=account")
 
@@ -288,6 +287,7 @@ defmodule CodexPoolerWeb.Admin.SettingsLiveTest do
     assert has_element?(system_view, "#instance-settings-mcp-form")
   end
 
+  @tag slow: "creates a real operator credential and remounts the settings page to prove the raw secret is shown only once"
   test "creates MCP key and reveals raw token only for the create result", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/admin/settings?tab=account")
 
