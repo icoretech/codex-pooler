@@ -11,6 +11,7 @@ defmodule CodexPoolerWeb.Admin.PoolForm do
   alias CodexPooler.Pools
   alias CodexPooler.Pools.ModelServingMode
   alias CodexPooler.Pools.ModelServingOverride
+  alias CodexPooler.Pools.Pool
   alias CodexPooler.Pools.Routing, as: PoolRouting
   alias CodexPooler.Pools.RoutingSettings
   alias CodexPooler.Upstreams
@@ -293,7 +294,7 @@ defmodule CodexPoolerWeb.Admin.PoolForm do
   @doc "The field errors of a refused save, empty when the reason belongs to no field."
   @spec save_errors(term()) :: keyword()
   def save_errors(%Ecto.Changeset{} = changeset), do: changeset_errors(changeset)
-  def save_errors(%{message: "name can't be blank"}), do: [name: {"can't be blank", []}]
+  def save_errors(%{message: "name can't be blank"}), do: %Pool{} |> Pool.changeset(%{}) |> changeset_errors() |> Keyword.take([:name])
   def save_errors(_reason), do: []
 
   @doc "The editor step that shows the first refused field, or `step` when none is refused."

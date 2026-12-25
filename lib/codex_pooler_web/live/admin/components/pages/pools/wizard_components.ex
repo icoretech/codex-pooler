@@ -233,8 +233,8 @@ defmodule CodexPoolerWeb.Admin.PoolWizardComponents do
                         aria-describedby={"#{@form[:bridge_ring_size].id}_help"}
                         name={@form[:bridge_ring_size].name}
                         value={@form[:bridge_ring_size].value}
-                        aria-invalid={@form[:bridge_ring_size].errors != []}
-                        class={["input input-sm w-14 text-center tabular-nums", @form[:bridge_ring_size].errors != [] && "input-error"]}
+                        aria-invalid={to_string(@form[:bridge_ring_size].errors != [])}
+                        class="input input-sm w-14 text-center tabular-nums aria-invalid:border-error"
                       />
                     </span>
                   </div>

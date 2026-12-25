@@ -87,6 +87,7 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveEditorTest do
         view |> form("#pool-#{mode}-form") |> render_submit()
         assert has_element?(view, "#pool-#{mode}-dialog-tab-routing[aria-selected='true']")
         assert has_element?(view, "##{prefix}_bridge_ring_size_error", message)
+        assert has_element?(view, "##{prefix}_bridge_ring_size[aria-invalid='true']")
       end
 
       view |> element("#pool-#{mode}-cancel") |> render_click()

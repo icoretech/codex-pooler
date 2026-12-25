@@ -1230,7 +1230,7 @@ msgstr "%{models}（按保存值保留）"
 msgid "%{model} already has its own model override"
 msgstr "%{model} 已有独立的模型覆盖"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:432
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:433
 #, elixir-autogen, elixir-format
 msgid "%{model} is not available in the current routable catalog"
 msgstr "%{model} 不在当前可路由目录中"
@@ -1734,7 +1734,7 @@ msgstr "API 密钥"
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:82
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:157
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:174
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:708
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:709
 #, elixir-autogen, elixir-format
 msgid "API key"
 msgstr "API 密钥"
@@ -1782,12 +1782,12 @@ msgstr "API 密钥已启用"
 msgid "API key not recorded"
 msgstr "未记录 API 密钥"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:684
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:685
 #, elixir-autogen, elixir-format
 msgid "API key options could not be loaded. Pool forms may be incomplete."
 msgstr "无法加载 API 密钥选项。Pool 表单可能不完整。"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:683
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:684
 #, elixir-autogen, elixir-format
 msgid "API key options unavailable"
 msgstr "API 密钥选项不可用"
@@ -2084,7 +2084,7 @@ msgstr "发送给 %{email} 的邀请操作"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:93
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:128
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:500
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:281
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:282
 #: lib/codex_pooler_web/live/admin/forms/upstream_filter_form.ex:91
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:23
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:508
@@ -2719,13 +2719,13 @@ msgstr "在打开的标签页中批准，然后将回调 URL 粘贴回这里。"
 msgid "Approve this invite with the OpenAI device page. Codex Pooler stores only the account connection metadata needed for the selected Pool."
 msgstr "请通过 OpenAI 设备页面批准此邀请。Codex Pooler 只存储所选 Pool 所需的账号连接元数据。"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:291
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:292
 #, elixir-autogen, elixir-format
 msgid "Archive the Pool before hard deletion"
 msgstr "永久删除前请先归档 Pool"
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:305
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:281
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:282
 #, elixir-autogen, elixir-format
 msgid "Archived"
 msgstr "已归档"
@@ -3004,7 +3004,7 @@ msgstr "自动"
 msgid "Auto - upstream chooses"
 msgstr "Auto - 由上游选择"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:612
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:613
 #, elixir-autogen, elixir-format
 msgid "Auto for %{model}"
 msgstr "%{model} 使用自动"
@@ -4641,7 +4641,7 @@ msgstr "删除 %{name}？"
 msgid "Delete account…"
 msgstr "删除账号…"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:290
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:291
 #, elixir-autogen, elixir-format
 msgid "Delete archived Pool"
 msgstr "删除已归档的 Pool"
@@ -4853,7 +4853,7 @@ msgstr "出站访问受限时，请禁用轮询。现有事件历史记录会保
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:43
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:590
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:768
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:281
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:282
 #: lib/codex_pooler_web/live/admin/forms/upstream_filter_form.ex:97
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:509
 #, elixir-autogen, elixir-format
@@ -5021,7 +5021,7 @@ msgid "Edit API key"
 msgstr "编辑 API 密钥"
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:51
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:286
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:287
 #, elixir-autogen, elixir-format
 msgid "Edit Pool"
 msgstr "编辑 Pool"
@@ -5072,8 +5072,8 @@ msgstr "有效策略"
 msgid "Effective serving mode"
 msgstr "实际服务模式"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:462
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:483
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:463
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:484
 #, elixir-autogen, elixir-format
 msgid "Effective: %{mode}"
 msgstr "实际生效：%{mode}"
@@ -5827,7 +5827,7 @@ msgstr "发件人"
 msgid "From address"
 msgstr "发件地址"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:614
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:615
 #, elixir-autogen, elixir-format
 msgid "Full for %{model}"
 msgstr "%{model} 使用 Full"
@@ -6833,7 +6833,7 @@ msgstr "关联账号"
 msgid "Linked keys"
 msgstr "关联密钥"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:613
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:614
 #, elixir-autogen, elixir-format
 msgid "Lite for %{model}"
 msgstr "%{model} 使用 Lite"
@@ -7569,7 +7569,7 @@ msgstr "模型范围"
 msgid "Model secondary window"
 msgstr "模型次配额窗口"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:611
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:612
 #, elixir-autogen, elixir-format
 msgid "Model serving mode for %{model}"
 msgstr "%{model} 的模型服务模式"
@@ -9288,10 +9288,10 @@ msgstr "未报告套餐和配额"
 
 #: lib/codex_pooler_web/live/admin/components/shared/badge_components.ex:175
 #: lib/codex_pooler_web/live/admin/components/shared/badge_components.ex:187
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:330
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:724
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:731
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:741
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:331
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:725
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:732
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:742
 #, elixir-autogen, elixir-format
 msgid "Plan unknown"
 msgstr "未知套餐"
@@ -10019,7 +10019,7 @@ msgstr "重新启用"
 msgid "Reactivate operator"
 msgstr "重新启用运营者"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:287
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:288
 #, elixir-autogen, elixir-format
 msgid "Reactivate the Pool before editing"
 msgstr "编辑前请重新启用 Pool"
@@ -12139,7 +12139,7 @@ msgstr "状态："
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:315
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:144
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:119
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:120
 #, elixir-autogen, elixir-format
 msgid "Status: All"
 msgstr "状态：全部"
@@ -12961,23 +12961,23 @@ msgstr "流量窗口"
 msgid "Traffic, contribution, and activity data refresh on page load or on demand"
 msgstr "流量、贡献和活动数据会在页面加载时或按需刷新"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:26
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:27
 #, elixir-autogen, elixir-format
 msgid "Traffic: Last 1 hour"
 msgstr "流量：过去 1 小时"
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:386
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:28
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:29
 #, elixir-autogen, elixir-format
 msgid "Traffic: Last 24 hours"
 msgstr "流量：过去 24 小时"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:27
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:28
 #, elixir-autogen, elixir-format
 msgid "Traffic: Last 5 hours"
 msgstr "流量：过去 5 小时"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:29
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:30
 #, elixir-autogen, elixir-format
 msgid "Traffic: Last 7 days"
 msgstr "流量：过去 7 天"
@@ -13177,7 +13177,7 @@ msgstr "随时间变化的流量的底层区间值"
 msgid "Unknown"
 msgstr "未知"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:710
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:711
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:530
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:1295
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:201
@@ -13433,7 +13433,7 @@ msgstr "上游"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:606
 #: lib/codex_pooler_web/live/admin/components/shared/upstream_naming.ex:31
 #: lib/codex_pooler_web/live/admin/components/shared/upstream_naming.ex:34
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:690
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:691
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1628
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:302
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:536
@@ -13490,7 +13490,7 @@ msgstr "上游账号已通过浏览器 OAuth 关联"
 msgid "Upstream account linked via device code"
 msgstr "上游账号已通过设备码关联"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:248
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:249
 #, elixir-autogen, elixir-format
 msgid "Upstream account options could not be loaded. Pool forms may be incomplete."
 msgstr "无法加载上游账号选项。Pool 表单可能不完整。"
@@ -13583,7 +13583,7 @@ msgstr "上游账号 · %{label}"
 msgid "Upstream accounts"
 msgstr "上游账号"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:247
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:248
 #, elixir-autogen, elixir-format
 msgid "Upstream accounts unavailable"
 msgstr "上游账号不可用"
@@ -14042,7 +14042,7 @@ msgstr "关闭后，现有的 MCP Token 将被拒绝。"
 msgid "Who did what on this instance, from sign-ins to settings changes."
 msgstr "查看此实例中谁执行了什么操作，从登录到设置更改。"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:446
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:447
 #, elixir-autogen, elixir-format
 msgid "Will be removed on save"
 msgstr "将在保存时移除"
@@ -14190,7 +14190,7 @@ msgstr "操作不可用"
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:163
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:38
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:696
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:758
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:759
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:406
 #, elixir-autogen, elixir-format
 msgid "active"
@@ -14232,7 +14232,7 @@ msgid "applied"
 msgstr "已应用"
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:165
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:760
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:761
 #, elixir-autogen, elixir-format
 msgid "archived"
 msgstr "已归档"
@@ -14467,7 +14467,7 @@ msgstr "已降级"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:168
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:42
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:768
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:769
 #, elixir-autogen, elixir-format
 msgid "deleted"
 msgstr "已删除"
@@ -14503,7 +14503,7 @@ msgstr "设备设置"
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:164
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:960
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:41
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:759
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:760
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:357
 #, elixir-autogen, elixir-format
 msgid "disabled"
@@ -14591,7 +14591,7 @@ msgstr "错误"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:169
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:44
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:769
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:770
 #, elixir-autogen, elixir-format
 msgid "errored"
 msgstr "出错"
@@ -15161,7 +15161,7 @@ msgstr "必须更改密码"
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:164
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:40
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:697
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:761
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:762
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:407
 #, elixir-autogen, elixir-format
 msgid "paused"
@@ -15169,7 +15169,7 @@ msgstr "已暂停"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:161
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:39
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:763
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:764
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:716
 #, elixir-autogen, elixir-format
 msgid "pending"
@@ -15279,7 +15279,7 @@ msgstr "配额阈值百分比"
 msgid "reauth required"
 msgstr "需要重新认证"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:767
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:768
 #, elixir-autogen, elixir-format
 msgid "reauth_required"
 msgstr "需要重新认证"
@@ -15316,19 +15316,19 @@ msgstr "待刷新"
 msgid "refresh failed"
 msgstr "刷新失败"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:764
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:765
 #, elixir-autogen, elixir-format
 msgid "refresh_due"
 msgstr "待刷新"
 
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:766
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:767
 #, elixir-autogen, elixir-format
 msgid "refresh_failed"
 msgstr "刷新失败"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:163
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:50
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:765
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:766
 #, elixir-autogen, elixir-format
 msgid "refreshing"
 msgstr "刷新中"
@@ -15418,7 +15418,7 @@ msgstr "可重试"
 
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:331
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:698
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:762
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:763
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:408
 #, elixir-autogen, elixir-format
 msgid "revoked"
@@ -15704,7 +15704,7 @@ msgstr "未分类的失败"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:53
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/route_path.ex:126
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:415
-#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:770
+#: lib/codex_pooler_web/live/admin/forms/pool_form.ex:771
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:717
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_observations.ex:329
 #, elixir-autogen, elixir-format
