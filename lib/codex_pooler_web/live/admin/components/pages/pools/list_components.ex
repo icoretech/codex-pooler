@@ -18,6 +18,7 @@ defmodule CodexPoolerWeb.Admin.PoolListComponents do
   attr :delete_form_version, :integer, required: true
   attr :pool_filter_form, Phoenix.HTML.Form, required: true
   attr :pools, :list, required: true
+  attr :hidden_by_filters?, :boolean, default: false
   attr :can_manage_pools?, :boolean, required: true
   attr :can_operate_pools?, :boolean, required: true
   attr :compat_panel_views, :map, default: %{}
@@ -38,7 +39,22 @@ defmodule CodexPoolerWeb.Admin.PoolListComponents do
       <.pool_filter_form form={@pool_filter_form} />
 
       <AdminComponents.empty_state
-        :if={@pools == []}
+        :if={@pools == [] and @hidden_by_filters?}
+        id="pool-empty-state"
+        title={gettext("No Pools match the current filters.")}
+        icon="hero-magnifying-glass"
+      >
+        <:actions>
+          <AdminComponents.action_button
+            id="pool-empty-clear-filters"
+            label={gettext("Clear filters")}
+            patch={~p"/admin/pools?#{PoolForm.query_params(%{"traffic_window" => @pool_filter_form[:traffic_window].value})}"}
+          />
+        </:actions>
+      </AdminComponents.empty_state>
+
+      <AdminComponents.empty_state
+        :if={@pools == [] and not @hidden_by_filters?}
         id="pool-empty-state"
         title={if @can_manage_pools?, do: gettext("No Pools Found"), else: gettext("No assigned Pools")}
         description={pool_empty_description(@can_manage_pools?)}

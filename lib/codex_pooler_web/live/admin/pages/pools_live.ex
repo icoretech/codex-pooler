@@ -811,6 +811,7 @@ defmodule CodexPoolerWeb.Admin.PoolsLive do
           delete_form_version={@delete_form_version}
           pool_filter_form={@pool_filter_form}
           pools={@pools}
+          hidden_by_filters?={@pool_metrics.total_count > 0}
           can_manage_pools?={@can_manage_pools?}
           can_operate_pools?={@can_operate_pools?}
           compat_panel_views={@pool_compat_panels}
