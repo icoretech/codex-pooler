@@ -998,6 +998,18 @@ defmodule CodexPoolerWeb.Admin.AuditLogsLiveTest do
     end
   end
 
+  test "the details call the id of a Pool its target, not a request", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "target-id", name: "Target Id"})
+    event = Repo.one!(from audit in AuditEvent, where: audit.action == "pool.create" and audit.target_id == ^pool.id)
+
+    {:ok, view, _html} = live(conn, ~p"/admin/audit-logs")
+    view |> element("#audit-log-time-#{event.id}") |> render_click()
+
+    assert has_element?(view, "#audit-event-detail-summary dt", "Target id")
+    assert has_element?(view, "#audit-event-detail-summary dd", pool.id)
+    refute has_element?(view, "#audit-event-detail-summary dt", "Request")
+  end
+
   test "the request to delete a Pool keeps naming it once the Pool is gone", %{conn: conn, scope: scope, user: user} do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "gone-pool", name: "Gone Pool"})
     {:ok, archived} = Pools.change_pool_status(scope, pool, "archived")

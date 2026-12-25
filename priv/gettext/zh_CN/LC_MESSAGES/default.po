@@ -1744,7 +1744,7 @@ msgstr "API 密钥"
 msgid "API key changed while this form was open. Close and reopen Edit before saving."
 msgstr "此表单打开期间 API 密钥已变化。保存前请关闭并重新打开编辑。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:303
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:304
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:480
 #, elixir-autogen, elixir-format
 msgid "API key created"
@@ -1755,13 +1755,13 @@ msgstr "API 密钥已创建"
 msgid "API key data could not be loaded. Empty results may be incomplete."
 msgstr "无法加载 API 密钥数据。空结果可能不完整。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:310
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:311
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:204
 #, elixir-autogen, elixir-format
 msgid "API key deleted"
 msgstr "API 密钥已删除"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:309
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:310
 #, elixir-autogen, elixir-format
 msgid "API key deletion requested"
 msgstr "已请求删除 API 密钥"
@@ -1792,7 +1792,7 @@ msgstr "无法加载 API 密钥选项。Pool 表单可能不完整。"
 msgid "API key options unavailable"
 msgstr "API 密钥选项不可用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:305
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:306
 #, elixir-autogen, elixir-format
 msgid "API key paused"
 msgstr "API 密钥已暂停"
@@ -1807,12 +1807,12 @@ msgstr "API 密钥策略"
 msgid "API key policy sections"
 msgstr "API 密钥策略分区"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:306
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:307
 #, elixir-autogen, elixir-format
 msgid "API key resumed"
 msgstr "API 密钥已恢复"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:307
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:308
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:162
 #, elixir-autogen, elixir-format
 msgid "API key revoked"
@@ -1823,13 +1823,13 @@ msgstr "API 密钥已撤销"
 msgid "API key revoked. Its deletion started; the key disappears once its request history has been detached."
 msgstr "API 密钥已撤销并开始删除；请求历史记录解除关联后，密钥将消失。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:308
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:309
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:236
 #, elixir-autogen, elixir-format
 msgid "API key rotated"
 msgstr "API 密钥已轮换"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:304
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:305
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:505
 #, elixir-autogen, elixir-format
 msgid "API key updated"
@@ -1972,7 +1972,7 @@ msgstr "账号开关"
 msgid "Account identity"
 msgstr "账号身份"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:243
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:244
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:536
 #, elixir-autogen, elixir-format
 msgid "Account label"
@@ -2039,7 +2039,7 @@ msgstr "已确认"
 msgid "Across all models. Blank disables the cap. Counts active executions, not idle sockets. Lowering the cap lets current requests finish. This is not a hard token ceiling."
 msgstr "适用于所有模型。留空可禁用上限。统计活跃执行，而非空闲连接。降低上限仍允许当前请求完成。这不是硬性 Token 上限。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:146
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:147
 #, elixir-autogen, elixir-format
 msgid "Action"
 msgstr "操作"
@@ -2255,7 +2255,7 @@ msgid "Alert Notifications"
 msgstr "告警通知"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:84
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:232
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:233
 #, elixir-autogen, elixir-format
 msgid "Alert channel"
 msgstr "告警渠道"
@@ -2290,30 +2290,30 @@ msgstr "无法禁用告警渠道"
 msgid "Alert channel could not be saved"
 msgstr "无法保存告警渠道"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:321
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:322
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:650
 #, elixir-autogen, elixir-format
 msgid "Alert channel created"
 msgstr "告警渠道已创建"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:325
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:326
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:538
 #, elixir-autogen, elixir-format
 msgid "Alert channel deleted"
 msgstr "告警渠道已删除"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:324
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:325
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:485
 #, elixir-autogen, elixir-format
 msgid "Alert channel disabled"
 msgstr "告警渠道已禁用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:323
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:324
 #, elixir-autogen, elixir-format
 msgid "Alert channel enabled"
 msgstr "告警渠道已启用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:322
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:323
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:649
 #, elixir-autogen, elixir-format
 msgid "Alert channel updated"
@@ -2333,12 +2333,12 @@ msgstr "找不到告警渠道"
 msgid "Alert condition matched"
 msgstr "已匹配告警条件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:233
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:234
 #, elixir-autogen, elixir-format
 msgid "Alert incident"
 msgstr "告警事件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:326
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:327
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:269
 #, elixir-autogen, elixir-format
 msgid "Alert incident acknowledged"
@@ -2354,7 +2354,7 @@ msgstr "无法确认告警事件"
 msgid "Alert incident could not be resolved"
 msgstr "无法解决告警事件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:327
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:328
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:283
 #, elixir-autogen, elixir-format
 msgid "Alert incident resolved"
@@ -2371,7 +2371,7 @@ msgid "Alert management"
 msgstr "告警管理"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/dialogs.ex:28
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:231
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:232
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:154
 #, elixir-autogen, elixir-format
 msgid "Alert rule"
@@ -2407,30 +2407,30 @@ msgstr "无法禁用告警规则"
 msgid "Alert rule could not be saved"
 msgstr "无法保存告警规则"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:316
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:317
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:647
 #, elixir-autogen, elixir-format
 msgid "Alert rule created"
 msgstr "告警规则已创建"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:320
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:321
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:401
 #, elixir-autogen, elixir-format
 msgid "Alert rule deleted"
 msgstr "告警规则已删除"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:319
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:320
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:357
 #, elixir-autogen, elixir-format
 msgid "Alert rule disabled"
 msgstr "告警规则已禁用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:318
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:319
 #, elixir-autogen, elixir-format
 msgid "Alert rule enabled"
 msgstr "告警规则已启用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:317
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:318
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:646
 #, elixir-autogen, elixir-format
 msgid "Alert rule updated"
@@ -2667,7 +2667,7 @@ msgstr "所有状态"
 msgid "Any upstream identity"
 msgstr "任意上游身份"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:229
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:230
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:368
 #, elixir-autogen, elixir-format
 msgid "Api key"
@@ -2781,7 +2781,7 @@ msgstr "已分配的 Pool"
 msgid "Assigned Pools were not valid."
 msgstr "已分配的 Pool 无效。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:253
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:254
 #, elixir-autogen, elixir-format
 msgid "Assigned pool ids"
 msgstr "已分配的 Pool ID"
@@ -2958,7 +2958,7 @@ msgstr "身份验证器应用"
 msgid "Authenticator app QR code"
 msgstr "身份验证器应用二维码"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:272
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:273
 #, elixir-autogen, elixir-format
 msgid "Authenticator app enrolled"
 msgstr "身份验证器应用已注册"
@@ -3217,7 +3217,7 @@ msgstr "浏览器会话"
 msgid "Browser session could not be signed out"
 msgstr "无法退出浏览器会话"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:267
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:268
 #: lib/codex_pooler_web/live/admin/pages/settings_live.ex:284
 #: lib/codex_pooler_web/live/admin/pages/settings_live.ex:293
 #, elixir-autogen, elixir-format
@@ -3411,7 +3411,7 @@ msgstr "修改密码"
 msgid "Change the URL in Gateway settings."
 msgstr "在网关设置中更改 URL。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:245
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:246
 #, elixir-autogen, elixir-format
 msgid "Changed fields"
 msgstr "已更改字段"
@@ -3459,7 +3459,7 @@ msgid "Channel state"
 msgstr "渠道状态"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:176
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:258
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:259
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:452
 #, elixir-autogen, elixir-format
 msgid "Channel type"
@@ -4253,7 +4253,7 @@ msgstr "关闭前请复制此令牌"
 msgid "Copy token"
 msgstr "复制令牌"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:144
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:145
 #, elixir-autogen, elixir-format
 msgid "Correlation"
 msgstr "关联"
@@ -5094,7 +5094,7 @@ msgid "Eligible"
 msgstr "符合条件"
 
 #: lib/codex_pooler_web/controllers/user_session_controller.ex:235
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:239
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:240
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:128
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:40
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:66
@@ -5314,7 +5314,7 @@ msgstr "输入当前密码，然后设置新密码。"
 msgid "Enter your email and password to continue to the admin workspace."
 msgstr "请输入电子邮件和密码以继续访问管理工作区。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:247
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:248
 #, elixir-autogen, elixir-format
 msgid "Error"
 msgstr "错误"
@@ -5352,7 +5352,7 @@ msgstr "事件"
 msgid "Event details"
 msgstr "事件详情"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:147
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:148
 #, elixir-autogen, elixir-format
 msgid "Event id"
 msgstr "事件 ID"
@@ -5521,7 +5521,7 @@ msgstr "失败请求占未被客户端取消的请求的比例"
 msgid "Failed requests, not counting requests the client cancelled"
 msgstr "失败的请求，不计入客户端取消的请求"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:163
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:164
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/explorer.ex:98
 #, elixir-autogen, elixir-format
 msgid "Failure"
@@ -5770,7 +5770,7 @@ msgstr "服务商最先报告的模型名称"
 msgid "First model reported"
 msgstr "首次报告模型"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:264
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:265
 #, elixir-autogen, elixir-format
 msgid "First owner account created"
 msgstr "首个所有者账号已创建"
@@ -6061,7 +6061,7 @@ msgstr "我是茶壶"
 msgid "IP %{ip} · Created %{created} · Last seen %{last_seen} · Expires %{expires}"
 msgstr "IP %{ip} · 创建时间 %{created} · 最后活动 %{last_seen} · 到期时间 %{expires}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:145
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:146
 #, elixir-autogen, elixir-format
 msgid "IP address"
 msgstr "IP 地址"
@@ -6311,12 +6311,12 @@ msgstr "实例所有者"
 msgid "Instance owner created."
 msgstr "实例所有者已创建。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:234
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:235
 #, elixir-autogen, elixir-format
 msgid "Instance settings"
 msgstr "实例设置"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:328
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:329
 #, elixir-autogen, elixir-format
 msgid "Instance settings updated"
 msgstr "实例设置已更新"
@@ -6445,7 +6445,7 @@ msgstr "邀请不可用"
 msgid "Invited by"
 msgstr "邀请者"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:240
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:241
 #: lib/codex_pooler_web/live/onboarding_live/invite/components.ex:88
 #, elixir-autogen, elixir-format
 msgid "Invited email"
@@ -6567,7 +6567,7 @@ msgstr "密钥全局限制"
 msgid "Known"
 msgstr "已知"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:242
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:243
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:209
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:154
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:535
@@ -7170,17 +7170,17 @@ msgstr "MCP 服务"
 msgid "MCP token"
 msgstr "MCP 令牌"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:313
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:314
 #, elixir-autogen, elixir-format
 msgid "MCP token created"
 msgstr "MCP 令牌已创建"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:315
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:316
 #, elixir-autogen, elixir-format
 msgid "MCP token deleted"
 msgstr "MCP 令牌已删除"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:314
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:315
 #, elixir-autogen, elixir-format
 msgid "MCP token label updated"
 msgstr "MCP 令牌标签已更新"
@@ -7326,7 +7326,7 @@ msgstr "与上游账号建立连接所允许的最长时间。"
 msgid "Mcp"
 msgstr "MCP"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:230
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:231
 #, elixir-autogen, elixir-format
 msgid "Mcp token"
 msgstr "MCP 令牌"
@@ -7347,7 +7347,7 @@ msgstr "实测用量"
 msgid "Medium"
 msgstr "中"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:248
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:249
 #, elixir-autogen, elixir-format
 msgid "Message"
 msgstr "消息"
@@ -7436,7 +7436,7 @@ msgstr "缺少配额证据"
 msgid "Mode"
 msgstr "模式"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:250
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:251
 #: lib/codex_pooler_web/live/admin/components/pages/pools/model_serving_components.ex:165
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:44
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:319
@@ -7641,7 +7641,7 @@ msgstr "涉及的模型"
 msgid "Monitoring"
 msgstr "监控中"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:241
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:242
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:187
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:559
 #, elixir-autogen, elixir-format
@@ -8776,12 +8776,12 @@ msgstr "运营者"
 msgid "Operator %{operator}"
 msgstr "运营者 %{operator}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:312
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:313
 #, elixir-autogen, elixir-format
 msgid "Operator MCP disabled"
 msgstr "运营者 MCP 已禁用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:311
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:312
 #, elixir-autogen, elixir-format
 msgid "Operator MCP enabled"
 msgstr "运营者 MCP 已启用"
@@ -8801,22 +8801,22 @@ msgstr "运营者访问"
 msgid "Operator account"
 msgstr "运营者账号"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:273
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:274
 #, elixir-autogen, elixir-format
 msgid "Operator account created"
 msgstr "运营者账号已创建"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:275
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:276
 #, elixir-autogen, elixir-format
 msgid "Operator account deactivated"
 msgstr "运营者账号已停用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:276
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:277
 #, elixir-autogen, elixir-format
 msgid "Operator account reactivated"
 msgstr "运营者账号已重新启用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:274
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:275
 #, elixir-autogen, elixir-format
 msgid "Operator account updated"
 msgstr "运营者账号已更新"
@@ -8884,12 +8884,12 @@ msgstr "运营者角色"
 msgid "Operator settings"
 msgstr "运营者设置"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:265
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:266
 #, elixir-autogen, elixir-format
 msgid "Operator signed in"
 msgstr "运营者已登录"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:266
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:267
 #, elixir-autogen, elixir-format
 msgid "Operator signed out"
 msgstr "运营者已退出登录"
@@ -8954,7 +8954,7 @@ msgstr "服务商原始窗口槽位，并非选择优先级"
 msgid "Other"
 msgstr "其他"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:268
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:269
 #, elixir-autogen, elixir-format
 msgid "Other browser sessions signed out"
 msgstr "其他浏览器会话已注销"
@@ -9098,13 +9098,13 @@ msgstr "密码和第二验证因素"
 msgid "Password change failed."
 msgstr "密码更改失败。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:256
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:257
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:430
 #, elixir-autogen, elixir-format
 msgid "Password change required"
 msgstr "需要修改密码"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:270
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:271
 #, elixir-autogen, elixir-format
 msgid "Password changed"
 msgstr "密码已更改"
@@ -9338,7 +9338,7 @@ msgstr "轮询已禁用"
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:118
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:69
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:29
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:227
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:228
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:125
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:76
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:110
@@ -9379,19 +9379,19 @@ msgstr "Pool 操作失败"
 msgid "Pool authorization is required for this OAuth flow"
 msgstr "此 OAuth 流程需要 Pool 授权"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:279
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:280
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:134
 #, elixir-autogen, elixir-format
 msgid "Pool created"
 msgstr "Pool 已创建"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:287
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:288
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:422
 #, elixir-autogen, elixir-format
 msgid "Pool deleted"
 msgstr "Pool 已删除"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:286
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:287
 #, elixir-autogen, elixir-format
 msgid "Pool deletion requested"
 msgstr "已请求删除 Pool"
@@ -9414,7 +9414,7 @@ msgstr "Pool 详情"
 msgid "Pool filter did not match an available Pool"
 msgstr "Pool 筛选条件不匹配任何可用 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:254
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:255
 #, elixir-autogen, elixir-format
 msgid "Pool ids"
 msgstr "Pool ID"
@@ -9439,7 +9439,7 @@ msgstr "无法创建 Pool 邀请"
 msgid "Pool invite could not be updated"
 msgstr "无法更新 Pool 邀请"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:288
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:289
 #: lib/codex_pooler_web/live/admin/forms/pool_invite_form.ex:109
 #, elixir-autogen, elixir-format
 msgid "Pool invite created"
@@ -9460,7 +9460,7 @@ msgstr "Pool 邀请已重新生成并发送邮件"
 msgid "Pool invite reissued, but email delivery failed"
 msgstr "Pool 邀请已重新生成，但邮件发送失败"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:289
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:290
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:167
 #, elixir-autogen, elixir-format
 msgid "Pool invite revoked"
@@ -9487,12 +9487,12 @@ msgstr "Pool 为必填项"
 msgid "Pool management is not available for this session"
 msgstr "当前会话无法管理 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:283
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:284
 #, elixir-autogen, elixir-format
 msgid "Pool model serving modes updated"
 msgstr "Pool 模型服务模式已更新"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:244
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:245
 #, elixir-autogen, elixir-format
 msgid "Pool name"
 msgstr "Pool 名称"
@@ -9508,7 +9508,7 @@ msgstr "Pool 不可用"
 msgid "Pool reactivated"
 msgstr "Pool 已重新启用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:282
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:283
 #, elixir-autogen, elixir-format
 msgid "Pool routing updated"
 msgstr "Pool 路由已更新"
@@ -9518,7 +9518,7 @@ msgstr "Pool 路由已更新"
 msgid "Pool sections"
 msgstr "Pool 分区"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:281
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:282
 #, elixir-autogen, elixir-format
 msgid "Pool status changed"
 msgstr "Pool 状态已更改"
@@ -9528,19 +9528,19 @@ msgstr "Pool 状态已更改"
 msgid "Pool timeout (ms)"
 msgstr "Pool 超时（ms）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:280
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:281
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:254
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/pool_editor_workflow.ex:115
 #, elixir-autogen, elixir-format
 msgid "Pool updated"
 msgstr "Pool 已更新"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:284
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:285
 #, elixir-autogen, elixir-format
 msgid "Pool upstream account assigned"
 msgstr "上游账号已分配给 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:285
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:286
 #, elixir-autogen, elixir-format
 msgid "Pool upstream account unassigned"
 msgstr "上游账号已从 Pool 取消分配"
@@ -9678,17 +9678,17 @@ msgstr "上一页"
 msgid "Previous 1 hour"
 msgstr "之前 1 小时"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:236
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:237
 #, elixir-autogen, elixir-format
 msgid "Previous role"
 msgstr "之前的角色"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:252
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:253
 #, elixir-autogen, elixir-format
 msgid "Previous serving mode"
 msgstr "之前的服务模式"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:238
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:239
 #, elixir-autogen, elixir-format
 msgid "Previous status"
 msgstr "之前的状态"
@@ -10060,7 +10060,7 @@ msgstr "就绪"
 msgid "Ready to import"
 msgstr "可以开始导入"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:246
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:247
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/attempts.ex:137
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:459
 #, elixir-autogen, elixir-format
@@ -10224,7 +10224,7 @@ msgstr "恢复码"
 msgid "Recovery code is invalid."
 msgstr "恢复码无效。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:269
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:270
 #, elixir-autogen, elixir-format
 msgid "Recovery code used"
 msgstr "已使用恢复码"
@@ -10497,7 +10497,7 @@ msgstr "代码仓库"
 msgid "Req/TPS %{window}"
 msgstr "请求/TPS %{window}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:143
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:144
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_operation.ex:58
 #, elixir-autogen, elixir-format
 msgid "Request"
@@ -10681,7 +10681,7 @@ msgstr "客户端在响应完成前关闭的请求，不计为失败"
 msgid "Require password change on next sign in"
 msgstr "要求下次登录时修改密码"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:271
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:272
 #, elixir-autogen, elixir-format
 msgid "Required password change completed"
 msgstr "已完成强制密码更改"
@@ -10880,7 +10880,7 @@ msgstr "环大小"
 msgid "Ring size limits the candidate shortlist. Credit and saved-reset recovery may try additional accounts."
 msgstr "环大小限制候选列表。服务商额度和已保存的重置恢复可能尝试更多账号。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:235
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:236
 #, elixir-autogen, elixir-format
 msgid "Role"
 msgstr "角色"
@@ -10947,7 +10947,7 @@ msgstr "路由通道"
 msgid "Routing readiness is unavailable for this upstream account."
 msgstr "此上游账号的路由就绪状态不可用。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:249
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:250
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:97
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:239
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1633
@@ -10987,7 +10987,7 @@ msgstr "规则"
 msgid "Rule filter is not available"
 msgstr "此规则筛选条件不可用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:261
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:262
 #, elixir-autogen, elixir-format
 msgid "Rule kind"
 msgstr "规则类型"
@@ -11638,7 +11638,7 @@ msgstr "使用此表单中尚未保存的 SMTP 值，向已登录的运营者发
 msgid "Send a request through a Pool or adjust the filters to find existing log rows."
 msgstr "通过 Pool 发送请求，或调整筛选条件以查找现有日志记录。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:257
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:258
 #, elixir-autogen, elixir-format
 msgid "Send email"
 msgstr "发送邮件"
@@ -11716,7 +11716,7 @@ msgstr "仅在选择后才强制服务层级。Auto 由上游选择，default �
 msgid "Service unavailable"
 msgstr "服务不可用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:251
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:252
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:20
 #, elixir-autogen, elixir-format
 msgid "Serving mode"
@@ -11797,7 +11797,7 @@ msgstr "已结算用量成本"
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:54
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:204
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:214
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:259
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:260
 #, elixir-autogen, elixir-format
 msgid "Severity"
 msgstr "严重程度"
@@ -12067,7 +12067,7 @@ msgstr "更早启动：当 Pool 中每个符合条件的账号都达到每周或
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:51
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:63
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:59
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:260
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:261
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:55
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:59
 #, elixir-autogen, elixir-format
@@ -12093,7 +12093,7 @@ msgstr "统计数据不可用"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:154
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:76
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:237
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:238
 #: lib/codex_pooler_web/live/admin/components/pages/incidents/page_components.ex:165
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:124
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:59
@@ -12234,7 +12234,7 @@ msgstr "流式响应"
 msgid "Succeeded"
 msgstr "已成功"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:162
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:163
 #, elixir-autogen, elixir-format
 msgid "Success"
 msgstr "成功"
@@ -12385,12 +12385,12 @@ msgstr "目标状态"
 msgid "Temporary password"
 msgstr "临时密码"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:277
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:278
 #, elixir-autogen, elixir-format
 msgid "Temporary password issued"
 msgstr "临时密码已签发"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:278
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:279
 #, elixir-autogen, elixir-format
 msgid "Temporary password resent"
 msgstr "临时密码已重新发送"
@@ -12930,7 +12930,7 @@ msgstr "Pool 总数"
 msgid "Total: %{total}"
 msgstr "总计：%{total}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:255
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:256
 #, elixir-autogen, elixir-format
 msgid "Totp enabled"
 msgstr "TOTP 已启用"
@@ -13470,7 +13470,7 @@ msgstr "上游"
 msgid "Upstream account"
 msgstr "上游账号"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:298
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:299
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:148
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/account_lifecycle_workflow.ex:104
 #, elixir-autogen, elixir-format
@@ -13488,7 +13488,7 @@ msgstr "无法删除上游账号"
 msgid "Upstream account deletion queued"
 msgstr "上游账号删除已加入队列"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:297
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:298
 #, elixir-autogen, elixir-format
 msgid "Upstream account deletion requested"
 msgstr "已请求删除上游账号"
@@ -13498,7 +13498,7 @@ msgstr "已请求删除上游账号"
 msgid "Upstream account filter did not match a visible upstream account"
 msgstr "上游账号筛选条件未匹配可见的上游账号"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:290
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:291
 #, elixir-autogen, elixir-format
 msgid "Upstream account imported"
 msgstr "上游账号已导入"
@@ -13508,12 +13508,12 @@ msgstr "上游账号已导入"
 msgid "Upstream account is no longer available"
 msgstr "上游账号已不可用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:291
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:292
 #, elixir-autogen, elixir-format
 msgid "Upstream account linked via browser OAuth"
 msgstr "上游账号已通过浏览器 OAuth 关联"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:292
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:293
 #, elixir-autogen, elixir-format
 msgid "Upstream account linked via device code"
 msgstr "上游账号已通过设备码关联"
@@ -13523,7 +13523,7 @@ msgstr "上游账号已通过设备码关联"
 msgid "Upstream account options could not be loaded. Pool forms may be incomplete."
 msgstr "无法加载上游账号选项。Pool 表单可能不完整。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:294
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:295
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:73
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/account_lifecycle_workflow.ex:24
 #, elixir-autogen, elixir-format
@@ -13540,36 +13540,36 @@ msgstr "上游账号已永久删除"
 msgid "Upstream account plan: %{plan}"
 msgstr "上游账号套餐：%{plan}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:300
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:301
 #, elixir-autogen, elixir-format
 msgid "Upstream account provider credits policy updated"
 msgstr "上游账号服务商额度策略已更新"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:295
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:296
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:87
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/account_lifecycle_workflow.ex:37
 #, elixir-autogen, elixir-format
 msgid "Upstream account reactivated"
 msgstr "上游账号已重新启用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:293
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:294
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:52
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/account_lifecycle_workflow.ex:145
 #, elixir-autogen, elixir-format
 msgid "Upstream account renamed"
 msgstr "上游账号已重命名"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:299
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:300
 #, elixir-autogen, elixir-format
 msgid "Upstream account saved reset policy updated"
 msgstr "上游账号已保存重置策略已更新"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:302
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:303
 #, elixir-autogen, elixir-format
 msgid "Upstream account saved reset redemption queued"
 msgstr "上游账号已保存重置兑换已加入队列"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:296
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:297
 #, elixir-autogen, elixir-format
 msgid "Upstream account token refresh queued"
 msgstr "上游账号令牌刷新已加入队列"
@@ -13657,7 +13657,7 @@ msgstr "上游错误参数"
 msgid "Upstream health"
 msgstr "上游健康"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:228
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:229
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:366
 #, elixir-autogen, elixir-format
 msgid "Upstream identity"
@@ -15061,8 +15061,8 @@ msgid "not configured"
 msgstr "未配置"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:498
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:172
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:217
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:173
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:218
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:749
 #: lib/codex_pooler_web/live/admin/components/pages/incidents/page_components.ex:345
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display.ex:150
@@ -15595,7 +15595,7 @@ msgstr "次成功"
 msgid "syncing"
 msgstr "正在同步"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:167
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:168
 #, elixir-autogen, elixir-format
 msgid "system"
 msgstr "系统"
@@ -18465,6 +18465,7 @@ msgstr "已暂停"
 msgid "System job"
 msgstr "系统任务"
 
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:143
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:210
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:218
 #, elixir-autogen, elixir-format
@@ -18648,7 +18649,7 @@ msgstr "请先打开已授权的用量上限，再保存"
 msgid "Routing stops giving this account new work once its weekly window, or its 30-day window on plans without a weekly one, reaches this share used, in every Pool using this upstream, so the rest stays available to the account owner. A turn already running finishes; the next turn moves to another account. The cap is approximate: requests already in flight, the rest of a running turn and requests that need a file stored on this account can take it past the cap. Leave blank for no cap."
 msgstr "一旦此账号的每周窗口（对于没有每周窗口的方案则为 30 天窗口）已用比例达到该值，使用此上游的每个 Pool 都会停止向其分配新的工作，其余额度留给账号所有者使用。正在运行的轮次会完成，下一轮将转移到其他账号。该上限是近似值：已在处理中的请求、正在运行轮次的剩余部分，以及需要使用存储在此账号上的文件的请求，都可能使用量超出上限。留空表示不设上限。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:301
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:302
 #, elixir-autogen, elixir-format
 msgid "Upstream account usage cap updated"
 msgstr "上游账号用量上限已更新"
