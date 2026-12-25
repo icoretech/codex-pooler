@@ -6292,14 +6292,14 @@ msgstr "查看请求 %{id}，%{time}，%{status}，耗时 %{latency}"
 msgid "Inspector sections"
 msgstr "详情分区"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:727
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:729
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:482
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:350
 #, elixir-autogen, elixir-format
 msgid "Instance admin"
 msgstr "实例管理员"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:726
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:728
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:481
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:358
 #, elixir-autogen, elixir-format
@@ -15063,7 +15063,7 @@ msgstr "未配置"
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:498
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:172
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:217
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:747
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:749
 #: lib/codex_pooler_web/live/admin/components/pages/incidents/page_components.ex:345
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display.ex:150
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display.ex:153

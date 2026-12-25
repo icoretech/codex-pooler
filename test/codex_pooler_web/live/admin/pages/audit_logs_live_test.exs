@@ -6,6 +6,8 @@ defmodule CodexPoolerWeb.Admin.AuditLogsLiveTest do
   import CodexPooler.PoolerFixtures
   import Phoenix.LiveViewTest
 
+  alias CodexPooler.Access
+  alias CodexPooler.Access.APIKeys.Deletion, as: KeyDeletion
   alias CodexPooler.Accounts
   alias CodexPooler.Accounts.User
   alias CodexPooler.Alerts
@@ -14,6 +16,8 @@ defmodule CodexPoolerWeb.Admin.AuditLogsLiveTest do
   alias CodexPooler.InstanceSettings
   alias CodexPooler.InstanceSettings.Settings
   alias CodexPooler.Pools
+  alias CodexPooler.Pools.Deletion, as: PoolDeletion
+  alias CodexPooler.Pools.Pool
   alias CodexPooler.Repo
 
   setup :register_and_log_in_user
@@ -971,6 +975,39 @@ defmodule CodexPoolerWeb.Admin.AuditLogsLiveTest do
     assert detail_values["Previous allow provider credits"] == "true"
     assert detail_values["Allow provider credits"] == "false"
     refute drawer_html =~ sensitive_marker
+  end
+
+  test "API key, alert rule and alert channel events name their target", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "named-targets", name: "Named Targets"})
+    {:ok, %{api_key: api_key}} = Access.create_api_key(scope, pool, %{display_name: "Night build"})
+    {:deleting, _api_key} = KeyDeletion.schedule(scope, api_key)
+    {:ok, _rule} = Alerts.create_rule(scope, %{pool_id: pool.id, scope_type: "pool", rule_kind: "pool_no_usable_assignments", display_name: "Empty Pool", severity: "critical", cooldown_minutes: 30})
+    {:ok, _channel} = Alerts.create_channel(scope, %{channel_type: "email", display_name: "On call", state: "active", email_to: "on-call@example.com"})
+
+    {:ok, view, _html} = live(conn, ~p"/admin/audit-logs")
+
+    for {action, name} <- [
+          {"api_key.create", "Night build"},
+          {"api_key.revoke", "Night build"},
+          {"api_key.delete_requested", "Night build"},
+          {"alert_rule.create", "Empty Pool"},
+          {"alert_channel.create", "On call"}
+        ] do
+      event = Repo.one!(from audit in AuditEvent, where: audit.action == ^action)
+      assert has_element?(view, "#audit-log-row-#{event.id} [data-role='audit-prose-named-target']", name), "#{action} must name #{name}"
+    end
+  end
+
+  test "the request to delete a Pool keeps naming it once the Pool is gone", %{conn: conn, scope: scope, user: user} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "gone-pool", name: "Gone Pool"})
+    {:ok, archived} = Pools.change_pool_status(scope, pool, "archived")
+    {:deleting, _pool} = PoolDeletion.schedule(user, archived)
+    Repo.delete!(Repo.get!(Pool, pool.id))
+
+    {:ok, view, _html} = live(conn, ~p"/admin/audit-logs")
+
+    event = Repo.one!(from audit in AuditEvent, where: audit.action == "pool.delete_requested")
+    assert has_element?(view, "#audit-log-row-#{event.id} [data-role='audit-prose-pool']", "Gone Pool")
   end
 
   test "prose entities drive the page filters", %{conn: conn, scope: scope, user: user} do

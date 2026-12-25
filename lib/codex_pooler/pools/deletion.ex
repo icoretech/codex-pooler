@@ -216,7 +216,7 @@ defmodule CodexPooler.Pools.Deletion do
   defp record_requested_audit(_user, _pool, %Oban.Job{conflict?: true}), do: :ok
 
   defp record_requested_audit(user, pool, _job) do
-    attrs = %{pool_id: pool.id, action: "pool.delete_requested", target_type: "pool", target_id: pool.id, details: %{status: pool.status}}
+    attrs = %{pool_id: pool.id, action: "pool.delete_requested", target_type: "pool", target_id: pool.id, details: %{name: pool.name, status: pool.status}}
     result = if user, do: Audit.record_user_event(user, attrs), else: Audit.record_system_event(attrs)
 
     case result do

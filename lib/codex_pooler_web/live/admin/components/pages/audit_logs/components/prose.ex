@@ -710,6 +710,8 @@ defmodule CodexPoolerWeb.Admin.AuditLogsComponents.Prose do
     Presentation.detail_value(event, "label") ||
       Presentation.detail_value(event, "name") ||
       Presentation.detail_value(event, "account_label") ||
+      Presentation.detail_value(event, "display_name") ||
+      Presentation.detail_value(event, "key_prefix") ||
       Presentation.target_label(event)
   end
 

@@ -110,7 +110,7 @@ defmodule CodexPooler.Access.APIKeys.Deletion do
   defp record_requested_audit(_scope, _api_key, %Oban.Job{conflict?: true}), do: :ok
 
   defp record_requested_audit(scope, api_key, _job) do
-    attrs = %{pool_id: api_key.pool_id, action: "api_key.delete_requested", target_type: "api_key", target_id: api_key.id, details: %{status: api_key.status}}
+    attrs = %{pool_id: api_key.pool_id, action: "api_key.delete_requested", target_type: "api_key", target_id: api_key.id, details: %{display_name: api_key.display_name, key_prefix: api_key.key_prefix, status: api_key.status}}
     result = if scope.user, do: Audit.record_user_event(scope.user, attrs), else: Audit.record_system_event(attrs)
 
     case result do
