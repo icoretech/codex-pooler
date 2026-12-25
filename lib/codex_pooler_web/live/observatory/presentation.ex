@@ -56,6 +56,7 @@ defmodule CodexPoolerWeb.Observatory.Presentation do
     total = non_negative(get(requests, :total))
     succeeded = non_negative(get(requests, :succeeded))
     cancelled = non_negative(get(requests, :client_cancelled))
+    running = non_negative(get(requests, :in_progress))
     input = non_negative(get(tokens, :input))
     cached = min(non_negative(get(tokens, :cached_input)), input)
     settled = cost(get(cost, :settled), "settled")
@@ -64,11 +65,12 @@ defmodule CodexPoolerWeb.Observatory.Presentation do
 
     %{
       # A request the client cancelled is neither a success nor a failure, so the
-      # rate leaves it out of its base and the detail names it.
+      # rate leaves it out of its base and the detail names it. One still running
+      # has no outcome yet and leaves the base too.
       success_rate:
         rate(
           succeeded,
-          max(total - cancelled, 0),
+          max(total - cancelled - running, 0),
           success_detail,
           Safety.trend(get(trends, :success_rate), :percentage_points),
           if(cancelled > 0, do: success_detail, else: gettext("not available"))

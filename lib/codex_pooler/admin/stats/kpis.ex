@@ -33,13 +33,14 @@ defmodule CodexPooler.Admin.Stats.Kpis do
   end
 
   # A request the client cancelled is neither a success nor a failure, so it
-  # leaves the rate's base as well (`RequestOutcome`).
+  # leaves the rate's base as well (`RequestOutcome`). So does one that is still
+  # running: it has no outcome to count yet.
   @spec success_rate_kpi([map()]) :: map()
   def success_rate_kpi([]), do: %{value: nil, unit: "percent", client_cancelled: 0}
 
   def success_rate_kpi(request_buckets) do
     requests = request_kpi(request_buckets)
-    %{value: Aggregates.percentage(requests.succeeded, requests.value - requests.client_cancelled), unit: "percent", client_cancelled: requests.client_cancelled}
+    %{value: Aggregates.percentage(requests.succeeded, requests.succeeded + requests.failed), unit: "percent", client_cancelled: requests.client_cancelled}
   end
 
   @spec token_kpi([map()]) :: map()

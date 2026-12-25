@@ -42,6 +42,22 @@ defmodule CodexPoolerWeb.Admin.StatsClientCancellationsLiveTest do
     assert has_element?(view, "#stats-kpi-success-rate", "Completed; excludes client cancellations")
   end
 
+  # The card says "Completed": a request without an outcome yet cannot lower it.
+  test "requests still running do not lower the success rate", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "stats-running-live-#{System.unique_integer([:positive])}", name: "Stats Running"})
+    %{api_key: api_key} = active_api_key_fixture(pool)
+
+    for status <- ["succeeded", "in_progress", "accepted"] do
+      request_fixture(%{pool: pool, api_key: api_key}, %{status: status})
+    end
+
+    {:ok, view, _html} = live(conn, ~p"/admin/stats?pool_id=#{pool.id}")
+    _ = await_stats_dashboard(view, System.monotonic_time(:millisecond) + @detection_timeout_ms)
+
+    assert has_element?(view, "#stats-kpi-requests", "3")
+    assert has_element?(view, "#stats-kpi-success-rate", "100.0%")
+  end
+
   @tag committed: true, slow: "observes the real one-second Stats event debounce and committed dashboard rebuild"
   test "mounted totals reload a committed unknown-to-known cancellation without changing its outcome", %{conn: conn, accounting: setup} do
     {request, attempt} = reserve_attempt!(setup)

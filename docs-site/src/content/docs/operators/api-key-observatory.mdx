@@ -32,7 +32,7 @@ The toolbar names the key by its display name and holds the window switch, the p
 
 Four cards open the page:
 
-- **Success rate** is the share of requests that succeeded. Its detail line counts the requests (`N succeeded · N failed`) and adds the requests the client cancelled when there are any.
+- **Success rate** is the share of finished requests that succeeded. Requests still running are not part of it. Its detail line counts the requests (`N succeeded · N failed`) and adds the requests the client cancelled when there are any.
 - **Cache rate** is the share of input tokens served from cache, with the cached and total input tokens in its detail line.
 - **Cost** is the settled cost of the window. The line under it adds `+ $N.NN estimated, awaiting settlement` for requests whose accounting is still completing and reads `not available` when there is nothing to estimate.
 - **Tokens** is the total token usage of the window, with the number of requests.

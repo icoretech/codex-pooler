@@ -127,13 +127,14 @@ defmodule CodexPooler.Accounting.Usage.Observatory.Presentation do
     end
   end
 
-  # The success rate is taken over the requests the client did not cancel, as
-  # the holder's headline rate is, so the trend and the rate never disagree.
+  # The success rate is taken over the finished requests the client did not
+  # cancel, as the holder's headline rate is, so the trend and the rate never
+  # disagree.
   defp trends(rows) do
     {previous, current} = half_windows(rows)
 
     %{
-      success_rate: ratio_trend(previous, current, &sum_path(&1, [:requests, :succeeded]), &not_cancelled_requests/1),
+      success_rate: ratio_trend(previous, current, &sum_path(&1, [:requests, :succeeded]), &finished_requests/1),
       cache_rate: ratio_trend(previous, current, &sum_path(&1, [:tokens, :cached_input]), &sum_path(&1, [:tokens, :input]))
     }
   end
@@ -162,8 +163,8 @@ defmodule CodexPooler.Accounting.Usage.Observatory.Presentation do
   defp sum_path(rows, path),
     do: Enum.reduce(rows, 0, fn row, total -> total + integer(get_in(row, path)) end)
 
-  defp not_cancelled_requests(rows),
-    do: sum_path(rows, [:requests, :total]) - sum_path(rows, [:requests, :client_cancelled])
+  defp finished_requests(rows),
+    do: sum_path(rows, [:requests, :total]) - sum_path(rows, [:requests, :client_cancelled]) - sum_path(rows, [:requests, :in_progress])
 
   defp difference(current, previous) when is_number(current) and is_number(previous),
     do: Float.round(current - previous, 1)

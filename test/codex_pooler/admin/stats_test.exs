@@ -779,7 +779,7 @@ defmodule CodexPooler.Admin.StatsTest do
 
     assert {:ok, dashboard} = dashboard_result
     assert dashboard.kpis.requests == %{value: 9, succeeded: 1, failed: 5, client_cancelled: 0, in_progress: 1}
-    assert dashboard.kpis.success_rate == %{value: 11.1, unit: "percent", client_cancelled: 0}
+    assert dashboard.kpis.success_rate == %{value: 16.7, unit: "percent", client_cancelled: 0}
     assert dashboard.sources.requests == 9
     assert Enum.sum(Enum.map(dashboard.charts.requests, & &1.requests)) == 9
     assert length(dashboard.charts.requests) == 6

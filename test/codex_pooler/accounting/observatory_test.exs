@@ -128,7 +128,7 @@ defmodule CodexPooler.Accounting.ObservatoryTest do
     assert projection.totals.cost.confidence == "partial"
 
     assert projection.trends == %{
-             success_rate: %{current: 0.0, previous: 50.0, delta: -50.0},
+             success_rate: %{current: nil, previous: 50.0, delta: nil},
              cache_rate: %{current: nil, previous: 33.3, delta: nil}
            }
 

@@ -88,6 +88,29 @@ defmodule CodexPoolerWeb.ObservatoryClientCancelledLiveTest do
     assert has_element?(view, "#observatory-fact-success", "0 succeeded · 2 failed")
   end
 
+  test "requests still running lower neither the holder's success rate nor its trend", %{conn: conn} do
+    pool = pool_fixture()
+    %{api_key: api_key, raw_key: raw_key} = active_api_key_fixture(pool)
+    Helpers.enable_dashboard_access!(api_key)
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
+    # The window is a day, so the trend compares yesterday's half with today's.
+    for {status, seconds_ago} <- [{"succeeded", 20 * 3600}, {"succeeded", 60}, {"in_progress", 2}, {"accepted", 1}] do
+      %{pool: pool, api_key: api_key}
+      |> request_fixture(%{status: status})
+      |> Ecto.Changeset.change(%{admitted_at: DateTime.add(now, -seconds_ago, :second)})
+      |> Repo.update!()
+    end
+
+    {:ok, view, _html} = conn |> authenticated_conn(raw_key) |> live(@observatory_path)
+    render_hook(view, "observatory-refresh", %{"reason" => "initial"})
+    Helpers.await_async(view)
+
+    assert has_element?(view, "#observatory-fact-success .observatory-kpi-value", "100.0%")
+    assert has_element?(view, "#observatory-fact-success", "2 succeeded · 0 failed")
+    assert has_element?(view, "#observatory-success-trend[data-direction='flat']")
+  end
+
   defp outcome_labels(html) do
     html
     |> LazyHTML.from_fragment()
