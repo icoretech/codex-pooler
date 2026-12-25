@@ -2222,13 +2222,13 @@ msgstr ""
 msgid "Activity"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:162
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:163
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:141
 #, elixir-autogen, elixir-format
 msgid "Actor"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:158
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:159
 #, elixir-autogen, elixir-format
 msgid "Actor type"
 msgstr ""
@@ -4615,7 +4615,7 @@ msgstr ""
 msgid "Dashboard scoped to one API key"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:170
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:171
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:152
 #: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:432
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:333
@@ -4623,7 +4623,7 @@ msgstr ""
 msgid "Date from"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:171
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:172
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:153
 #: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:433
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:338
@@ -5442,7 +5442,7 @@ msgstr ""
 msgid "Evaluated for new requests; keep proxy lists metadata-only and CIDR based."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:109
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:110
 #, elixir-autogen, elixir-format
 msgid "Event"
 msgstr ""
@@ -9092,7 +9092,7 @@ msgstr ""
 msgid "Other sessions signed out"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:47
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:48
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:140
 #, elixir-autogen, elixir-format
 msgid "Outcome"
@@ -9449,7 +9449,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:253
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:118
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:69
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:28
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:29
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:227
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:125
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:76
@@ -12099,7 +12099,7 @@ msgstr ""
 msgid "Snapshot when editor opened"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:182
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:183
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:118
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:351
 #, elixir-autogen, elixir-format
@@ -12478,7 +12478,7 @@ msgstr ""
 msgid "TPS %{window}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:167
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:168
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:142
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/explorer.ex:95
 #, elixir-autogen, elixir-format
@@ -14687,7 +14687,7 @@ msgstr ""
 msgid "email"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:163
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:164
 #, elixir-autogen, elixir-format
 msgid "email or id"
 msgstr ""
@@ -15981,7 +15981,7 @@ msgstr ""
 msgid "user"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:168
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:169
 #, elixir-autogen, elixir-format
 msgid "user or id"
 msgstr ""

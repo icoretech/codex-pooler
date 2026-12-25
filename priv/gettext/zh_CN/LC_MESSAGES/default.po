@@ -2128,13 +2128,13 @@ msgstr "活跃会话"
 msgid "Activity"
 msgstr "活动"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:162
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:163
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:141
 #, elixir-autogen, elixir-format
 msgid "Actor"
 msgstr "操作者"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:158
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:159
 #, elixir-autogen, elixir-format
 msgid "Actor type"
 msgstr "操作者类型"
@@ -4517,7 +4517,7 @@ msgstr "深色主题"
 msgid "Dashboard scoped to one API key"
 msgstr "仪表板仅对应一个 API 密钥"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:170
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:171
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:152
 #: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:432
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:333
@@ -4525,7 +4525,7 @@ msgstr "仪表板仅对应一个 API 密钥"
 msgid "Date from"
 msgstr "开始日期"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:171
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:172
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:153
 #: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:433
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:338
@@ -5342,7 +5342,7 @@ msgstr "错误 · 警告"
 msgid "Evaluated for new requests; keep proxy lists metadata-only and CIDR based."
 msgstr "对新请求进行评估；代理列表应仅包含元数据，并使用 CIDR 格式。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:109
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:110
 #, elixir-autogen, elixir-format
 msgid "Event"
 msgstr "事件"
@@ -8981,7 +8981,7 @@ msgstr "无法退出其他会话"
 msgid "Other sessions signed out"
 msgstr "其他会话已退出"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:47
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:48
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:140
 #, elixir-autogen, elixir-format
 msgid "Outcome"
@@ -9337,7 +9337,7 @@ msgstr "轮询已禁用"
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:253
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:118
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:69
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:28
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:29
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:227
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:125
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:76
@@ -11981,7 +11981,7 @@ msgstr "SMTP"
 msgid "Snapshot when editor opened"
 msgstr "编辑器打开时的快照"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:182
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:183
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:118
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:351
 #, elixir-autogen, elixir-format
@@ -12360,7 +12360,7 @@ msgstr "TOTP 设置失败"
 msgid "TPS %{window}"
 msgstr "TPS %{window}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:167
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:168
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:142
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/explorer.ex:95
 #, elixir-autogen, elixir-format
@@ -14567,7 +14567,7 @@ msgstr "符合条件"
 msgid "email"
 msgstr "邮箱"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:163
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:164
 #, elixir-autogen, elixir-format
 msgid "email or id"
 msgstr "邮箱或 ID"
@@ -15855,7 +15855,7 @@ msgstr "URL 必须是绝对 HTTP 或 HTTPS 地址"
 msgid "user"
 msgstr "用户"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:168
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:169
 #, elixir-autogen, elixir-format
 msgid "user or id"
 msgstr "用户或 ID"

@@ -21,6 +21,7 @@ defmodule CodexPoolerWeb.Admin.AuditLogsComponents.Filters do
       for={@filter_form}
       advanced_open
       mobile_single_column
+      phx-change="filter"
       phx-submit="filter"
     >
       <PoolFilterComponents.pool_filter_dropdown
@@ -237,6 +238,7 @@ defmodule CodexPoolerWeb.Admin.AuditLogsComponents.Filters do
           value={@value}
           placeholder={@placeholder}
           aria-label={@label}
+          phx-debounce="300"
           class="min-w-0 grow bg-transparent p-0 text-xs font-normal outline-none placeholder:text-base-content/45"
         />
       </div>
