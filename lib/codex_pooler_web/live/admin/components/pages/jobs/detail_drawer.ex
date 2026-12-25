@@ -77,44 +77,44 @@ defmodule CodexPoolerWeb.Admin.JobsPageComponents.DetailDrawer do
                 <.detail_row
                   id="job-detail-inserted-at"
                   label={pgettext("timestamp label", "Inserted")}
-                  value={format_job_timestamp(@selected_job.inserted_at, @datetime_preferences)}
+                  value={event_time(@selected_job.inserted_at, @datetime_preferences)}
                   mono
                 />
                 <.detail_row
                   id="job-detail-scheduled-at"
                   label={pgettext("timestamp label", "Scheduled")}
-                  value={format_job_timestamp(@selected_job.scheduled_at, @datetime_preferences)}
+                  value={event_time(@selected_job.scheduled_at, @datetime_preferences)}
                   mono
                 />
                 <.detail_row
                   id="job-detail-attempted-at"
                   label={pgettext("timestamp label", "Attempted")}
-                  value={format_job_timestamp(@selected_job.attempted_at, @datetime_preferences)}
+                  value={event_time(@selected_job.attempted_at, @datetime_preferences)}
                   mono
                 />
                 <.detail_row
                   id="job-detail-completed-at"
                   label={pgettext("timestamp label", "Completed")}
-                  value={format_job_timestamp(@selected_job.completed_at, @datetime_preferences)}
+                  value={event_time(@selected_job.completed_at, @datetime_preferences)}
                   mono
                 />
                 <.detail_row
                   id="job-detail-discarded-at"
                   label={pgettext("timestamp label", "Discarded")}
-                  value={format_job_timestamp(@selected_job.discarded_at, @datetime_preferences)}
+                  value={event_time(@selected_job.discarded_at, @datetime_preferences)}
                   mono
                 />
                 <.detail_row
                   id="job-detail-cancelled-at"
                   label={pgettext("timestamp label", "Cancelled")}
-                  value={format_job_timestamp(@selected_job.cancelled_at, @datetime_preferences)}
+                  value={event_time(@selected_job.cancelled_at, @datetime_preferences)}
                   mono
                 />
               </dl>
             </div>
 
             <.target_summary job={@selected_job} />
-            <.failure_summary job={@selected_job} />
+            <.failure_summary :if={failure_reported?(@selected_job)} job={@selected_job} />
           </section>
         <% else %>
           <div class="grid min-h-64 place-items-center text-center text-sm text-base-content/60">
@@ -192,6 +192,9 @@ defmodule CodexPoolerWeb.Admin.JobsPageComponents.DetailDrawer do
     """
   end
 
+  defp failure_reported?(%{state: state}) when state in ["discarded", "retryable", "cancelled"], do: true
+  defp failure_reported?(job), do: job_failure_summary(job) != nil
+
   defp failure_detail(job) do
     case job_failure_summary(job) do
       %{title: title, message: message} when is_binary(title) and is_binary(message) ->
@@ -201,6 +204,9 @@ defmodule CodexPoolerWeb.Admin.JobsPageComponents.DetailDrawer do
         %{title: gettext("Failure detail"), message: gettext("No diagnostic message recorded.")}
     end
   end
+
+  defp event_time(nil, _datetime_preferences), do: nil
+  defp event_time(datetime, datetime_preferences), do: format_job_timestamp(datetime, datetime_preferences)
 
   defp health_label(%{attention_state: attention_state}) when is_atom(attention_state),
     do: health_label(%{attention_state: Atom.to_string(attention_state)})

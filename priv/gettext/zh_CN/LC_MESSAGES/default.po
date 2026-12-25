@@ -5969,7 +5969,7 @@ msgstr "健康状态降级"
 msgid "Health errored"
 msgstr "健康状态出错"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:208
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:214
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:103
 #, elixir-autogen, elixir-format
 msgid "Healthy"
@@ -13189,7 +13189,7 @@ msgstr "Token 与成本的底层区间值"
 msgid "Underlying interval values for Traffic over time"
 msgstr "随时间变化的流量的底层区间值"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:217
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:223
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation.ex:775
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:80
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:92
@@ -16259,7 +16259,7 @@ msgstr "路由前请启用上游账号。"
 msgid "Enqueue Now"
 msgstr "立即入队"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:201
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:204
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation.ex:580
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/worker_cards.ex:257
 #, elixir-autogen, elixir-format
@@ -18000,7 +18000,7 @@ msgstr "账号核对"
 msgid "Account reconciliation needs attention: %{code}."
 msgstr "账号协调需要关注：%{code}。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:209
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:215
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:375
 #, elixir-autogen, elixir-format
 msgid "Active failure"
@@ -18062,7 +18062,7 @@ msgstr "不支持此关注状态筛选条件"
 msgid "Awaiting first run"
 msgstr "等待首次运行"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:212
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:218
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:378
 #, elixir-autogen, elixir-format
 msgid "Backlog pressure"
@@ -18192,7 +18192,7 @@ msgstr "健康上下文"
 msgid "Hide completed"
 msgstr "隐藏已完成任务"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:213
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:219
 #, elixir-autogen, elixir-format
 msgid "Historical failure"
 msgstr "历史失败"
@@ -18207,7 +18207,7 @@ msgstr "每小时"
 msgid "Hourly at :17"
 msgstr "每小时第 17 分钟"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:214
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:220
 #, elixir-autogen, elixir-format
 msgid "Idle"
 msgstr "空闲"
@@ -18223,12 +18223,12 @@ msgstr "包含已完成任务"
 msgid "Invalid catalog sync trigger"
 msgstr "无效的目录同步触发器"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:219
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:225
 #, elixir-autogen, elixir-format
 msgid "Job #%{id}"
 msgstr "任务 #%{id}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:220
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:226
 #, elixir-autogen, elixir-format
 msgid "Job details"
 msgstr "任务详情"
@@ -18263,7 +18263,7 @@ msgstr "模型目录刷新"
 msgid "Needs attention"
 msgstr "需要关注"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:201
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:204
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation.ex:597
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation.ex:641
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation.ex:646
@@ -18401,7 +18401,7 @@ msgstr "已结束事件清理"
 msgid "Retry pending"
 msgstr "等待重试"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:210
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:216
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:376
 #, elixir-autogen, elixir-format
 msgid "Retry pressure"
@@ -18447,7 +18447,7 @@ msgstr "选择一个任务以查看其详情。"
 msgid "Show completed must be true or false"
 msgstr "显示已完成任务必须为 true 或 false"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:211
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:217
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:377
 #, elixir-autogen, elixir-format
 msgid "Stuck executing"

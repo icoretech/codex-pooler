@@ -277,7 +277,7 @@ The drawer contains:
 1. job id, worker, queue, state, health, and attempts
 2. inserted, scheduled, attempted, completed, discarded, and cancelled timestamps
 3. safe target summary
-4. latest error summary
+4. latest error summary, when the job reported an error or did not succeed
 
 The drawer is read-only. Use it to understand what happened before deciding whether to rerun a worker group, inspect the affected Pool or upstream, or check Request logs and Audit logs around the same time.
 

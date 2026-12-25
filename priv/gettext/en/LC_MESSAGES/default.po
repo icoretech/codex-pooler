@@ -6073,7 +6073,7 @@ msgstr ""
 msgid "Health errored"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:208
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:214
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:103
 #, elixir-autogen, elixir-format
 msgid "Healthy"
@@ -13308,7 +13308,7 @@ msgstr ""
 msgid "Underlying interval values for Traffic over time"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:217
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:223
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation.ex:775
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:80
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:92
@@ -16393,7 +16393,7 @@ msgstr ""
 msgid "Enqueue Now"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:201
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:204
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation.ex:580
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/worker_cards.ex:257
 #, elixir-autogen, elixir-format
@@ -18135,7 +18135,7 @@ msgstr ""
 msgid "Account reconciliation needs attention: %{code}."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:209
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:215
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:375
 #, elixir-autogen, elixir-format
 msgid "Active failure"
@@ -18197,7 +18197,7 @@ msgstr ""
 msgid "Awaiting first run"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:212
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:218
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:378
 #, elixir-autogen, elixir-format
 msgid "Backlog pressure"
@@ -18327,7 +18327,7 @@ msgstr ""
 msgid "Hide completed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:213
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:219
 #, elixir-autogen, elixir-format
 msgid "Historical failure"
 msgstr ""
@@ -18342,7 +18342,7 @@ msgstr ""
 msgid "Hourly at :17"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:214
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:220
 #, elixir-autogen, elixir-format
 msgid "Idle"
 msgstr ""
@@ -18358,12 +18358,12 @@ msgstr ""
 msgid "Invalid catalog sync trigger"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:219
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:225
 #, elixir-autogen, elixir-format
 msgid "Job #%{id}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:220
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:226
 #, elixir-autogen, elixir-format
 msgid "Job details"
 msgstr ""
@@ -18398,7 +18398,7 @@ msgstr ""
 msgid "Needs attention"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:201
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:204
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation.ex:597
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation.ex:641
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation.ex:646
@@ -18536,7 +18536,7 @@ msgstr ""
 msgid "Retry pending"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:210
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:216
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:376
 #, elixir-autogen, elixir-format
 msgid "Retry pressure"
@@ -18582,7 +18582,7 @@ msgstr ""
 msgid "Show completed must be true or false"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:211
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:217
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:377
 #, elixir-autogen, elixir-format
 msgid "Stuck executing"

@@ -849,6 +849,24 @@ defmodule CodexPoolerWeb.Admin.JobsLiveTest do
     refute has_element?(view, "#job-detail-sidebar", "Job ##{job.id}")
   end
 
+  test "job detail drawer reports only what happened to the job", %{conn: conn} do
+    completed_job = insert_job(1, state: "completed", inserted_at: ~U[2026-05-04 10:00:00Z], attempted_at: ~U[2026-05-04 10:01:00Z], completed_at: ~U[2026-05-04 10:02:00Z])
+    discarded_job = insert_job(2, state: "discarded", inserted_at: ~U[2026-05-04 10:00:00Z], attempted_at: ~U[2026-05-04 10:01:00Z], discarded_at: ~U[2026-05-04 10:02:00Z])
+
+    {:ok, view, _html} = live(conn, ~p"/admin/jobs?show_completed=true")
+    render_click(element(view, "#job-#{completed_job.id}"))
+
+    assert has_element?(view, "#job-detail-job-id", "#{completed_job.id}")
+    refute has_element?(view, "#job-detail-failure-summary")
+    refute has_element?(view, "#job-detail-sidebar", "No observed run")
+    assert has_element?(view, "#job-detail-discarded-at dd", "-")
+    assert has_element?(view, "#job-detail-cancelled-at dd", "-")
+
+    render_click(element(view, "#job-#{discarded_job.id}"))
+
+    assert has_element?(view, "#job-detail-failure-summary", "No diagnostic message recorded.")
+  end
+
   test "job detail drawer redacts args meta errors and raw sensitive strings", %{conn: conn} do
     job =
       insert_job(
