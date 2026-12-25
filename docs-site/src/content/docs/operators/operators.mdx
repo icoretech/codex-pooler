@@ -12,7 +12,7 @@ Use this page when you need to answer:
 3. whether TOTP is set up
 4. whether the operator must change password on next sign-in
 5. which Pool assignments apply to an instance admin
-6. whether an operator needs a password reset, deactivation, or reactivation
+6. whether an operator needs a password reset, TOTP turned off, deactivation, or reactivation
 
 Only instance owners can manage operators. Instance admins work inside their assigned Pool scope and do not manage local operator accounts.
 
@@ -57,7 +57,7 @@ Each operator appears as a card that shows local account state.
   <tbody>
     <tr>
       <td>Header</td>
-      <td>Avatar, display name, email, and role badge. A `You` marker identifies your own account. The dotted menu holds the edit, deactivate/reactivate, and password reset actions.</td>
+      <td>Avatar, display name, email, and role badge. A `You` marker identifies your own account. The dotted menu holds the edit, deactivate/reactivate, and password reset actions, and `Turn off TOTP` when it applies.</td>
     </tr>
     <tr>
       <td>TOTP</td>
@@ -166,6 +166,10 @@ The current actions are:
       <td>Reset password</td>
       <td>Opens the temporary password dialog. The UI prevents resetting your own password from this page; use account settings for your own password.</td>
     </tr>
+    <tr>
+      <td>Turn off TOTP</td>
+      <td>Shown for another operator whose TOTP is enabled. See <a href="#two-factor-sign-in">Two-factor sign-in</a>.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -181,6 +185,14 @@ Operators set up TOTP for themselves in account settings, on the Security tab. `
 
 Ten recovery codes are shown once, right after TOTP turns on. Each one replaces the authenticator code for one sign-in.
 
+When an operator loses both the authenticator app and the recovery codes, an instance owner can choose `Turn off TOTP` in the action menu. After the confirmation:
+
+1. the operator is signed out of every browser session
+2. the operator signs in with the password alone until TOTP is set up again
+3. the unused recovery codes stop working
+
+This also works for a disabled account, which stays disabled. Owners cannot do this for their own account, so keep your recovery codes or a second instance owner.
+
 ## Operational Checklist
 
 When an operator cannot use the admin UI, check operators in this order:
@@ -192,6 +204,7 @@ When an operator cannot use the admin UI, check operators in this order:
 5. confirm the role is correct
 6. confirm Pool assignments if the operator is an instance admin
 7. reset the password when the operator lost the temporary password
-8. use Audit logs to confirm recent sign-ins, operator edits, resets, deactivations, or reactivations
+8. turn off TOTP when the operator lost the authenticator app and the recovery codes
+9. use Audit logs to confirm recent sign-ins, operator edits, resets, TOTP changes, deactivations, or reactivations
 
 For your own password, use account settings. The Operators page is for owners managing other local operator accounts.

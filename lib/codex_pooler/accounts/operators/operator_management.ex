@@ -6,6 +6,7 @@ defmodule CodexPooler.Accounts.OperatorManagement do
 
   alias CodexPooler.Accounts.{
     AuditLog,
+    MFA,
     OperatorEmail,
     OperatorEvents,
     OperatorPasswords,
@@ -190,6 +191,36 @@ defmodule CodexPooler.Accounts.OperatorManagement do
     )
     |> OperatorEmail.maybe_deliver_temporary_password(send_email?)
     |> broadcast_operator_change("operator.temporary_password_resend")
+  end
+
+  @doc """
+  Turns off the second factor of another operator, who lost the authenticator and the recovery codes.
+
+  Like a password reset it ends the operator's browser sessions and also works for a disabled account.
+  """
+  @spec disable_operator_totp(Scope.t() | User.t(), User.t() | Ecto.UUID.t(), map()) ::
+          {:ok, User.t()} | {:error, atom()}
+  def disable_operator_totp(actor, operator, metadata \\ %{}) do
+    with {:ok, actor} <- require_operator_management(actor),
+         {:ok, operator} <- get_operator_target(operator),
+         :ok <- reject_self_password_change(actor, operator) do
+      operator_for_update_transaction(operator.id, &disable_totp_in_transaction(actor, &1, metadata))
+    end
+    |> broadcast_user_session_revocation()
+    |> broadcast_operator_change("operator.totp_disable")
+  end
+
+  defp disable_totp_in_transaction(actor, operator, metadata) do
+    update_operator_with_revocation(
+      actor,
+      operator,
+      "operator.totp_disable",
+      metadata,
+      fn operator -> %{email: operator.email} end,
+      fn operator, now ->
+        with :ok <- MFA.disable_totp_in_transaction(operator, now), do: {:ok, operator}
+      end
+    )
   end
 
   @spec generate_temporary_password() :: binary()

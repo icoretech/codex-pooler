@@ -134,6 +134,10 @@ defmodule CodexPoolerWeb.Admin.AuditLogsComponents.Prose do
     end
   end
 
+  defp sentence_template("operator.totp_disable", _event) do
+    gettext("%{actor} turned off TOTP for %{operator}", actor: marker(:actor), operator: marker(:operator))
+  end
+
   defp sentence_template("pool.create", _event) do
     gettext("%{actor} created the Pool %{pool}", actor: marker(:actor), pool: marker(:pool))
   end

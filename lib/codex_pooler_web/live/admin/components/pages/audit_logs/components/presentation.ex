@@ -277,6 +277,7 @@ defmodule CodexPoolerWeb.Admin.AuditLogsComponents.Presentation do
   defp action_label("operator.reactivate"), do: gettext("Operator account reactivated")
   defp action_label("operator.password_reset"), do: gettext("Temporary password issued")
   defp action_label("operator.temporary_password_resend"), do: gettext("Temporary password resent")
+  defp action_label("operator.totp_disable"), do: gettext("TOTP turned off for an operator")
   defp action_label("pool.create"), do: gettext("Pool created")
   defp action_label("pool.update"), do: gettext("Pool updated")
   defp action_label("pool.status_update"), do: gettext("Pool status changed")

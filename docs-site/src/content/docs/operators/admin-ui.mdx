@@ -50,7 +50,7 @@ The table below summarizes what each role can do across the admin UI. "Assigned 
     </tr>
     <tr>
       <td><a href="/operators/operators/">Operators</a></td>
-      <td>Creates operator accounts, changes roles and Pool assignments, resets passwords, and deactivates or reactivates accounts.</td>
+      <td>Creates operator accounts, changes roles and Pool assignments, resets passwords, turns off another operator's TOTP, and deactivates or reactivates accounts.</td>
       <td>No access. The page shows an owner-only notice.</td>
     </tr>
     <tr>
@@ -149,8 +149,8 @@ Use the dedicated [Invites page](/operators/invites/) for Pool onboarding links,
 delivery state, invite outcomes, and invite lifecycle actions.
 
 Use the dedicated [Operators page](/operators/operators/) for local admin
-accounts, roles, Pool assignments, TOTP state, password resets, and account
-lifecycle actions.
+accounts, roles, Pool assignments, [two-factor sign-in](/operators/operators/#two-factor-sign-in),
+password resets, and account lifecycle actions.
 
 Invite and operator pages should be treated as account-management surfaces. They show masked identity metadata, status, role, Pool assignments, and authentication setup state. They don't reveal passwords, temporary credentials, TOTP secrets, MCP tokens, or raw emails beyond the UI's safe display format.
 

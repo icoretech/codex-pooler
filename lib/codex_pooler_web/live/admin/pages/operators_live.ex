@@ -33,7 +33,8 @@ defmodule CodexPoolerWeb.Admin.OperatorsLive do
        reset_operation: nil,
        reset_form: OperatorForm.reset_form(),
        password_dialog_receipt: nil,
-       temporary_password_receipt: nil
+       temporary_password_receipt: nil,
+       totp_disable_operator: nil
      )
      |> maybe_subscribe_operator_events()
      |> NotificationCenterHooks.follow_viewer_visibility()
@@ -216,6 +217,45 @@ defmodule CodexPoolerWeb.Admin.OperatorsLive do
     end
   end
 
+  def handle_event("disable_operator_totp", %{"id" => operator_id}, socket) do
+    if self_operator_id?(operator_id, socket.assigns.current_scope) do
+      {:noreply, put_flash(socket, :error, gettext("Use account settings for your own account"))}
+    else
+      open_totp_disable_dialog(socket, find_operator(socket, operator_id))
+    end
+  end
+
+  def handle_event("cancel_disable_operator_totp", _params, socket) do
+    {:noreply, assign(socket, :totp_disable_operator, nil)}
+  end
+
+  def handle_event("confirm_disable_operator_totp", _params, %{assigns: %{totp_disable_operator: %User{} = operator}} = socket) do
+    socket = assign(socket, :totp_disable_operator, nil)
+
+    case Accounts.disable_operator_totp(socket.assigns.current_scope, operator.id, operator_metadata()) do
+      {:ok, _operator} ->
+        {:noreply, socket |> put_flash(:info, gettext("TOTP turned off")) |> reload_operators()}
+
+      {:error, reason} ->
+        {:noreply, socket |> put_flash(:error, error_message(reason)) |> reload_operators()}
+    end
+  end
+
+  # The second click of a double click finds the dialog already closed.
+  def handle_event("confirm_disable_operator_totp", _params, socket), do: {:noreply, socket}
+
+  defp open_totp_disable_dialog(socket, %User{totp_status: "active"} = operator) do
+    {:noreply,
+     socket
+     |> close_create_dialog()
+     |> clear_editing()
+     |> clear_resetting()
+     |> assign(:totp_disable_operator, operator)}
+  end
+
+  defp open_totp_disable_dialog(socket, %User{}), do: {:noreply, put_flash(socket, :error, error_message(:totp_not_enabled))}
+  defp open_totp_disable_dialog(socket, nil), do: {:noreply, put_flash(socket, :error, error_message(:invalid_operator))}
+
   defp password_dialog_target(%{assigns: %{resetting_operator: %User{} = operator, reset_operation: operation}}, params)
        when operation in [:reset, :reactivate] and is_map(params) do
     if params["id"] == operator.id and params["operation"] == Atom.to_string(operation) do
@@ -314,7 +354,7 @@ defmodule CodexPoolerWeb.Admin.OperatorsLive do
         {:noreply, socket}
 
       {:error, :operator_management_denied, socket} ->
-        socket = socket |> clear_editing() |> close_reset_form()
+        socket = socket |> assign(:totp_disable_operator, nil) |> clear_editing() |> close_reset_form()
 
         if is_nil(socket.assigns.temporary_password_receipt),
           do: {:noreply, close_create_dialog(socket)},
@@ -397,6 +437,10 @@ defmodule CodexPoolerWeb.Admin.OperatorsLive do
           password_dialog_receipt={@password_dialog_receipt}
           reset_operation={@reset_operation}
           reset_form={@reset_form}
+        />
+        <Dialogs.operator_totp_disable_dialog
+          :if={!@operator_management_denied? && @totp_disable_operator}
+          operator={@totp_disable_operator}
         />
         <OperatorComponents.operator_cards
           :if={!@operator_management_denied?}
@@ -609,6 +653,8 @@ defmodule CodexPoolerWeb.Admin.OperatorsLive do
   defp error_message(:invalid_pool_assignment), do: gettext("Assigned Pools were not valid.")
   defp error_message(:invalid_operator), do: gettext("Operator was not found")
   defp error_message(:self_operator_password_change), do: gettext("Use account settings to change your own password.")
+
+  defp error_message(:totp_not_enabled), do: gettext("TOTP is already off for this operator.")
 
   defp error_message(:operator_management_denied),
     do: gettext("Only instance owners can manage operators.")

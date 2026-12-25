@@ -30,6 +30,7 @@ defmodule CodexPooler.Audit do
     {"Operator account reactivated", "operator.reactivate"},
     {"Temporary password issued", "operator.password_reset"},
     {"Temporary password resent", "operator.temporary_password_resend"},
+    {"TOTP turned off for an operator", "operator.totp_disable"},
     {"Pool created", "pool.create"},
     {"Pool updated", "pool.update"},
     {"Pool status changed", "pool.status_update"},

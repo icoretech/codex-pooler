@@ -91,6 +91,10 @@ defmodule CodexPooler.Accounts do
   defdelegate resend_operator_temporary_password(actor, operator, attrs, metadata \\ %{}),
     to: OperatorManagement
 
+  @spec disable_operator_totp(Scope.t() | User.t(), User.t() | Ecto.UUID.t(), map()) ::
+          {:ok, User.t()} | {:error, atom()}
+  defdelegate disable_operator_totp(actor, operator, metadata \\ %{}), to: OperatorManagement
+
   @spec generate_temporary_password() :: binary()
   defdelegate generate_temporary_password(), to: OperatorManagement
 

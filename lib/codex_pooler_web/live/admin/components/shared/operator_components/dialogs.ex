@@ -12,6 +12,7 @@ defmodule CodexPoolerWeb.Admin.OperatorComponents.Dialogs do
   @operator_docs_url "https://www.codex-pooler.com/docs/operators/operators/#create-operator"
   @operator_actions_docs_url "https://www.codex-pooler.com/docs/operators/operators/#action-menu"
   @operator_password_docs_url "https://www.codex-pooler.com/docs/operators/operators/#password-reset"
+  @operator_totp_docs_url "https://www.codex-pooler.com/docs/operators/operators/#two-factor-sign-in"
 
   attr :creating_operator, :boolean, required: true
   attr :create_form, Form, required: true
@@ -276,6 +277,62 @@ defmodule CodexPoolerWeb.Admin.OperatorComponents.Dialogs do
       </div>
       <form :if={!@password_dialog_receipt} method="dialog" class="modal-backdrop">
         <button type="button" phx-click="cancel_reset">{gettext("close")}</button>
+      </form>
+    </dialog>
+    """
+  end
+
+  attr :operator, User, required: true
+
+  @spec operator_totp_disable_dialog(map()) :: Phoenix.LiveView.Rendered.t()
+  def operator_totp_disable_dialog(assigns) do
+    assigns = assign(assigns, :operator_totp_docs_url, @operator_totp_docs_url)
+
+    ~H"""
+    <dialog
+      id="operator-totp-disable-dialog"
+      class="modal modal-bottom overflow-x-hidden sm:modal-middle"
+      open
+    >
+      <div class="modal-box sm:max-w-2xl border border-base-300 bg-base-100 p-0 shadow-2xl">
+        <div class="px-5 py-4 sm:px-6 sm:py-5">
+          <p class="text-sm font-semibold uppercase tracking-wide text-error">
+            {gettext("Operator credential")}
+          </p>
+          <h2 class="mt-1 text-2xl font-bold text-base-content">{gettext("Turn off TOTP?")}</h2>
+          <p class="mt-2 text-sm leading-6 text-base-content/70 [overflow-wrap:anywhere]">
+            <span class="font-medium text-base-content">{Identity.operator_display_name(@operator)}</span>
+            <span class="text-base-content/50">·</span>
+            <span>{@operator.email}</span>
+          </p>
+          <p class="mt-2 text-sm leading-6 text-base-content/70">
+            {gettext("They are signed out and then sign in with the password alone until they set up TOTP again.")}
+          </p>
+        </div>
+
+        <AdminComponents.dialog_footer
+          id="operator-totp-disable-dialog-footer"
+          docs_url={@operator_totp_docs_url}
+        >
+          <:actions>
+            <AdminComponents.action_button
+              id="operator-totp-disable-cancel"
+              label={gettext("Cancel")}
+              variant={:ghost}
+              phx-click="cancel_disable_operator_totp"
+            />
+            <AdminComponents.action_button
+              id="operator-totp-disable-submit"
+              icon="hero-shield-exclamation"
+              label={gettext("Turn off TOTP")}
+              variant={:danger}
+              phx-click="confirm_disable_operator_totp"
+            />
+          </:actions>
+        </AdminComponents.dialog_footer>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button type="button" phx-click="cancel_disable_operator_totp">{gettext("close")}</button>
       </form>
     </dialog>
     """

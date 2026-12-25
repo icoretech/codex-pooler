@@ -988,6 +988,102 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
     assert_redirect(operator_view, ~p"/login")
   end
 
+  describe "turning off TOTP for another operator" do
+    test "asks first, then lets the operator sign in with the password alone", %{conn: conn, scope: scope, user: owner} do
+      name = String.duplicate("Very-long-operator-name", 4)
+      %{user: operator, temporary_password: password} = operator_fixture(scope, %{"display_name" => name, "password_change_required" => "false"})
+      %{user: without_totp} = operator_fixture(scope)
+      %{recovery_codes: [recovery_code | _]} = totp_fixture(operator)
+      totp_fixture(owner)
+      credentials = %{"email" => operator.email, "password" => password}
+      assert {:ok, %{token: token}} = Accounts.login_user(Map.put(credentials, "recovery_code", recovery_code))
+      {:ok, operator_view, _html} = live(log_in_user(build_conn(), operator, token), ~p"/admin/pools")
+
+      {:ok, view, _html} = live(conn, ~p"/admin/operators")
+      refute has_element?(view, "#disable-operator-totp-#{owner.id}")
+      refute has_element?(view, "#disable-operator-totp-#{without_totp.id}")
+
+      view |> element("#disable-operator-totp-#{operator.id}", "Turn off TOTP") |> render_click()
+      dialog = "#operator-totp-disable-dialog[open]"
+      assert has_element?(view, dialog, operator.email)
+      assert has_element?(view, dialog, name)
+      assert has_element?(view, dialog, "They are signed out and then sign in with the password alone until they set up TOTP again.")
+      assert has_element?(view, "#operator-totp-disable-cancel + #operator-totp-disable-submit")
+      assert_admin_dialog_docs_link(view, "operator-totp-disable-dialog-footer")
+
+      view |> element("#operator-totp-disable-cancel") |> render_click()
+      refute has_element?(view, "#operator-totp-disable-dialog")
+      assert Accounts.totp_enabled?(operator)
+
+      view |> element("#disable-operator-totp-#{operator.id}") |> render_click()
+      view |> element("#operator-totp-disable-submit") |> render_click()
+      # The second click of a double click changes nothing and reports nothing.
+      render_click(view, "confirm_disable_operator_totp")
+
+      refute has_element?(view, "#operator-totp-disable-dialog")
+      assert has_element?(view, "#flash-info", "TOTP turned off")
+      refute has_element?(view, "#flash-error")
+      assert has_element?(view, "#operator-row-#{operator.id}-totp", "Not set up")
+      refute has_element?(view, "#disable-operator-totp-#{operator.id}")
+      assert_redirect(operator_view, ~p"/login")
+      assert {:ok, _login} = Accounts.login_user(credentials)
+
+      {:ok, audit_view, _html} = live(conn, ~p"/admin/audit-logs")
+      event = Repo.get_by!(AuditEvent, action: "operator.totp_disable")
+      sentence = audit_view |> element("#audit-log-row-#{event.id}") |> render() |> LazyHTML.from_fragment() |> LazyHTML.text() |> String.split() |> Enum.join(" ")
+      assert sentence =~ "turned off TOTP for #{operator.email}"
+    end
+
+    test "says when another owner was faster", %{conn: conn, scope: scope} do
+      %{user: operator} = operator_fixture(scope)
+      totp_fixture(operator)
+      {:ok, view, _html} = live(conn, ~p"/admin/operators")
+      view |> element("#disable-operator-totp-#{operator.id}") |> render_click()
+      assert {:ok, _operator} = Accounts.disable_operator_totp(scope, operator)
+
+      view |> element("#operator-totp-disable-submit") |> render_click()
+
+      assert has_element?(view, "#flash-error", "TOTP is already off for this operator.")
+      refute has_element?(view, "#operator-totp-disable-dialog")
+    end
+
+    test "is refused for oneself, for an unknown operator and without the owner role", %{conn: conn, scope: scope, user: owner} do
+      %{user: admin, temporary_password: password} = operator_fixture(scope, %{"password_change_required" => "false"})
+      %{user: target} = operator_fixture(scope)
+      for user <- [owner, target], do: totp_fixture(user)
+      {:ok, view, _html} = live(conn, ~p"/admin/operators")
+
+      assert render_click(view, "disable_operator_totp", %{"id" => owner.id}) =~ "Use account settings for your own account"
+      assert render_click(view, "disable_operator_totp", %{"id" => admin.id}) =~ "TOTP is already off for this operator."
+      assert render_click(view, "disable_operator_totp", %{"id" => "invalid"}) =~ "Operator was not found"
+      refute has_element?(view, "#operator-totp-disable-dialog")
+
+      assert {:ok, %{token: token}} = Accounts.login_user(%{"email" => admin.email, "password" => password})
+      {:ok, admin_view, _html} = live(log_in_user(build_conn(), admin, token), ~p"/admin/operators")
+      assert render_click(admin_view, "disable_operator_totp", %{"id" => target.id}) =~ "Operator was not found"
+      render_click(admin_view, "confirm_disable_operator_totp")
+
+      assert Accounts.totp_enabled?(owner)
+      assert Accounts.totp_enabled?(target)
+    end
+
+    test "the dialog closes when the viewer stops being an owner", %{scope: scope} do
+      %{user: second_owner, temporary_password: password} = operator_fixture(scope, %{"role" => "instance_owner", "password_change_required" => "false"})
+      %{user: target} = operator_fixture(scope)
+      totp_fixture(target)
+      assert {:ok, %{token: token}} = Accounts.login_user(%{"email" => second_owner.email, "password" => password})
+      {:ok, view, _html} = live(log_in_user(build_conn(), second_owner, token), ~p"/admin/operators")
+      view |> element("#disable-operator-totp-#{target.id}") |> render_click()
+      assert has_element?(view, "#operator-totp-disable-dialog[open]")
+
+      assert {:ok, _operator} = Accounts.update_operator(scope, second_owner, %{"role" => "instance_admin"})
+
+      refute has_element?(view, "#operator-totp-disable-dialog")
+      render_click(view, "confirm_disable_operator_totp")
+      assert Accounts.totp_enabled?(target)
+    end
+  end
+
   defp extract_temporary_password!(html) do
     case Regex.run(~r/<code[^>]*>\s*([^<\s]+)\s*<\/code>/, html) do
       [_match, temporary_password] -> temporary_password
@@ -1025,6 +1121,9 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
 
         "operator-edit-dialog-footer" ->
           "https://www.codex-pooler.com/docs/operators/operators/#action-menu"
+
+        "operator-totp-disable-dialog-footer" ->
+          "https://www.codex-pooler.com/docs/operators/operators/#two-factor-sign-in"
 
         "operator-password-dialog-footer" ->
           "https://www.codex-pooler.com/docs/operators/operators/#password-reset"

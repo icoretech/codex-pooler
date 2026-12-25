@@ -421,6 +421,16 @@ defmodule CodexPoolerWeb.Admin.OperatorComponents do
             phx-value-id={@operator.id}
           />
         </li>
+        <li :if={@operator.totp_status == "active" and !self_operator?(@operator, @current_scope)}>
+          <AdminComponents.dropdown_action_item
+            id={"disable-operator-totp-#{@operator.id}"}
+            icon="hero-shield-exclamation"
+            label={gettext("Turn off TOTP")}
+            variant={:danger}
+            phx-click="disable_operator_totp"
+            phx-value-id={@operator.id}
+          />
+        </li>
       </ul>
     </div>
     """

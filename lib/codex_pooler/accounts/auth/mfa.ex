@@ -118,6 +118,24 @@ defmodule CodexPooler.Accounts.MFA do
     totp_code(secret, DateTime.utc_now())
   end
 
+  @doc """
+  Turns the second factor off and revokes the unused recovery codes.
+
+  The caller holds the lock on the user row and has decided who may ask.
+  """
+  @spec disable_totp_in_transaction(User.t(), DateTime.t()) :: :ok | {:error, :totp_not_enabled}
+  def disable_totp_in_transaction(%User{id: user_id}, now) do
+    case Repo.get_by(TOTPSetting, user_id: user_id, status: "active") do
+      nil ->
+        {:error, :totp_not_enabled}
+
+      setting ->
+        setting |> change(status: "disabled", disabled_at: now, updated_at: now) |> Repo.update!()
+        revoke_recovery_codes(setting.id, now)
+        :ok
+    end
+  end
+
   # Internal trusted clock, sampled after locking; browser/facade callers cannot supply it.
   @type verification_option :: {:clock, (-> DateTime.t())}
   @type confirm_error :: :invalid_totp_code | :totp_already_enabled | :invalid_credentials
