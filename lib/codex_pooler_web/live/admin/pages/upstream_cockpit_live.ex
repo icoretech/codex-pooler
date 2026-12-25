@@ -35,6 +35,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
         cockpit: nil,
         page_title: gettext("Upstream health"),
         refresh_data_message: nil,
+        refresh_data_pending?: false,
         auth_json_form: UpstreamAuthJsonImport.empty_form(),
         auth_json_upload_limit_label: UpstreamAuthJsonImport.upload_limit_label(),
         dialog_pool_options: [],
@@ -192,7 +193,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
     {:noreply,
      socket
      |> load_cockpit()
-     |> assign(:refresh_data_message, gettext("Account data refreshed"))}
+     |> assign(refresh_data_message: nil, refresh_data_pending?: true)}
   end
 
   @impl true
@@ -424,6 +425,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
          socket
          |> assign(cockpit_metrics_loaded?: true, cockpit_metrics_loading?: false)
          |> merge_cockpit_deferred_data(metrics)
+         |> finish_data_refresh()
          |> maybe_restart_cockpit_metrics()}
       else
         {:noreply, start_cockpit_metrics_task(socket, socket.assigns.cockpit_metrics_generation)}
@@ -440,7 +442,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
       if generation == socket.assigns.cockpit_metrics_generation do
         {:noreply,
          socket
-         |> assign(:cockpit_metrics_loading?, false)
+         |> assign(cockpit_metrics_loading?: false, refresh_data_pending?: false)
          |> put_flash(:error, gettext("Could not refresh request metrics"))
          |> maybe_restart_cockpit_metrics()}
       else
@@ -762,6 +764,12 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive do
       Gettext.with_locale(locale, fn -> UpstreamCockpitReadModel.deferred_request_data(scope, cockpit) end)
     end)
   end
+
+  # The page reports a manual refresh once the request data it asked for is on screen.
+  defp finish_data_refresh(%{assigns: %{refresh_data_pending?: true}} = socket),
+    do: assign(socket, refresh_data_pending?: false, refresh_data_message: gettext("Account data refreshed"))
+
+  defp finish_data_refresh(socket), do: socket
 
   defp maybe_restart_cockpit_metrics(socket) do
     if socket.assigns.cockpit_metrics_rerun? do

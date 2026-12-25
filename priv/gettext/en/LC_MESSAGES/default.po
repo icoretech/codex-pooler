@@ -15,7 +15,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:911
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:919
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:257
 #, elixir-autogen, elixir-format
 msgid "%{action} is not available: %{reason}"
@@ -2041,7 +2041,7 @@ msgstr ""
 msgid "Account added"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:195
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:770
 #, elixir-autogen, elixir-format
 msgid "Account data refreshed"
 msgstr ""
@@ -4391,12 +4391,12 @@ msgstr ""
 msgid "Cost details unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:296
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:297
 #, elixir-autogen, elixir-format
 msgid "Could not cancel OAuth flow: %{reason}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:444
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:446
 #, elixir-autogen, elixir-format
 msgid "Could not refresh request metrics"
 msgstr ""
@@ -7917,7 +7917,7 @@ msgid "No active Pool assignments"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:524
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:930
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:938
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:1286
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:1298
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:158
@@ -8541,7 +8541,7 @@ msgstr ""
 msgid "OAuth flow transient secret was not found"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:300
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:301
 #, elixir-autogen, elixir-format
 msgid "OAuth flow was not found"
 msgstr ""
@@ -8553,12 +8553,12 @@ msgid "OAuth flow was superseded"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:214
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:915
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:923
 #, elixir-autogen, elixir-format
 msgid "OAuth relink"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:290
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:291
 #, elixir-autogen, elixir-format
 msgid "OAuth relink flow cancelled"
 msgstr ""
@@ -10561,7 +10561,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:712
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:22
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:222
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:914
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:922
 #, elixir-autogen, elixir-format
 msgid "Replace auth.json"
 msgstr ""
@@ -13623,7 +13623,7 @@ msgstr ""
 msgid "Upstream account imported"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:659
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:661
 #, elixir-autogen, elixir-format
 msgid "Upstream account is no longer available"
 msgstr ""
@@ -13650,7 +13650,7 @@ msgstr ""
 msgid "Upstream account paused"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:654
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:656
 #, elixir-autogen, elixir-format
 msgid "Upstream account permanently deleted"
 msgstr ""
@@ -13695,9 +13695,9 @@ msgid "Upstream account token refresh queued"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/pages/provider_credits_workflow.ex:38
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:93
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:248
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:574
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:94
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:249
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:576
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:98
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:187
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:56
@@ -14270,10 +14270,10 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:143
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:282
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:211
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:140
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:146
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:659
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:803
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:141
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:147
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:661
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:811
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:157
 #, elixir-autogen, elixir-format
 msgid "Your Pool access changed"
@@ -14326,7 +14326,7 @@ msgstr ""
 msgid "account label"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:910
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:918
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:256
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:179
 #, elixir-autogen, elixir-format
@@ -18865,8 +18865,8 @@ msgstr ""
 msgid "Remember this device"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:532
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:806
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:534
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:814
 #, elixir-autogen, elixir-format
 msgid "This account no longer requires reauthentication."
 msgstr ""
@@ -18876,7 +18876,7 @@ msgstr ""
 msgid "Used for sign-in and account recovery links in emails."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:523
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:525
 #: lib/codex_pooler_web/live/admin/read_models/upstream_account_actions.ex:24
 #, elixir-autogen, elixir-format
 msgid "You must have access to every Pool using this upstream to relink the account."

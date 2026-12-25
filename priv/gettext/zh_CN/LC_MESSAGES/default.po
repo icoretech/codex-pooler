@@ -15,7 +15,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:911
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:919
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:257
 #, elixir-autogen, elixir-format
 msgid "%{action} is not available: %{reason}"
@@ -1947,7 +1947,7 @@ msgstr "账号操作"
 msgid "Account added"
 msgstr "账号已添加"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:195
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:770
 #, elixir-autogen, elixir-format
 msgid "Account data refreshed"
 msgstr "账号数据已刷新"
@@ -4293,12 +4293,12 @@ msgstr "费用 %{window}"
 msgid "Cost details unavailable"
 msgstr "成本详细信息不可用"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:296
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:297
 #, elixir-autogen, elixir-format
 msgid "Could not cancel OAuth flow: %{reason}"
 msgstr "无法取消 OAuth 流程：%{reason}"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:444
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:446
 #, elixir-autogen, elixir-format
 msgid "Could not refresh request metrics"
 msgstr "无法刷新请求指标"
@@ -7809,7 +7809,7 @@ msgid "No active Pool assignments"
 msgstr "无已启用的 Pool 分配"
 
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:524
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:930
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:938
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:1286
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:1298
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:158
@@ -8431,7 +8431,7 @@ msgstr "OAuth 流程请求无效"
 msgid "OAuth flow transient secret was not found"
 msgstr "未找到 OAuth 流程临时密钥"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:300
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:301
 #, elixir-autogen, elixir-format
 msgid "OAuth flow was not found"
 msgstr "未找到 OAuth 流程"
@@ -8443,12 +8443,12 @@ msgid "OAuth flow was superseded"
 msgstr "OAuth 流程已被替代"
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:214
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:915
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:923
 #, elixir-autogen, elixir-format
 msgid "OAuth relink"
 msgstr "OAuth 重新关联"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:290
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:291
 #, elixir-autogen, elixir-format
 msgid "OAuth relink flow cancelled"
 msgstr "OAuth 重新关联流程已取消"
@@ -10447,7 +10447,7 @@ msgstr "重命名上游账号"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:712
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:22
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:222
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:914
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:922
 #, elixir-autogen, elixir-format
 msgid "Replace auth.json"
 msgstr "替换 auth.json"
@@ -13504,7 +13504,7 @@ msgstr "上游账号筛选条件未匹配可见的上游账号"
 msgid "Upstream account imported"
 msgstr "上游账号已导入"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:659
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:661
 #, elixir-autogen, elixir-format
 msgid "Upstream account is no longer available"
 msgstr "上游账号已不可用"
@@ -13531,7 +13531,7 @@ msgstr "无法加载上游账号选项。Pool 表单可能不完整。"
 msgid "Upstream account paused"
 msgstr "上游账号已暂停"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:654
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:656
 #, elixir-autogen, elixir-format
 msgid "Upstream account permanently deleted"
 msgstr "上游账号已永久删除"
@@ -13576,9 +13576,9 @@ msgid "Upstream account token refresh queued"
 msgstr "上游账号令牌刷新已加入队列"
 
 #: lib/codex_pooler_web/live/admin/pages/provider_credits_workflow.ex:38
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:93
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:248
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:574
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:94
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:249
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:576
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:98
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:187
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:56
@@ -14151,10 +14151,10 @@ msgstr "完成后将返回账号列表。"
 #: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:143
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:282
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:211
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:140
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:146
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:659
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:803
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:141
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:147
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:661
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:811
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:157
 #, elixir-autogen, elixir-format
 msgid "Your Pool access changed"
@@ -14207,7 +14207,7 @@ msgstr "账号"
 msgid "account label"
 msgstr "账号标签"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:910
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:918
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/account_lifecycle_workflow.ex:256
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live/saved_reset_workflow.ex:179
 #, elixir-autogen, elixir-format
@@ -18730,8 +18730,8 @@ msgstr "30 天"
 msgid "Remember this device"
 msgstr "记住此设备"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:532
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:806
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:534
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:814
 #, elixir-autogen, elixir-format
 msgid "This account no longer requires reauthentication."
 msgstr "此账号已无需重新认证。"
@@ -18741,7 +18741,7 @@ msgstr "此账号已无需重新认证。"
 msgid "Used for sign-in and account recovery links in emails."
 msgstr "用于生成电子邮件中的登录和账号恢复链接。"
 
-#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:523
+#: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:525
 #: lib/codex_pooler_web/live/admin/read_models/upstream_account_actions.ex:24
 #, elixir-autogen, elixir-format
 msgid "You must have access to every Pool using this upstream to relink the account."

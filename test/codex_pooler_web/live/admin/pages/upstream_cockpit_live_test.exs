@@ -5915,6 +5915,29 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLiveTest do
     end
   end
 
+  for {outcome, refreshed?} <- [release: true, fail: false] do
+    @tag capture_log: true
+    @tag outcome: outcome
+    @tag refreshed?: refreshed?
+    test "a manual refresh reports refreshed data only after the read ended in #{outcome}", %{conn: conn, outcome: outcome, refreshed?: refreshed?} do
+      %{identity: identity} = upstream_assignment_fixture()
+      {:ok, view, _html} = live(conn, ~p"/admin/upstreams/#{identity.id}")
+      await_cockpit_metrics!(view)
+
+      handler = block_cockpit_metrics!(view)
+      view |> element("#upstream-refresh-data-button") |> render_click()
+      assert_receive {^handler, task}, @detection_timeout_ms
+      on_exit(fn -> send(task, {handler, :release}) end)
+      refute has_element?(view, "#upstream-refresh-data-message")
+
+      :telemetry.detach(handler)
+      send(task, {handler, outcome})
+      await_cockpit_metrics!(view)
+      assert has_element?(view, "#upstream-refresh-data-message", "Account data refreshed") == refreshed?
+      assert has_element?(view, "#flash-error", "Could not refresh request metrics") != refreshed?
+    end
+  end
+
   test "manual refresh computes request metrics outside the LiveView process", %{
     conn: conn,
     scope: scope
