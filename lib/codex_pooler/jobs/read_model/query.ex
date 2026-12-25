@@ -353,6 +353,9 @@ defmodule CodexPooler.Jobs.ReadModel.Query do
             AND COALESCE(resolved_exact.args->>'upstream_identity_id', '') = COALESCE(?->>'upstream_identity_id', '')
             AND COALESCE(resolved_exact.args->>'api_key_id', '') = COALESCE(?->>'api_key_id', '')
             AND COALESCE(resolved_exact.args->>'rollup_date', '') = COALESCE(?->>'rollup_date', '')
+            AND COALESCE(resolved_exact.args->>'alert_rule_id', '') = COALESCE(?->>'alert_rule_id', '')
+            AND COALESCE(resolved_exact.args->>'alert_incident_id', '') = COALESCE(?->>'alert_incident_id', '')
+            AND COALESCE(resolved_exact.args->>'alert_channel_id', '') = COALESCE(?->>'alert_channel_id', '')
             AND (
               resolved_exact.inserted_at > ?
               OR (resolved_exact.inserted_at = ? AND resolved_exact.id > ?)
@@ -427,6 +430,9 @@ defmodule CodexPooler.Jobs.ReadModel.Query do
         unquote(job).args,
         unquote(job).args,
         unquote(job).args,
+        unquote(job).args,
+        unquote(job).args,
+        unquote(job).args,
         unquote(job).inserted_at,
         unquote(job).inserted_at,
         unquote(job).id,
@@ -469,6 +475,9 @@ defmodule CodexPooler.Jobs.ReadModel.Query do
             AND COALESCE(resolved_exact.args->>'upstream_identity_id', '') = COALESCE(?->>'upstream_identity_id', '')
             AND COALESCE(resolved_exact.args->>'api_key_id', '') = COALESCE(?->>'api_key_id', '')
             AND COALESCE(resolved_exact.args->>'rollup_date', '') = COALESCE(?->>'rollup_date', '')
+            AND COALESCE(resolved_exact.args->>'alert_rule_id', '') = COALESCE(?->>'alert_rule_id', '')
+            AND COALESCE(resolved_exact.args->>'alert_incident_id', '') = COALESCE(?->>'alert_incident_id', '')
+            AND COALESCE(resolved_exact.args->>'alert_channel_id', '') = COALESCE(?->>'alert_channel_id', '')
             AND (
               resolved_exact.inserted_at > ?
               OR (resolved_exact.inserted_at = ? AND resolved_exact.id > ?)
@@ -476,6 +485,9 @@ defmodule CodexPooler.Jobs.ReadModel.Query do
         )
         """,
         unquote(job).worker,
+        unquote(job).args,
+        unquote(job).args,
+        unquote(job).args,
         unquote(job).args,
         unquote(job).args,
         unquote(job).args,

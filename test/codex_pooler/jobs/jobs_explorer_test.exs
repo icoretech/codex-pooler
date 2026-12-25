@@ -4,6 +4,8 @@ defmodule CodexPooler.Jobs.JobsExplorerTest do
   alias CodexPooler.Jobs.ReadModel
 
   alias CodexPooler.Jobs.{
+    AlertDeliveryWorker,
+    AlertEvaluationWorker,
     CatalogSyncWorker,
     DailyRollupRebuildWorker,
     RuntimeStateCleanupWorker,
@@ -162,6 +164,37 @@ defmodule CodexPooler.Jobs.JobsExplorerTest do
                ReadModel.list_explorer_jobs(:system, filters(%{"attention" => "retry_pressure"}), now: now)
     end
 
+    for resolution <- [:exact, :full] do
+      test "keeps the failed delivery of one alert channel when another channel worked (#{resolution})" do
+        opts = [resolved_failure_resolution: unquote(resolution)]
+        email = %{"alert_incident_id" => Ecto.UUID.generate(), "alert_channel_id" => Ecto.UUID.generate()}
+        failed_email = insert_alert_job(1, AlertDeliveryWorker, "discarded", email)
+
+        insert_alert_job(2, AlertDeliveryWorker, "completed", %{email | "alert_channel_id" => Ecto.UUID.generate()})
+
+        assert_ids(filters(%{}), [failed_email.id], opts)
+
+        insert_alert_job(3, AlertDeliveryWorker, "completed", email)
+
+        assert_ids(filters(%{}), [], opts)
+      end
+
+      test "keeps the failed evaluation of one alert rule when another rule was evaluated (#{resolution})" do
+        opts = [resolved_failure_resolution: unquote(resolution)]
+        rule = %{"alert_rule_id" => Ecto.UUID.generate()}
+        failed_evaluation = insert_alert_job(1, AlertEvaluationWorker, "discarded", rule)
+        insert_alert_job(2, AlertEvaluationWorker, "completed", %{"alert_rule_id" => Ecto.UUID.generate()})
+
+        assert_ids(filters(%{}), [failed_evaluation.id], opts)
+        assert unresolved_evaluation_failure_ids(opts) == [failed_evaluation.id]
+
+        insert_alert_job(3, AlertEvaluationWorker, "completed", rule)
+
+        assert_ids(filters(%{}), [], opts)
+        assert unresolved_evaluation_failure_ids(opts) == []
+      end
+    end
+
     test "returns metadata-only rows without args, meta, raw errors, or sensitive strings" do
       sensitive_values = [
         "secret-token-123",
@@ -259,6 +292,16 @@ defmodule CodexPooler.Jobs.JobsExplorerTest do
       |> Repo.update_all(set: updates)
 
     Repo.get!(Oban.Job, job.id)
+  end
+
+  defp insert_alert_job(index, worker, state, args) do
+    insert_explorer_job(index, worker: worker, state: state, args: args, inserted_at: ~U[2026-06-02 10:00:00Z])
+  end
+
+  defp unresolved_evaluation_failure_ids(opts) do
+    groups = [%{key: :alert_evaluation, workers: [AlertEvaluationWorker]}]
+    summaries = ReadModel.worker_job_summaries_by_group(:system, groups, [unresolved_failure_limit: 3] ++ opts)
+    Enum.map(summaries.alert_evaluation.unresolved_failures, & &1.id)
   end
 
   defp maybe_put_worker_name(updates) do
