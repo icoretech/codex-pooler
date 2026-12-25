@@ -10,12 +10,13 @@ defmodule CodexPooler.Accounts.OperatorPasswords do
     |> Base.url_encode64(padding: false)
   end
 
+  @doc "The password given in `attrs`, blank included so that the changeset refuses it, or a generated one."
   @spec temporary_password_from_attrs(term()) :: binary()
   def temporary_password_from_attrs(attrs) when is_map(attrs) do
     case Map.get(attrs, "temporary_password") || Map.get(attrs, :temporary_password) ||
            Map.get(attrs, "new_password") || Map.get(attrs, :new_password) ||
            Map.get(attrs, "password") || Map.get(attrs, :password) do
-      value when is_binary(value) and value != "" -> value
+      value when is_binary(value) -> value
       _value -> generate_temporary_password()
     end
   end

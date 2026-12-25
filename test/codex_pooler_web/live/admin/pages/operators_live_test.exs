@@ -901,6 +901,27 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
     end)
   end
 
+  test "an empty manual password is refused instead of being generated", %{conn: conn, scope: scope} do
+    %{user: operator, temporary_password: original_password} = operator_fixture(scope, %{"send_email" => "false"})
+    {:ok, view, _html} = live(conn, ~p"/admin/operators")
+
+    open_create_dialog(view)
+    view |> form("#operator-create-form", operator: %{email: "blank-manual@example.com", password_mode: "manual"}) |> render_submit()
+
+    assert has_element?(view, "#flash-error", "password can't be blank")
+    refute has_element?(view, "#operator-create-temporary-password-receipt")
+    refute Accounts.get_user_by_email("blank-manual@example.com")
+
+    view |> element("#operator-create-cancel") |> render_click()
+    view |> element("#reset-operator-password-#{operator.id}") |> render_click()
+    view |> form("#operator-reset-password-form", operator_reset: %{password_mode: "manual"}) |> render_submit()
+
+    assert has_element?(view, "#flash-error", "password can't be blank")
+    assert has_element?(view, "#operator-reset-password-form")
+    refute has_element?(view, "#operator-temporary-password-dialog-receipt")
+    assert Accounts.get_user_by_email_and_password(operator.email, original_password)
+  end
+
   for operation <- ["reset", "reactivate"] do
     test "#{operation} says that the credential email could not be sent", %{conn: conn, scope: scope} do
       %{user: operator} = operator_fixture(scope, %{"send_email" => "false"})
