@@ -113,6 +113,19 @@ defmodule CodexPoolerWeb.Admin.SystemLive do
     save_instance_settings(socket, params, autosave?: true)
   end
 
+  def handle_event("reload_instance_settings", %{"id" => group}, socket) when group in @settings_groups do
+    settings = InstanceSettings.get!()
+    stored_params = SystemSettingsForm.params_from_settings(settings)
+    {form_params, group_snapshots} = SystemSettingsForm.reload_group(socket.assigns, stored_params, group)
+
+    {:noreply,
+     socket
+     |> clear_flash()
+     |> assign(settings: settings, form_params: form_params, group_snapshots: group_snapshots, smtp_test_status: nil)
+     |> put_card_status(group, nil)
+     |> put_group_form(group, SystemSettingsForm.group_changeset(settings, form_params, group))}
+  end
+
   def handle_event("apply_bulkhead_preset", %{"preset" => preset}, socket) do
     case SystemSettingsForm.apply_bulkhead_preset(socket.assigns.form_params, preset) do
       {:ok, form_params} ->
@@ -262,7 +275,7 @@ defmodule CodexPoolerWeb.Admin.SystemLive do
     socket =
       socket
       |> assign(settings: latest_settings, form_params: form_params, smtp_test_status: nil)
-      |> put_card_status(group, %{tone: :error, message: gettext("Reload this card and retry.")})
+      |> put_card_status(group, %{tone: :error, message: gettext("Reload this card and retry."), reload?: true})
       |> put_group_form(group, changeset)
 
     if autosave? do
@@ -443,7 +456,7 @@ defmodule CodexPoolerWeb.Admin.SystemLive do
       {:error, %Ecto.Changeset{} = changeset} ->
         status =
           if stale_changeset?(changeset),
-            do: %{tone: :error, message: gettext("Reload this card and retry.")},
+            do: %{tone: :error, message: gettext("Reload this card and retry."), reload?: true},
             else: %{tone: :error, message: gettext("Review errors before saving this card.")}
 
         socket =

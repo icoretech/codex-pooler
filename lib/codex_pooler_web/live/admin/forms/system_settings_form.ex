@@ -120,6 +120,17 @@ defmodule CodexPoolerWeb.Admin.SystemSettingsForm do
     end)
   end
 
+  @doc "Replaces the draft of one card by the stored values."
+  @spec reload_group(map(), map(), String.t()) :: {map(), map()}
+  def reload_group(assigns, stored_params, group) do
+    form_params =
+      assigns.form_params
+      |> put_group_members(stored_params, group)
+      |> Map.put("lock_version", stored_params["lock_version"])
+
+    {form_params, put_group_members(assigns.group_snapshots, stored_params, group)}
+  end
+
   @spec saved_card_statuses(map(), map(), String.t()) :: map()
   def saved_card_statuses(form_params, group_snapshots, saved_group) do
     Map.new(settings_groups(), fn group ->

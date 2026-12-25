@@ -610,18 +610,18 @@ msgstr[1] ""
 msgid "%{cached} of %{input} input tokens served from cache"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:457
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:470
 #, elixir-autogen, elixir-format
 msgid "%{card} could not be saved"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:502
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:515
 #, elixir-autogen, elixir-format
 msgid "%{card} saved"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:275
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:454
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:288
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:467
 #, elixir-autogen, elixir-format
 msgid "%{card} was updated by another operator. Reload and retry."
 msgstr ""
@@ -1145,7 +1145,7 @@ msgstr[1] ""
 
 #: lib/codex_pooler_web/controllers/user_session_controller.ex:225
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:38
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:425
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:435
 #: lib/codex_pooler_web/live/admin/pages/operators_live.ex:619
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1600
 #: lib/codex_pooler_web/live/admin/pages/settings_live.ex:447
@@ -1987,7 +1987,7 @@ msgstr ""
 msgid "Accepted %{time}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:264
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:274
 #, elixir-autogen, elixir-format
 msgid "Accepted compressed JSON encodings"
 msgstr ""
@@ -2082,7 +2082,7 @@ msgstr ""
 msgid "Account primary window"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:499
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:509
 #, elixir-autogen, elixir-format
 msgid "Account reconciliation paused"
 msgstr ""
@@ -2998,7 +2998,7 @@ msgid "Audio transcription"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:370
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:478
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:491
 #, elixir-autogen, elixir-format
 msgid "Audio upload limit"
 msgstr ""
@@ -3212,27 +3212,27 @@ msgstr ""
 msgid "Basics"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:505
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:515
 #, elixir-autogen, elixir-format
 msgid "Bearer token"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:506
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:516
 #, elixir-autogen, elixir-format
 msgid "Bearer token action"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:503
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:513
 #, elixir-autogen, elixir-format
 msgid "Bearer token fingerprint"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:502
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:512
 #, elixir-autogen, elixir-format
 msgid "Bearer token hmac digest"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:504
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:514
 #, elixir-autogen, elixir-format
 msgid "Bearer token key version"
 msgstr ""
@@ -3278,12 +3278,12 @@ msgstr ""
 msgid "Bounds heartbeat and socket lifetime independently of route-class capacity."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:462
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:472
 #, elixir-autogen, elixir-format
 msgid "Bridge owner lease renewal seconds"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:459
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:469
 #, elixir-autogen, elixir-format
 msgid "Bridge owner lease ttl seconds"
 msgstr ""
@@ -3352,7 +3352,7 @@ msgstr ""
 msgid "Building the dashboard for the Pools and window you picked."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:468
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:478
 #, elixir-autogen, elixir-format
 msgid "Bulkheads"
 msgstr ""
@@ -3461,7 +3461,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/model_serving_components.ex:138
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:302
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:495
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:505
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:139
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:385
 #, elixir-autogen, elixir-format
@@ -3524,7 +3524,7 @@ msgstr ""
 msgid "Changed to:"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:374
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:384
 #, elixir-autogen, elixir-format
 msgid "Changes save automatically."
 msgstr ""
@@ -3673,18 +3673,18 @@ msgstr ""
 msgid "Circuit close successes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:464
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:474
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:306
 #, elixir-autogen, elixir-format
 msgid "Circuit failure threshold"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:466
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:476
 #, elixir-autogen, elixir-format
 msgid "Circuit half open probe limit"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:465
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:475
 #, elixir-autogen, elixir-format
 msgid "Circuit open seconds"
 msgstr ""
@@ -3711,7 +3711,7 @@ msgstr ""
 msgid "Circuit recovery in progress"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:467
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:477
 #, elixir-autogen, elixir-format
 msgid "Circuit success threshold"
 msgstr ""
@@ -3762,7 +3762,7 @@ msgstr ""
 msgid "Clear stored token — reopens /metrics"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:326
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:336
 #, elixir-autogen, elixir-format
 msgid "Clear stored value"
 msgstr ""
@@ -3772,7 +3772,7 @@ msgstr ""
 msgid "Clear upstream search"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:507
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:520
 #, elixir-autogen, elixir-format
 msgid "Cleared"
 msgstr ""
@@ -4652,7 +4652,7 @@ msgstr ""
 msgid "Debug error"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:478
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:488
 #, elixir-autogen, elixir-format
 msgid "Decompression algorithms"
 msgstr ""
@@ -4837,8 +4837,8 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:497
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:570
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:507
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:583
 #, elixir-autogen, elixir-format
 msgid "Development"
 msgstr ""
@@ -4849,14 +4849,14 @@ msgid "Development data imports"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/development.ex:30
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:481
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:494
 #, elixir-autogen, elixir-format
 msgid "Development helpers"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:185
 #: lib/codex_pooler_web/live/admin/pages/system_live.ex:198
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:232
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:211
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:245
 #, elixir-autogen, elixir-format
 msgid "Development helpers are not available"
 msgstr ""
@@ -4866,7 +4866,7 @@ msgstr ""
 msgid "Development helpers are not enabled for this build."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:520
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:533
 #, elixir-autogen, elixir-format
 msgid "Development support is not compiled for this environment"
 msgstr ""
@@ -5276,7 +5276,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:900
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:231
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:508
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:518
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/mcp.ex:45
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/provider_credits_components.ex:138
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:491
@@ -5518,7 +5518,7 @@ msgstr ""
 msgid "Expired alias TTL (s)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:456
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:466
 #, elixir-autogen, elixir-format
 msgid "Expired alias ttl seconds"
 msgstr ""
@@ -5683,7 +5683,7 @@ msgstr ""
 msgid "File bridge"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:477
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:490
 #, elixir-autogen, elixir-format
 msgid "File bridge limits"
 msgstr ""
@@ -5725,7 +5725,7 @@ msgstr ""
 msgid "File upload limit"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:484
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:494
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:387
 #, elixir-autogen, elixir-format
 msgid "Files"
@@ -5833,13 +5833,13 @@ msgid "Finished"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:42
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:569
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:582
 #, elixir-autogen, elixir-format
 msgid "Firewall"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:89
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:474
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:484
 #, elixir-autogen, elixir-format
 msgid "Firewall allowlist"
 msgstr ""
@@ -5915,13 +5915,13 @@ msgstr ""
 msgid "Forwarded client IP source"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:476
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:486
 #, elixir-autogen, elixir-format
 msgid "Forwarded client ip source"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:159
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:477
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:487
 #, elixir-autogen, elixir-format
 msgid "Forwarded proxy depth"
 msgstr ""
@@ -5931,7 +5931,7 @@ msgstr ""
 msgid "Fresh"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:512
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:522
 #, elixir-autogen, elixir-format
 msgid "From"
 msgstr ""
@@ -5951,9 +5951,9 @@ msgstr ""
 msgid "Full is an advanced provider-dependent override using ordinary Responses; upstream compatibility can change or reject it. Pooler never silently downgrades Full — switch a model back to Auto or Lite to change its configured mode."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:435
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:445
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:36
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:568
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:581
 #, elixir-autogen, elixir-format
 msgid "Gateway"
 msgstr ""
@@ -5964,12 +5964,12 @@ msgid "Gateway Timeout"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:37
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:475
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:488
 #, elixir-autogen, elixir-format
 msgid "Gateway controls"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:436
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:446
 #, elixir-autogen, elixir-format
 msgid "Gateway debug"
 msgstr ""
@@ -6115,7 +6115,7 @@ msgstr ""
 msgid "High"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:509
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:519
 #, elixir-autogen, elixir-format
 msgid "Host"
 msgstr ""
@@ -6200,7 +6200,7 @@ msgstr ""
 msgid "Impacted Pool"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:498
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:508
 #, elixir-autogen, elixir-format
 msgid "Impeccable live enabled"
 msgstr ""
@@ -6343,7 +6343,7 @@ msgid "Info"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:80
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:473
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:483
 #, elixir-autogen, elixir-format
 msgid "Ingress"
 msgstr ""
@@ -6440,7 +6440,7 @@ msgstr ""
 msgid "Instance-wide owner or Pool-scoped admin"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:332
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:345
 #, elixir-autogen, elixir-format
 msgid "Instance-wide runtime settings, from gateway and ingress behavior to metrics and SMTP delivery."
 msgstr ""
@@ -6604,7 +6604,7 @@ msgstr ""
 msgid "It stops working immediately. Request history is retained without a link to this key. Deleting the key cannot be undone."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:306
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:316
 #, elixir-autogen, elixir-format
 msgid "JSON object. Leave existing keys intact unless intentionally changing this policy."
 msgstr ""
@@ -6840,7 +6840,7 @@ msgid "Leave blank for all route classes. This uses worst-wins evaluation across
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:241
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:339
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:349
 #, elixir-autogen, elixir-format
 msgid "Leave blank to preserve"
 msgstr ""
@@ -7105,7 +7105,7 @@ msgstr ""
 msgid "Local operator"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:524
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:534
 #, elixir-autogen, elixir-format
 msgid "Lock version"
 msgstr ""
@@ -7134,7 +7134,7 @@ msgstr ""
 msgid "Logged out successfully."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:490
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:500
 #, elixir-autogen, elixir-format
 msgid "Login base url"
 msgstr ""
@@ -7198,7 +7198,7 @@ msgid "Low usable assignments"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/mcp.ex:26
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:566
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:579
 #, elixir-autogen, elixir-format
 msgid "MCP"
 msgstr ""
@@ -7266,7 +7266,7 @@ msgid "MCP requests"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/mcp.ex:27
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:482
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:495
 #, elixir-autogen, elixir-format
 msgid "MCP service"
 msgstr ""
@@ -7344,7 +7344,7 @@ msgstr ""
 msgid "Max"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:479
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:489
 #, elixir-autogen, elixir-format
 msgid "Max compressed body bytes"
 msgstr ""
@@ -7360,7 +7360,7 @@ msgstr ""
 msgid "Max concurrent"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:480
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:490
 #, elixir-autogen, elixir-format
 msgid "Max decompressed body bytes"
 msgstr ""
@@ -7370,7 +7370,7 @@ msgstr ""
 msgid "Max decompressed bytes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:481
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:491
 #, elixir-autogen, elixir-format
 msgid "Max decompression ratio"
 msgstr ""
@@ -7380,12 +7380,12 @@ msgstr ""
 msgid "Max ratio"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:485
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:495
 #, elixir-autogen, elixir-format
 msgid "Max size bytes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:488
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:498
 #, elixir-autogen, elixir-format
 msgid "Max upload bytes"
 msgstr ""
@@ -7427,7 +7427,7 @@ msgstr ""
 msgid "Maximum time allowed to establish a connection to an upstream account."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:500
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:510
 #, elixir-autogen, elixir-format
 msgid "Mcp"
 msgstr ""
@@ -7460,7 +7460,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:135
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:47
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:523
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:533
 #, elixir-autogen, elixir-format
 msgid "Metadata"
 msgstr ""
@@ -7470,21 +7470,21 @@ msgstr ""
 msgid "Method Not Allowed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:501
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:511
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/metrics.ex:28
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:567
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:580
 #, elixir-autogen, elixir-format
 msgid "Metrics"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/metrics.ex:29
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/metrics.ex:58
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:483
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:496
 #, elixir-autogen, elixir-format
 msgid "Metrics bearer token"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:500
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:513
 #, elixir-autogen, elixir-format
 msgid "Metrics bearer token cleared"
 msgstr ""
@@ -7612,7 +7612,7 @@ msgstr ""
 msgid "Model catalog sync is still running"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:471
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:481
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:71
 #, elixir-autogen, elixir-format
 msgid "Model context window overrides"
@@ -8009,7 +8009,7 @@ msgstr ""
 msgid "No caps configured"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:375
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:385
 #, elixir-autogen, elixir-format
 msgid "No changes saved in this card yet."
 msgstr ""
@@ -8668,7 +8668,7 @@ msgstr ""
 msgid "One upstream account up close: serving state, quota evidence, and its recovery actions."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:247
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:257
 #, elixir-autogen, elixir-format
 msgid "One value per line or comma-separated."
 msgstr ""
@@ -8693,7 +8693,7 @@ msgstr ""
 msgid "Only instance owners can inspect global background job state."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:339
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:352
 #, elixir-autogen, elixir-format
 msgid "Only instance owners can inspect or change global system settings."
 msgstr ""
@@ -8704,7 +8704,7 @@ msgstr ""
 msgid "Only instance owners can manage operators."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:375
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:388
 #, elixir-autogen, elixir-format
 msgid "Only instance owners can manage system settings"
 msgstr ""
@@ -8851,12 +8851,12 @@ msgstr ""
 msgid "OpenAI-style /v1 compatibility routes."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:496
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:506
 #, elixir-autogen, elixir-format
 msgid "Openai pricing url"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:493
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:503
 #, elixir-autogen, elixir-format
 msgid "Openai status polling enabled"
 msgstr ""
@@ -8877,7 +8877,7 @@ msgstr ""
 msgid "Operations alerts"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:489
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:499
 #, elixir-autogen, elixir-format
 msgid "Operator"
 msgstr ""
@@ -9179,7 +9179,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/controllers/user_session_controller.ex:237
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:168
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:520
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:530
 #: lib/codex_pooler_web/live/admin/pages/settings_live.ex:456
 #: lib/codex_pooler_web/live/auth_live/bootstrap.ex:45
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:165
@@ -9188,12 +9188,12 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:518
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:528
 #, elixir-autogen, elixir-format
 msgid "Password aad"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:521
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:531
 #, elixir-autogen, elixir-format
 msgid "Password action"
 msgstr ""
@@ -9220,7 +9220,7 @@ msgstr ""
 msgid "Password changed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:516
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:526
 #, elixir-autogen, elixir-format
 msgid "Password ciphertext"
 msgstr ""
@@ -9230,12 +9230,12 @@ msgstr ""
 msgid "Password could not be updated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:519
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:529
 #, elixir-autogen, elixir-format
 msgid "Password key version"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:517
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:527
 #, elixir-autogen, elixir-format
 msgid "Password nonce"
 msgstr ""
@@ -9708,7 +9708,7 @@ msgstr ""
 msgid "Poor"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:510
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:520
 #, elixir-autogen, elixir-format
 msgid "Port"
 msgstr ""
@@ -9825,28 +9825,28 @@ msgstr ""
 msgid "Pricing availability"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:229
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:242
 #, elixir-autogen, elixir-format
 msgid "Pricing catalog could not be imported"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:221
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:234
 #, elixir-autogen, elixir-format
 msgid "Pricing catalog imported"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:140
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:480
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:493
 #, elixir-autogen, elixir-format
 msgid "Pricing catalog source"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:547
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:560
 #, elixir-autogen, elixir-format
 msgid "Pricing import failed: %{code} %{message}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:209
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:222
 #, elixir-autogen, elixir-format
 msgid "Pricing imported: %{inserted} inserted, %{skipped} skipped, %{total} total."
 msgid_plural "Pricing imported: %{inserted} inserted, %{skipped} skipped, %{total} total."
@@ -9978,7 +9978,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:99
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:108
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:479
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:492
 #, elixir-autogen, elixir-format
 msgid "Public operator app URL"
 msgstr ""
@@ -10521,8 +10521,8 @@ msgstr ""
 msgid "Reload the page or adjust the filters to try again."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:265
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:446
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:278
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:459
 #, elixir-autogen, elixir-format
 msgid "Reload this card and retry."
 msgstr ""
@@ -10897,7 +10897,7 @@ msgid "Retired %{time}"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:75
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:515
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:525
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/smtp.ex:128
 #, elixir-autogen, elixir-format
 msgid "Retries"
@@ -10946,7 +10946,7 @@ msgstr ""
 msgid "Review effective policy"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:447
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:460
 #, elixir-autogen, elixir-format
 msgid "Review errors before saving this card."
 msgstr ""
@@ -10958,7 +10958,7 @@ msgstr ""
 msgid "Review the recorded saved reset status before taking another action"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:226
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:236
 #, elixir-autogen, elixir-format
 msgid "Review this card before saving."
 msgstr ""
@@ -11147,7 +11147,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:28
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:81
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:476
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:489
 #, elixir-autogen, elixir-format
 msgid "Runtime ingress"
 msgstr ""
@@ -11158,38 +11158,38 @@ msgid "Runtime limits"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/smtp.ex:28
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:565
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:578
 #, elixir-autogen, elixir-format
 msgid "SMTP"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:619
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:632
 #, elixir-autogen, elixir-format
 msgid "SMTP SSL must be true or false"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:590
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:603
 #, elixir-autogen, elixir-format
 msgid "SMTP TLS handshake failed; verify SSL/TLS mode and certificate settings"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:620
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:633
 #, elixir-autogen, elixir-format
 msgid "SMTP TLS must be one of always, if_available, or never"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:587
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:600
 #, elixir-autogen, elixir-format
 msgid "SMTP authentication failed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:593
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:606
 #, elixir-autogen, elixir-format
 msgid "SMTP connection failed"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/smtp.ex:29
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:484
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:497
 #, elixir-autogen, elixir-format
 msgid "SMTP delivery"
 msgstr ""
@@ -11199,17 +11199,17 @@ msgstr ""
 msgid "SMTP enabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:615
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:628
 #, elixir-autogen, elixir-format
 msgid "SMTP from address must be a string"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:609
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:622
 #, elixir-autogen, elixir-format
 msgid "SMTP from address must be configured"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:613
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:626
 #, elixir-autogen, elixir-format
 msgid "SMTP from address must be present when SMTP is enabled"
 msgstr ""
@@ -11219,17 +11219,17 @@ msgstr ""
 msgid "SMTP host"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:614
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:627
 #, elixir-autogen, elixir-format
 msgid "SMTP host must be a string"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:612
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:625
 #, elixir-autogen, elixir-format
 msgid "SMTP host must be present when SMTP is enabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:584
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:597
 #, elixir-autogen, elixir-format
 msgid "SMTP is disabled"
 msgstr ""
@@ -11249,17 +11249,17 @@ msgstr ""
 msgid "SMTP password"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:596
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:609
 #, elixir-autogen, elixir-format
 msgid "SMTP password is unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:617
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:630
 #, elixir-autogen, elixir-format
 msgid "SMTP password must be a string"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:610
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:623
 #, elixir-autogen, elixir-format
 msgid "SMTP password must be present when SMTP username is set"
 msgstr ""
@@ -11269,60 +11269,60 @@ msgstr ""
 msgid "SMTP port"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:607
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:620
 #, elixir-autogen, elixir-format
 msgid "SMTP port must be a positive integer"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:606
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:619
 #, elixir-autogen, elixir-format
 msgid "SMTP relay host is required"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:618
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:631
 #, elixir-autogen, elixir-format
 msgid "SMTP retries must be a non-negative integer"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:589
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:602
 #, elixir-autogen, elixir-format
 msgid "SMTP server does not support the requested TLS mode"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:588
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:601
 #, elixir-autogen, elixir-format
 msgid "SMTP server does not support the requested authentication flow"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:591
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:604
 #, elixir-autogen, elixir-format
 msgid "SMTP server rejected the test email"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:592
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:605
 #, elixir-autogen, elixir-format
 msgid "SMTP server returned an unexpected response"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:594
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:607
 #, elixir-autogen, elixir-format
 msgid "SMTP server temporarily rejected the test email"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:581
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:621
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:594
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:634
 #, elixir-autogen, elixir-format
 msgid "SMTP settings need correction before testing."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:161
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:595
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:604
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:174
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:608
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:617
 #, elixir-autogen, elixir-format
 msgid "SMTP test email failed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:586
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:599
 #, elixir-autogen, elixir-format
 msgid "SMTP test email timed out"
 msgstr ""
@@ -11332,17 +11332,17 @@ msgstr ""
 msgid "SMTP username"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:608
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:621
 #, elixir-autogen, elixir-format
 msgid "SMTP username and password are both required for authentication"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:616
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:629
 #, elixir-autogen, elixir-format
 msgid "SMTP username must be a string"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:611
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:624
 #, elixir-autogen, elixir-format
 msgid "SMTP username must be present when SMTP password is set"
 msgstr ""
@@ -11362,17 +11362,17 @@ msgstr ""
 msgid "Safe metadata"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:182
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:195
 #, elixir-autogen, elixir-format
 msgid "Sample data could not be imported"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:174
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:187
 #, elixir-autogen, elixir-format
 msgid "Sample data imported"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:528
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:541
 #, elixir-autogen, elixir-format
 msgid "Sample data imported: %{pools} pools, %{api_keys} API keys, %{upstream_accounts} upstream accounts, %{assignments} assignments, %{models} models, %{quota_windows} quota windows, %{request_logs} request logs, %{invites} invites, %{audit_events} audit events, and %{jobs} jobs."
 msgid_plural "Sample data imported: %{pools} pools, %{api_keys} API keys, %{upstream_accounts} upstream accounts, %{assignments} assignments, %{models} models, %{quota_windows} quota windows, %{request_logs} request logs, %{invites} invites, %{audit_events} audit events, and %{jobs} jobs."
@@ -11404,7 +11404,7 @@ msgstr ""
 msgid "Save MCP account gate"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:370
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:380
 #, elixir-autogen, elixir-format
 msgid "Save MCP service"
 msgstr ""
@@ -11414,7 +11414,7 @@ msgstr ""
 msgid "Save Pool"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:372
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:382
 #, elixir-autogen, elixir-format
 msgid "Save SMTP delivery"
 msgstr ""
@@ -11424,12 +11424,12 @@ msgstr ""
 msgid "Save account"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:366
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:376
 #, elixir-autogen, elixir-format
 msgid "Save audio limit"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:368
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:378
 #, elixir-autogen, elixir-format
 msgid "Save catalog source"
 msgstr ""
@@ -11439,22 +11439,22 @@ msgstr ""
 msgid "Save channel"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:369
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:379
 #, elixir-autogen, elixir-format
 msgid "Save development helpers"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:365
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:375
 #, elixir-autogen, elixir-format
 msgid "Save file limits"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:363
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:373
 #, elixir-autogen, elixir-format
 msgid "Save gateway controls"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:371
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:381
 #, elixir-autogen, elixir-format
 msgid "Save metrics token"
 msgstr ""
@@ -11470,7 +11470,7 @@ msgstr ""
 msgid "Save operator"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:367
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:377
 #, elixir-autogen, elixir-format
 msgid "Save operator URL"
 msgstr ""
@@ -11488,7 +11488,7 @@ msgstr ""
 msgid "Save rule"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:364
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:374
 #, elixir-autogen, elixir-format
 msgid "Save runtime ingress"
 msgstr ""
@@ -11498,8 +11498,8 @@ msgstr ""
 msgid "Save these details now"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:128
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:490
+#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:139
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:503
 #, elixir-autogen, elixir-format
 msgid "Saved"
 msgstr ""
@@ -12054,7 +12054,7 @@ msgstr ""
 msgid "Sign out"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:585
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:598
 #, elixir-autogen, elixir-format
 msgid "Signed-in operator email is required for SMTP test email"
 msgstr ""
@@ -12079,7 +12079,7 @@ msgstr ""
 msgid "Signing secret %{status}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:522
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:532
 #, elixir-autogen, elixir-format
 msgid "Singleton"
 msgstr ""
@@ -12089,7 +12089,7 @@ msgstr ""
 msgid "Six-digit code"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:507
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:517
 #, elixir-autogen, elixir-format
 msgid "Smtp"
 msgstr ""
@@ -12121,12 +12121,12 @@ msgstr ""
 msgid "Spend banked resets without operator action; the cards below decide when."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:437
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:447
 #, elixir-autogen, elixir-format
 msgid "Sse keepalive interval ms"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:513
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:523
 #, elixir-autogen, elixir-format
 msgid "Ssl"
 msgstr ""
@@ -12321,7 +12321,7 @@ msgstr ""
 msgid "Stored token"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:325
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:335
 #, elixir-autogen, elixir-format
 msgid "Stored value"
 msgstr ""
@@ -12397,7 +12397,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:386
 #: lib/codex_pooler_web/live/admin/pages/system_live.ex:26
 #: lib/codex_pooler_web/live/admin/pages/system_live.ex:50
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:331
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:344
 #, elixir-autogen, elixir-format
 msgid "System"
 msgstr ""
@@ -12419,7 +12419,7 @@ msgstr ""
 msgid "System jobs require owner access"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:338
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "System settings require owner access"
 msgstr ""
@@ -12538,7 +12538,7 @@ msgstr ""
 msgid "Termination source"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:151
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:164
 #, elixir-autogen, elixir-format
 msgid "Test email sent to %{recipient}"
 msgstr ""
@@ -12859,7 +12859,7 @@ msgstr ""
 msgid "Timezone"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:514
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:524
 #, elixir-autogen, elixir-format
 msgid "Tls"
 msgstr ""
@@ -13129,7 +13129,7 @@ msgstr ""
 msgid "Traffic: Last 7 days"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:487
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:497
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:388
 #, elixir-autogen, elixir-format
 msgid "Transcription"
@@ -13151,7 +13151,7 @@ msgid "Transport failure diagnostics"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:103
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:475
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:485
 #, elixir-autogen, elixir-format
 msgid "Trusted proxies"
 msgstr ""
@@ -13287,7 +13287,7 @@ msgstr ""
 msgid "Uncached input"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:268
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:278
 #, elixir-autogen, elixir-format
 msgid "Uncompressed JSON is always accepted. Compressed JSON must declare one of these values in Content-Encoding. Body size, decompressed size, ratio, and timeout limits still apply. If no encodings are selected, compressed JSON requests return 415."
 msgstr ""
@@ -13411,12 +13411,12 @@ msgid "Unrestricted"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:397
-#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:142
+#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:153
 #, elixir-autogen, elixir-format
 msgid "Unsaved changes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:131
+#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:142
 #, elixir-autogen, elixir-format
 msgid "Unsaved changes, not saved by this action"
 msgstr ""
@@ -13478,7 +13478,7 @@ msgstr ""
 msgid "Update unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:525
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:535
 #, elixir-autogen, elixir-format
 msgid "Updated by user"
 msgstr ""
@@ -13552,7 +13552,7 @@ msgstr ""
 msgid "Upload one auth.json file"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:486
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:496
 #, elixir-autogen, elixir-format
 msgid "Upload ttl seconds"
 msgstr ""
@@ -13744,12 +13744,12 @@ msgstr ""
 msgid "Upstream auth state"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:448
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:458
 #, elixir-autogen, elixir-format
 msgid "Upstream conn max idle time ms"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:443
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:453
 #, elixir-autogen, elixir-format
 msgid "Upstream connect timeout ms"
 msgstr ""
@@ -13787,7 +13787,7 @@ msgstr ""
 msgid "Upstream identity id"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:444
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:454
 #, elixir-autogen, elixir-format
 msgid "Upstream pool timeout ms"
 msgstr ""
@@ -13797,7 +13797,7 @@ msgstr ""
 msgid "Upstream reasoning"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:445
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:455
 #, elixir-autogen, elixir-format
 msgid "Upstream receive timeout ms"
 msgstr ""
@@ -13822,12 +13822,12 @@ msgstr ""
 msgid "Upstream timing"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:451
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:461
 #, elixir-autogen, elixir-format
 msgid "Upstream token refresh margin seconds"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:454
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:464
 #, elixir-autogen, elixir-format
 msgid "Upstream token refresh proactive enabled"
 msgstr ""
@@ -13986,7 +13986,7 @@ msgstr ""
 msgid "User"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:511
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:521
 #, elixir-autogen, elixir-format
 msgid "Username"
 msgstr ""
@@ -14136,12 +14136,12 @@ msgstr ""
 msgid "Websocket idle timeout (ms)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:438
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:448
 #, elixir-autogen, elixir-format
 msgid "Websocket idle timeout ms"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:441
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:451
 #, elixir-autogen, elixir-format
 msgid "Websocket owner idle timeout ms"
 msgstr ""
@@ -14531,12 +14531,12 @@ msgstr ""
 msgid "completed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:555
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:568
 #, elixir-autogen, elixir-format
 msgid "concurrent pricing snapshot conflicts with candidate semantics"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:401
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:411
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:87
 #, elixir-autogen, elixir-format
 msgid "configured"
@@ -14821,7 +14821,7 @@ msgstr ""
 msgid "failures"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:556
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:569
 #, elixir-autogen, elixir-format
 msgid "fast and priority pricing aliases conflict"
 msgstr ""
@@ -14923,7 +14923,7 @@ msgstr ""
 msgid "instance owner access is required to delete an unassigned account"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:602
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:615
 #, elixir-autogen, elixir-format
 msgid "instance setting secret operation failed"
 msgstr ""
@@ -15176,8 +15176,8 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:321
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:331
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:402
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:404
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:412
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:414
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/metrics.ex:101
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:88
 #, elixir-autogen, elixir-format
@@ -15366,22 +15366,22 @@ msgstr ""
 msgid "present"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:554
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:567
 #, elixir-autogen, elixir-format
 msgid "pricing catalog is incompatible with the supported format"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:553
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:566
 #, elixir-autogen, elixir-format
 msgid "pricing catalog is not valid JSON"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:557
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:570
 #, elixir-autogen, elixir-format
 msgid "pricing catalog returned HTTP %{status}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:552
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:565
 #, elixir-autogen, elixir-format
 msgid "pricing catalog transport failed"
 msgstr ""
@@ -15754,8 +15754,8 @@ msgstr ""
 msgid "the assigned-pool admin cannot access the requested Pool"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:625
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:630
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:638
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:643
 #, elixir-autogen, elixir-format
 msgid "the signed-in operator"
 msgstr ""
@@ -15844,7 +15844,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/stats/kpi_strip.ex:132
 #: lib/codex_pooler_web/live/admin/components/pages/stats/leaderboard.ex:222
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_distribution.ex:133
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:403
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:413
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:54
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:341
 #, elixir-autogen, elixir-format
@@ -15966,12 +15966,12 @@ msgstr ""
 msgid "upstream identity was not found"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:550
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:563
 #, elixir-autogen, elixir-format
 msgid "url must be a string"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:551
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:564
 #, elixir-autogen, elixir-format
 msgid "url must be an absolute HTTP or HTTPS URL"
 msgstr ""
@@ -18742,13 +18742,13 @@ msgid "Recently recovered"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:184
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:482
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:492
 #, elixir-autogen, elixir-format
 msgid "Body read timeout (ms)"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:190
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:483
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:493
 #, elixir-autogen, elixir-format
 msgid "Decompression timeout (ms)"
 msgstr ""
@@ -18896,4 +18896,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:348
 #, elixir-autogen, elixir-format
 msgid "Delivery channels"
+msgstr ""
+
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:51
+#, elixir-autogen, elixir-format
+msgid "Reload this card"
 msgstr ""

@@ -43,14 +43,24 @@ defmodule CodexPoolerWeb.Admin.SystemPageComponents.FormControls do
         >
           {card_status_message(@status, @autosave)}
         </p>
-        <AdminComponents.action_button
-          :if={!@autosave}
-          id={"instance-settings-#{@group}-submit"}
-          icon="hero-check"
-          label={submit_label(@group)}
-          type="submit"
-          variant={:primary}
-        />
+        <div class="flex flex-wrap items-center gap-2">
+          <AdminComponents.action_button
+            :if={@status[:reload?]}
+            id={"instance-settings-#{@group}-reload"}
+            icon="hero-arrow-path"
+            label={gettext("Reload this card")}
+            phx-click="reload_instance_settings"
+            phx-value-id={@group}
+          />
+          <AdminComponents.action_button
+            :if={!@autosave}
+            id={"instance-settings-#{@group}-submit"}
+            icon="hero-check"
+            label={submit_label(@group)}
+            type="submit"
+            variant={:primary}
+          />
+        </div>
       </div>
     </.form>
     """

@@ -70,6 +70,44 @@ defmodule CodexPoolerWeb.Admin.SystemLiveCardStateTest do
 
       assert %{host: "new.smtp.example.com", port: 2526} = InstanceSettings.get!().smtp
     end
+
+    test "can be loaded into the card that could not be saved", %{conn: conn} do
+      InstanceSettings.ensure_singleton!()
+      {:ok, view, _html} = live(conn, ~p"/admin/system?tab=gateway")
+      refute has_element?(view, "#instance-settings-gateway-reload")
+
+      change_card(view, "operator", %{operator: %{login_base_url: "https://draft.example.com"}})
+      update_elsewhere(%{"files" => %{"upload_ttl_seconds" => 444}})
+      save_card(view, "gateway", %{files: %{upload_ttl_seconds: "888"}})
+
+      assert has_element?(view, "#instance-settings-gateway-status", "Reload this card and retry.")
+      assert InstanceSettings.get!().files.upload_ttl_seconds == 444
+
+      view |> element("#instance-settings-gateway-reload") |> render_click()
+
+      assert has_element?(view, "#instance-settings-upload-ttl-seconds[value='444']")
+      assert has_element?(view, "#instance-settings-gateway-errors.hidden")
+      refute has_element?(view, "#instance-settings-gateway-reload")
+      assert has_element?(view, "#instance-settings-operator-login-base-url[value='https://draft.example.com']")
+
+      save_card(view, "gateway", %{files: %{upload_ttl_seconds: "888"}})
+
+      assert InstanceSettings.get!().files.upload_ttl_seconds == 888
+    end
+
+    test "can be loaded into the card that saves by itself", %{conn: conn} do
+      InstanceSettings.ensure_singleton!()
+      {:ok, view, _html} = live(conn, ~p"/admin/system?tab=mcp")
+      enabled? = InstanceSettings.get!().mcp.enabled
+      update_elsewhere(%{"mcp" => %{"enabled" => not enabled?}})
+
+      change_card(view, "mcp", %{mcp: %{enabled: to_string(enabled?)}})
+      view |> element("#instance-settings-mcp-reload") |> render_click()
+      assert InstanceSettings.get!().mcp.enabled == not enabled?
+
+      change_card(view, "mcp", %{mcp: %{enabled: to_string(enabled?)}})
+      assert InstanceSettings.get!().mcp.enabled == enabled?
+    end
   end
 
   defp update_elsewhere(params) do

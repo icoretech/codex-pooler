@@ -608,18 +608,18 @@ msgstr[0] "已缓存 %{cached} / %{input} 个输入 Token"
 msgid "%{cached} of %{input} input tokens served from cache"
 msgstr "输入 Token 中有 %{cached}/%{input} 来自缓存"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:457
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:470
 #, elixir-autogen, elixir-format
 msgid "%{card} could not be saved"
 msgstr "无法保存%{card}"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:502
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:515
 #, elixir-autogen, elixir-format
 msgid "%{card} saved"
 msgstr "%{card}已保存"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:275
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:454
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:288
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:467
 #, elixir-autogen, elixir-format
 msgid "%{card} was updated by another operator. Reload and retry."
 msgstr "其他运营者已更新%{card}。请重新加载后重试。"
@@ -1080,7 +1080,7 @@ msgstr[0] "最近 24h 的 %{count} 个请求中有 %{failed} 个失败（%{rate}
 
 #: lib/codex_pooler_web/controllers/user_session_controller.ex:225
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:38
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:425
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:435
 #: lib/codex_pooler_web/live/admin/pages/operators_live.ex:619
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1600
 #: lib/codex_pooler_web/live/admin/pages/settings_live.ex:447
@@ -1893,7 +1893,7 @@ msgstr "已接受"
 msgid "Accepted %{time}"
 msgstr "于 %{time} 接受"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:264
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:274
 #, elixir-autogen, elixir-format
 msgid "Accepted compressed JSON encodings"
 msgstr "接受的压缩 JSON 编码"
@@ -1988,7 +1988,7 @@ msgstr "账号套餐：%{plan}"
 msgid "Account primary window"
 msgstr "账号主配额窗口"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:499
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:509
 #, elixir-autogen, elixir-format
 msgid "Account reconciliation paused"
 msgstr "已暂停账号核对"
@@ -2902,7 +2902,7 @@ msgid "Audio transcription"
 msgstr "音频转写"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:370
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:478
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:491
 #, elixir-autogen, elixir-format
 msgid "Audio upload limit"
 msgstr "音频上传上限"
@@ -3114,27 +3114,27 @@ msgstr "储备重置到期 — %{label}"
 msgid "Basics"
 msgstr "基础"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:505
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:515
 #, elixir-autogen, elixir-format
 msgid "Bearer token"
 msgstr "Bearer 令牌"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:506
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:516
 #, elixir-autogen, elixir-format
 msgid "Bearer token action"
 msgstr "Bearer 令牌操作"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:503
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:513
 #, elixir-autogen, elixir-format
 msgid "Bearer token fingerprint"
 msgstr "Bearer 令牌指纹"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:502
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:512
 #, elixir-autogen, elixir-format
 msgid "Bearer token hmac digest"
 msgstr "Bearer 令牌 HMAC 摘要"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:504
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:514
 #, elixir-autogen, elixir-format
 msgid "Bearer token key version"
 msgstr "Bearer 令牌密钥版本"
@@ -3180,12 +3180,12 @@ msgstr "新升级连接的下游 Websocket 空闲时限。"
 msgid "Bounds heartbeat and socket lifetime independently of route-class capacity."
 msgstr "独立于路由类别容量，限制心跳和套接字的存活时间。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:462
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:472
 #, elixir-autogen, elixir-format
 msgid "Bridge owner lease renewal seconds"
 msgstr "桥接所有者租约续期间隔（秒）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:459
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:469
 #, elixir-autogen, elixir-format
 msgid "Bridge owner lease ttl seconds"
 msgstr "桥接所有者租约 TTL（秒）"
@@ -3254,7 +3254,7 @@ msgstr "正在构建此账号的请求健康和 Pool 贡献数据。"
 msgid "Building the dashboard for the Pools and window you picked."
 msgstr "正在根据所选 Pool 和时间窗口构建仪表板。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:468
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:478
 #, elixir-autogen, elixir-format
 msgid "Bulkheads"
 msgstr "隔离舱"
@@ -3363,7 +3363,7 @@ msgstr "排除的候选项"
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/model_serving_components.ex:138
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:302
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:495
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:505
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:139
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:385
 #, elixir-autogen, elixir-format
@@ -3426,7 +3426,7 @@ msgstr "更改为"
 msgid "Changed to:"
 msgstr "更改为："
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:374
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:384
 #, elixir-autogen, elixir-format
 msgid "Changes save automatically."
 msgstr "更改会自动保存。"
@@ -3575,18 +3575,18 @@ msgstr "熔断已解除"
 msgid "Circuit close successes"
 msgstr "关闭熔断所需成功次数"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:464
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:474
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:306
 #, elixir-autogen, elixir-format
 msgid "Circuit failure threshold"
 msgstr "熔断失败阈值"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:466
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:476
 #, elixir-autogen, elixir-format
 msgid "Circuit half open probe limit"
 msgstr "熔断半开探测上限"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:465
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:475
 #, elixir-autogen, elixir-format
 msgid "Circuit open seconds"
 msgstr "熔断开启时长（秒）"
@@ -3613,7 +3613,7 @@ msgstr "熔断恢复"
 msgid "Circuit recovery in progress"
 msgstr "熔断恢复中"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:467
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:477
 #, elixir-autogen, elixir-format
 msgid "Circuit success threshold"
 msgstr "熔断成功阈值"
@@ -3664,7 +3664,7 @@ msgstr "清除已存储的签名密钥"
 msgid "Clear stored token — reopens /metrics"
 msgstr "清除已存储的 Token — 重新开放 /metrics"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:326
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:336
 #, elixir-autogen, elixir-format
 msgid "Clear stored value"
 msgstr "清除已存储的值"
@@ -3674,7 +3674,7 @@ msgstr "清除已存储的值"
 msgid "Clear upstream search"
 msgstr "清除上游搜索"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:507
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:520
 #, elixir-autogen, elixir-format
 msgid "Cleared"
 msgstr "已清除"
@@ -4554,7 +4554,7 @@ msgstr "截止时间"
 msgid "Debug error"
 msgstr "调试错误"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:478
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:488
 #, elixir-autogen, elixir-format
 msgid "Decompression algorithms"
 msgstr "解压算法"
@@ -4738,8 +4738,8 @@ msgstr "桌面客户端"
 msgid "Details"
 msgstr "详情"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:497
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:570
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:507
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:583
 #, elixir-autogen, elixir-format
 msgid "Development"
 msgstr "开发"
@@ -4750,14 +4750,14 @@ msgid "Development data imports"
 msgstr "开发数据导入"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/development.ex:30
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:481
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:494
 #, elixir-autogen, elixir-format
 msgid "Development helpers"
 msgstr "开发辅助工具"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:185
 #: lib/codex_pooler_web/live/admin/pages/system_live.ex:198
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:232
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:211
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:245
 #, elixir-autogen, elixir-format
 msgid "Development helpers are not available"
 msgstr "开发辅助工具不可用"
@@ -4767,7 +4767,7 @@ msgstr "开发辅助工具不可用"
 msgid "Development helpers are not enabled for this build."
 msgstr "此构建未启用开发辅助工具。"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:520
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:533
 #, elixir-autogen, elixir-format
 msgid "Development support is not compiled for this environment"
 msgstr "此环境未编译开发支持模块"
@@ -5176,7 +5176,7 @@ msgstr "为此运营者账号启用仅限元数据的 MCP 访问，并管理带�
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:900
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:231
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:508
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:518
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/mcp.ex:45
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/provider_credits_components.ex:138
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:491
@@ -5418,7 +5418,7 @@ msgstr "已过期"
 msgid "Expired alias TTL (s)"
 msgstr "过期别名 TTL（s）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:456
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:466
 #, elixir-autogen, elixir-format
 msgid "Expired alias ttl seconds"
 msgstr "过期别名 TTL（秒）"
@@ -5579,7 +5579,7 @@ msgstr "订阅源不可用"
 msgid "File bridge"
 msgstr "文件桥接"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:477
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:490
 #, elixir-autogen, elixir-format
 msgid "File bridge limits"
 msgstr "文件桥接限制"
@@ -5621,7 +5621,7 @@ msgstr "文件状态"
 msgid "File upload limit"
 msgstr "文件上传上限"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:484
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:494
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:387
 #, elixir-autogen, elixir-format
 msgid "Files"
@@ -5729,13 +5729,13 @@ msgid "Finished"
 msgstr "已完成"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:42
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:569
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:582
 #, elixir-autogen, elixir-format
 msgid "Firewall"
 msgstr "防火墙"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:89
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:474
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:484
 #, elixir-autogen, elixir-format
 msgid "Firewall allowlist"
 msgstr "防火墙允许列表"
@@ -5811,13 +5811,13 @@ msgstr "所选上游支持时，强制使用普通 Responses。"
 msgid "Forwarded client IP source"
 msgstr "转发客户端 IP 来源"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:476
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:486
 #, elixir-autogen, elixir-format
 msgid "Forwarded client ip source"
 msgstr "转发客户端 IP 来源"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:159
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:477
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:487
 #, elixir-autogen, elixir-format
 msgid "Forwarded proxy depth"
 msgstr "转发代理层数"
@@ -5827,7 +5827,7 @@ msgstr "转发代理层数"
 msgid "Fresh"
 msgstr "新鲜"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:512
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:522
 #, elixir-autogen, elixir-format
 msgid "From"
 msgstr "发件人"
@@ -5847,9 +5847,9 @@ msgstr "%{model} 使用 Full"
 msgid "Full is an advanced provider-dependent override using ordinary Responses; upstream compatibility can change or reject it. Pooler never silently downgrades Full — switch a model back to Auto or Lite to change its configured mode."
 msgstr "Full 是依赖服务商支持的高级覆盖模式，使用普通 Responses；上游兼容性可能变化或拒绝该模式。Pooler 绝不会静默降级 Full——请将模型切回自动或 Lite 来更改配置模式。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:435
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:445
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:36
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:568
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:581
 #, elixir-autogen, elixir-format
 msgid "Gateway"
 msgstr "网关"
@@ -5860,12 +5860,12 @@ msgid "Gateway Timeout"
 msgstr "网关超时"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:37
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:475
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:488
 #, elixir-autogen, elixir-format
 msgid "Gateway controls"
 msgstr "网关控制"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:436
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:446
 #, elixir-autogen, elixir-format
 msgid "Gateway debug"
 msgstr "网关调试"
@@ -6011,7 +6011,7 @@ msgstr "隐藏分配给此运营者的 Pool（%{pools}）"
 msgid "High"
 msgstr "高"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:509
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:519
 #, elixir-autogen, elixir-format
 msgid "Host"
 msgstr "主机"
@@ -6096,7 +6096,7 @@ msgstr "可用时"
 msgid "Impacted Pool"
 msgstr "受影响的 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:498
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:508
 #, elixir-autogen, elixir-format
 msgid "Impeccable live enabled"
 msgstr "启用 Impeccable Live"
@@ -6239,7 +6239,7 @@ msgid "Info"
 msgstr "信息"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:80
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:473
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:483
 #, elixir-autogen, elixir-format
 msgid "Ingress"
 msgstr "入口"
@@ -6336,7 +6336,7 @@ msgstr "可访问整个实例中的所有 Pool 和设置。"
 msgid "Instance-wide owner or Pool-scoped admin"
 msgstr "实例范围的所有者或限定 Pool 的管理员"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:332
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:345
 #, elixir-autogen, elixir-format
 msgid "Instance-wide runtime settings, from gateway and ingress behavior to metrics and SMTP delivery."
 msgstr "实例范围的运行时设置，涵盖网关和入口行为、指标及 SMTP 投递。"
@@ -6500,7 +6500,7 @@ msgstr "此令牌仅显示一次。之后只能通过前缀 %{prefix} 识别。"
 msgid "It stops working immediately. Request history is retained without a link to this key. Deleting the key cannot be undone."
 msgstr "密钥将立即停止工作。请求历史记录会保留，但不再关联此密钥。删除密钥无法撤销。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:306
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:316
 #, elixir-autogen, elixir-format
 msgid "JSON object. Leave existing keys intact unless intentionally changing this policy."
 msgstr "JSON 对象。除非有意更改此策略，否则请保留现有键。"
@@ -6734,7 +6734,7 @@ msgid "Leave blank for all route classes. This uses worst-wins evaluation across
 msgstr "留空表示所有路由类别。评估时以所有类别中的最差状态为准。"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:241
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:339
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:349
 #, elixir-autogen, elixir-format
 msgid "Leave blank to preserve"
 msgstr "留空以保留原值"
@@ -6999,7 +6999,7 @@ msgstr "下次完整加载页面时，从正在运行的本地 Impeccable 辅助
 msgid "Local operator"
 msgstr "本地运营者"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:524
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:534
 #, elixir-autogen, elixir-format
 msgid "Lock version"
 msgstr "锁版本"
@@ -7028,7 +7028,7 @@ msgstr "退出其他会话"
 msgid "Logged out successfully."
 msgstr "已成功退出登录。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:490
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:500
 #, elixir-autogen, elixir-format
 msgid "Login base url"
 msgstr "登录基础 URL"
@@ -7092,7 +7092,7 @@ msgid "Low usable assignments"
 msgstr "可用分配不足"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/mcp.ex:26
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:566
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:579
 #, elixir-autogen, elixir-format
 msgid "MCP"
 msgstr "MCP"
@@ -7160,7 +7160,7 @@ msgid "MCP requests"
 msgstr "MCP 请求"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/mcp.ex:27
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:482
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:495
 #, elixir-autogen, elixir-format
 msgid "MCP service"
 msgstr "MCP 服务"
@@ -7238,7 +7238,7 @@ msgstr "匹配的缓存键优先使用同一符合条件的上游。"
 msgid "Max"
 msgstr "最大"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:479
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:489
 #, elixir-autogen, elixir-format
 msgid "Max compressed body bytes"
 msgstr "压缩请求体大小上限（字节）"
@@ -7254,7 +7254,7 @@ msgstr "最大压缩字节数"
 msgid "Max concurrent"
 msgstr "最大并发数"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:480
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:490
 #, elixir-autogen, elixir-format
 msgid "Max decompressed body bytes"
 msgstr "解压后请求体大小上限（字节）"
@@ -7264,7 +7264,7 @@ msgstr "解压后请求体大小上限（字节）"
 msgid "Max decompressed bytes"
 msgstr "最大解压字节数"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:481
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:491
 #, elixir-autogen, elixir-format
 msgid "Max decompression ratio"
 msgstr "解压比上限"
@@ -7274,12 +7274,12 @@ msgstr "解压比上限"
 msgid "Max ratio"
 msgstr "最大比率"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:485
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:495
 #, elixir-autogen, elixir-format
 msgid "Max size bytes"
 msgstr "大小上限（字节）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:488
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:498
 #, elixir-autogen, elixir-format
 msgid "Max upload bytes"
 msgstr "上传大小上限（字节）"
@@ -7321,7 +7321,7 @@ msgstr "网关请求等待池中可用连接的最长时间。"
 msgid "Maximum time allowed to establish a connection to an upstream account."
 msgstr "与上游账号建立连接所允许的最长时间。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:500
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:510
 #, elixir-autogen, elixir-format
 msgid "Mcp"
 msgstr "MCP"
@@ -7354,7 +7354,7 @@ msgstr "消息"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:135
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:47
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:523
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:533
 #, elixir-autogen, elixir-format
 msgid "Metadata"
 msgstr "元数据"
@@ -7364,21 +7364,21 @@ msgstr "元数据"
 msgid "Method Not Allowed"
 msgstr "不允许使用此方法"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:501
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:511
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/metrics.ex:28
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:567
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:580
 #, elixir-autogen, elixir-format
 msgid "Metrics"
 msgstr "指标"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/metrics.ex:29
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/metrics.ex:58
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:483
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:496
 #, elixir-autogen, elixir-format
 msgid "Metrics bearer token"
 msgstr "指标 Bearer Token"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:500
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:513
 #, elixir-autogen, elixir-format
 msgid "Metrics bearer token cleared"
 msgstr "指标 Bearer Token 已清除"
@@ -7505,7 +7505,7 @@ msgstr "模型目录同步失败"
 msgid "Model catalog sync is still running"
 msgstr "模型目录同步仍在进行"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:471
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:481
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:71
 #, elixir-autogen, elixir-format
 msgid "Model context window overrides"
@@ -7901,7 +7901,7 @@ msgstr "无上限"
 msgid "No caps configured"
 msgstr "未配置上限"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:375
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:385
 #, elixir-autogen, elixir-format
 msgid "No changes saved in this card yet."
 msgstr "此卡片尚未保存任何更改。"
@@ -8558,7 +8558,7 @@ msgstr "重试后，一个请求可能包含多次尝试。这些信号按尝试
 msgid "One upstream account up close: serving state, quota evidence, and its recovery actions."
 msgstr "查看单个上游账号的详情：服务状态、配额证据及恢复操作。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:247
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:257
 #, elixir-autogen, elixir-format
 msgid "One value per line or comma-separated."
 msgstr "每行一个值，或用逗号分隔。"
@@ -8583,7 +8583,7 @@ msgstr "仅包含最先报告的名称与发送模型不同，或服务商在响
 msgid "Only instance owners can inspect global background job state."
 msgstr "只有实例所有者可以查看全局后台任务状态。"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:339
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:352
 #, elixir-autogen, elixir-format
 msgid "Only instance owners can inspect or change global system settings."
 msgstr "只有实例所有者可以查看或修改全局系统设置。"
@@ -8594,7 +8594,7 @@ msgstr "只有实例所有者可以查看或修改全局系统设置。"
 msgid "Only instance owners can manage operators."
 msgstr "只有实例所有者可以管理运营者。"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:375
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:388
 #, elixir-autogen, elixir-format
 msgid "Only instance owners can manage system settings"
 msgstr "只有实例所有者可以管理系统设置"
@@ -8740,12 +8740,12 @@ msgstr "OpenAI 状态轮询"
 msgid "OpenAI-style /v1 compatibility routes."
 msgstr "OpenAI 风格的 /v1 兼容路由。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:496
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:506
 #, elixir-autogen, elixir-format
 msgid "Openai pricing url"
 msgstr "OpenAI 定价 URL"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:493
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:503
 #, elixir-autogen, elixir-format
 msgid "Openai status polling enabled"
 msgstr "启用 OpenAI 状态轮询"
@@ -8766,7 +8766,7 @@ msgstr "操作失败"
 msgid "Operations alerts"
 msgstr "运维告警"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:489
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:499
 #, elixir-autogen, elixir-format
 msgid "Operator"
 msgstr "运营者"
@@ -9068,7 +9068,7 @@ msgstr "部分完成"
 
 #: lib/codex_pooler_web/controllers/user_session_controller.ex:237
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:168
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:520
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:530
 #: lib/codex_pooler_web/live/admin/pages/settings_live.ex:456
 #: lib/codex_pooler_web/live/auth_live/bootstrap.ex:45
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:165
@@ -9077,12 +9077,12 @@ msgstr "部分完成"
 msgid "Password"
 msgstr "密码"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:518
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:528
 #, elixir-autogen, elixir-format
 msgid "Password aad"
 msgstr "密码 AAD"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:521
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:531
 #, elixir-autogen, elixir-format
 msgid "Password action"
 msgstr "密码操作"
@@ -9109,7 +9109,7 @@ msgstr "需要修改密码"
 msgid "Password changed"
 msgstr "密码已更改"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:516
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:526
 #, elixir-autogen, elixir-format
 msgid "Password ciphertext"
 msgstr "密码密文"
@@ -9119,12 +9119,12 @@ msgstr "密码密文"
 msgid "Password could not be updated"
 msgstr "无法更新密码"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:519
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:529
 #, elixir-autogen, elixir-format
 msgid "Password key version"
 msgstr "密码密钥版本"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:517
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:527
 #, elixir-autogen, elixir-format
 msgid "Password nonce"
 msgstr "密码随机数"
@@ -9596,7 +9596,7 @@ msgstr "Pool"
 msgid "Poor"
 msgstr "较差"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:510
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:520
 #, elixir-autogen, elixir-format
 msgid "Port"
 msgstr "端口"
@@ -9713,28 +9713,28 @@ msgstr "按 priority 层级计价"
 msgid "Pricing availability"
 msgstr "计价可用性"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:229
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:242
 #, elixir-autogen, elixir-format
 msgid "Pricing catalog could not be imported"
 msgstr "无法导入定价目录"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:221
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:234
 #, elixir-autogen, elixir-format
 msgid "Pricing catalog imported"
 msgstr "定价目录已导入"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:140
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:480
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:493
 #, elixir-autogen, elixir-format
 msgid "Pricing catalog source"
 msgstr "定价目录来源"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:547
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:560
 #, elixir-autogen, elixir-format
 msgid "Pricing import failed: %{code} %{message}"
 msgstr "定价导入失败：%{code} %{message}"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:209
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:222
 #, elixir-autogen, elixir-format
 msgid "Pricing imported: %{inserted} inserted, %{skipped} skipped, %{total} total."
 msgid_plural "Pricing imported: %{inserted} inserted, %{skipped} skipped, %{total} total."
@@ -9865,7 +9865,7 @@ msgstr "需要代理身份验证"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:99
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:108
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:479
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:492
 #, elixir-autogen, elixir-format
 msgid "Public operator app URL"
 msgstr "运营者应用公开 URL"
@@ -10407,8 +10407,8 @@ msgstr "重新加载任意管理页面以连接实时客户端。"
 msgid "Reload the page or adjust the filters to try again."
 msgstr "请重新加载页面或调整筛选条件后重试。"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:265
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:446
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:278
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:459
 #, elixir-autogen, elixir-format
 msgid "Reload this card and retry."
 msgstr "请重新加载此卡片后重试。"
@@ -10781,7 +10781,7 @@ msgid "Retired %{time}"
 msgstr "于 %{time} 停止跟踪"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:75
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:515
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:525
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/smtp.ex:128
 #, elixir-autogen, elixir-format
 msgid "Retries"
@@ -10830,7 +10830,7 @@ msgstr "查看此运营者账号的活跃浏览器会话。"
 msgid "Review effective policy"
 msgstr "检查有效策略"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:447
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:460
 #, elixir-autogen, elixir-format
 msgid "Review errors before saving this card."
 msgstr "保存此卡片前请检查错误。"
@@ -10842,7 +10842,7 @@ msgstr "保存此卡片前请检查错误。"
 msgid "Review the recorded saved reset status before taking another action"
 msgstr "执行其他操作前，请先查看记录的已保存的重置状态"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:226
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:236
 #, elixir-autogen, elixir-format
 msgid "Review this card before saving."
 msgstr "保存前请检查此卡片。"
@@ -11031,7 +11031,7 @@ msgstr "需要新的虚拟数据或价格快照时，请运行开发数据导入
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:28
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:81
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:476
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:489
 #, elixir-autogen, elixir-format
 msgid "Runtime ingress"
 msgstr "运行时入口"
@@ -11042,38 +11042,38 @@ msgid "Runtime limits"
 msgstr "运行时限制"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/smtp.ex:28
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:565
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:578
 #, elixir-autogen, elixir-format
 msgid "SMTP"
 msgstr "SMTP"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:619
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:632
 #, elixir-autogen, elixir-format
 msgid "SMTP SSL must be true or false"
 msgstr "SMTP SSL 必须为 true 或 false"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:590
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:603
 #, elixir-autogen, elixir-format
 msgid "SMTP TLS handshake failed; verify SSL/TLS mode and certificate settings"
 msgstr "SMTP TLS 握手失败；请检查 SSL/TLS 模式和证书设置"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:620
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:633
 #, elixir-autogen, elixir-format
 msgid "SMTP TLS must be one of always, if_available, or never"
 msgstr "SMTP TLS 必须为 always、if_available 或 never"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:587
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:600
 #, elixir-autogen, elixir-format
 msgid "SMTP authentication failed"
 msgstr "SMTP 身份验证失败"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:593
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:606
 #, elixir-autogen, elixir-format
 msgid "SMTP connection failed"
 msgstr "SMTP 连接失败"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/smtp.ex:29
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:484
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:497
 #, elixir-autogen, elixir-format
 msgid "SMTP delivery"
 msgstr "SMTP 投递"
@@ -11083,17 +11083,17 @@ msgstr "SMTP 投递"
 msgid "SMTP enabled"
 msgstr "启用 SMTP"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:615
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:628
 #, elixir-autogen, elixir-format
 msgid "SMTP from address must be a string"
 msgstr "SMTP 发件地址必须为字符串"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:609
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:622
 #, elixir-autogen, elixir-format
 msgid "SMTP from address must be configured"
 msgstr "必须配置 SMTP 发件地址"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:613
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:626
 #, elixir-autogen, elixir-format
 msgid "SMTP from address must be present when SMTP is enabled"
 msgstr "启用 SMTP 时必须填写 SMTP 发件地址"
@@ -11103,17 +11103,17 @@ msgstr "启用 SMTP 时必须填写 SMTP 发件地址"
 msgid "SMTP host"
 msgstr "SMTP 主机"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:614
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:627
 #, elixir-autogen, elixir-format
 msgid "SMTP host must be a string"
 msgstr "SMTP 主机必须为字符串"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:612
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:625
 #, elixir-autogen, elixir-format
 msgid "SMTP host must be present when SMTP is enabled"
 msgstr "启用 SMTP 时必须填写 SMTP 主机"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:584
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:597
 #, elixir-autogen, elixir-format
 msgid "SMTP is disabled"
 msgstr "SMTP 已禁用"
@@ -11133,17 +11133,17 @@ msgstr "尚未配置用于邀请邮件的 SMTP。"
 msgid "SMTP password"
 msgstr "SMTP 密码"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:596
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:609
 #, elixir-autogen, elixir-format
 msgid "SMTP password is unavailable"
 msgstr "SMTP 密码不可用"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:617
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:630
 #, elixir-autogen, elixir-format
 msgid "SMTP password must be a string"
 msgstr "SMTP 密码必须为字符串"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:610
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:623
 #, elixir-autogen, elixir-format
 msgid "SMTP password must be present when SMTP username is set"
 msgstr "设置 SMTP 用户名时必须填写 SMTP 密码"
@@ -11153,60 +11153,60 @@ msgstr "设置 SMTP 用户名时必须填写 SMTP 密码"
 msgid "SMTP port"
 msgstr "SMTP 端口"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:607
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:620
 #, elixir-autogen, elixir-format
 msgid "SMTP port must be a positive integer"
 msgstr "SMTP 端口必须为正整数"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:606
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:619
 #, elixir-autogen, elixir-format
 msgid "SMTP relay host is required"
 msgstr "必须填写 SMTP 中继主机"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:618
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:631
 #, elixir-autogen, elixir-format
 msgid "SMTP retries must be a non-negative integer"
 msgstr "SMTP 重试次数必须为非负整数"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:589
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:602
 #, elixir-autogen, elixir-format
 msgid "SMTP server does not support the requested TLS mode"
 msgstr "SMTP 服务器不支持请求的 TLS 模式"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:588
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:601
 #, elixir-autogen, elixir-format
 msgid "SMTP server does not support the requested authentication flow"
 msgstr "SMTP 服务器不支持请求的身份验证流程"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:591
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:604
 #, elixir-autogen, elixir-format
 msgid "SMTP server rejected the test email"
 msgstr "SMTP 服务器拒绝了测试邮件"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:592
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:605
 #, elixir-autogen, elixir-format
 msgid "SMTP server returned an unexpected response"
 msgstr "SMTP 服务器返回了意外响应"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:594
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:607
 #, elixir-autogen, elixir-format
 msgid "SMTP server temporarily rejected the test email"
 msgstr "SMTP 服务器暂时拒绝了测试邮件"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:581
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:621
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:594
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:634
 #, elixir-autogen, elixir-format
 msgid "SMTP settings need correction before testing."
 msgstr "测试前需要修正 SMTP 设置。"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:161
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:595
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:604
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:174
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:608
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:617
 #, elixir-autogen, elixir-format
 msgid "SMTP test email failed"
 msgstr "SMTP 测试邮件发送失败"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:586
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:599
 #, elixir-autogen, elixir-format
 msgid "SMTP test email timed out"
 msgstr "SMTP 测试邮件发送超时"
@@ -11216,17 +11216,17 @@ msgstr "SMTP 测试邮件发送超时"
 msgid "SMTP username"
 msgstr "SMTP 用户名"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:608
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:621
 #, elixir-autogen, elixir-format
 msgid "SMTP username and password are both required for authentication"
 msgstr "身份验证同时需要 SMTP 用户名和密码"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:616
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:629
 #, elixir-autogen, elixir-format
 msgid "SMTP username must be a string"
 msgstr "SMTP 用户名必须为字符串"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:611
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:624
 #, elixir-autogen, elixir-format
 msgid "SMTP username must be present when SMTP password is set"
 msgstr "设置 SMTP 密码时必须填写 SMTP 用户名"
@@ -11246,17 +11246,17 @@ msgstr "SSL"
 msgid "Safe metadata"
 msgstr "安全元数据"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:182
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:195
 #, elixir-autogen, elixir-format
 msgid "Sample data could not be imported"
 msgstr "无法导入示例数据"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:174
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:187
 #, elixir-autogen, elixir-format
 msgid "Sample data imported"
 msgstr "示例数据已导入"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:528
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:541
 #, elixir-autogen, elixir-format
 msgid "Sample data imported: %{pools} pools, %{api_keys} API keys, %{upstream_accounts} upstream accounts, %{assignments} assignments, %{models} models, %{quota_windows} quota windows, %{request_logs} request logs, %{invites} invites, %{audit_events} audit events, and %{jobs} jobs."
 msgid_plural "Sample data imported: %{pools} pools, %{api_keys} API keys, %{upstream_accounts} upstream accounts, %{assignments} assignments, %{models} models, %{quota_windows} quota windows, %{request_logs} request logs, %{invites} invites, %{audit_events} audit events, and %{jobs} jobs."
@@ -11287,7 +11287,7 @@ msgstr "保存 API 密钥"
 msgid "Save MCP account gate"
 msgstr "保存 MCP 账号开关"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:370
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:380
 #, elixir-autogen, elixir-format
 msgid "Save MCP service"
 msgstr "保存 MCP 服务"
@@ -11297,7 +11297,7 @@ msgstr "保存 MCP 服务"
 msgid "Save Pool"
 msgstr "保存 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:372
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:382
 #, elixir-autogen, elixir-format
 msgid "Save SMTP delivery"
 msgstr "保存 SMTP 投递设置"
@@ -11307,12 +11307,12 @@ msgstr "保存 SMTP 投递设置"
 msgid "Save account"
 msgstr "保存账号"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:366
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:376
 #, elixir-autogen, elixir-format
 msgid "Save audio limit"
 msgstr "保存音频限制"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:368
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:378
 #, elixir-autogen, elixir-format
 msgid "Save catalog source"
 msgstr "保存目录来源"
@@ -11322,22 +11322,22 @@ msgstr "保存目录来源"
 msgid "Save channel"
 msgstr "保存渠道"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:369
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:379
 #, elixir-autogen, elixir-format
 msgid "Save development helpers"
 msgstr "保存开发辅助功能"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:365
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:375
 #, elixir-autogen, elixir-format
 msgid "Save file limits"
 msgstr "保存文件限制"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:363
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:373
 #, elixir-autogen, elixir-format
 msgid "Save gateway controls"
 msgstr "保存网关控制"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:371
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:381
 #, elixir-autogen, elixir-format
 msgid "Save metrics token"
 msgstr "保存指标令牌"
@@ -11353,7 +11353,7 @@ msgstr "保存模型模式"
 msgid "Save operator"
 msgstr "保存运营者"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:367
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:377
 #, elixir-autogen, elixir-format
 msgid "Save operator URL"
 msgstr "保存运营者 URL"
@@ -11371,7 +11371,7 @@ msgstr "保存策略"
 msgid "Save rule"
 msgstr "保存规则"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:364
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:374
 #, elixir-autogen, elixir-format
 msgid "Save runtime ingress"
 msgstr "保存运行时入口"
@@ -11381,8 +11381,8 @@ msgstr "保存运行时入口"
 msgid "Save these details now"
 msgstr "请立即保存这些信息"
 
-#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:128
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:490
+#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:139
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:503
 #, elixir-autogen, elixir-format
 msgid "Saved"
 msgstr "已保存"
@@ -11936,7 +11936,7 @@ msgstr "登录"
 msgid "Sign out"
 msgstr "退出登录"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:585
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:598
 #, elixir-autogen, elixir-format
 msgid "Signed-in operator email is required for SMTP test email"
 msgstr "SMTP 测试邮件需要已登录运营者的邮箱地址"
@@ -11961,7 +11961,7 @@ msgstr "签名密钥"
 msgid "Signing secret %{status}"
 msgstr "签名密钥%{status}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:522
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:532
 #, elixir-autogen, elixir-format
 msgid "Singleton"
 msgstr "单例"
@@ -11971,7 +11971,7 @@ msgstr "单例"
 msgid "Six-digit code"
 msgstr "六位代码"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:507
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:517
 #, elixir-autogen, elixir-format
 msgid "Smtp"
 msgstr "SMTP"
@@ -12003,12 +12003,12 @@ msgstr "来源"
 msgid "Spend banked resets without operator action; the cards below decide when."
 msgstr "无需运营者操作即可消耗储备重置；下方卡片决定何时执行。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:437
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:447
 #, elixir-autogen, elixir-format
 msgid "Sse keepalive interval ms"
 msgstr "SSE 保活间隔（ms）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:513
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:523
 #, elixir-autogen, elixir-format
 msgid "Ssl"
 msgstr "SSL"
@@ -12203,7 +12203,7 @@ msgstr "已存储的签名密钥：%{status}"
 msgid "Stored token"
 msgstr "已存储的 Token"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:325
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:335
 #, elixir-autogen, elixir-format
 msgid "Stored value"
 msgstr "已存储的值"
@@ -12279,7 +12279,7 @@ msgstr "切换为粘贴 URL。"
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:386
 #: lib/codex_pooler_web/live/admin/pages/system_live.ex:26
 #: lib/codex_pooler_web/live/admin/pages/system_live.ex:50
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:331
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:344
 #, elixir-autogen, elixir-format
 msgid "System"
 msgstr "系统"
@@ -12301,7 +12301,7 @@ msgstr "系统设置"
 msgid "System jobs require owner access"
 msgstr "系统任务需要所有者权限"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:338
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "System settings require owner access"
 msgstr "系统设置需要实例所有者权限"
@@ -12420,7 +12420,7 @@ msgstr "终态"
 msgid "Termination source"
 msgstr "终止来源"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:151
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:164
 #, elixir-autogen, elixir-format
 msgid "Test email sent to %{recipient}"
 msgstr "测试邮件已发送至 %{recipient}"
@@ -12740,7 +12740,7 @@ msgstr "保留证据的时间戳；数值可能包含较早的报告"
 msgid "Timezone"
 msgstr "时区"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:514
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:524
 #, elixir-autogen, elixir-format
 msgid "Tls"
 msgstr "TLS"
@@ -13010,7 +13010,7 @@ msgstr "流量：过去 5 小时"
 msgid "Traffic: Last 7 days"
 msgstr "流量：过去 7 天"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:487
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:497
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:388
 #, elixir-autogen, elixir-format
 msgid "Transcription"
@@ -13032,7 +13032,7 @@ msgid "Transport failure diagnostics"
 msgstr "传输失败诊断"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:103
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:475
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:485
 #, elixir-autogen, elixir-format
 msgid "Trusted proxies"
 msgstr "受信任代理"
@@ -13168,7 +13168,7 @@ msgstr "不可用 — 未记录实测用量"
 msgid "Uncached input"
 msgstr "未缓存输入"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:268
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:278
 #, elixir-autogen, elixir-format
 msgid "Uncompressed JSON is always accepted. Compressed JSON must declare one of these values in Content-Encoding. Body size, decompressed size, ratio, and timeout limits still apply. If no encodings are selected, compressed JSON requests return 415."
 msgstr "始终接受未压缩的 JSON。压缩 JSON 必须在 Content-Encoding 中声明下列值之一。仍会应用请求体大小、解压后大小、解压比和超时限制。如果未选择任何编码，压缩 JSON 请求将返回 415。"
@@ -13292,12 +13292,12 @@ msgid "Unrestricted"
 msgstr "不限制"
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:397
-#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:142
+#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:153
 #, elixir-autogen, elixir-format
 msgid "Unsaved changes"
 msgstr "未保存的更改"
 
-#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:131
+#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:142
 #, elixir-autogen, elixir-format
 msgid "Unsaved changes, not saved by this action"
 msgstr "未保存的更改，本次操作未保存这些更改"
@@ -13359,7 +13359,7 @@ msgstr "更新此页面和上游账号列表中显示的运营者标签。"
 msgid "Update unavailable"
 msgstr "更新不可用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:525
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:535
 #, elixir-autogen, elixir-format
 msgid "Updated by user"
 msgstr "更新用户"
@@ -13433,7 +13433,7 @@ msgstr "上传一个 .json 文件"
 msgid "Upload one auth.json file"
 msgstr "上传一个 auth.json 文件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:486
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:496
 #, elixir-autogen, elixir-format
 msgid "Upload ttl seconds"
 msgstr "上传 TTL（秒）"
@@ -13625,12 +13625,12 @@ msgstr "上游认证需要关注"
 msgid "Upstream auth state"
 msgstr "上游认证状态"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:448
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:458
 #, elixir-autogen, elixir-format
 msgid "Upstream conn max idle time ms"
 msgstr "上游连接最长空闲时间（ms）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:443
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:453
 #, elixir-autogen, elixir-format
 msgid "Upstream connect timeout ms"
 msgstr "上游连接超时（ms）"
@@ -13668,7 +13668,7 @@ msgstr "上游身份"
 msgid "Upstream identity id"
 msgstr "上游身份 ID"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:444
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:454
 #, elixir-autogen, elixir-format
 msgid "Upstream pool timeout ms"
 msgstr "上游连接池超时（ms）"
@@ -13678,7 +13678,7 @@ msgstr "上游连接池超时（ms）"
 msgid "Upstream reasoning"
 msgstr "上游推理强度"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:445
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:455
 #, elixir-autogen, elixir-format
 msgid "Upstream receive timeout ms"
 msgstr "上游接收超时（ms）"
@@ -13703,12 +13703,12 @@ msgstr "上游状态"
 msgid "Upstream timing"
 msgstr "上游时限"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:451
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:461
 #, elixir-autogen, elixir-format
 msgid "Upstream token refresh margin seconds"
 msgstr "上游令牌刷新提前量（秒）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:454
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:464
 #, elixir-autogen, elixir-format
 msgid "Upstream token refresh proactive enabled"
 msgstr "启用上游令牌主动刷新"
@@ -13867,7 +13867,7 @@ msgstr "使用率阈值"
 msgid "User"
 msgstr "用户"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:511
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:521
 #, elixir-autogen, elixir-format
 msgid "Username"
 msgstr "用户名"
@@ -14017,12 +14017,12 @@ msgstr "Webhook URL"
 msgid "Websocket idle timeout (ms)"
 msgstr "Websocket 空闲超时（ms）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:438
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:448
 #, elixir-autogen, elixir-format
 msgid "Websocket idle timeout ms"
 msgstr "WebSocket 空闲超时（ms）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:441
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:451
 #, elixir-autogen, elixir-format
 msgid "Websocket owner idle timeout ms"
 msgstr "WebSocket 所有者空闲超时（ms）"
@@ -14411,12 +14411,12 @@ msgstr "已关闭"
 msgid "completed"
 msgstr "已完成"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:555
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:568
 #, elixir-autogen, elixir-format
 msgid "concurrent pricing snapshot conflicts with candidate semantics"
 msgstr "并发定价快照与候选语义冲突"
 
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:401
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:411
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:87
 #, elixir-autogen, elixir-format
 msgid "configured"
@@ -14701,7 +14701,7 @@ msgstr "失败"
 msgid "failures"
 msgstr "失败"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:556
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:569
 #, elixir-autogen, elixir-format
 msgid "fast and priority pricing aliases conflict"
 msgstr "fast 和 priority 定价别名冲突"
@@ -14800,7 +14800,7 @@ msgstr "不符合条件"
 msgid "instance owner access is required to delete an unassigned account"
 msgstr "删除未分配的账号需要实例所有者权限"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:602
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:615
 #, elixir-autogen, elixir-format
 msgid "instance setting secret operation failed"
 msgstr "实例设置密钥操作失败"
@@ -15052,8 +15052,8 @@ msgstr "不可用"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:321
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:331
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:402
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:404
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:412
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:414
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/metrics.ex:101
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:88
 #, elixir-autogen, elixir-format
@@ -15242,22 +15242,22 @@ msgstr "已分配的 Pool"
 msgid "present"
 msgstr "存在"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:554
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:567
 #, elixir-autogen, elixir-format
 msgid "pricing catalog is incompatible with the supported format"
 msgstr "定价目录与支持的格式不兼容"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:553
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:566
 #, elixir-autogen, elixir-format
 msgid "pricing catalog is not valid JSON"
 msgstr "定价目录不是有效的 JSON"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:557
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:570
 #, elixir-autogen, elixir-format
 msgid "pricing catalog returned HTTP %{status}"
 msgstr "定价目录返回 HTTP %{status}"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:552
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:565
 #, elixir-autogen, elixir-format
 msgid "pricing catalog transport failed"
 msgstr "定价目录传输失败"
@@ -15629,8 +15629,8 @@ msgstr "当前角色无法在请求的作用域执行此操作"
 msgid "the assigned-pool admin cannot access the requested Pool"
 msgstr "分配到 Pool 的管理员无法访问请求的 Pool"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:625
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:630
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:638
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:643
 #, elixir-autogen, elixir-format
 msgid "the signed-in operator"
 msgstr "已登录的运营者"
@@ -15718,7 +15718,7 @@ msgstr "请准确输入当前账号标签"
 #: lib/codex_pooler_web/live/admin/components/pages/stats/kpi_strip.ex:132
 #: lib/codex_pooler_web/live/admin/components/pages/stats/leaderboard.ex:222
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_distribution.ex:133
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:403
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:413
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:54
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:341
 #, elixir-autogen, elixir-format
@@ -15840,12 +15840,12 @@ msgstr "上游身份并非可在本地重新激活的状态"
 msgid "upstream identity was not found"
 msgstr "未找到上游身份"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:550
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:563
 #, elixir-autogen, elixir-format
 msgid "url must be a string"
 msgstr "URL 必须是字符串"
 
-#: lib/codex_pooler_web/live/admin/pages/system_live.ex:551
+#: lib/codex_pooler_web/live/admin/pages/system_live.ex:564
 #, elixir-autogen, elixir-format
 msgid "url must be an absolute HTTP or HTTPS URL"
 msgstr "URL 必须是绝对 HTTP 或 HTTPS 地址"
@@ -18607,13 +18607,13 @@ msgid "Recently recovered"
 msgstr "近期已恢复"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:184
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:482
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:492
 #, elixir-autogen, elixir-format
 msgid "Body read timeout (ms)"
 msgstr "请求体读取超时（ms）"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:190
-#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:483
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:493
 #, elixir-autogen, elixir-format
 msgid "Decompression timeout (ms)"
 msgstr "解压超时（ms）"
@@ -18762,3 +18762,8 @@ msgstr "由于某个筛选条件不可用，未显示任何告警事件"
 #, elixir-autogen, elixir-format
 msgid "Delivery channels"
 msgstr "投递渠道"
+
+#: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:51
+#, elixir-autogen, elixir-format
+msgid "Reload this card"
+msgstr "重新加载此卡片"
