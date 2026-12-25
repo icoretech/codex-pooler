@@ -38,6 +38,9 @@ defmodule CodexPooler.Upstreams.Assignments do
         }
   defdelegate count_pool_assignments_by_pool_ids(pool_ids), to: PoolAssignments
 
+  @spec count_identities_for_pool_ids([Ecto.UUID.t()]) :: non_neg_integer()
+  defdelegate count_identities_for_pool_ids(pool_ids), to: PoolAssignments
+
   @spec list_active_pool_assignments(Pool.t() | Ecto.UUID.t()) :: [PoolUpstreamAssignment.t()]
   defdelegate list_active_pool_assignments(pool_or_id), to: PoolAssignments
 

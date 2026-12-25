@@ -81,7 +81,7 @@ defmodule CodexPoolerWeb.Admin.PoolsReadModel do
         }
 
   @spec empty_metrics() :: metrics()
-  def empty_metrics, do: pool_metrics([])
+  def empty_metrics, do: pool_metrics([], "24h", 0)
 
   @spec load_structural(term(), map()) :: page_state()
   def load_structural(scope, filters) do
@@ -96,10 +96,12 @@ defmodule CodexPoolerWeb.Admin.PoolsReadModel do
 
     {api_key_options, api_key_warnings} = PoolForm.load_api_key_options(scope, can_manage_pools?)
 
+    pool_ids = Enum.map(pool_rows, & &1.pool.id)
+
     %{
       pools: visible_pool_rows,
-      pool_metrics: pool_metrics(pool_rows, traffic_window),
-      traffic_pool_ids: Enum.map(pool_rows, & &1.pool.id),
+      pool_metrics: pool_metrics(pool_rows, traffic_window, UpstreamAssignments.count_identities_for_pool_ids(pool_ids)),
+      traffic_pool_ids: pool_ids,
       can_manage_pools?: can_manage_pools?,
       can_operate_pools?: can_operate_pools?,
       upstream_identity_options: upstream_identity_options,
@@ -334,26 +336,18 @@ defmodule CodexPoolerWeb.Admin.PoolsReadModel do
   defp pool_matches_status?(_pool_row, "all"), do: true
   defp pool_matches_status?(pool_row, status), do: pool_row.pool.status == status
 
-  defp pool_metrics(pool_rows) do
+  defp pool_metrics(pool_rows, traffic_window, upstream_count) do
     total_tokens = Enum.sum(Enum.map(pool_rows, & &1.total_tokens))
     latency_ms = Enum.sum(Enum.map(pool_rows, & &1.latency_ms))
 
     %{
       total_count: length(pool_rows),
-      upstream_count: Enum.sum(Enum.map(pool_rows, & &1.upstream_count)),
+      upstream_count: upstream_count,
       api_key_count: Enum.sum(Enum.map(pool_rows, & &1.api_key_count)),
       request_count: Enum.sum(Enum.map(pool_rows, & &1.request_count)),
       tokens_per_second: pool_tokens_per_second(total_tokens, latency_ms),
-      traffic_window_label: "24h"
+      traffic_window_label: PoolForm.traffic_window_short_label(traffic_window)
     }
-  end
-
-  defp pool_metrics(pool_rows, traffic_window) do
-    Map.put(
-      pool_metrics(pool_rows),
-      :traffic_window_label,
-      PoolForm.traffic_window_short_label(traffic_window)
-    )
   end
 
   defp pool_tokens_per_second(total_tokens, latency_ms) when total_tokens > 0 and latency_ms > 0,

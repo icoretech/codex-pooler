@@ -263,6 +263,22 @@ defmodule CodexPooler.Upstreams.Assignments.PoolAssignments do
 
   def count_pool_assignments_by_pool_ids(_pool_ids), do: %{}
 
+  @doc "How many accounts are linked to these Pools together. An account shared by several of them counts once."
+  @spec count_identities_for_pool_ids([Ecto.UUID.t()]) :: non_neg_integer()
+  def count_identities_for_pool_ids([]), do: 0
+
+  def count_identities_for_pool_ids(pool_ids) when is_list(pool_ids) do
+    Repo.one(
+      from assignment in PoolUpstreamAssignment,
+        join: identity in UpstreamIdentity,
+        on: identity.id == assignment.upstream_identity_id,
+        where: assignment.pool_id in ^pool_ids,
+        where: assignment.status != ^@assignment_deleted,
+        where: identity.status != ^@deleted,
+        select: count(identity.id, :distinct)
+    )
+  end
+
   @spec list_active_pool_assignments(Pool.t() | Ecto.UUID.t()) :: [
           PoolUpstreamAssignment.t()
         ]

@@ -7,6 +7,7 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveInventoryTest do
 
   alias CodexPooler.Accounts
   alias CodexPooler.Pools
+  alias CodexPooler.Upstreams.Assignments.PoolAssignments
 
   setup :register_and_log_in_user
 
@@ -31,6 +32,19 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveInventoryTest do
       assert has_element?(view, "#pool-row-#{pool.id}")
       await_traffic(view)
     end
+  end
+
+  test "an account shared by two Pools counts once in the page total", %{conn: conn, scope: scope} do
+    [first, second] = for name <- ["Shared one", "Shared two"], do: pool!(scope, name)
+    %{identity: shared} = upstream_assignment_fixture(first)
+    {:ok, _assignment} = PoolAssignments.create_pool_assignment(second, shared, %{assignment_label: "Shared"})
+    upstream_assignment_fixture(second)
+    {:ok, view, _html} = live(conn, ~p"/admin/pools")
+
+    assert view |> element("#pool-row-#{first.id}-upstream-account-count") |> render() =~ ~r/>\s*1\s*</
+    assert view |> element("#pool-row-#{second.id}-upstream-account-count") |> render() =~ ~r/>\s*2\s*</
+    assert view |> element("#pool-metric-upstreams") |> render() =~ ~r/>\s*2\s*</
+    await_traffic(view)
   end
 
   defp pool!(scope, name) do
