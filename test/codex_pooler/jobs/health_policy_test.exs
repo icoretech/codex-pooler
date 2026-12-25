@@ -4,8 +4,13 @@ defmodule CodexPooler.Jobs.HealthPolicyTest do
   alias CodexPooler.Jobs.HealthPolicy
 
   alias CodexPooler.Jobs.{
+    AlertDeliveryWorker,
+    APIKeyDeletionWorker,
     CatalogSyncWorker,
-    TokenRefreshWorker
+    PoolDeletionWorker,
+    SavedResetRedemptionWorker,
+    TokenRefreshWorker,
+    UpstreamDeletionWorker
   }
 
   @now ~U[2026-06-02 12:00:00Z]
@@ -35,6 +40,25 @@ defmodule CodexPooler.Jobs.HealthPolicyTest do
 
       assert HealthPolicy.classify(under_timeout, now: @now) == :executing
       assert HealthPolicy.classify(over_timeout, now: @now) == :stuck_executing
+    end
+
+    test "classifies jobs that no schedule lists as stuck after their worker timeout" do
+      longest_reset_recovery = %{"recovery_kind" => "stale_consuming"}
+
+      for {worker, args} <- [
+            {AlertDeliveryWorker, %{}},
+            {APIKeyDeletionWorker, %{}},
+            {PoolDeletionWorker, %{}},
+            {SavedResetRedemptionWorker, longest_reset_recovery},
+            {UpstreamDeletionWorker, %{}}
+          ] do
+        timeout_ms = worker.timeout(%Oban.Job{args: args})
+        running = job("executing", worker: worker, attempted_at: DateTime.add(@now, 1_000 - timeout_ms, :millisecond))
+        hanging = job("executing", worker: worker, attempted_at: DateTime.add(@now, -1_000 - timeout_ms, :millisecond))
+
+        assert HealthPolicy.classify(running, now: @now) == :executing
+        assert HealthPolicy.classify(hanging, now: @now) == :stuck_executing
+      end
     end
 
     test "keeps unknown historical executing workers in plain executing state" do

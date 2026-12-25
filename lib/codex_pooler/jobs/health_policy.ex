@@ -3,7 +3,14 @@ defmodule CodexPooler.Jobs.HealthPolicy do
   Classifies Oban job rows into admin attention states.
   """
 
-  alias CodexPooler.Jobs.Schedule
+  alias CodexPooler.Jobs.{
+    AlertDeliveryWorker,
+    APIKeyDeletionWorker,
+    PoolDeletionWorker,
+    SavedResetRedemptionWorker,
+    Schedule,
+    UpstreamDeletionWorker
+  }
 
   @backlog_pressure_after_seconds 5 * 60
 
@@ -91,13 +98,27 @@ defmodule CodexPooler.Jobs.HealthPolicy do
     Schedule.entries()
     |> Enum.flat_map(& &1.workers)
     |> Enum.uniq()
-    |> Map.new(fn worker -> {worker_name(worker), timeout_ms(worker)} end)
+    |> Enum.map(&{&1, %{}})
+    |> Kernel.++(unscheduled_workers())
+    |> Map.new(fn {worker, args} -> {worker_name(worker), timeout_ms(worker, args)} end)
   end
 
-  defp timeout_ms(worker) when is_atom(worker) do
+  # Workers that run on demand and belong to no schedule entry, with the args of
+  # their longest run: a projection carries no args to tell the kinds apart.
+  defp unscheduled_workers do
+    [
+      {AlertDeliveryWorker, %{}},
+      {APIKeyDeletionWorker, %{}},
+      {PoolDeletionWorker, %{}},
+      {SavedResetRedemptionWorker, %{"recovery_kind" => "stale_consuming"}},
+      {UpstreamDeletionWorker, %{}}
+    ]
+  end
+
+  defp timeout_ms(worker, args) when is_atom(worker) do
     with {:module, ^worker} <- Code.ensure_loaded(worker),
          true <- function_exported?(worker, :timeout, 1),
-         timeout when is_integer(timeout) and timeout >= 0 <- worker.timeout(%Oban.Job{}) do
+         timeout when is_integer(timeout) and timeout >= 0 <- worker.timeout(%Oban.Job{args: args}) do
       timeout
     else
       _unavailable -> nil
