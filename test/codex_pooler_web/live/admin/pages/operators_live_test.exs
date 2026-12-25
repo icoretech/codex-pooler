@@ -14,6 +14,13 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
   alias CodexPooler.Repo
   alias CodexPoolerWeb.Admin.AvatarComponents
 
+  defmodule RefusingMailAdapter do
+    use Swoosh.Adapter
+
+    @impl true
+    def deliver(_email, _config), do: {:error, :refused}
+  end
+
   setup :register_and_log_in_user
 
   @tag :create_generated_operator
@@ -892,6 +899,23 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
       refute email.html_body
       true
     end)
+  end
+
+  for operation <- ["reset", "reactivate"] do
+    test "#{operation} says that the credential email could not be sent", %{conn: conn, scope: scope} do
+      %{user: operator} = operator_fixture(scope, %{"send_email" => "false"})
+      operation = unquote(operation)
+      if operation == "reactivate", do: Accounts.deactivate_operator(scope, operator, %{})
+      CodexPooler.TestAppEnv.restore_on_exit(CodexPooler.Mailer, [])
+      Application.put_env(:codex_pooler, CodexPooler.Mailer, adapter: RefusingMailAdapter)
+
+      {:ok, view, _html} = live(conn, ~p"/admin/operators")
+      opener = if operation == "reset", do: "#reset-operator-password-#{operator.id}", else: "#reactivate-operator-#{operator.id}"
+      view |> element(opener) |> render_click()
+      view |> form("#operator-reset-password-form") |> render_submit()
+
+      assert has_element?(view, "#operator-temporary-password-dialog-receipt", "Operator email could not be sent. Copy the temporary password now.")
+    end
   end
 
   test "password reset disconnects an active target operator LiveView", %{

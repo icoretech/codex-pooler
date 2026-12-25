@@ -1110,7 +1110,7 @@ msgstr ""
 msgid "%{duration} ago"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:466
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:464
 #, elixir-autogen, elixir-format
 msgid "%{email} must use it on next sign in."
 msgstr ""
@@ -2243,7 +2243,7 @@ msgstr ""
 msgid "Adapter"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:439
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:438
 #, elixir-autogen, elixir-format
 msgid "Add a local admin account and decide how the first password is delivered."
 msgstr ""
@@ -2778,7 +2778,7 @@ msgstr ""
 msgid "Applied reasoning"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:368
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:367
 #, elixir-autogen, elixir-format
 msgid "Apply only while the role is instance admin; owners keep instance-wide access"
 msgstr ""
@@ -2867,7 +2867,7 @@ msgid "Assign this account to a visible Pool before relinking."
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:293
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:366
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:365
 #, elixir-autogen, elixir-format
 msgid "Assigned Pools"
 msgstr ""
@@ -3442,9 +3442,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:701
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1063
 #: lib/codex_pooler_web/live/admin/components/shared/components.ex:643
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:94
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:173
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:263
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:93
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:172
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:262
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr ""
@@ -4315,12 +4315,12 @@ msgstr ""
 msgid "Copy link"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:474
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:472
 #, elixir-autogen, elixir-format
 msgid "Copy one-time password"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:473
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:471
 #, elixir-autogen, elixir-format
 msgid "Copy password"
 msgstr ""
@@ -4336,7 +4336,7 @@ msgstr ""
 msgid "Copy this key before closing"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:436
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:435
 #, elixir-autogen, elixir-format
 msgid "Copy this password before closing"
 msgstr ""
@@ -4475,8 +4475,8 @@ msgstr ""
 msgid "Create channel"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:101
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:435
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:100
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:434
 #: lib/codex_pooler_web/live/admin/pages/operators_live.ex:359
 #, elixir-autogen, elixir-format
 msgid "Create operator"
@@ -5009,8 +5009,8 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:117
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:61
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:47
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:74
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:152
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:73
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:151
 #: lib/codex_pooler_web/live/auth_live/bootstrap.ex:38
 #, elixir-autogen, elixir-format
 msgid "Display name"
@@ -5050,7 +5050,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:54
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:134
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:275
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:483
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:481
 #, elixir-autogen, elixir-format
 msgid "Done"
 msgstr ""
@@ -5140,7 +5140,7 @@ msgstr ""
 msgid "Edit each limit or reset a group to its canonical runtime defaults."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:136
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:135
 #, elixir-autogen, elixir-format
 msgid "Edit operator"
 msgstr ""
@@ -5196,9 +5196,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:239
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:128
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:40
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:67
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:151
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:303
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:66
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:150
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:302
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:66
 #: lib/codex_pooler_web/live/auth_live/bootstrap.ex:34
 #: lib/codex_pooler_web/live/auth_live/login.ex:46
@@ -5392,7 +5392,7 @@ msgstr ""
 msgid "Enter this code on the provider's verification page to finish linking this account."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:317
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:316
 #, elixir-autogen, elixir-format
 msgid "Enter valid email address"
 msgstr ""
@@ -5982,7 +5982,7 @@ msgstr ""
 msgid "Gateway traffic"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:523
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:521
 #, elixir-autogen, elixir-format
 msgid "Generate secure password"
 msgstr ""
@@ -6039,7 +6039,7 @@ msgstr ""
 msgid "Half-open probe limit"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:461
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:459
 #, elixir-autogen, elixir-format
 msgid "Hand it over yourself: they have no other way to receive it."
 msgstr ""
@@ -6396,14 +6396,14 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:727
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:482
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:351
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:350
 #, elixir-autogen, elixir-format
 msgid "Instance admin"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:726
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:481
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:359
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:358
 #, elixir-autogen, elixir-format
 msgid "Instance owner"
 msgstr ""
@@ -6428,12 +6428,12 @@ msgstr ""
 msgid "Instance system"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:360
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:359
 #, elixir-autogen, elixir-format
 msgid "Instance-wide access to every Pool and setting."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:342
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:341
 #, elixir-autogen, elixir-format
 msgid "Instance-wide owner or Pool-scoped admin"
 msgstr ""
@@ -6577,7 +6577,7 @@ msgstr ""
 msgid "It expires in %{duration}."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:442
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:441
 #, elixir-autogen, elixir-format
 msgid "It is shown once, and cannot be recovered afterwards."
 msgstr ""
@@ -7098,7 +7098,7 @@ msgstr ""
 msgid "Loads the live client from the running local Impeccable helper on the next full page load."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:75
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:74
 #, elixir-autogen, elixir-format
 msgid "Local operator"
 msgstr ""
@@ -7294,7 +7294,7 @@ msgstr ""
 msgid "Manage your own MCP keys in account settings."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:352
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:351
 #, elixir-autogen, elixir-format
 msgid "Manages only the Pools assigned below."
 msgstr ""
@@ -7315,7 +7315,7 @@ msgstr ""
 msgid "Manual model will be allowed even though it is not in the catalog"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:505
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:503
 #, elixir-autogen, elixir-format
 msgid "Manual password"
 msgstr ""
@@ -7895,7 +7895,7 @@ msgstr ""
 msgid "No Pools Found"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:374
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:373
 #, elixir-autogen, elixir-format
 msgid "No Pools are available yet. Owners can still create another owner."
 msgstr ""
@@ -8940,7 +8940,7 @@ msgstr ""
 msgid "Operator created"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:214
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:213
 #, elixir-autogen, elixir-format
 msgid "Operator credential"
 msgstr ""
@@ -8955,7 +8955,7 @@ msgstr ""
 msgid "Operator email"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:53
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:458
 #, elixir-autogen, elixir-format
 msgid "Operator email could not be sent. Copy the temporary password now."
 msgstr ""
@@ -8972,7 +8972,7 @@ msgid "Operator password reset"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:23
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:134
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:133
 #, elixir-autogen, elixir-format
 msgid "Operator profile"
 msgstr ""
@@ -8982,7 +8982,7 @@ msgstr ""
 msgid "Operator reactivated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:340
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:339
 #, elixir-autogen, elixir-format
 msgid "Operator role"
 msgstr ""
@@ -10139,8 +10139,8 @@ msgstr ""
 msgid "Reactivate"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:526
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:530
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:524
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:528
 #, elixir-autogen, elixir-format
 msgid "Reactivate operator"
 msgstr ""
@@ -10788,8 +10788,8 @@ msgstr ""
 msgid "Requests the client closed before the response finished; not counted as failures"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:156
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:512
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:155
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:510
 #, elixir-autogen, elixir-format
 msgid "Require password change on next sign in"
 msgstr ""
@@ -10806,8 +10806,8 @@ msgid "Reset %{group} settings to their defaults"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:417
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:527
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:531
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:525
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:529
 #, elixir-autogen, elixir-format
 msgid "Reset password"
 msgstr ""
@@ -11462,7 +11462,7 @@ msgstr ""
 msgid "Save model modes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:180
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:179
 #, elixir-autogen, elixir-format
 msgid "Save operator"
 msgstr ""
@@ -11767,7 +11767,7 @@ msgstr ""
 msgid "Send test email to me"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:517
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:515
 #, elixir-autogen, elixir-format
 msgid "Send text credential email"
 msgstr ""
@@ -12495,7 +12495,7 @@ msgstr ""
 msgid "Target state"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:499
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:497
 #, elixir-autogen, elixir-format
 msgid "Temporary password"
 msgstr ""
@@ -13455,7 +13455,7 @@ msgstr ""
 msgid "Update the account details shown in this admin session."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:138
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:137
 #, elixir-autogen, elixir-format
 msgid "Update the local account details and whether the next sign in must change password."
 msgstr ""
@@ -13928,7 +13928,7 @@ msgstr ""
 msgid "Use either pasted JSON or one uploaded file, not both"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:523
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:521
 #, elixir-autogen, elixir-format
 msgid "Use manual password"
 msgstr ""
@@ -13968,7 +13968,7 @@ msgstr ""
 msgid "Used only in this browser until you sign in"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:506
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:504
 #, elixir-autogen, elixir-format
 msgid "Used only when manual mode is selected"
 msgstr ""
@@ -14507,9 +14507,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:667
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:707
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:955
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:110
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:189
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:279
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:109
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:188
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:278
 #: lib/codex_pooler_web/live/admin/components/shared/policy_editor_components.ex:159
 #, elixir-autogen, elixir-format
 msgid "close"
@@ -15281,7 +15281,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:243
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:912
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:916
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:537
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:535
 #, elixir-autogen, elixir-format
 msgid "operator"
 msgstr ""
@@ -15866,7 +15866,7 @@ msgstr ""
 msgid "unknown"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:541
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:539
 #, elixir-autogen, elixir-format
 msgid "unknown email"
 msgstr ""

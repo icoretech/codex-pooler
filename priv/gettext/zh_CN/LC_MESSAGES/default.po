@@ -1049,7 +1049,7 @@ msgstr "%{detail} 分配状态：%{states}。"
 msgid "%{duration} ago"
 msgstr "%{duration} 前"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:466
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:464
 #, elixir-autogen, elixir-format
 msgid "%{email} must use it on next sign in."
 msgstr "%{email} 必须在下次登录时使用此密码。"
@@ -2149,7 +2149,7 @@ msgstr "不支持此操作者类型筛选条件"
 msgid "Adapter"
 msgstr "适配器"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:439
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:438
 #, elixir-autogen, elixir-format
 msgid "Add a local admin account and decide how the first password is delivered."
 msgstr "添加本地管理员账号，并选择首次密码的交付方式。"
@@ -2683,7 +2683,7 @@ msgstr "外观"
 msgid "Applied reasoning"
 msgstr "应用推理强度"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:368
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:367
 #, elixir-autogen, elixir-format
 msgid "Apply only while the role is instance admin; owners keep instance-wide access"
 msgstr "仅在角色为实例管理员时生效；所有者始终拥有实例范围的访问权限"
@@ -2771,7 +2771,7 @@ msgid "Assign this account to a visible Pool before relinking."
 msgstr "重新关联前，请先将此账号分配到可见的 Pool。"
 
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:293
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:366
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:365
 #, elixir-autogen, elixir-format
 msgid "Assigned Pools"
 msgstr "已分配的 Pool"
@@ -3344,9 +3344,9 @@ msgstr "回调 URL"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:701
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1063
 #: lib/codex_pooler_web/live/admin/components/shared/components.ex:643
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:94
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:173
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:263
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:93
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:172
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:262
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr "取消"
@@ -4217,12 +4217,12 @@ msgstr "复制密钥前缀"
 msgid "Copy link"
 msgstr "复制链接"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:474
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:472
 #, elixir-autogen, elixir-format
 msgid "Copy one-time password"
 msgstr "复制一次性密码"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:473
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:471
 #, elixir-autogen, elixir-format
 msgid "Copy password"
 msgstr "复制密码"
@@ -4238,7 +4238,7 @@ msgstr "复制密钥"
 msgid "Copy this key before closing"
 msgstr "关闭前请复制此密钥"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:436
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:435
 #, elixir-autogen, elixir-format
 msgid "Copy this password before closing"
 msgstr "关闭前请复制此密码"
@@ -4377,8 +4377,8 @@ msgstr "请先创建电子邮件或 Webhook 渠道，再将告警关联到投递
 msgid "Create channel"
 msgstr "创建渠道"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:101
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:435
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:100
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:434
 #: lib/codex_pooler_web/live/admin/pages/operators_live.ex:359
 #, elixir-autogen, elixir-format
 msgid "Create operator"
@@ -4909,8 +4909,8 @@ msgstr "忽略通知"
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:117
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:61
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:47
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:74
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:152
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:73
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:151
 #: lib/codex_pooler_web/live/auth_live/bootstrap.ex:38
 #, elixir-autogen, elixir-format
 msgid "Display name"
@@ -4950,7 +4950,7 @@ msgstr "不与流式传输或持久会话共享容量。"
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:54
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:134
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:275
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:483
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:481
 #, elixir-autogen, elixir-format
 msgid "Done"
 msgstr "完成"
@@ -5040,7 +5040,7 @@ msgstr "编辑渠道"
 msgid "Edit each limit or reset a group to its canonical runtime defaults."
 msgstr "编辑各项限制，或将一组设置重置为标准运行时默认值。"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:136
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:135
 #, elixir-autogen, elixir-format
 msgid "Edit operator"
 msgstr "编辑运营者"
@@ -5096,9 +5096,9 @@ msgstr "符合条件"
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:239
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:128
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:40
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:67
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:151
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:303
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:66
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:150
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:302
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:66
 #: lib/codex_pooler_web/live/auth_live/bootstrap.ex:34
 #: lib/codex_pooler_web/live/auth_live/login.ex:46
@@ -5292,7 +5292,7 @@ msgstr "请输入身份验证器应用中的六位验证码，或使用一个恢
 msgid "Enter this code on the provider's verification page to finish linking this account."
 msgstr "在服务商的验证页面输入此代码，以完成账号关联。"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:317
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:316
 #, elixir-autogen, elixir-format
 msgid "Enter valid email address"
 msgstr "请输入有效的电子邮箱地址"
@@ -5878,7 +5878,7 @@ msgstr "网关调试日志"
 msgid "Gateway traffic"
 msgstr "网关流量"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:523
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:521
 #, elixir-autogen, elixir-format
 msgid "Generate secure password"
 msgstr "生成安全密码"
@@ -5935,7 +5935,7 @@ msgstr "HTTP 状态"
 msgid "Half-open probe limit"
 msgstr "半开探测上限"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:461
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:459
 #, elixir-autogen, elixir-format
 msgid "Hand it over yourself: they have no other way to receive it."
 msgstr "请自行交付此密码：对方无法通过其他方式接收。"
@@ -6292,14 +6292,14 @@ msgstr "详情分区"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:727
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:482
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:351
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:350
 #, elixir-autogen, elixir-format
 msgid "Instance admin"
 msgstr "实例管理员"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:726
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:481
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:359
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:358
 #, elixir-autogen, elixir-format
 msgid "Instance owner"
 msgstr "实例所有者"
@@ -6324,12 +6324,12 @@ msgstr "实例设置已更新"
 msgid "Instance system"
 msgstr "实例系统"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:360
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:359
 #, elixir-autogen, elixir-format
 msgid "Instance-wide access to every Pool and setting."
 msgstr "可访问整个实例中的所有 Pool 和设置。"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:342
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:341
 #, elixir-autogen, elixir-format
 msgid "Instance-wide owner or Pool-scoped admin"
 msgstr "实例范围的所有者或限定 Pool 的管理员"
@@ -6473,7 +6473,7 @@ msgstr "这并不保证缓存命中。"
 msgid "It expires in %{duration}."
 msgstr "将在 %{duration} 后过期。"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:442
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:441
 #, elixir-autogen, elixir-format
 msgid "It is shown once, and cannot be recovered afterwards."
 msgstr "此密码仅显示一次，之后无法恢复。"
@@ -6992,7 +6992,7 @@ msgstr "正在加载用量"
 msgid "Loads the live client from the running local Impeccable helper on the next full page load."
 msgstr "下次完整加载页面时，从正在运行的本地 Impeccable 辅助工具加载实时客户端。"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:75
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:74
 #, elixir-autogen, elixir-format
 msgid "Local operator"
 msgstr "本地运营者"
@@ -7188,7 +7188,7 @@ msgstr "MCP 令牌标签已更新"
 msgid "Manage your own MCP keys in account settings."
 msgstr "在账号设置中管理您自己的 MCP 密钥。"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:352
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:351
 #, elixir-autogen, elixir-format
 msgid "Manages only the Pools assigned below."
 msgstr "仅管理下方分配的 Pool。"
@@ -7209,7 +7209,7 @@ msgstr "手动模型标识符"
 msgid "Manual model will be allowed even though it is not in the catalog"
 msgstr "即使目录中没有此手动模型，也会允许使用"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:505
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:503
 #, elixir-autogen, elixir-format
 msgid "Manual password"
 msgstr "手动密码"
@@ -7787,7 +7787,7 @@ msgstr "无 Pool"
 msgid "No Pools Found"
 msgstr "未找到 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:374
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:373
 #, elixir-autogen, elixir-format
 msgid "No Pools are available yet. Owners can still create another owner."
 msgstr "尚无可用 Pool。所有者仍可创建另一位所有者。"
@@ -8829,7 +8829,7 @@ msgstr "运营者操作失败"
 msgid "Operator created"
 msgstr "运营者已创建"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:214
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:213
 #, elixir-autogen, elixir-format
 msgid "Operator credential"
 msgstr "运营者凭据"
@@ -8844,7 +8844,7 @@ msgstr "运营者已停用"
 msgid "Operator email"
 msgstr "运营者邮件"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:53
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:458
 #, elixir-autogen, elixir-format
 msgid "Operator email could not be sent. Copy the temporary password now."
 msgstr "无法发送运营者邮件。请立即复制临时密码。"
@@ -8861,7 +8861,7 @@ msgid "Operator password reset"
 msgstr "运营者密码已重置"
 
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:23
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:134
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:133
 #, elixir-autogen, elixir-format
 msgid "Operator profile"
 msgstr "运营者资料"
@@ -8871,7 +8871,7 @@ msgstr "运营者资料"
 msgid "Operator reactivated"
 msgstr "运营者已重新启用"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:340
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:339
 #, elixir-autogen, elixir-format
 msgid "Operator role"
 msgstr "运营者角色"
@@ -10026,8 +10026,8 @@ msgstr "速率受限"
 msgid "Reactivate"
 msgstr "重新启用"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:526
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:530
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:524
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:528
 #, elixir-autogen, elixir-format
 msgid "Reactivate operator"
 msgstr "重新启用运营者"
@@ -10672,8 +10672,8 @@ msgstr "每分钟请求数"
 msgid "Requests the client closed before the response finished; not counted as failures"
 msgstr "客户端在响应完成前关闭的请求，不计为失败"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:156
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:512
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:155
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:510
 #, elixir-autogen, elixir-format
 msgid "Require password change on next sign in"
 msgstr "要求下次登录时修改密码"
@@ -10690,8 +10690,8 @@ msgid "Reset %{group} settings to their defaults"
 msgstr "将%{group}设置重置为默认值"
 
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:417
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:527
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:531
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:525
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:529
 #, elixir-autogen, elixir-format
 msgid "Reset password"
 msgstr "重置密码"
@@ -11345,7 +11345,7 @@ msgstr "保存指标令牌"
 msgid "Save model modes"
 msgstr "保存模型模式"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:180
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:179
 #, elixir-autogen, elixir-format
 msgid "Save operator"
 msgstr "保存运营者"
@@ -11650,7 +11650,7 @@ msgstr "发送邀请邮件"
 msgid "Send test email to me"
 msgstr "向我发送测试邮件"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:517
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:515
 #, elixir-autogen, elixir-format
 msgid "Send text credential email"
 msgstr "发送纯文本凭据邮件"
@@ -12377,7 +12377,7 @@ msgstr "目标 Pool"
 msgid "Target state"
 msgstr "目标状态"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:499
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:497
 #, elixir-autogen, elixir-format
 msgid "Temporary password"
 msgstr "临时密码"
@@ -13336,7 +13336,7 @@ msgstr "更新策略分区，不暴露已存储的机密。"
 msgid "Update the account details shown in this admin session."
 msgstr "更新此管理会话中显示的账号详情。"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:138
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:137
 #, elixir-autogen, elixir-format
 msgid "Update the local account details and whether the next sign in must change password."
 msgstr "更新本地账号详情，并设置是否要求下次登录时修改密码。"
@@ -13809,7 +13809,7 @@ msgstr "当兼容的套餐内容量无法服务请求时，先使用可用的服
 msgid "Use either pasted JSON or one uploaded file, not both"
 msgstr "请粘贴 JSON 或上传一个文件，不可同时使用两者"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:523
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:521
 #, elixir-autogen, elixir-format
 msgid "Use manual password"
 msgstr "使用手动密码"
@@ -13849,7 +13849,7 @@ msgstr "用于此账号的所有设备"
 msgid "Used only in this browser until you sign in"
 msgstr "登录前仅用于此浏览器"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:506
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:504
 #, elixir-autogen, elixir-format
 msgid "Used only when manual mode is selected"
 msgstr "仅在选择手动模式时使用"
@@ -14387,9 +14387,9 @@ msgstr "检查于 %{time}"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:667
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:707
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:955
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:110
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:189
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:279
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:109
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:188
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:278
 #: lib/codex_pooler_web/live/admin/components/shared/policy_editor_components.ex:159
 #, elixir-autogen, elixir-format
 msgid "close"
@@ -15157,7 +15157,7 @@ msgstr "开放"
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:243
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:912
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:916
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:537
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:535
 #, elixir-autogen, elixir-format
 msgid "operator"
 msgstr "运营者"
@@ -15740,7 +15740,7 @@ msgstr "未分类的失败"
 msgid "unknown"
 msgstr "未知"
 
-#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:541
+#: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:539
 #, elixir-autogen, elixir-format
 msgid "unknown email"
 msgstr "未知邮箱"

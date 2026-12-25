@@ -50,7 +50,6 @@ defmodule CodexPoolerWeb.Admin.OperatorComponents.Dialogs do
           copy_button_id="operator-create-copy-temporary-password"
           close_button_id="operator-create-dialog-close"
           close_event="cancel_create_operator"
-          email_error_copy={gettext("Operator email could not be sent. Copy the temporary password now.")}
         />
 
         <.form
@@ -447,7 +446,6 @@ defmodule CodexPoolerWeb.Admin.OperatorComponents.Dialogs do
   attr :copy_button_id, :string, required: true
   attr :close_button_id, :string, required: true
   attr :close_event, :string, required: true
-  attr :email_error_copy, :string, default: nil
 
   defp temporary_password_receipt_card(assigns) do
     assigns = assign(assigns, :operator_password_docs_url, @operator_password_docs_url)
@@ -457,7 +455,7 @@ defmodule CodexPoolerWeb.Admin.OperatorComponents.Dialogs do
       <div :if={@receipt.email_error?} class="alert alert-warning items-start">
         <.icon name="hero-exclamation-triangle" class="size-5" />
         <div class="grid gap-1">
-          <p class="font-semibold">{@email_error_copy}</p>
+          <p class="font-semibold">{gettext("Operator email could not be sent. Copy the temporary password now.")}</p>
           <p class="text-sm">{gettext("Hand it over yourself: they have no other way to receive it.")}</p>
         </div>
       </div>
