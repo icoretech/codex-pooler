@@ -1155,17 +1155,17 @@ msgstr[1] ""
 msgid "%{field} %{message}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:413
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:414
 #, elixir-autogen, elixir-format
 msgid "%{field} does not exist in the selected timezone"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:419
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:420
 #, elixir-autogen, elixir-format
 msgid "%{field} must be a valid date"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:416
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:417
 #, elixir-autogen, elixir-format
 msgid "%{field} timezone is unavailable; update your timezone in Settings"
 msgstr ""
@@ -2138,7 +2138,7 @@ msgstr ""
 msgid "Action"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:348
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:349
 #, elixir-autogen, elixir-format
 msgid "Action filter is not supported"
 msgstr ""
@@ -2233,7 +2233,7 @@ msgstr ""
 msgid "Actor type"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:340
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:341
 #, elixir-autogen, elixir-format
 msgid "Actor type filter is not supported"
 msgstr ""
@@ -3016,14 +3016,14 @@ msgstr ""
 msgid "Audit logs"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:259
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:260
 #, elixir-autogen, elixir-format
 msgid "Audit logs, %{count} matching redacted audit event"
 msgid_plural "Audit logs, %{count} matching redacted audit events"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:255
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:256
 #, elixir-autogen, elixir-format
 msgid "Audit logs, %{count} or more matching redacted audit event"
 msgid_plural "Audit logs, %{count} or more matching redacted audit events"
@@ -3830,7 +3830,7 @@ msgstr ""
 msgid "Close details"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:183
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:184
 #, elixir-autogen, elixir-format
 msgid "Close event details"
 msgstr ""
@@ -4617,7 +4617,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:171
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:152
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:432
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:433
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:333
 #, elixir-autogen, elixir-format
 msgid "Date from"
@@ -4625,7 +4625,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:172
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:153
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:433
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:434
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:338
 #, elixir-autogen, elixir-format
 msgid "Date to"
@@ -5447,7 +5447,7 @@ msgstr ""
 msgid "Event"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:167
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:168
 #, elixir-autogen, elixir-format
 msgid "Event details"
 msgstr ""
@@ -7984,7 +7984,7 @@ msgstr ""
 msgid "No audit events"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:263
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:264
 #, elixir-autogen, elixir-format
 msgid "No audit logs yet. Create operator activity or loosen the filters to see redacted audit events."
 msgstr ""
@@ -8063,7 +8063,7 @@ msgstr ""
 msgid "No expiry date"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:239
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:240
 #, elixir-autogen, elixir-format
 msgid "No extra sanitized details recorded."
 msgstr ""
@@ -8742,7 +8742,7 @@ msgstr ""
 msgid "Open in audit logs"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:210
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:211
 #, elixir-autogen, elixir-format
 msgid "Open operator"
 msgstr ""
@@ -8752,7 +8752,7 @@ msgstr ""
 msgid "Open provider credits policy"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:217
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:218
 #, elixir-autogen, elixir-format
 msgid "Open related record"
 msgstr ""
@@ -9098,7 +9098,7 @@ msgstr ""
 msgid "Outcome"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:332
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:333
 #, elixir-autogen, elixir-format
 msgid "Outcome filter is not supported"
 msgstr ""
@@ -9520,7 +9520,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:62
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:75
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:391
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:392
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:273
 #, elixir-autogen, elixir-format
 msgid "Pool filter did not match an available Pool"
@@ -11379,7 +11379,7 @@ msgid_plural "Sample data imported: %{pools} pools, %{api_keys} API keys, %{upst
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:223
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:224
 #, elixir-autogen, elixir-format
 msgid "Sanitized details"
 msgstr ""
@@ -11689,7 +11689,7 @@ msgstr ""
 msgid "Select an active Pool before creating an invite"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:246
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:247
 #, elixir-autogen, elixir-format
 msgid "Select an event time to inspect its details."
 msgstr ""
@@ -14516,7 +14516,7 @@ msgstr ""
 msgid "close"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:151
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:152
 #, elixir-autogen, elixir-format
 msgid "close event details"
 msgstr ""

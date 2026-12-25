@@ -168,6 +168,7 @@ defmodule CodexPoolerWeb.Admin.AuditLogsLive do
         <.audit_event_drawer
           selected_audit_event={@selected_audit_event}
           datetime_preferences={@datetime_preferences}
+          owner?={Pools.owner?(@current_scope)}
         />
       </div>
     </AdminComponents.admin_shell>

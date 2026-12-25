@@ -1090,17 +1090,17 @@ msgstr[0] "最近 24h 的 %{count} 个请求中有 %{failed} 个失败（%{rate}
 msgid "%{field} %{message}"
 msgstr "%{field}：%{message}"
 
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:413
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:414
 #, elixir-autogen, elixir-format
 msgid "%{field} does not exist in the selected timezone"
 msgstr "%{field}在所选时区中不存在"
 
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:419
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:420
 #, elixir-autogen, elixir-format
 msgid "%{field} must be a valid date"
 msgstr "%{field}必须为有效日期"
 
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:416
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:417
 #, elixir-autogen, elixir-format
 msgid "%{field} timezone is unavailable; update your timezone in Settings"
 msgstr "%{field}的时区不可用；请在设置中更新时区"
@@ -2044,7 +2044,7 @@ msgstr "适用于所有模型。留空可禁用上限。统计活跃执行，而
 msgid "Action"
 msgstr "操作"
 
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:348
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:349
 #, elixir-autogen, elixir-format
 msgid "Action filter is not supported"
 msgstr "不支持此操作筛选条件"
@@ -2139,7 +2139,7 @@ msgstr "操作者"
 msgid "Actor type"
 msgstr "操作者类型"
 
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:340
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:341
 #, elixir-autogen, elixir-format
 msgid "Actor type filter is not supported"
 msgstr "不支持此操作者类型筛选条件"
@@ -2920,13 +2920,13 @@ msgstr "审计日志分页"
 msgid "Audit logs"
 msgstr "审计日志"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:259
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:260
 #, elixir-autogen, elixir-format
 msgid "Audit logs, %{count} matching redacted audit event"
 msgid_plural "Audit logs, %{count} matching redacted audit events"
 msgstr[0] "审计日志，%{count} 个匹配的已脱敏审计事件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:255
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:256
 #, elixir-autogen, elixir-format
 msgid "Audit logs, %{count} or more matching redacted audit event"
 msgid_plural "Audit logs, %{count} or more matching redacted audit events"
@@ -3732,7 +3732,7 @@ msgstr "关闭"
 msgid "Close details"
 msgstr "关闭详情"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:183
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:184
 #, elixir-autogen, elixir-format
 msgid "Close event details"
 msgstr "关闭事件详情"
@@ -4519,7 +4519,7 @@ msgstr "仪表板仅对应一个 API 密钥"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:171
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:152
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:432
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:433
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:333
 #, elixir-autogen, elixir-format
 msgid "Date from"
@@ -4527,7 +4527,7 @@ msgstr "开始日期"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:172
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:153
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:433
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:434
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:338
 #, elixir-autogen, elixir-format
 msgid "Date to"
@@ -5347,7 +5347,7 @@ msgstr "对新请求进行评估；代理列表应仅包含元数据，并使用
 msgid "Event"
 msgstr "事件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:167
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:168
 #, elixir-autogen, elixir-format
 msgid "Event details"
 msgstr "事件详情"
@@ -7876,7 +7876,7 @@ msgstr "没有符合此窗口和范围的尝试。请调整筛选条件以查看
 msgid "No audit events"
 msgstr "暂无审计事件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:263
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:264
 #, elixir-autogen, elixir-format
 msgid "No audit logs yet. Create operator activity or loosen the filters to see redacted audit events."
 msgstr "暂无审计日志。执行运营者操作或放宽筛选条件，即可查看已脱敏的审计事件。"
@@ -7955,7 +7955,7 @@ msgstr "永不过期"
 msgid "No expiry date"
 msgstr "无到期日期"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:239
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:240
 #, elixir-autogen, elixir-format
 msgid "No extra sanitized details recorded."
 msgstr "没有记录其他已脱敏的详情。"
@@ -8632,7 +8632,7 @@ msgstr "打开控制台"
 msgid "Open in audit logs"
 msgstr "在审计日志中打开"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:210
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:211
 #, elixir-autogen, elixir-format
 msgid "Open operator"
 msgstr "打开运营者"
@@ -8642,7 +8642,7 @@ msgstr "打开运营者"
 msgid "Open provider credits policy"
 msgstr "打开服务商额度策略"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:217
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:218
 #, elixir-autogen, elixir-format
 msgid "Open related record"
 msgstr "打开关联记录"
@@ -8987,7 +8987,7 @@ msgstr "其他会话已退出"
 msgid "Outcome"
 msgstr "结果"
 
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:332
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:333
 #, elixir-autogen, elixir-format
 msgid "Outcome filter is not supported"
 msgstr "不支持此结果筛选条件"
@@ -9408,7 +9408,7 @@ msgstr "Pool 详情"
 
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:62
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:75
-#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:391
+#: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:392
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:273
 #, elixir-autogen, elixir-format
 msgid "Pool filter did not match an available Pool"
@@ -11262,7 +11262,7 @@ msgid "Sample data imported: %{pools} pools, %{api_keys} API keys, %{upstream_ac
 msgid_plural "Sample data imported: %{pools} pools, %{api_keys} API keys, %{upstream_accounts} upstream accounts, %{assignments} assignments, %{models} models, %{quota_windows} quota windows, %{request_logs} request logs, %{invites} invites, %{audit_events} audit events, and %{jobs} jobs."
 msgstr[0] "示例数据已导入：%{pools} 个 Pool、%{api_keys} 个 API 密钥、%{upstream_accounts} 个上游账号、%{assignments} 个分配、%{models} 个模型、%{quota_windows} 个配额窗口、%{request_logs} 条请求日志、%{invites} 个邀请、%{audit_events} 个审计事件和 %{jobs} 个任务。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:223
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:224
 #, elixir-autogen, elixir-format
 msgid "Sanitized details"
 msgstr "已脱敏的详情"
@@ -11572,7 +11572,7 @@ msgstr "全选"
 msgid "Select an active Pool before creating an invite"
 msgstr "请先选择一个启用的 Pool，再创建邀请"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:246
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:247
 #, elixir-autogen, elixir-format
 msgid "Select an event time to inspect its details."
 msgstr "选择一个事件时间以查看详情。"
@@ -14396,7 +14396,7 @@ msgstr "检查于 %{time}"
 msgid "close"
 msgstr "关闭"
 
-#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:151
+#: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components.ex:152
 #, elixir-autogen, elixir-format
 msgid "close event details"
 msgstr "关闭事件详情"

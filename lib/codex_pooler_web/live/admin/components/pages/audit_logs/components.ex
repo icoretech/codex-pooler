@@ -141,6 +141,7 @@ defmodule CodexPoolerWeb.Admin.AuditLogsComponents do
 
   attr :selected_audit_event, :map, default: nil
   attr :datetime_preferences, :map, required: true
+  attr :owner?, :boolean, required: true, doc: "whether the viewer can open the operators page"
 
   @spec audit_event_drawer(map()) :: Phoenix.LiveView.Rendered.t()
   def audit_event_drawer(assigns) do
@@ -203,7 +204,7 @@ defmodule CodexPoolerWeb.Admin.AuditLogsComponents do
 
             <div id="audit-event-detail-links" class="mt-4 flex flex-wrap gap-2">
               <.link
-                :if={actor_link(@selected_audit_event)}
+                :if={@owner? && actor_link(@selected_audit_event)}
                 navigate={actor_link(@selected_audit_event)}
                 class="btn btn-outline btn-sm"
               >

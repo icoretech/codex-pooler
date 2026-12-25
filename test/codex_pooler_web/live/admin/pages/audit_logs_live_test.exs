@@ -1010,6 +1010,19 @@ defmodule CodexPoolerWeb.Admin.AuditLogsLiveTest do
     refute has_element?(view, "#audit-event-detail-summary dt", "Request")
   end
 
+  test "the details link to the operators only for an owner, who can open them", %{conn: conn, scope: scope, user: user} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "operator-link", name: "Operator Link"})
+    event = Repo.one!(from audit in AuditEvent, where: audit.action == "pool.create" and audit.target_id == ^pool.id)
+    assert event.actor_user_id == user.id
+    %{conn: admin_conn} = assigned_admin_conn(scope, pool, "audit-operator-link@example.com")
+
+    for {viewer_conn, linked?} <- [{conn, true}, {admin_conn, false}] do
+      {:ok, view, _html} = live(viewer_conn, ~p"/admin/audit-logs")
+      view |> element("#audit-log-time-#{event.id}") |> render_click()
+      assert has_element?(view, "#audit-event-detail-links a[href='/admin/operators']") == linked?
+    end
+  end
+
   test "the request to delete a Pool keeps naming it once the Pool is gone", %{conn: conn, scope: scope, user: user} do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "gone-pool", name: "Gone Pool"})
     {:ok, archived} = Pools.change_pool_status(scope, pool, "archived")
