@@ -280,7 +280,7 @@ defmodule CodexPoolerWeb.Admin.JobsPresentation do
       failure_marker_overflow_count: marker_overflow_count(failure_markers, @visible_failure_marker_limit),
       latest_failure: latest_failure_summary(latest_unresolved_failure),
       activity_label: activity_label(open_markers, failure_markers),
-      last_seen_at: job_event_timestamp(latest_job),
+      last_seen_at: last_run_timestamp([latest_job, success_job, failure_job | summary.open]),
       last_success_at: job_event_timestamp(success_job),
       last_failure_at: job_event_timestamp(failure_job)
     }
@@ -804,6 +804,15 @@ defmodule CodexPoolerWeb.Admin.JobsPresentation do
       job.attempted_at ||
       job.scheduled_at ||
       job.inserted_at
+  end
+
+  # A job that still waits has not run, so its scheduled time is no run.
+  defp last_run_timestamp(jobs) do
+    jobs
+    |> Enum.reject(&is_nil/1)
+    |> Enum.map(&(&1.completed_at || &1.discarded_at || &1.attempted_at))
+    |> Enum.reject(&is_nil/1)
+    |> Enum.max(DateTime, fn -> nil end)
   end
 
   defp live_job_state?(state), do: state in ["available", "scheduled", "executing", "retryable"]

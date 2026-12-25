@@ -9,6 +9,7 @@ defmodule CodexPoolerWeb.Admin.JobsLiveWorkerCardsTest do
   alias CodexPooler.Jobs.AlertEvaluationWorker
   alias CodexPooler.Jobs.CatalogSyncWorker
   alias CodexPooler.Jobs.DailyRollupRebuildWorker
+  alias CodexPooler.Jobs.PricingImportWorker
   alias CodexPooler.Jobs.RuntimeStateCleanupWorker
   alias CodexPooler.Jobs.TokenRefreshWorker
   alias CodexPooler.Repo
@@ -413,6 +414,56 @@ defmodule CodexPoolerWeb.Admin.JobsLiveWorkerCardsTest do
     refute rendered =~ "OpenAI pricing JSON catalog refreshes"
     refute rendered =~ "Quota, health, token, and catalog checks"
     assert has_element?(view, "#job-#{job.id}")
+  end
+
+  test "the last run is a run, not a job that still waits", %{conn: conn} do
+    insert_job(
+      1,
+      worker: RuntimeStateCleanupWorker,
+      state: "completed",
+      inserted_at: ~U[2026-05-04 10:00:00Z],
+      attempted_at: ~U[2026-05-04 10:01:00Z],
+      completed_at: ~U[2026-05-04 10:02:00Z]
+    )
+
+    insert_job(
+      2,
+      worker: RuntimeStateCleanupWorker,
+      state: "scheduled",
+      attempt: 0,
+      inserted_at: ~U[2026-05-04 11:00:00Z],
+      scheduled_at: ~U[2099-05-04 12:00:00Z]
+    )
+
+    insert_job(
+      3,
+      worker: PricingImportWorker,
+      state: "available",
+      attempt: 0,
+      inserted_at: ~U[2026-05-04 11:00:00Z],
+      scheduled_at: ~U[2026-05-04 11:00:00Z]
+    )
+
+    {:ok, view, _html} = live(conn, ~p"/admin/jobs")
+
+    assert has_element?(view, "#{worker_card_selector(:runtime_cleanup)} [data-role='last-run']", "2026-05-04 10:02:00 UTC")
+    assert has_element?(view, "#{worker_card_selector(:pricing_import)} [data-role='last-run']", "No observed run")
+  end
+
+  test "the last run is the running one while a newer job waits", %{conn: conn} do
+    insert_job(
+      1,
+      worker: RuntimeStateCleanupWorker,
+      state: "executing",
+      inserted_at: ~U[2026-05-04 10:00:00Z],
+      attempted_at: ~U[2026-05-04 10:01:00Z]
+    )
+
+    insert_job(2, worker: RuntimeStateCleanupWorker, state: "available", attempt: 0, inserted_at: ~U[2026-05-04 11:00:00Z])
+
+    {:ok, view, _html} = live(conn, ~p"/admin/jobs")
+
+    assert has_element?(view, "#{worker_card_selector(:runtime_cleanup)} [data-role='last-run']", "2026-05-04 10:01:00 UTC")
   end
 
   test "daily rollup active jobs do not render live target avatars", %{conn: conn} do
