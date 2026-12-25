@@ -79,6 +79,11 @@ defmodule CodexPooler.Admin.AlertIncidentRelationships do
           required(:response_metadata) => map(),
           required(:failure_metadata) => map()
         }
+  @typedoc """
+  `total_count` and `sent_count` count every attempt the viewer may see and
+  `attention_count` the channels whose latest attempt did not arrive. `attempts`
+  holds only the newest few.
+  """
   @type delivery_summary :: %{
           required(:total_count) => non_neg_integer(),
           required(:sent_count) => non_neg_integer(),
@@ -248,8 +253,16 @@ defmodule CodexPooler.Admin.AlertIncidentRelationships do
       from attempt in AlertDeliveryAttempt,
         where: ^visibility_condition,
         windows: [
+          all_incident_attempts: [partition_by: attempt.incident_id],
           incident_attempts: [
             partition_by: attempt.incident_id,
+            order_by: [
+              desc: fragment("coalesce(?, ?)", attempt.attempted_at, attempt.created_at),
+              desc: attempt.id
+            ]
+          ],
+          channel_attempts: [
+            partition_by: [attempt.incident_id, attempt.channel_id, attempt.channel_display_name],
             order_by: [
               desc: fragment("coalesce(?, ?)", attempt.attempted_at, attempt.created_at),
               desc: attempt.id
@@ -275,12 +288,15 @@ defmodule CodexPooler.Admin.AlertIncidentRelationships do
           failure_message: attempt.failure_message,
           response_metadata: attempt.response_metadata,
           failure_metadata: attempt.failure_metadata,
-          rank: over(row_number(), :incident_attempts)
+          total_count: over(count(attempt.id), :all_incident_attempts),
+          sent_count: over(filter(count(attempt.id), attempt.status == ^AlertDeliveryAttempt.sent_status()), :all_incident_attempts),
+          rank: over(row_number(), :incident_attempts),
+          channel_rank: over(row_number(), :channel_attempts)
         }
 
     Repo.all(
       from attempt in subquery(ranked_query),
-        where: attempt.rank <= ^@delivery_attempts_per_incident,
+        where: attempt.rank <= ^@delivery_attempts_per_incident or attempt.channel_rank == 1,
         order_by: [
           asc: attempt.incident_id,
           desc: fragment("coalesce(?, ?)", attempt.attempted_at, attempt.created_at),
@@ -289,17 +305,15 @@ defmodule CodexPooler.Admin.AlertIncidentRelationships do
     )
   end
 
-  defp delivery_summary(attempts, channel_lookup) do
-    sent_count = Enum.count(attempts, &(&1.status == AlertDeliveryAttempt.sent_status()))
-    attention_count = Enum.count(attempts, &(&1.status in ["retryable", "failed"] or PendingRecovery.unresolved?(&1)))
-    latest_status = attempts |> List.first() |> then(&(&1 && &1.status))
+  defp delivery_summary([latest | _attempts] = attempts, channel_lookup) do
+    attention_count = Enum.count(attempts, &(&1.channel_rank == 1 and (&1.status in ["retryable", "failed"] or PendingRecovery.unresolved?(&1))))
 
     %{
-      total_count: length(attempts),
-      sent_count: sent_count,
+      total_count: latest.total_count,
+      sent_count: latest.sent_count,
       attention_count: attention_count,
-      latest_status: latest_status,
-      attempts: Enum.map(attempts, &delivery_attempt(&1, channel_lookup))
+      latest_status: latest.status,
+      attempts: attempts |> Enum.take(@delivery_attempts_per_incident) |> Enum.map(&delivery_attempt(&1, channel_lookup))
     }
   end
 

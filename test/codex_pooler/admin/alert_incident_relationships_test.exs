@@ -95,6 +95,33 @@ defmodule CodexPooler.Admin.AlertIncidentRelationshipsTest do
     refute inspect(projections) =~ raw_prompt
   end
 
+  test "delivery totals count every attempt while the attempts stay bounded" do
+    {scope, incident} = delivery_summary_incident!()
+    healthy = alert_channel_fixture(%{display_name: "Healthy channel"})
+    broken = alert_channel_fixture(%{display_name: "Broken channel"})
+    started_at = DateTime.add(DateTime.utc_now(), -3600, :second)
+
+    delivery_attempt_fixture(incident, broken, status: AlertDeliveryAttempt.sent_status(), attempted_at: started_at)
+    delivery_attempt_fixture(incident, broken, status: AlertDeliveryAttempt.failed_status(), attempt_number: 2, attempted_at: DateTime.add(started_at, 1, :second))
+    delivery_attempt_fixture(incident, healthy, status: AlertDeliveryAttempt.retryable_status(), attempted_at: DateTime.add(started_at, 2, :second))
+
+    newest =
+      for number <- 2..6 do
+        delivery_attempt_fixture(incident, healthy, status: AlertDeliveryAttempt.sent_status(), attempt_number: number, attempted_at: DateTime.add(started_at, number + 1, :second)).id
+      end
+
+    summary = AlertIncidentRelationships.incident_relationship_projections(scope, [incident]).delivery_summaries_by_incident[incident.id]
+
+    assert summary.total_count == 8
+    assert summary.sent_count == 6
+    assert summary.latest_status == AlertDeliveryAttempt.sent_status()
+    assert Enum.map(summary.attempts, & &1.id) == newest |> Enum.reverse() |> Enum.take(3)
+
+    # The broken channel has not delivered since its failure; the healthy one
+    # retried and delivered.
+    assert summary.attention_count == 1
+  end
+
   test "a delivery failure message cut at its byte limit stays valid UTF-8" do
     %{user: owner} = bootstrap_owner_fixture(%{"email" => unique_user_email()})
     scope = Scope.for_user(owner)
@@ -262,6 +289,14 @@ defmodule CodexPooler.Admin.AlertIncidentRelationshipsTest do
 
     assert {:ok, other_incidents} = AlertIncidentRelationships.list_incidents(Scope.for_user(other), %{})
     assert AlertIncidentRelationships.incident_relationship_projections(Scope.for_user(other), other_incidents).delivery_summaries_by_incident == %{}
+  end
+
+  defp delivery_summary_incident! do
+    %{user: owner} = bootstrap_owner_fixture(%{"email" => unique_user_email()})
+    pool = pool_fixture(%{slug: "alert-incidents-totals-#{unique_suffix()}"})
+    incident = alert_incident_fixture(pool: pool)
+    alert_incident_target_fixture(incident, alert_rule_fixture(pool), pool)
+    {Scope.for_user(owner), incident}
   end
 
   defp link_rule_channel!(rule, channel) do
