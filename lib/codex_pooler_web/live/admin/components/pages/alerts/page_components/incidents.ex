@@ -92,7 +92,7 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
       >
         <.icon name="hero-exclamation-triangle" class="size-5" />
         <div>
-          <p class="font-semibold">{gettext("Some filters were ignored")}</p>
+          <p class="font-semibold">{gettext("No incidents are shown because a filter is not available")}</p>
           <ul class="mt-1 list-disc space-y-1 pl-5 text-sm">
             <li
               :for={error <- @incident_filter_errors}
@@ -102,6 +102,16 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
             </li>
           </ul>
         </div>
+        <.show_all_incidents />
+      </div>
+
+      <div
+        :if={@incident_filter_errors == [] and @incident_filter_values["incident_id"] not in [nil, ""]}
+        id="alerts-incidents-single"
+        class="alert alert-info flex flex-wrap items-center justify-between gap-3"
+      >
+        <span class="text-sm">{gettext("This list shows only the incident you opened.")}</span>
+        <.show_all_incidents />
       </div>
 
       <AdminComponents.admin_surface
@@ -221,6 +231,16 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
         </div>
       </AdminComponents.admin_surface>
     </div>
+    """
+  end
+
+  defp show_all_incidents(assigns) do
+    ~H"""
+    <AdminComponents.action_button
+      id="alerts-incidents-show-all"
+      label={gettext("Show all incidents")}
+      patch={~p"/admin/alerts?#{%{"tab" => "incidents"}}"}
+    />
     """
   end
 

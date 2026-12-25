@@ -241,15 +241,17 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
     )
   end
 
+  # A filter applies to all incidents, so choosing one leaves the single incident
+  # a notification opened.
   defp select_incident_pool_filter(socket, %{"pool-id" => pool_id}) do
-    params = Map.put(socket.assigns.incident_filter_values, "pool_id", pool_id)
+    params = Map.merge(socket.assigns.incident_filter_values, %{"pool_id" => pool_id, "incident_id" => ""})
 
     push_patch(socket, to: ~p"/admin/alerts?#{AlertIncidentsReadModel.query_params(params)}")
   end
 
   defp select_incident_filter(socket, %{"field" => field, "filter-value" => value})
        when field in ~w(severity state rule_id channel_id) do
-    params = Map.put(socket.assigns.incident_filter_values, field, value)
+    params = Map.merge(socket.assigns.incident_filter_values, %{field => value, "incident_id" => ""})
 
     push_patch(socket, to: ~p"/admin/alerts?#{AlertIncidentsReadModel.query_params(params)}")
   end
