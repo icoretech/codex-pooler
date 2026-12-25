@@ -14,6 +14,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
   alias CodexPoolerWeb.Admin.Components, as: AdminComponents
   alias CodexPoolerWeb.Admin.LiveUpdatesHooks
   alias CodexPoolerWeb.Admin.NotificationCenterHooks
+  alias CodexPoolerWeb.DateTimeDisplay
 
   @default_tab "rules"
   @tabs ~w(rules channels incidents)
@@ -224,6 +225,7 @@ defmodule CodexPoolerWeb.Admin.AlertsLive do
             incidents={@incidents}
             incident_total_count={@incident_total_count}
             incident_page_size={@incident_page_size}
+            datetime_preferences={DateTimeDisplay.preferences_for_user(@current_scope.user)}
           />
         </section>
         <AlertsDialogs.rule_delete_dialog rule={@deleting_rule} form={@rule_delete_form} />

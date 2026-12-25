@@ -102,13 +102,13 @@ defmodule CodexPoolerWeb.Admin.AlertsSavedResetIncidentsLiveTest do
       assert has_element?(
                view,
                "##{prefix}-#{incident.id}-detail",
-               "next expires 2026-07-03T09:00:00Z"
+               "next expires 2026-07-03 09:00:00 UTC"
              )
 
       assert has_element?(
                view,
                "##{prefix}-#{incident.id}-detail",
-               "latest expires 2026-07-04T10:00:00Z"
+               "latest expires 2026-07-04 10:00:00 UTC"
              )
 
       assert has_element?(

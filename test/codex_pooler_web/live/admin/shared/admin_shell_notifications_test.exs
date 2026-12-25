@@ -116,7 +116,7 @@ defmodule CodexPoolerWeb.Admin.AdminShellNotificationsTest do
         state: "open",
         title: "No usable assignments",
         pool: "Shell Visible",
-        last_seen: "2026-05-31 14:30 UTC"
+        last_seen: "2026-05-31 14:30:00 UTC"
       )
 
       assert_notification_row(view, acknowledged,
@@ -124,7 +124,7 @@ defmodule CodexPoolerWeb.Admin.AdminShellNotificationsTest do
         state: "acknowledged",
         title: "No usable assignments",
         pool: "Shell Visible",
-        last_seen: "2026-05-31 14:20 UTC"
+        last_seen: "2026-05-31 14:20:00 UTC"
       )
 
       assert has_element?(

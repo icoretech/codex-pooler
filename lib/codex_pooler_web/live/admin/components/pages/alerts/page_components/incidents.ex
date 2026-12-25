@@ -7,6 +7,7 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
   alias CodexPoolerWeb.Admin.BadgeComponents, as: AdminBadges
   alias CodexPoolerWeb.Admin.Components, as: AdminComponents
   alias CodexPoolerWeb.Admin.PoolFilterComponents
+  alias CodexPoolerWeb.DateTimeDisplay
   alias Phoenix.LiveView.JS
 
   attr :selected_tab, :string, required: true
@@ -21,6 +22,7 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
   attr :incidents, :list, required: true
   attr :incident_total_count, :integer, required: true
   attr :incident_page_size, :integer, required: true
+  attr :datetime_preferences, :map, required: true
 
   @spec incidents_section(map()) :: Phoenix.LiveView.Rendered.t()
   def incidents_section(assigns) do
@@ -214,13 +216,13 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
                   id={"alert-incident-row-#{incident.id}-delivery"}
                   class="min-w-0 align-middle text-xs max-lg:col-span-2 max-lg:col-start-1 max-lg:row-start-4 max-lg:mt-1 max-lg:sm:col-span-1 max-lg:sm:row-start-3"
                 >
-                  <.incident_delivery_summary incident={incident} prefix="alert-incident-row" />
+                  <.incident_delivery_summary incident={incident} prefix="alert-incident-row" datetime_preferences={@datetime_preferences} />
                 </td>
                 <td
                   id={"alert-incident-row-#{incident.id}-last-seen"}
                   class="whitespace-nowrap align-middle text-xs tabular-nums text-base-content/65 max-lg:col-span-2 max-lg:col-start-1 max-lg:row-start-3 max-lg:mt-1 max-lg:sm:col-span-1 max-lg:sm:row-start-2"
                 >
-                  {format_datetime(incident.last_seen_at)}
+                  {format_datetime(incident.last_seen_at, @datetime_preferences)}
                 </td>
                 <td class="align-middle max-lg:col-span-2 max-lg:col-start-1 max-lg:row-start-5 max-lg:mt-2 max-lg:sm:row-start-4">
                   <.incident_action_controls incident={incident} prefix="alert-incident" />
@@ -326,6 +328,7 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
 
   attr :incident, :map, required: true
   attr :prefix, :string, required: true
+  attr :datetime_preferences, :map, default: %{}
 
   @spec incident_delivery_summary(map()) :: Phoenix.LiveView.Rendered.t()
   def incident_delivery_summary(assigns) do
@@ -369,7 +372,7 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
             data-role="incident-delivery-attempt-meta"
             class="text-[11px] leading-4 tabular-nums text-base-content/55"
           >
-            {ngettext("Delivery attempt %{count} · %{time}", "Delivery attempt %{count} · %{time}", attempt.attempt_number, time: format_datetime(attempt.attempted_at || attempt.completed_at))}
+            {ngettext("Delivery attempt %{count} · %{time}", "Delivery attempt %{count} · %{time}", attempt.attempt_number, time: format_datetime(attempt.attempted_at || attempt.completed_at, @datetime_preferences))}
           </p>
           <details :if={attempt.details != []} class="text-[11px] leading-4 text-base-content/55">
             <summary class="w-fit cursor-pointer select-none text-base-content/60 hover:text-base-content">
@@ -491,11 +494,8 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Incidents do
   defp severity_icon("info"), do: "hero-information-circle"
   defp severity_icon(_severity), do: "hero-minus-circle"
 
-  @spec format_datetime(DateTime.t() | nil) :: String.t()
-  def format_datetime(nil), do: gettext("not recorded")
-
-  def format_datetime(%DateTime{} = datetime),
-    do: Calendar.strftime(datetime, "%Y-%m-%d %H:%M UTC")
+  defp format_datetime(datetime, preferences),
+    do: DateTimeDisplay.format_datetime(datetime, preferences, missing_label: gettext("not recorded"))
 
   defp hidden_pool_count_label(count), do: ngettext("%{count} hidden impacted Pool", "%{count} hidden impacted Pools", count)
 

@@ -665,7 +665,7 @@ msgid_plural "%{count} affected keys"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:413
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:416
 #, elixir-autogen, elixir-format
 msgid "%{count} attempt"
 msgid_plural "%{count} attempts"
@@ -680,7 +680,7 @@ msgid_plural "%{count} available"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:647
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:652
 #, elixir-autogen, elixir-format
 msgid "%{count} banked reset available"
 msgid_plural "%{count} banked resets available"
@@ -722,7 +722,7 @@ msgid_plural "%{count} completed items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:717
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:722
 #, elixir-autogen, elixir-format
 msgid "%{count} credit-backed quota probe"
 msgid_plural "%{count} credit-backed quota probe"
@@ -765,7 +765,7 @@ msgid_plural "%{count} hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:251
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:253
 #, elixir-autogen, elixir-format
 msgid "%{count} incident"
 msgid_plural "%{count} incidents"
@@ -808,7 +808,7 @@ msgid_plural "%{count} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:712
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:717
 #, elixir-autogen, elixir-format
 msgid "%{count} model not served"
 msgid_plural "%{count} model not served"
@@ -822,14 +822,14 @@ msgid_plural "%{count} models, %{cost}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:415
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:418
 #, elixir-autogen, elixir-format
 msgid "%{count} needs attention"
 msgid_plural "%{count} needs attention"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:644
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:649
 #, elixir-autogen, elixir-format
 msgid "%{count} new reset"
 msgid_plural "%{count} new resets"
@@ -843,28 +843,28 @@ msgid_plural "%{count} options"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:715
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:720
 #, elixir-autogen, elixir-format
 msgid "%{count} quota evidence missing"
 msgid_plural "%{count} quota evidence missing"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:713
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:718
 #, elixir-autogen, elixir-format
 msgid "%{count} quota exhausted"
 msgid_plural "%{count} quota exhausted"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:714
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:719
 #, elixir-autogen, elixir-format
 msgid "%{count} quota stale"
 msgid_plural "%{count} quota stale"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:718
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:723
 #, elixir-autogen, elixir-format
 msgid "%{count} quota usable"
 msgid_plural "%{count} quota usable"
@@ -878,7 +878,7 @@ msgid_plural "%{count} reasoning tokens"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:719
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:724
 #, elixir-autogen, elixir-format
 msgid "%{count} reauthorization required"
 msgid_plural "%{count} reauthorization required"
@@ -946,7 +946,7 @@ msgid_plural "%{count} selected models are unavailable"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:414
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:417
 #, elixir-autogen, elixir-format
 msgid "%{count} sent"
 msgid_plural "%{count} sent"
@@ -1000,7 +1000,7 @@ msgid_plural "%{count} tokens"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:720
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:725
 #, elixir-autogen, elixir-format
 msgid "%{count} token refresh failed"
 msgid_plural "%{count} token refresh failed"
@@ -1050,7 +1050,7 @@ msgid_plural "%{count} usage records missing"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:716
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:721
 #, elixir-autogen, elixir-format
 msgid "%{count} weekly-only quota evidence"
 msgid_plural "%{count} weekly-only quota evidence"
@@ -1099,12 +1099,12 @@ msgstr ""
 msgid "%{description} (in %{duration})"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:615
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:617
 #, elixir-autogen, elixir-format
 msgid "%{detail} Assignment states: %{states}."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:935
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:937
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/formatting.ex:56
 #, elixir-autogen, elixir-format
 msgid "%{duration} ago"
@@ -1372,8 +1372,8 @@ msgstr[1] ""
 msgid "%{request}. %{reset}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:954
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:955
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:956
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:957
 #, elixir-autogen, elixir-format
 msgid "%{retries} retry failed"
 msgid_plural "%{retries} retries failed"
@@ -1395,7 +1395,7 @@ msgstr ""
 msgid "%{selection} · %{unavailable}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:663
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:665
 #, elixir-autogen, elixir-format
 msgid "%{severity} alert: %{title}"
 msgstr ""
@@ -1405,7 +1405,7 @@ msgstr ""
 msgid "%{share} of accounted requests"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:248
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:250
 #, elixir-autogen, elixir-format
 msgid "%{shown} of %{count} incident"
 msgid_plural "%{shown} of %{count} incidents"
@@ -1662,14 +1662,14 @@ msgstr[1] ""
 msgid "%{transport}; fast mode"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:847
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:849
 #, elixir-autogen, elixir-format
 msgid "%{unread} unread"
 msgid_plural "%{unread} unread"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:626
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:628
 #, elixir-autogen, elixir-format
 msgid "%{unread} unread notification"
 msgid_plural "%{unread} unread notifications"
@@ -1696,7 +1696,7 @@ msgstr ""
 msgid "+ %{label} estimated, awaiting settlement"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:394
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:395
 #, elixir-autogen, elixir-format
 msgid "+%{count} more"
 msgid_plural "+%{count} more"
@@ -1937,7 +1937,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:482
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:19
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:33
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:34
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:23
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:346
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:768
@@ -2117,12 +2117,12 @@ msgstr ""
 msgid "Account-level windows and the saved-reset bank"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:303
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:305
 #, elixir-autogen, elixir-format
 msgid "Acknowledge"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:151
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:152
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:53
 #, elixir-autogen, elixir-format
 msgid "Acknowledged"
@@ -2144,7 +2144,7 @@ msgid "Action filter is not supported"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:53
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:155
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:157
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:60
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:131
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:200
@@ -2238,7 +2238,7 @@ msgstr ""
 msgid "Actor type filter is not supported"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:446
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:449
 #, elixir-autogen, elixir-format
 msgid "Adapter"
 msgstr ""
@@ -2268,17 +2268,17 @@ msgstr ""
 msgid "Admin appearance"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:232
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:233
 #, elixir-autogen, elixir-format
 msgid "Admin navigation"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:635
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:637
 #, elixir-autogen, elixir-format
 msgid "Admin notifications"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:256
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:257
 #, elixir-autogen, elixir-format
 msgid "Admin workflow navigation"
 msgstr ""
@@ -2343,7 +2343,7 @@ msgstr ""
 msgid "After the password is updated, other active sessions for this operator are revoked."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:639
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:641
 #, elixir-autogen, elixir-format
 msgid "Alert Notifications"
 msgstr ""
@@ -2354,50 +2354,50 @@ msgstr ""
 msgid "Alert channel"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:541
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:543
 #, elixir-autogen, elixir-format
 msgid "Alert channel changed before it could be deleted. Reopen the dialog to review the latest values"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:487
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:489
 #, elixir-autogen, elixir-format
 msgid "Alert channel changed. Reopen it before disabling"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:678
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:680
 #, elixir-autogen, elixir-format
 msgid "Alert channel changed. Reopen it before saving"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:547
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:549
 #, elixir-autogen, elixir-format
 msgid "Alert channel could not be deleted"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:492
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:494
 #, elixir-autogen, elixir-format
 msgid "Alert channel could not be disabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:679
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:681
 #, elixir-autogen, elixir-format
 msgid "Alert channel could not be saved"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:321
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:646
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:648
 #, elixir-autogen, elixir-format
 msgid "Alert channel created"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:325
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:535
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:537
 #, elixir-autogen, elixir-format
 msgid "Alert channel deleted"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:324
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:482
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:484
 #, elixir-autogen, elixir-format
 msgid "Alert channel disabled"
 msgstr ""
@@ -2408,20 +2408,20 @@ msgid "Alert channel enabled"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:322
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:645
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:647
 #, elixir-autogen, elixir-format
 msgid "Alert channel updated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:433
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:517
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:677
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:435
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:519
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:679
 #, elixir-autogen, elixir-format
 msgid "Alert channel was not found"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:863
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:566
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:865
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:569
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:105
 #, elixir-autogen, elixir-format
 msgid "Alert condition matched"
@@ -2433,28 +2433,28 @@ msgid "Alert incident"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:326
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:266
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:268
 #, elixir-autogen, elixir-format
 msgid "Alert incident acknowledged"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:271
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:273
 #, elixir-autogen, elixir-format
 msgid "Alert incident could not be acknowledged"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:285
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:287
 #, elixir-autogen, elixir-format
 msgid "Alert incident could not be resolved"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:327
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:280
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:282
 #, elixir-autogen, elixir-format
 msgid "Alert incident resolved"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:141
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:143
 #, elixir-autogen, elixir-format
 msgid "Alert incidents"
 msgstr ""
@@ -2471,50 +2471,50 @@ msgstr ""
 msgid "Alert rule"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:404
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:406
 #, elixir-autogen, elixir-format
 msgid "Alert rule changed before it could be deleted. Reopen the dialog to review the latest values"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:359
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:361
 #, elixir-autogen, elixir-format
 msgid "Alert rule changed. Reopen it before disabling"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:667
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:669
 #, elixir-autogen, elixir-format
 msgid "Alert rule changed. Reopen it before saving"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:410
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:412
 #, elixir-autogen, elixir-format
 msgid "Alert rule could not be deleted"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:364
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:366
 #, elixir-autogen, elixir-format
 msgid "Alert rule could not be disabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:668
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:670
 #, elixir-autogen, elixir-format
 msgid "Alert rule could not be saved"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:316
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:643
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:645
 #, elixir-autogen, elixir-format
 msgid "Alert rule created"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:320
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:398
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:400
 #, elixir-autogen, elixir-format
 msgid "Alert rule deleted"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:319
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:354
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:356
 #, elixir-autogen, elixir-format
 msgid "Alert rule disabled"
 msgstr ""
@@ -2525,21 +2525,21 @@ msgid "Alert rule enabled"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:317
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:642
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:644
 #, elixir-autogen, elixir-format
 msgid "Alert rule updated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:303
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:383
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:665
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:305
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:385
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:667
 #, elixir-autogen, elixir-format
 msgid "Alert rule was not found"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:108
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:26
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:189
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:109
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:27
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:190
 #, elixir-autogen, elixir-format
 msgid "Alerts"
 msgstr ""
@@ -2596,7 +2596,7 @@ msgstr ""
 msgid "All route classes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:848
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:850
 #, elixir-autogen, elixir-format
 msgid "All visible alerts are read"
 msgstr ""
@@ -2700,7 +2700,7 @@ msgstr ""
 msgid "Any actor"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:684
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:689
 #, elixir-autogen, elixir-format
 msgid "Any channel"
 msgstr ""
@@ -2728,7 +2728,7 @@ msgstr ""
 msgid "Any quota window"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:677
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:682
 #, elixir-autogen, elixir-format
 msgid "Any rule"
 msgstr ""
@@ -2738,13 +2738,13 @@ msgstr ""
 msgid "Any sent model"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:663
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:668
 #, elixir-autogen, elixir-format
 msgid "Any severity"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:339
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:670
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:675
 #, elixir-autogen, elixir-format
 msgid "Any state"
 msgstr ""
@@ -2927,7 +2927,7 @@ msgstr ""
 msgid "Assignment paused"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:558
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:561
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:96
 #, elixir-autogen, elixir-format
 msgid "Assignments match an attention state"
@@ -3009,7 +3009,7 @@ msgid "Audit log pagination"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:444
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:68
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:69
 #: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:38
 #: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:146
 #, elixir-autogen, elixir-format
@@ -3535,13 +3535,13 @@ msgid "Changes within responses were not recorded in this window. Zero recorded 
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:49
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:79
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:81
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:72
 #, elixir-autogen, elixir-format
 msgid "Channel"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:218
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:219
 #, elixir-autogen, elixir-format
 msgid "Channel filter is not available"
 msgstr ""
@@ -3558,7 +3558,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:176
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:258
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:447
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:450
 #, elixir-autogen, elixir-format
 msgid "Channel type"
 msgstr ""
@@ -3857,13 +3857,13 @@ msgstr ""
 msgid "Codex Pooler on GitHub"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:503
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:513
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:504
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:514
 #, elixir-autogen, elixir-format
 msgid "Codex Pooler project links"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:520
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:521
 #, elixir-autogen, elixir-format
 msgid "Codex Pooler project resources"
 msgstr ""
@@ -4123,8 +4123,8 @@ msgstr ""
 msgid "Connect your Codex account"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:206
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:944
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:207
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:946
 #, elixir-autogen, elixir-format
 msgid "Connecting to live updates"
 msgstr ""
@@ -4549,7 +4549,7 @@ msgid "Credits"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:36
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:140
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:141
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:42
 #, elixir-autogen, elixir-format
 msgid "Critical"
@@ -4782,20 +4782,20 @@ msgstr ""
 msgid "Deletion in progress"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:153
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:455
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:155
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:458
 #, elixir-autogen, elixir-format
 msgid "Delivery"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:372
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:375
 #, elixir-autogen, elixir-format
 msgid "Delivery attempt %{count} · %{time}"
 msgid_plural "Delivery attempt %{count} · %{time}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:666
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:668
 #, elixir-autogen, elixir-format
 msgid "Delivery channel was not found"
 msgstr ""
@@ -4830,7 +4830,7 @@ msgstr ""
 msgid "Desktop client"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:376
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:379
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:16
 #, elixir-autogen, elixir-format
 msgid "Details"
@@ -4984,23 +4984,23 @@ msgstr ""
 msgid "Disconnected"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:768
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:770
 #, elixir-autogen, elixir-format
 msgid "Dismiss all"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:765
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:767
 #, elixir-autogen, elixir-format
 msgid "Dismiss all notifications"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:422
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:423
 #, elixir-autogen, elixir-format
 msgid "Dismiss current status incidents"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:734
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:735
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:736
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:737
 #, elixir-autogen, elixir-format
 msgid "Dismiss notification"
 msgstr ""
@@ -5037,7 +5037,7 @@ msgstr ""
 msgid "Docs"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:539
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:540
 #, elixir-autogen, elixir-format
 msgid "Documentation"
 msgstr ""
@@ -5298,17 +5298,17 @@ msgstr ""
 msgid "Endpoint"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:450
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:453
 #, elixir-autogen, elixir-format
 msgid "Endpoint fingerprint"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:448
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:451
 #, elixir-autogen, elixir-format
 msgid "Endpoint host"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:449
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:452
 #, elixir-autogen, elixir-format
 msgid "Endpoint path"
 msgstr ""
@@ -5630,7 +5630,7 @@ msgstr ""
 msgid "Failure"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:456
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:459
 #, elixir-autogen, elixir-format
 msgid "Failure code"
 msgstr ""
@@ -6030,7 +6030,7 @@ msgstr ""
 msgid "HTTP Version Not Supported"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:453
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:456
 #, elixir-autogen, elixir-format
 msgid "HTTP status"
 msgstr ""
@@ -6078,7 +6078,7 @@ msgstr ""
 msgid "Healthy"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:939
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:941
 #, elixir-autogen, elixir-format
 msgid "Heartbeat healthy · %{milliseconds}ms"
 msgstr ""
@@ -6194,7 +6194,7 @@ msgstr ""
 msgid "If available"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:44
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:46
 #, elixir-autogen, elixir-format
 msgid "Impacted Pool"
 msgstr ""
@@ -6275,13 +6275,13 @@ msgstr ""
 msgid "In progress"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:151
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:153
 #: lib/codex_pooler_web/live/admin/components/pages/incidents/page_components.ex:164
 #, elixir-autogen, elixir-format
 msgid "Incident"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:261
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:262
 #, elixir-autogen, elixir-format
 msgid "Incident filter is not valid"
 msgstr ""
@@ -6293,7 +6293,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components.ex:40
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components.ex:45
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:119
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:121
 #, elixir-autogen, elixir-format
 msgid "Incidents"
 msgstr ""
@@ -6335,7 +6335,7 @@ msgid "Ineligible"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:34
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:142
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:143
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:44
 #, elixir-autogen, elixir-format
 msgid "Info"
@@ -6554,7 +6554,7 @@ msgstr ""
 msgid "Invited email"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:54
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:55
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:34
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:256
 #, elixir-autogen, elixir-format
@@ -6757,7 +6757,7 @@ msgstr ""
 msgid "Last login"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:154
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:156
 #, elixir-autogen, elixir-format
 msgid "Last seen"
 msgstr ""
@@ -6874,7 +6874,7 @@ msgstr ""
 msgid "Length Required"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:75
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:76
 #: lib/codex_pooler_web/live/admin/pages/lens_live.ex:25
 #: lib/codex_pooler_web/live/admin/pages/lens_live.ex:181
 #, elixir-autogen, elixir-format
@@ -6960,7 +6960,7 @@ msgstr ""
 msgid "Live"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:201
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:202
 #, elixir-autogen, elixir-format
 msgid "Live Updates"
 msgstr ""
@@ -6980,7 +6980,7 @@ msgstr ""
 msgid "Live updates are paused. Resume updates to see the current deletion status."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:197
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:198
 #, elixir-autogen, elixir-format
 msgid "Live updates connection"
 msgstr ""
@@ -7005,24 +7005,24 @@ msgstr ""
 msgid "Live updates resumed."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:932
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:934
 #, elixir-autogen, elixir-format
 msgid "Live updates: fallback connection"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:931
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:933
 #, elixir-autogen, elixir-format
 msgid "Live updates: live"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:933
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:935
 #, elixir-autogen, elixir-format
 msgid "Live updates: offline"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:182
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:189
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:930
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:183
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:190
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:932
 #, elixir-autogen, elixir-format
 msgid "Live updates: syncing"
 msgstr ""
@@ -7114,9 +7114,9 @@ msgstr ""
 msgid "Locked"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:336
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:338
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:344
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:337
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:339
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:345
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:149
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:150
 #, elixir-autogen, elixir-format
@@ -7148,17 +7148,17 @@ msgstr ""
 msgid "Long"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:941
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:943
 #, elixir-autogen, elixir-format
 msgid "Long polling active"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:942
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:944
 #, elixir-autogen, elixir-format
 msgid "Long polling active · %{milliseconds}ms"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:936
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:938
 #, elixir-autogen, elixir-format
 msgid "Long polling dropped"
 msgstr ""
@@ -7185,7 +7185,7 @@ msgstr ""
 msgid "Low"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:555
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:558
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:93
 #, elixir-autogen, elixir-format
 msgid "Low usable assignment coverage"
@@ -7321,8 +7321,8 @@ msgstr ""
 msgid "Manual password"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:722
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:723
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:724
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:725
 #, elixir-autogen, elixir-format
 msgid "Mark read"
 msgstr ""
@@ -7826,7 +7826,7 @@ msgstr ""
 msgid "Never used"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:564
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:567
 #, elixir-autogen, elixir-format
 msgid "New banked reset evidence"
 msgstr ""
@@ -7925,7 +7925,7 @@ msgstr ""
 msgid "No active Pools available"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:849
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:851
 #, elixir-autogen, elixir-format
 msgid "No active alerts"
 msgstr ""
@@ -7940,7 +7940,7 @@ msgstr ""
 msgid "No active incidents in the last successful status refresh."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:654
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:656
 #, elixir-autogen, elixir-format
 msgid "No active notifications"
 msgstr ""
@@ -7957,7 +7957,7 @@ msgstr ""
 msgid "No alert channels"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:127
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:129
 #, elixir-autogen, elixir-format
 msgid "No alert incidents"
 msgstr ""
@@ -8028,8 +8028,8 @@ msgstr ""
 msgid "No cutoff (uniform pricing)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:403
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:409
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:406
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:412
 #, elixir-autogen, elixir-format
 msgid "No delivery attempts"
 msgstr ""
@@ -8185,7 +8185,7 @@ msgstr ""
 msgid "No password change required"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:321
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:323
 #, elixir-autogen, elixir-format
 msgid "No pending actions"
 msgstr ""
@@ -8308,7 +8308,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:423
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:23
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:552
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:555
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:90
 #, elixir-autogen, elixir-format
 msgid "No usable assignments"
@@ -8324,12 +8324,12 @@ msgstr ""
 msgid "No usage in this window"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:128
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:130
 #, elixir-autogen, elixir-format
 msgid "No visible alert incidents match the selected filters."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:270
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:272
 #, elixir-autogen, elixir-format
 msgid "No visible impacted Pools"
 msgstr ""
@@ -8444,19 +8444,19 @@ msgstr ""
 msgid "Notification could not be updated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:621
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:623
 #, elixir-autogen, elixir-format
 msgid "Notifications"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:779
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:781
 #, elixir-autogen, elixir-format
 msgid "Notifications: %{unread} unread"
 msgid_plural "Notifications: %{unread} unread"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:778
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:780
 #, elixir-autogen, elixir-format
 msgid "Notifications: no unread notifications"
 msgstr ""
@@ -8587,7 +8587,7 @@ msgstr ""
 #: lib/codex_pooler_web/controllers/observatory/login_controller.ex:90
 #: lib/codex_pooler_web/controllers/observatory/login_html/new.html.heex:20
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:297
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:308
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:309
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:31
 #: lib/codex_pooler_web/live/observatory_live.ex:22
 #, elixir-autogen, elixir-format
@@ -8611,8 +8611,8 @@ msgstr ""
 msgid "Observatory toolbar"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:283
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:285
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:284
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:286
 #, elixir-autogen, elixir-format
 msgid "Observatory — hold to open in a new tab"
 msgstr ""
@@ -8637,7 +8637,7 @@ msgstr ""
 msgid "Observed provider credit balance relative to observed baseline"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:945
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:947
 #, elixir-autogen, elixir-format
 msgid "Offline · data may be stale"
 msgstr ""
@@ -8819,14 +8819,14 @@ msgstr ""
 msgid "OpenAI denied the OAuth request"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:101
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:102
 #: lib/codex_pooler_web/live/admin/pages/incidents_live.ex:16
 #: lib/codex_pooler_web/live/admin/pages/incidents_live.ex:70
 #, elixir-autogen, elixir-format
 msgid "OpenAI incidents"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:390
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:391
 #, elixir-autogen, elixir-format
 msgid "OpenAI is reporting an incident"
 msgid_plural "OpenAI is reporting %{count} incidents"
@@ -9026,7 +9026,7 @@ msgstr ""
 msgid "Operator-only notes; no secrets"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:47
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:48
 #: lib/codex_pooler_web/live/admin/pages/operators_live.ex:20
 #: lib/codex_pooler_web/live/admin/pages/operators_live.ex:351
 #, elixir-autogen, elixir-format
@@ -9161,7 +9161,7 @@ msgstr ""
 msgid "Page %{page} of %{total}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:947
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:949
 #, elixir-autogen, elixir-format
 msgid "Page data is still shown; refreshes resume once the socket is back."
 msgstr ""
@@ -9300,8 +9300,8 @@ msgstr ""
 msgid "Pause auto-refresh"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:472
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:473
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:474
 #, elixir-autogen, elixir-format
 msgid "Pause live updates"
 msgstr ""
@@ -9328,7 +9328,7 @@ msgstr[1] ""
 msgid "Paused while hidden"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:452
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:455
 #, elixir-autogen, elixir-format
 msgid "Payload bytes"
 msgstr ""
@@ -9368,32 +9368,32 @@ msgstr ""
 msgid "Permits speech-to-text transcription for requests using this Pool."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:594
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:596
 #, elixir-autogen, elixir-format
 msgid "Persisted assignment and quota evidence show all enabled assignments in the selected attention state."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:585
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:588
 #, elixir-autogen, elixir-format
 msgid "Persisted metadata shows new banked reset evidence on an upstream account: %{account}."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:571
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:574
 #, elixir-autogen, elixir-format
 msgid "Persisted quota evidence crossed the configured threshold for at least one manageable impacted Pool."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:598
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:600
 #, elixir-autogen, elixir-format
 msgid "Persisted routing evidence shows fewer usable assignments than this rule requires."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:602
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:604
 #, elixir-autogen, elixir-format
 msgid "Persisted routing evidence shows no currently usable assignment for this condition."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:575
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:578
 #, elixir-autogen, elixir-format
 msgid "Persisted upstream account state matched an alert condition for at least one manageable impacted Pool."
 msgstr ""
@@ -9520,7 +9520,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:62
 #: lib/codex_pooler_web/live/admin/forms/request_log_filter_form.ex:75
 #: lib/codex_pooler_web/live/admin/pages/audit_logs_live.ex:391
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:270
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:271
 #, elixir-autogen, elixir-format
 msgid "Pool filter did not match an available Pool"
 msgstr ""
@@ -9582,7 +9582,7 @@ msgstr ""
 msgid "Pool is already active"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:664
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:666
 #, elixir-autogen, elixir-format
 msgid "Pool is not available for this operator"
 msgstr ""
@@ -9693,7 +9693,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:328
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:404
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:407
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:19
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:20
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:337
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:340
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:31
@@ -9897,7 +9897,7 @@ msgstr ""
 msgid "Production gateway key"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:507
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:508
 #, elixir-autogen, elixir-format
 msgid "Project links"
 msgstr ""
@@ -10096,7 +10096,7 @@ msgstr ""
 msgid "Quota threshold on assigned upstreams"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:560
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:563
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:98
 #, elixir-autogen, elixir-format
 msgid "Quota threshold reached"
@@ -10174,7 +10174,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:246
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/attempts.ex:137
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:454
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:457
 #, elixir-autogen, elixir-format
 msgid "Reason"
 msgstr ""
@@ -10241,7 +10241,7 @@ msgstr ""
 msgid "Recent activity is not available"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:120
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:122
 #, elixir-autogen, elixir-format
 msgid "Recent alert incidents projected through the current operator's Pool visibility."
 msgstr ""
@@ -10261,7 +10261,7 @@ msgstr ""
 msgid "Recheck Helper"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:451
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:454
 #, elixir-autogen, elixir-format
 msgid "Recipient domain"
 msgstr ""
@@ -10276,7 +10276,7 @@ msgstr ""
 msgid "Reconciliation"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:953
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:955
 #, elixir-autogen, elixir-format
 msgid "Reconnect now"
 msgstr ""
@@ -10291,7 +10291,7 @@ msgstr ""
 msgid "Reconnected"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:943
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:945
 #, elixir-autogen, elixir-format
 msgid "Reconnecting · attempt %{attempt}"
 msgstr ""
@@ -10486,15 +10486,15 @@ msgstr ""
 msgid "Related turns prefer the session's current upstream."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:525
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:526
 #, elixir-autogen, elixir-format
 msgid "Release notes"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:290
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:1079
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:748
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:750
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:752
 #, elixir-autogen, elixir-format
 msgid "Relink %{label}"
 msgstr ""
@@ -10585,7 +10585,7 @@ msgstr ""
 msgid "Reported on the OpenAI status page and not yet resolved"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:406
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:407
 #, elixir-autogen, elixir-format
 msgid "Reported on the OpenAI status page, not detected by Codex Pooler"
 msgstr ""
@@ -10600,7 +10600,7 @@ msgstr ""
 msgid "Reporting estimate from published API prices; not a subscription charge."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:532
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:533
 #, elixir-autogen, elixir-format
 msgid "Repository"
 msgstr ""
@@ -10681,7 +10681,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:250
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:436
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:61
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:62
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:57
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:265
 #, elixir-autogen, elixir-format
@@ -10819,7 +10819,7 @@ msgstr ""
 msgid "Resets to keep"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:311
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:313
 #, elixir-autogen, elixir-format
 msgid "Resolve"
 msgstr ""
@@ -10829,7 +10829,7 @@ msgstr ""
 msgid "Resolve the policy warnings before saving"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:152
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:153
 #: lib/codex_pooler_web/live/admin/read_models/open_ai_incidents_read_model.ex:89
 #, elixir-autogen, elixir-format
 msgid "Resolved"
@@ -10907,7 +10907,7 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:952
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:954
 #, elixir-autogen, elixir-format
 msgid "Retry WebSocket"
 msgstr ""
@@ -10920,7 +10920,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:85
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/attempts.ex:93
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:354
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:457
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:460
 #, elixir-autogen, elixir-format
 msgid "Retryable"
 msgstr ""
@@ -11091,13 +11091,13 @@ msgstr ""
 msgid "Routing: %{status}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:70
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:72
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:54
 #, elixir-autogen, elixir-format
 msgid "Rule"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:210
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:211
 #, elixir-autogen, elixir-format
 msgid "Rule filter is not available"
 msgstr ""
@@ -11134,7 +11134,7 @@ msgstr ""
 msgid "Rules pointing at it stop delivering there. Delivery attempts already made stay available."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:190
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:191
 #, elixir-autogen, elixir-format
 msgid "Rules that watch Pools and upstream accounts, delivering incidents by email or signed webhook."
 msgstr ""
@@ -11883,7 +11883,7 @@ msgstr ""
 msgid "Setting"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:115
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:116
 #: lib/codex_pooler_web/live/admin/pages/settings_live.ex:32
 #: lib/codex_pooler_web/live/admin/pages/settings_live.ex:328
 #, elixir-autogen, elixir-format
@@ -11910,7 +11910,7 @@ msgstr ""
 msgid "Settled usage cost"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:52
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:54
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:201
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:211
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:259
@@ -11918,7 +11918,7 @@ msgstr ""
 msgid "Severity"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:194
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:195
 #, elixir-autogen, elixir-format
 msgid "Severity filter is not supported"
 msgstr ""
@@ -12145,7 +12145,7 @@ msgstr ""
 msgid "Stale quota evidence"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:563
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:564
 #, elixir-autogen, elixir-format
 msgid "Star the repository to follow updates."
 msgstr ""
@@ -12182,7 +12182,7 @@ msgid "Starts earlier: once every eligible account in the Pool reaches the confi
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:51
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:61
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:63
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:56
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:260
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:55
@@ -12192,12 +12192,12 @@ msgid "State"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:199
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:202
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:203
 #, elixir-autogen, elixir-format
 msgid "State filter is not supported"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:40
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:41
 #: lib/codex_pooler_web/live/admin/pages/stats_live.ex:24
 #, elixir-autogen, elixir-format
 msgid "Stats"
@@ -12208,7 +12208,7 @@ msgstr ""
 msgid "Stats are not available"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:152
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:154
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:76
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:237
 #: lib/codex_pooler_web/live/admin/components/pages/incidents/page_components.ex:165
@@ -12262,7 +12262,7 @@ msgstr ""
 msgid "Status polling is disabled in System settings. Retained incidents show the last known state."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:403
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:404
 #, elixir-autogen, elixir-format
 msgid "Status polling is disabled in System settings. Showing the last known incidents."
 msgstr ""
@@ -12401,13 +12401,13 @@ msgstr ""
 msgid "System"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:82
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:83
 #: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:213
 #, elixir-autogen, elixir-format
 msgid "System Jobs"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:89
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:90
 #, elixir-autogen, elixir-format
 msgid "System Settings"
 msgstr ""
@@ -12587,7 +12587,7 @@ msgstr ""
 msgid "The condition stops being evaluated. Incidents it already raised stay available, and the rule can be created again later."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:402
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:403
 #, elixir-autogen, elixir-format
 msgid "The feed may be out of date. Automatic refresh continues every five minutes."
 msgstr ""
@@ -13354,9 +13354,9 @@ msgstr ""
 msgid "Unknown sent model"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:854
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:856
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:155
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:143
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:144
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:45
 #, elixir-autogen, elixir-format
 msgid "Unknown severity"
@@ -13367,7 +13367,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:158
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:162
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:364
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:153
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:154
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:54
 #, elixir-autogen, elixir-format
 msgid "Unknown state"
@@ -13398,7 +13398,7 @@ msgstr ""
 msgid "Unprocessable Content"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:678
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:680
 #, elixir-autogen, elixir-format
 msgid "Unread"
 msgstr ""
@@ -13482,7 +13482,7 @@ msgstr ""
 msgid "Updated by user"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:946
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:948
 #, elixir-autogen, elixir-format
 msgid "Updates arrive by polling — slightly slower but complete."
 msgstr ""
@@ -13582,8 +13582,8 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:667
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1638
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:302
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:531
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:582
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:534
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:585
 #, elixir-autogen, elixir-format
 msgid "Upstream account"
 msgstr ""
@@ -13732,7 +13732,7 @@ msgstr ""
 msgid "Upstream accounts unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:561
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:564
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:100
 #, elixir-autogen, elixir-format
 msgid "Upstream auth attention needed"
@@ -13839,7 +13839,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:473
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:18
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:66
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:26
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:27
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live.ex:43
 #, elixir-autogen, elixir-format
 msgid "Upstreams"
@@ -14032,12 +14032,12 @@ msgid "Verifying..."
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/incidents/page_components.ex:252
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:415
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:416
 #, elixir-autogen, elixir-format
 msgid "View"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:412
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:413
 #, elixir-autogen, elixir-format
 msgid "View OpenAI incidents"
 msgstr ""
@@ -14052,8 +14052,8 @@ msgstr ""
 msgid "View attempts where the provider changed the model name during one response"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:709
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:710
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:711
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:712
 #, elixir-autogen, elixir-format
 msgid "View incident"
 msgstr ""
@@ -14089,7 +14089,7 @@ msgid "Waiting for confirmation"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:35
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:141
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:142
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:43
 #, elixir-autogen, elixir-format
 msgid "Warning"
@@ -14100,17 +14100,17 @@ msgstr ""
 msgid "We can't find the internet"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:937
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:939
 #, elixir-autogen, elixir-format
 msgid "WebSocket closed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:938
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:940
 #, elixir-autogen, elixir-format
 msgid "WebSocket connected"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:940
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:942
 #, elixir-autogen, elixir-format
 msgid "WebSocket failed"
 msgstr ""
@@ -14263,7 +14263,7 @@ msgstr ""
 msgid "You will return to the account list when complete."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:142
+#: lib/codex_pooler_web/live/admin/pages/alerts_live.ex:143
 #: lib/codex_pooler_web/live/admin/pages/api_keys_live.ex:282
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:211
 #: lib/codex_pooler_web/live/admin/pages/upstream_cockpit_live.ex:140
@@ -14552,7 +14552,7 @@ msgstr ""
 msgid "confirmation slug did not match pool slug"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:213
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:214
 #, elixir-autogen, elixir-format
 msgid "connecting…"
 msgstr ""
@@ -14655,7 +14655,7 @@ msgid "disabled"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:75
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:708
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:713
 #, elixir-autogen, elixir-format
 msgid "discarded"
 msgstr ""
@@ -14807,7 +14807,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:624
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:671
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:45
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:707
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:712
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:827
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model.ex:831
 #, elixir-autogen, elixir-format
@@ -14866,7 +14866,7 @@ msgstr ""
 msgid "hour"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:546
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:547
 #, elixir-autogen, elixir-format
 msgid "iCoreTech on X"
 msgstr ""
@@ -14947,12 +14947,12 @@ msgstr ""
 msgid "invite was not found"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:948
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:950
 #, elixir-autogen, elixir-format
 msgid "keepalive %{seconds}s"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:949
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:951
 #, elixir-autogen, elixir-format
 msgid "keepalive default"
 msgstr ""
@@ -14972,7 +14972,7 @@ msgstr ""
 msgid "later reported name: %{model}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:416
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:419
 #, elixir-autogen, elixir-format
 msgid "latest %{status}"
 msgstr ""
@@ -14982,7 +14982,7 @@ msgstr ""
 msgid "latest attempt %{age}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:660
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:665
 #, elixir-autogen, elixir-format
 msgid "latest expires %{time}"
 msgstr ""
@@ -15128,17 +15128,17 @@ msgstr ""
 msgid "name can't be blank"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:951
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:953
 #, elixir-autogen, elixir-format
 msgid "network: offline"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:950
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:952
 #, elixir-autogen, elixir-format
 msgid "network: online"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:659
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:664
 #, elixir-autogen, elixir-format
 msgid "next expires %{time}"
 msgstr ""
@@ -15149,7 +15149,7 @@ msgid "next expires in %{duration}"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/format.ex:60
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:478
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:481
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_observations.ex:304
 #, elixir-autogen, elixir-format
 msgid "no"
@@ -15183,7 +15183,7 @@ msgstr ""
 msgid "not configured"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:495
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:498
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:172
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:217
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/prose.ex:747
@@ -15194,8 +15194,8 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:64
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:400
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:417
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:843
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:868
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:845
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:870
 #: lib/codex_pooler_web/live/observatory/presentation.ex:487
 #, elixir-autogen, elixir-format
 msgid "not recorded"
@@ -15224,8 +15224,8 @@ msgstr ""
 msgid "not yet"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:207
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:934
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:208
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:936
 #, elixir-autogen, elixir-format
 msgid "now"
 msgstr ""
@@ -15278,9 +15278,9 @@ msgstr ""
 msgid "open"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:243
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:912
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:916
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:244
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:914
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:918
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:535
 #, elixir-autogen, elixir-format
 msgid "operator"
@@ -15323,7 +15323,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:161
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:39
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:740
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:709
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:714
 #, elixir-autogen, elixir-format
 msgid "pending"
 msgstr ""
@@ -15565,7 +15565,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer.ex:94
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:73
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:706
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:711
 #, elixir-autogen, elixir-format
 msgid "retryable"
 msgstr ""
@@ -15660,7 +15660,7 @@ msgstr ""
 msgid "selected_models requires at least one selected value"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:705
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:710
 #, elixir-autogen, elixir-format
 msgid "sent"
 msgstr ""
@@ -15860,7 +15860,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/route_path.ex:126
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:415
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:747
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:710
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:715
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_observations.ex:329
 #, elixir-autogen, elixir-format
 msgid "unknown"
@@ -16025,8 +16025,8 @@ msgid "write failed %{failure}"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/format.ex:60
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:478
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:500
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:481
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:503
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_observations.ex:303
 #, elixir-autogen, elixir-format
 msgid "yes"
@@ -16053,7 +16053,7 @@ msgid "— no model"
 msgstr ""
 
 #. Open means an unresolved alert incident, not the action for opening a page.
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:148
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:149
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:50
 #, elixir-autogen, elixir-format
 msgctxt "incident state"
@@ -16066,19 +16066,19 @@ msgctxt "metrics exposure"
 msgid "Open"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:857
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:859
 #, elixir-autogen, elixir-format
 msgctxt "notification state"
 msgid "acknowledged"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:856
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:858
 #, elixir-autogen, elixir-format
 msgctxt "notification state"
 msgid "open"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:858
+#: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:860
 #, elixir-autogen, elixir-format
 msgctxt "notification state"
 msgid "resolved"
@@ -16362,7 +16362,7 @@ msgstr ""
 msgid "Deadline passed — checking quota"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:426
+#: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:429
 #, elixir-autogen, elixir-format
 msgid "Deleted channel"
 msgstr ""
@@ -18876,17 +18876,17 @@ msgstr ""
 msgid "You must have access to every Pool using this upstream to relink the account."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:241
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:243
 #, elixir-autogen, elixir-format
 msgid "Show all incidents"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:113
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:115
 #, elixir-autogen, elixir-format
 msgid "This list shows only the incident you opened."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:95
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/incidents.ex:97
 #, elixir-autogen, elixir-format
 msgid "No incidents are shown because a filter is not available"
 msgstr ""

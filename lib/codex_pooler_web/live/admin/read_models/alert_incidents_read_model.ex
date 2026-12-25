@@ -17,6 +17,7 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
   alias CodexPooler.Upstreams.Schemas.UpstreamIdentity
   alias CodexPoolerWeb.Admin.AlertRuleForm
   alias CodexPoolerWeb.Admin.PoolFilterComponents
+  alias CodexPoolerWeb.DateTimeDisplay
 
   @page_size 50
   @email_like_regex ~r/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/
@@ -307,6 +308,7 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
   defp incident_rows(scope, incidents, relationship_pool_ids) do
     projections = AlertIncidentRelationships.incident_relationship_projections(scope, incidents, relationship_pool_ids)
     upstream_account_labels = upstream_account_labels(incidents)
+    datetime_preferences = DateTimeDisplay.preferences_for_user(scope.user)
 
     linked_rules_by_incident = projections.linked_rules_by_incident
 
@@ -314,14 +316,15 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
       projections.delivery_summaries_by_incident
       |> Map.new(fn {incident_id, summary} -> {incident_id, delivery_summary(summary)} end)
 
-    Enum.map(incidents, &incident_row(&1, linked_rules_by_incident, delivery_summaries, upstream_account_labels))
+    Enum.map(incidents, &incident_row(&1, linked_rules_by_incident, delivery_summaries, upstream_account_labels, datetime_preferences))
   end
 
   defp incident_row(
          incident,
          linked_rules_by_incident,
          delivery_summaries,
-         upstream_account_labels
+         upstream_account_labels,
+         datetime_preferences
        ) do
     linked_rules =
       linked_rules_by_incident
@@ -340,7 +343,7 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
       state: incident.state,
       state_label: state_label(incident.state),
       reason_title: reason_title(incident),
-      reason_detail: incident |> reason_detail(upstream_account_label) |> with_assignment_states(incident),
+      reason_detail: incident |> reason_detail(upstream_account_label) |> with_saved_reset_expirations(incident, datetime_preferences) |> with_assignment_states(incident),
       upstream_account_label: upstream_account_label,
       occurrence_count: incident.occurrence_count,
       first_seen_at: incident.first_seen_at,
@@ -583,8 +586,7 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
 
     [
       gettext("Persisted metadata shows new banked reset evidence on an upstream account: %{account}.", account: label),
-      saved_reset_count_detail(incident.safe_evidence_snapshot || %{}),
-      saved_reset_expiration_detail(incident.safe_evidence_snapshot || %{})
+      saved_reset_count_detail(incident.safe_evidence_snapshot || %{})
     ]
     |> Enum.reject(&blank?/1)
     |> Enum.join(" ")
@@ -629,16 +631,19 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
 
   defp saved_reset_count_detail(_evidence), do: nil
 
-  defp saved_reset_expiration_detail(%{} = evidence) do
+  defp with_saved_reset_expirations(detail, %{rule_kind: "upstream_saved_reset_banked_first_seen", safe_evidence_snapshot: %{} = evidence}, datetime_preferences) do
     [
-      expiration_fragment(:next, evidence["next_reset_expires_at"] || evidence["reset_expires_at"]),
-      expiration_fragment(:latest, evidence["latest_reset_expires_at"])
+      expiration_fragment(:next, evidence["next_reset_expires_at"] || evidence["reset_expires_at"], datetime_preferences),
+      expiration_fragment(:latest, evidence["latest_reset_expires_at"], datetime_preferences)
     ]
     |> Enum.reject(&is_nil/1)
-    |> Enum.join("; ")
+    |> case do
+      [] -> detail
+      expirations -> detail <> " " <> Enum.join(expirations, "; ")
+    end
   end
 
-  defp saved_reset_expiration_detail(_evidence), do: nil
+  defp with_saved_reset_expirations(detail, _incident, _datetime_preferences), do: detail
 
   defp count_fragment(count, :new) when is_integer(count) and count >= 0,
     do: ngettext("%{count} new reset", "%{count} new resets", count)
@@ -648,14 +653,14 @@ defmodule CodexPoolerWeb.Admin.AlertIncidentsReadModel do
 
   defp count_fragment(_count, _kind), do: nil
 
-  defp expiration_fragment(kind, value) when is_binary(value) do
-    case safe_detail_value(value) do
-      "" -> nil
-      time -> expiration_label(kind, time)
+  defp expiration_fragment(kind, value, datetime_preferences) when is_binary(value) do
+    case DateTime.from_iso8601(value) do
+      {:ok, expires_at, _offset} -> expiration_label(kind, DateTimeDisplay.format_datetime(expires_at, datetime_preferences))
+      {:error, _reason} -> nil
     end
   end
 
-  defp expiration_fragment(_kind, _value), do: nil
+  defp expiration_fragment(_kind, _value, _datetime_preferences), do: nil
   defp expiration_label(:next, time), do: gettext("next expires %{time}", time: time)
   defp expiration_label(:latest, time), do: gettext("latest expires %{time}", time: time)
 

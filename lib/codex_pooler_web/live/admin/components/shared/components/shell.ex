@@ -9,6 +9,7 @@ defmodule CodexPoolerWeb.Admin.Components.Shell do
   alias CodexPooler.Status.Freshness
   alias CodexPoolerWeb.Admin.OperatorComponents.Identity
   alias CodexPoolerWeb.Admin.UpstreamAccountsReadModel.Formatting, as: RelativeTime
+  alias CodexPoolerWeb.DateTimeDisplay
   alias CodexPoolerWeb.UpstreamRelinkLink
 
   defp navigation_items do
@@ -163,7 +164,7 @@ defmodule CodexPoolerWeb.Admin.Components.Shell do
                 docs_url={@docs_url}
                 x_profile_url={@x_profile_url}
               />
-              <.alert_notification_dropdown center={@alert_notification_center} />
+              <.alert_notification_dropdown center={@alert_notification_center} datetime_preferences={DateTimeDisplay.preferences_for_user(@current_scope.user)} />
               <.live_updates_toggle />
               <.language_switcher id="admin-language-switcher" locale={@locale} preference={@locale_preference} />
               <details
@@ -601,6 +602,7 @@ defmodule CodexPoolerWeb.Admin.Components.Shell do
   end
 
   attr :center, :map, required: true
+  attr :datetime_preferences, :map, required: true
 
   defp alert_notification_dropdown(assigns) do
     ~H"""
@@ -685,7 +687,7 @@ defmodule CodexPoolerWeb.Admin.Components.Shell do
                   </h2>
                   <p
                     class="ml-auto shrink-0 text-[11px] leading-5 text-base-content/45"
-                    title={notification_timestamp(row)}
+                    title={notification_timestamp(row, @datetime_preferences)}
                   >
                     {notification_relative_time(row)}
                   </p>
@@ -862,10 +864,10 @@ defmodule CodexPoolerWeb.Admin.Components.Shell do
   defp notification_title(%{reason_title: title}) when is_binary(title), do: title
   defp notification_title(_row), do: gettext("Alert condition matched")
 
-  defp notification_timestamp(%{last_seen_at: %DateTime{} = datetime}),
-    do: Calendar.strftime(datetime, "%Y-%m-%d %H:%M UTC")
+  defp notification_timestamp(%{last_seen_at: %DateTime{} = datetime}, preferences),
+    do: DateTimeDisplay.format_datetime(datetime, preferences)
 
-  defp notification_timestamp(_row), do: gettext("not recorded")
+  defp notification_timestamp(_row, _preferences), do: gettext("not recorded")
 
   defp notification_impacted_pools(%{impacted_pools: pools}) when is_list(pools), do: pools
   defp notification_impacted_pools(_row), do: []
