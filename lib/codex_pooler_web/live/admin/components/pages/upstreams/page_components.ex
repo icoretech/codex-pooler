@@ -58,6 +58,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents do
 
   @spec upstreams_page(map()) :: Phoenix.LiveView.Rendered.t()
   def upstreams_page(assigns) do
+    assigns = assign(assigns, :filtered?, UpstreamFilterForm.query_params(assigns.filter_values) != %{})
+
     ~H"""
     <section id="admin-upstreams-live" phx-hook="SavedResetConnection" class="grid min-w-0 gap-6">
       <AdminComponents.saved_reset_connection_notice id="saved-reset-connection-list" in_flight={Enum.any?(@upstream_accounts, &saved_reset_open?/1)} />
@@ -121,7 +123,22 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents do
         />
 
         <AdminComponents.empty_state
-          :if={@upstream_accounts == []}
+          :if={@upstream_accounts == [] and @filtered?}
+          id="upstream-account-empty-state"
+          title={gettext("No upstream accounts match the current filters.")}
+          icon="hero-magnifying-glass"
+        >
+          <:actions>
+            <AdminComponents.action_button
+              id="upstream-empty-clear-filters"
+              label={gettext("Clear filters")}
+              patch={~p"/admin/upstreams"}
+            />
+          </:actions>
+        </AdminComponents.empty_state>
+
+        <AdminComponents.empty_state
+          :if={@upstream_accounts == [] and not @filtered?}
           id="upstream-account-empty-state"
           title={if @pools == [], do: gettext("No Pools Found"), else: gettext("No upstream accounts")}
           description={
