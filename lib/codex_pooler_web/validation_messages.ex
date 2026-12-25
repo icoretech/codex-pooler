@@ -43,6 +43,9 @@ defmodule CodexPoolerWeb.ValidationMessages do
     dgettext_noop("errors", "needs a valid account timezone"),
     dgettext_noop("errors", "must be a valid date and time"),
 
+    # Pool name
+    dgettext_noop("errors", "gives the slug %{slug}, which another Pool already has"),
+
     # Operator and instance settings
     dgettext_noop("errors", "was updated by another operator"),
     dgettext_noop("errors", "must be 0 unless forwarded client IP source is X-Forwarded-For"),

@@ -27,7 +27,7 @@ defmodule CodexPooler.Admin.PoolWorkflow do
   @spec create_pool_with_related_settings(Scope.t(), map()) :: pool_result()
   def create_pool_with_related_settings(%Scope{} = scope, attrs) when is_map(attrs) do
     Repo.transaction(fn ->
-      with {:ok, pool} <- Pools.create_pool(scope, pool_create_attrs(attrs), broadcast?: false),
+      with {:ok, pool} <- scope |> Pools.create_pool(pool_create_attrs(attrs), broadcast?: false) |> slug_error_at_name(),
            {:ok, _settings} <-
              PoolRouting.update_routing_settings(scope, pool, routing_attrs(attrs), broadcast?: false),
            :ok <-
@@ -217,11 +217,30 @@ defmodule CodexPooler.Admin.PoolWorkflow do
     }
   end
 
+  # The operator enters a name, never the slug made from it, so a refused slug is a refused name.
+  defp slug_error_at_name({:error, %Ecto.Changeset{} = changeset}) do
+    {slug_errors, errors} = Keyword.split(changeset.errors, [:slug])
+    changeset = %{changeset | errors: errors}
+
+    if Enum.any?(slug_errors, fn {:slug, {_message, opts}} -> opts[:constraint] == :unique end),
+      do: {:error, Ecto.Changeset.add_error(changeset, :name, "gives the slug %{slug}, which another Pool already has", slug: Ecto.Changeset.get_field(changeset, :slug))},
+      else: {:error, changeset}
+  end
+
+  defp slug_error_at_name(result), do: result
+
+  # A name written without a Latin letter or digit still needs a slug, so it gets a random one.
+  defp generate_pool_slug(""), do: ""
+
   defp generate_pool_slug(name) do
     name
     |> String.downcase()
     |> String.replace(~r/[^a-z0-9]+/, "-")
     |> String.trim("-")
+    |> case do
+      "" -> "pool-" <> Base.encode16(:crypto.strong_rand_bytes(4), case: :lower)
+      slug -> slug
+    end
   end
 
   defp pool_edit_attrs(attrs, base) do

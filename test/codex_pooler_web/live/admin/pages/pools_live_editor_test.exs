@@ -102,6 +102,37 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveEditorTest do
     render_async(view)
   end
 
+  # The slug is made from the name, and nothing was left of such a name: "slug can't be blank",
+  # about a field the dialog does not have.
+  test "a name without Latin letters or digits creates a Pool", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/admin/pools")
+
+    for name <- ["生产", "!!!"] do
+      view |> element("#pools-page-create-action") |> render_click()
+      view |> form("#pool-create-form", pool: %{name: name}) |> render_submit()
+
+      assert %Pool{slug: slug} = Repo.get_by(Pool, name: name)
+      assert slug =~ ~r/^pool-[a-z0-9]+$/
+      refute has_element?(view, "#pool-create-dialog")
+    end
+
+    await_traffic(view)
+  end
+
+  test "a name that is taken is refused at the Name field", %{conn: conn, scope: scope} do
+    {:ok, _pool} = Pools.create_pool(scope, %{slug: "taken-name", name: "Taken Name"})
+    {:ok, view, _html} = live(conn, ~p"/admin/pools")
+
+    view |> element("#pools-page-create-action") |> render_click()
+    view |> form("#pool-create-form", pool: %{name: "taken name!"}) |> put_submitter("#pool-create-dialog-tab-routing") |> render_submit()
+    html = view |> form("#pool-create-form") |> render_submit()
+
+    assert has_element?(view, "#pool-create-dialog-tab-details[aria-selected='true']")
+    assert has_element?(view, "#pool-create-dialog-section-details", "gives the slug taken-name, which another Pool already has")
+    refute html =~ "slug has already been taken"
+    await_traffic(view)
+  end
+
   defp pool!(scope, name) do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "#{name |> String.downcase() |> String.replace(" ", "-")}-#{System.unique_integer([:positive])}", name: name})
     pool
