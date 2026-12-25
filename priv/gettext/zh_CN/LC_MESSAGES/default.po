@@ -1413,56 +1413,56 @@ msgstr "%{time}: %{tokens}, %{cost}"
 msgid "%{time}: %{tokens}, %{requests}"
 msgstr "%{time}：%{tokens}，%{requests}"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:409
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:427
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:419
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:437
 #, elixir-autogen, elixir-format
 msgid "%{title} already queued"
 msgstr "%{title} 已在队列中"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:454
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:464
 #, elixir-autogen, elixir-format
 msgid "%{title} could not be queued"
 msgstr "无法将 %{title} 入队"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:396
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:406
 #, elixir-autogen, elixir-format
 msgid "%{title} enqueue partially failed: %{count} queued, %{conflicts} already queued, %{errors} failed"
 msgid_plural "%{title} enqueue partially failed: %{count} queued, %{conflicts} already queued, %{errors} failed"
 msgstr[0] "%{title} 部分入队失败：%{count} 个已入队，%{conflicts} 个已在队列中，%{errors} 个失败"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:416
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:426
 #, elixir-autogen, elixir-format
 msgid "%{title} enqueue requested: %{count} queued, %{conflicts} already queued"
 msgid_plural "%{title} enqueue requested: %{count} queued, %{conflicts} already queued"
 msgstr[0] "已请求将 %{title} 入队：%{count} 个已入队，%{conflicts} 个已在队列中"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:440
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:450
 #, elixir-autogen, elixir-format
 msgid "%{title} has no active alert rules to evaluate"
 msgstr "%{title} 没有需要评估的启用告警规则"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:439
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:449
 #, elixir-autogen, elixir-format
 msgid "%{title} has no active assignments to reconcile"
 msgstr "%{title} 没有需要核对的启用分配"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:438
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:448
 #, elixir-autogen, elixir-format
 msgid "%{title} has no active pools to sync"
 msgstr "%{title} 没有需要同步的启用 Pool"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:441
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:451
 #, elixir-autogen, elixir-format
 msgid "%{title} has no work to enqueue"
 msgstr "%{title} 没有需要入队的任务"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:406
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:431
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:416
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:441
 #, elixir-autogen, elixir-format
 msgid "%{title} queued"
 msgstr "%{title} 已入队"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:446
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:456
 #, elixir-autogen, elixir-format
 msgid "%{title} requires a target"
 msgstr "%{title} 需要指定目标"
@@ -3063,7 +3063,7 @@ msgstr "等待接受"
 msgid "Back to latest"
 msgstr "返回最新"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:214
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:224
 #, elixir-autogen, elixir-format
 msgid "Background jobs across the instance: queued, running, retrying, or done."
 msgstr "实例中的后台任务：排队中、运行中、重试中或已完成。"
@@ -8578,7 +8578,7 @@ msgstr "仅已归档的 Pool 可以删除，此 Pool 将被永久移除。此操
 msgid "Only attempts where the first reported name differs from the model sent, or the provider changes that name during the response, grouped by Pool, upstream and sent model. Up to 100 groups; overlapping signals count once per affected attempt."
 msgstr "仅包含最先报告的名称与发送模型不同，或服务商在响应期间更改该名称的尝试，按 Pool、上游和发送模型分组。最多 100 组；重叠信号对每次受影响的尝试只计一次。"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:221
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:231
 #, elixir-autogen, elixir-format
 msgid "Only instance owners can inspect global background job state."
 msgstr "只有实例所有者可以查看全局后台任务状态。"
@@ -12285,7 +12285,7 @@ msgid "System"
 msgstr "系统"
 
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:83
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:213
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:223
 #, elixir-autogen, elixir-format
 msgid "System Jobs"
 msgstr "系统任务"
@@ -12295,8 +12295,8 @@ msgstr "系统任务"
 msgid "System Settings"
 msgstr "系统设置"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:144
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:220
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:154
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:230
 #, elixir-autogen, elixir-format
 msgid "System jobs require owner access"
 msgstr "系统任务需要所有者权限"
@@ -13260,7 +13260,7 @@ msgstr "未知状态"
 msgid "Unknown window"
 msgstr "未知窗口"
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:450
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:460
 #, elixir-autogen, elixir-format
 msgid "Unknown worker group"
 msgstr "未知工作进程组"

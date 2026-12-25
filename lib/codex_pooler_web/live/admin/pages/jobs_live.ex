@@ -69,8 +69,18 @@ defmodule CodexPoolerWeb.Admin.JobsLive do
     {:noreply, patch_filters(socket, filter_params)}
   end
 
+  # Completed jobs are hidden by default, so a filter that asks for them shows
+  # them as well.
+  def handle_event("select_attention_filter", %{"attention" => "healthy_context" = attention}, socket) do
+    {:noreply, patch_filters(socket, %{"attention" => attention, "show_completed" => "true"})}
+  end
+
   def handle_event("select_attention_filter", %{"attention" => attention}, socket) do
     {:noreply, patch_filter(socket, "attention", attention)}
+  end
+
+  def handle_event("select_state_filter", %{"state" => "completed" = state}, socket) do
+    {:noreply, patch_filters(socket, %{"state" => state, "show_completed" => "true"})}
   end
 
   def handle_event("select_state_filter", %{"state" => state}, socket) do

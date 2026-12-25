@@ -1486,58 +1486,58 @@ msgstr ""
 msgid "%{time}: %{tokens}, %{requests}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:409
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:427
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:419
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:437
 #, elixir-autogen, elixir-format
 msgid "%{title} already queued"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:454
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:464
 #, elixir-autogen, elixir-format
 msgid "%{title} could not be queued"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:396
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:406
 #, elixir-autogen, elixir-format
 msgid "%{title} enqueue partially failed: %{count} queued, %{conflicts} already queued, %{errors} failed"
 msgid_plural "%{title} enqueue partially failed: %{count} queued, %{conflicts} already queued, %{errors} failed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:416
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:426
 #, elixir-autogen, elixir-format
 msgid "%{title} enqueue requested: %{count} queued, %{conflicts} already queued"
 msgid_plural "%{title} enqueue requested: %{count} queued, %{conflicts} already queued"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:440
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:450
 #, elixir-autogen, elixir-format
 msgid "%{title} has no active alert rules to evaluate"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:439
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:449
 #, elixir-autogen, elixir-format
 msgid "%{title} has no active assignments to reconcile"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:438
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:448
 #, elixir-autogen, elixir-format
 msgid "%{title} has no active pools to sync"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:441
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:451
 #, elixir-autogen, elixir-format
 msgid "%{title} has no work to enqueue"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:406
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:431
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:416
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:441
 #, elixir-autogen, elixir-format
 msgid "%{title} queued"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:446
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:456
 #, elixir-autogen, elixir-format
 msgid "%{title} requires a target"
 msgstr ""
@@ -3157,7 +3157,7 @@ msgstr ""
 msgid "Back to latest"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:214
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:224
 #, elixir-autogen, elixir-format
 msgid "Background jobs across the instance: queued, running, retrying, or done."
 msgstr ""
@@ -8684,7 +8684,7 @@ msgstr ""
 msgid "Only attempts where the first reported name differs from the model sent, or the provider changes that name during the response, grouped by Pool, upstream and sent model. Up to 100 groups; overlapping signals count once per affected attempt."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:221
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:231
 #, elixir-autogen, elixir-format
 msgid "Only instance owners can inspect global background job state."
 msgstr ""
@@ -12399,7 +12399,7 @@ msgid "System"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:83
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:213
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:223
 #, elixir-autogen, elixir-format
 msgid "System Jobs"
 msgstr ""
@@ -12409,8 +12409,8 @@ msgstr ""
 msgid "System Settings"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:144
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:220
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:154
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:230
 #, elixir-autogen, elixir-format
 msgid "System jobs require owner access"
 msgstr ""
@@ -13375,7 +13375,7 @@ msgstr ""
 msgid "Unknown window"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:450
+#: lib/codex_pooler_web/live/admin/pages/jobs_live.ex:460
 #, elixir-autogen, elixir-format
 msgid "Unknown worker group"
 msgstr ""
