@@ -80,6 +80,7 @@ defmodule CodexPoolerWeb.Admin.InvitesPageComponents do
   end
 
   attr :invites, :map, required: true
+  attr :filtered?, :boolean, default: false
   attr :mailer_configured?, :boolean, required: true
   attr :datetime_preferences, :map, required: true
   attr :now, :any, default: nil
@@ -94,7 +95,7 @@ defmodule CodexPoolerWeb.Admin.InvitesPageComponents do
       id="invite-empty-state"
       icon="hero-envelope"
       title={gettext("No Pool invites")}
-      description={gettext("No invites match the current filters.")}
+      description={if @filtered?, do: gettext("No invites match the current filters.")}
     />
 
     <div

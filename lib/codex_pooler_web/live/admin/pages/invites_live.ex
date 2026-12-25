@@ -317,6 +317,7 @@ defmodule CodexPoolerWeb.Admin.InvitesLive do
 
         <InvitesPageComponents.invites_table
           invites={@invites}
+          filtered?={query_params(@filter_values) != %{}}
           mailer_configured?={@mailer_configured?}
           datetime_preferences={@datetime_preferences}
         />

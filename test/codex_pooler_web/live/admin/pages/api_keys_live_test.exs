@@ -403,6 +403,19 @@ defmodule CodexPoolerWeb.Admin.ApiKeysLiveTest do
     assert has_element?(view, "#api_key_pool_id option[value='#{first.id}'][selected]")
   end
 
+  test "keys hidden by the unavailable-model filter are not reported as missing", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "nothing-unavailable", name: "Nothing unavailable"})
+    {:ok, %{api_key: key}} = Access.create_api_key(scope, pool, %{display_name: "Healthy key"})
+    {:ok, view, _html} = live(conn, ~p"/admin/api-keys?model_policy=unavailable")
+
+    assert has_element?(view, "#api-key-empty-state", "No API keys match the current filters.")
+    refute has_element?(view, "#api-key-empty-state", "Create the first API key")
+    refute has_element?(view, "#api-key-empty-create-action")
+
+    view |> element("#api-key-clear-model-policy-filter") |> render_click()
+    assert has_element?(view, "#api-key-row-#{key.id}")
+  end
+
   test "renders explicit API key lifecycle metadata in grouped rows", %{conn: conn, scope: scope} do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "row-lifecycle", name: "Row Lifecycle"})
 

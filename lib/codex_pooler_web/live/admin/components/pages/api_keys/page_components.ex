@@ -203,7 +203,14 @@ defmodule CodexPoolerWeb.Admin.ApiKeyPageComponents do
       </div>
 
       <AdminComponents.empty_state
-        :if={@groups == []}
+        :if={@groups == [] and @pools != [] and @model_policy_filter == "unavailable"}
+        id="api-key-empty-state"
+        title={gettext("No API keys match the current filters.")}
+        icon="hero-magnifying-glass"
+      />
+
+      <AdminComponents.empty_state
+        :if={@groups == [] and (@pools == [] or @model_policy_filter != "unavailable")}
         id="api-key-empty-state"
         title={gettext("No API keys")}
         description={

@@ -54,9 +54,13 @@ defmodule CodexPoolerWeb.Admin.InvitesLiveTest do
     admin_conn = log_in_user(build_conn(), admin, token)
     {:ok, view, _html} = live(admin_conn, ~p"/admin/invites")
 
-    assert has_element?(view, "#invite-empty-state")
+    assert has_element?(view, "#invite-empty-state", "No Pool invites")
+    refute has_element?(view, "#invite-empty-state", "No invites match the current filters.")
     refute has_element?(view, "#invite-page-create-pool")
     refute has_element?(view, "#invite-page-create-action")
+
+    {:ok, filtered_view, _html} = live(admin_conn, ~p"/admin/invites?status=revoked")
+    assert has_element?(filtered_view, "#invite-empty-state", "No invites match the current filters.")
   end
 
   @tag :relative_countdown_contract
