@@ -5073,7 +5073,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLiveTest do
                event.timestamp == failed_request.request.admitted_at and
                event.request_id == failed_request.request.id and
                event.link ==
-                 "/admin/request-logs?request_id=#{failed_request.request.id}&upstream_identity_id=#{identity.id}"
+                 "/admin/request-logs?request_id=#{failed_request.request.id}"
            end)
 
     assert Enum.any?(events, fn event ->
@@ -5260,7 +5260,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLiveTest do
     assert request_event.source == "request_log"
 
     assert request_event.link ==
-             "/admin/request-logs?request_id=#{failed_request.request.id}&upstream_identity_id=#{identity.id}"
+             "/admin/request-logs?request_id=#{failed_request.request.id}"
 
     {:ok, view, _html} = live(conn, ~p"/admin/upstreams/#{identity.id}")
     _ = render_async(view, 5_000)

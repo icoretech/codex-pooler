@@ -602,7 +602,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitReadModel do
       end
 
     request_rows
-    |> Enum.map(&request_recent_event_item(&1, identity_id))
+    |> Enum.map(&request_recent_event_item/1)
     |> Enum.concat(audit_recent_event_items(scope, identity_id))
     |> Enum.concat(oauth_recent_event_items(oauth_flows))
     |> summarize_recent_events(searched_attempt_limit)
@@ -632,13 +632,13 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitReadModel do
 
   defp request_recent_events(_identity_id, _scope), do: %{rows: [], searched_attempt_limit: nil}
 
-  defp request_recent_event_item(row, identity_id) do
+  defp request_recent_event_item(row) do
     %{
       timestamp: row.admitted_at || row.completed_at,
       source: "request_log",
       title: request_recent_event_title(row),
       subtitle: request_recent_event_subtitle(row),
-      link: request_recent_event_link(row.id, identity_id),
+      link: request_recent_event_link(row.id),
       request_id: row.id,
       failure?: row.status in @request_failed_statuses and not RequestOutcome.client_cancelled?(row)
     }
@@ -679,10 +679,9 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitReadModel do
 
   defp retry_label(_row), do: nil
 
-  defp request_recent_event_link(request_id, identity_id) do
-    query = URI.encode_query([{"request_id", request_id}, {"upstream_identity_id", identity_id}])
-    "/admin/request-logs?#{query}"
-  end
+  # The id alone: the account filter of the request logs reads the account that
+  # finished a request, which after a failover is another one than this.
+  defp request_recent_event_link(request_id), do: "/admin/request-logs?#{URI.encode_query([{"request_id", request_id}])}"
 
   defp audit_recent_event_items(scope, identity_id) do
     scope

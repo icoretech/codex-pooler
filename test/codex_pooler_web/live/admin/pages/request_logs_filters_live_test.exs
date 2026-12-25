@@ -5,6 +5,7 @@ defmodule CodexPoolerWeb.Admin.RequestLogsFiltersLiveTest do
   import Phoenix.LiveViewTest
 
   alias CodexPooler.Pools
+  alias CodexPoolerWeb.Admin.UpstreamCockpitReadModel
 
   @detection_timeout_ms 15_000
 
@@ -74,6 +75,19 @@ defmodule CodexPoolerWeb.Admin.RequestLogsFiltersLiveTest do
     refute has_element?(view, "#admin-request-logs.opacity-50")
     release.()
     settle!(view)
+  end
+
+  test "the recent event of an account opens a request that another account finished", %{conn: conn, scope: scope, pool: pool} = context do
+    %{identity: identity, assignment: assignment} = upstream_assignment_fixture(pool)
+    %{assignment: other_assignment} = upstream_assignment_fixture(pool)
+    request = request_fixture(context, %{status: "succeeded"})
+    attempt_fixture(request, assignment, %{attempt_number: 1, status: "failed"})
+    attempt_fixture(request, other_assignment, %{attempt_number: 2, status: "succeeded"})
+
+    assert {:ok, cockpit} = UpstreamCockpitReadModel.load_visible(scope, identity.id)
+    assert [%{link: link}] = Enum.filter(cockpit.recent_events.items, &(&1.request_id == request.id))
+
+    assert conn |> open!(link) |> has_element?("#request-log-row-#{request.id}")
   end
 
   # Keeps the page's own queries over `requests` waiting until the returned

@@ -1880,7 +1880,7 @@ msgstr "接受 CLI 客户端不带 Origin 标头的请求。浏览器请求中�
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:93
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:24
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:834
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:833
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:316
 #: lib/codex_pooler_web/live/observatory/presentation.ex:424
 #: lib/codex_pooler_web/live/onboarding_live/invite/components.ex:299
@@ -3692,7 +3692,7 @@ msgstr "客户端"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:98
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:438
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:829
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:828
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:314
 #: lib/codex_pooler_web/live/observatory/presentation.ex:427
 #, elixir-autogen, elixir-format
@@ -5489,7 +5489,7 @@ msgstr "极高"
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:96
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:437
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:100
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:832
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:831
 #: lib/codex_pooler_web/live/observatory/presentation.ex:421
 #, elixir-autogen, elixir-format
 msgid "Failed"
@@ -6165,7 +6165,7 @@ msgid "Importing..."
 msgstr "正在导入…"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:94
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:835
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:834
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:315
 #: lib/codex_pooler_web/live/observatory/presentation.ex:425
 #, elixir-autogen, elixir-format
@@ -10362,7 +10362,7 @@ msgid "Reissue invite email"
 msgstr "重新发送邀请邮件"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:97
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:833
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:832
 #: lib/codex_pooler_web/live/observatory/presentation.ex:422
 #, elixir-autogen, elixir-format
 msgid "Rejected"
@@ -10424,7 +10424,7 @@ msgid "Remove selected auth.json file"
 msgstr "移除选中的 auth.json 文件"
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:812
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:894
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:893
 #, elixir-autogen, elixir-format
 msgid "Remove this account from all Pools before deleting it."
 msgstr "删除此账号前，请先将其从所有 Pool 中移除。"
@@ -12227,7 +12227,7 @@ msgstr "流式响应"
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:95
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:436
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:442
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:831
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:830
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:313
 #: lib/codex_pooler_web/live/observatory/presentation.ex:420
 #, elixir-autogen, elixir-format
@@ -14123,7 +14123,7 @@ msgid "Yes — provider reported different names in one response"
 msgstr "是 — 服务商在同一响应中报告了不同名称"
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:815
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:897
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:896
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to permanently delete this account."
 msgstr "你没有永久删除此账号的权限。"
@@ -15083,7 +15083,7 @@ msgstr "未记录"
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/formatting.ex:42
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_projection.ex:703
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_projection.ex:788
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:977
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:976
 #, elixir-autogen, elixir-format
 msgid "not reported"
 msgstr "未报告"
@@ -16043,7 +16043,7 @@ msgid "%{credits} credit"
 msgid_plural "%{credits} credits"
 msgstr[0] "%{credits} 额度"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:816
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:815
 #, elixir-autogen, elixir-format
 msgid "%{flow_kind} flow"
 msgstr "%{flow_kind} 流程"
@@ -16188,7 +16188,7 @@ msgstr "环大小"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:83
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:357
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:836
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:835
 #, elixir-autogen, elixir-format
 msgid "Cancelled"
 msgstr "已取消"
@@ -16281,7 +16281,7 @@ msgstr "功能范围"
 msgid "Global background job records from the current filters. Completed jobs stay hidden unless the visibility filter includes them."
 msgstr "当前筛选条件下的全局后台任务记录。已完成的任务默认隐藏，除非通过可见性筛选将其显示。"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:841
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:840
 #, elixir-autogen, elixir-format
 msgid "HTTP %{status_code}"
 msgstr "HTTP %{status_code}"
@@ -16492,17 +16492,17 @@ msgstr "未报告"
 msgid "Nothing needed resetting"
 msgstr "没有需要重置的配额"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:813
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:812
 #, elixir-autogen, elixir-format
 msgid "OAuth relink cancelled"
 msgstr "OAuth 重新关联已取消"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:812
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:811
 #, elixir-autogen, elixir-format
 msgid "OAuth relink expired"
 msgstr "OAuth 重新关联已过期"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:811
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:810
 #, elixir-autogen, elixir-format
 msgid "OAuth relink failed"
 msgstr "OAuth 重新关联失败"
@@ -17522,7 +17522,7 @@ msgid "saved reset redemption requires a Pool assignment"
 msgstr "兑换已保存的重置需要 Pool 分配"
 
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/saved_reset_projection.ex:164
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:901
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:900
 #, elixir-autogen, elixir-format
 msgid "saved reset redemption requires usable credentials"
 msgstr "兑换已保存的重置需要可用的凭据"
@@ -17553,12 +17553,12 @@ msgstr "已开始 %{time}"
 msgid "starts on use"
 msgstr "使用时开始"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:971
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:970
 #, elixir-autogen, elixir-format
 msgid "stored account id not reported"
 msgstr "未报告已存储的账号 ID"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:968
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:967
 #, elixir-autogen, elixir-format
 msgid "stored account id sha256:%{fingerprint}"
 msgstr "已存储的账号 ID sha256:%{fingerprint}"
@@ -17857,7 +17857,7 @@ msgstr "启用此策略时会保留原有的服务商可用性。这不能证明
 msgid "No requests in the last 5 minutes."
 msgstr "过去 5 分钟内没有请求。"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:877
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:876
 #, elixir-autogen, elixir-format
 msgid "OAuth relink requires a Pool assignment"
 msgstr "OAuth 重新关联需要分配到 Pool"
@@ -17892,27 +17892,27 @@ msgstr "恢复尚未确认。此身份的服务商额度不能确认包含配额
 msgid "The observed balance does not grant routing. Current evidence does not establish usable provider credit permission; included capacity, ordinary provider permission and authorized reset recovery are evaluated separately."
 msgstr "观测到的余额不授予路由权限。当前证据不能确定服务商额度权限可用；包含额度、常规服务商权限和已授权的重置恢复会分别评估。"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:891
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:890
 #, elixir-autogen, elixir-format
 msgid "account deletion is already in progress"
 msgstr "账号删除已在进行中"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:857
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:856
 #, elixir-autogen, elixir-format
 msgid "account is not pausable"
 msgstr "账号无法暂停"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:863
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:862
 #, elixir-autogen, elixir-format
 msgid "account is not reactivatable"
 msgstr "账号无法重新启用"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:873
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:872
 #, elixir-autogen, elixir-format
 msgid "credential replacement is not needed"
 msgstr "无需替换凭据"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:852
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:851
 #, elixir-autogen, elixir-format
 msgid "deleted accounts cannot be renamed"
 msgstr "已删除的账号无法重命名"
@@ -17927,17 +17927,17 @@ msgstr "过去 5m：%{recent} 个 Token；此前 1h：%{baseline} 个 Token"
 msgid "last 5m: %{requests}; %{missing} missing"
 msgstr "过去 5m：%{requests}；缺失 %{missing} 个"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:872
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:871
 #, elixir-autogen, elixir-format
 msgid "no upcoming banked reset expirations are available"
 msgstr "没有即将到期的储备重置"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:882
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:881
 #, elixir-autogen, elixir-format
 msgid "reinvite requires a Pool assignment"
 msgstr "重新邀请需要分配到 Pool"
 
-#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:869
+#: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:868
 #, elixir-autogen, elixir-format
 msgid "token refresh is unavailable"
 msgstr "令牌刷新不可用"
