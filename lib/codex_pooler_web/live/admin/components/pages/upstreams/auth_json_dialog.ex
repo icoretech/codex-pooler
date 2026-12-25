@@ -12,10 +12,15 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AuthJsonDialog do
   attr :pool_options, :list, required: true
   attr :upload, :map, required: true
   attr :upload_limit_label, :string, required: true
+  attr :replaced_account_label, :string, default: nil, doc: "names the one account whose credentials the dialog replaces"
 
   @spec auth_json_import_dialog(map()) :: Phoenix.LiveView.Rendered.t()
   def auth_json_import_dialog(assigns) do
-    assigns = assign(assigns, :auth_json_docs_url, @auth_json_docs_url)
+    assigns =
+      assign(assigns,
+        auth_json_docs_url: @auth_json_docs_url,
+        action_label: if(assigns.replaced_account_label, do: gettext("Replace auth.json"), else: gettext("Import auth.json"))
+      )
 
     ~H"""
     <dialog
@@ -26,10 +31,10 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AuthJsonDialog do
     >
       <div class="modal-box sm:max-w-5xl border border-base-300 bg-base-100 p-0 shadow-2xl">
         <div class="border-b border-base-300 px-5 py-4 sm:px-6 sm:py-5">
-          <p class="text-sm font-semibold uppercase tracking-wide text-primary">
-            {gettext("Upstream credentials")}
+          <p class="break-words text-sm font-semibold uppercase tracking-wide text-primary">
+            {if @replaced_account_label, do: gettext("Upstream account · %{label}", label: @replaced_account_label), else: gettext("Upstream credentials")}
           </p>
-          <h2 class="mt-1 text-2xl font-bold text-base-content">{gettext("Import auth.json")}</h2>
+          <h2 class="mt-1 text-2xl font-bold text-base-content">{@action_label}</h2>
           <p class="mt-2 w-full text-sm leading-6 text-base-content/70">
             {gettext("Import a Codex CLI or Codex Desktop auth.json into encrypted upstream storage.")}
           </p>
@@ -164,7 +169,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AuthJsonDialog do
             <AdminComponents.action_button
               id="auth-json-import-submit"
               icon="hero-document-arrow-up"
-              label={gettext("Import auth.json")}
+              label={@action_label}
               type="submit"
               form="auth-json-import-form"
               variant={:primary}

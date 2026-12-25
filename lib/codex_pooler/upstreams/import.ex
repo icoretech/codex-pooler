@@ -16,16 +16,31 @@ defmodule CodexPooler.Upstreams.Import do
           {:ok, map()}
           | {:error, Ecto.Changeset.t() | lifecycle_error() | IdentityLifecycle.identity_conflict()}
 
-  @spec import_codex_auth_json(term(), term(), binary()) :: import_result()
-  def import_codex_auth_json(scope, pool, content) do
+  @doc """
+  Imports a Codex auth.json into a Pool.
+
+  With `replaced_identity_id` the content must select that account: credentials
+  of another account, stored or new, are refused before anything is written.
+  """
+  @spec import_codex_auth_json(term(), term(), binary(), Ecto.UUID.t() | nil) :: import_result()
+  def import_codex_auth_json(scope, pool, content, replaced_identity_id \\ nil) do
     if Repo.in_transaction?() do
       {:error, transaction_not_allowed_error()}
     else
-      with {:ok, prepared} <- prepare_codex_auth_json_account(scope, pool, content) do
+      with {:ok, prepared} <- prepare_codex_auth_json_account(scope, pool, content),
+           :ok <- require_replaced_identity(prepared, replaced_identity_id) do
         TokenLinking.link_prepared(scope, pool, prepared, auth_json_link_options())
       end
     end
   end
+
+  # The import witness names the account the content selects, and linking validates
+  # the same witness again under the identity lock.
+  defp require_replaced_identity(_prepared, nil), do: :ok
+  defp require_replaced_identity(%PreparedAccount{import_witness: %{persisted: %{identity_id: identity_id}}}, identity_id), do: :ok
+
+  defp require_replaced_identity(_prepared, _identity_id),
+    do: {:error, %{code: :auth_json_account_mismatch, message: "auth.json belongs to another upstream account"}}
 
   @spec prepare_codex_auth_json_account(term(), term(), binary()) ::
           {:ok, PreparedAccount.t()} | {:error, Ecto.Changeset.t() | lifecycle_error()}

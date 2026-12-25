@@ -66,6 +66,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents do
           />
 
           <AuthJsonDialog.auth_json_import_dialog
+            replaced_account_label={@cockpit.header.title}
             auth_json_form={@auth_json_form}
             importing_auth_json={@importing_auth_json}
             pool_options={@dialog_pool_options}

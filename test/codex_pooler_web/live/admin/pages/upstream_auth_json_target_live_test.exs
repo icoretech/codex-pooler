@@ -12,7 +12,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamAuthJsonTargetLiveTest do
   setup do
     pool = pool_fixture(%{name: "Alpha Pool"})
 
-    _broken_account =
+    %{identity: identity} =
       upstream_assignment_fixture(pool, %{
         account_label: "Broken account",
         chatgpt_account_id: "acct_replace_target",
@@ -20,7 +20,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamAuthJsonTargetLiveTest do
         identity_metadata: %{"token_refresh" => %{"status" => "failed"}}
       })
 
-    %{pool: pool}
+    %{pool: pool, identity: identity}
   end
 
   describe "importing a new account" do
@@ -48,6 +48,61 @@ defmodule CodexPoolerWeb.Admin.UpstreamAuthJsonTargetLiveTest do
       imported = Repo.get_by!(UpstreamIdentity, chatgpt_account_id: "acct_new_account")
       assert Repo.get_by!(PoolUpstreamAssignment, upstream_identity_id: imported.id).pool_id == pool.id
     end
+  end
+
+  describe "replacing the credentials of one account" do
+    for page <- [:list, :cockpit] do
+      @tag page: page
+      test "refuses the auth.json of another account from the #{page}", %{conn: conn, page: page, identity: identity, pool: pool} do
+        %{identity: other} = upstream_assignment_fixture(pool, %{account_label: "Healthy account", chatgpt_account_id: "acct_other_account"})
+        view = open_replace_dialog(conn, page, identity)
+
+        for account_id <- ["acct_other_account", "acct_unknown_account"] do
+          submit_auth_json(view, account_id)
+
+          assert has_element?(view, "#flash-error", "This auth.json belongs to another account. Nothing was changed.")
+          assert has_element?(view, "#auth-json-import-dialog h2", "Replace auth.json")
+          assert has_element?(view, "#auth-json-import-dialog", "Upstream account · Broken account")
+        end
+
+        assert Repo.aggregate(UpstreamIdentity, :count) == 2
+        assert Repo.reload!(other).updated_at == other.updated_at
+        assert Repo.reload!(identity).status == "reauth_required"
+      end
+
+      @tag page: page
+      test "takes the auth.json of the account itself from the #{page}", %{conn: conn, page: page, identity: identity} do
+        view = open_replace_dialog(conn, page, identity)
+        submit_auth_json(view, "acct_replace_target")
+
+        assert has_element?(view, "#flash-info", "tokens updated")
+        refute has_element?(view, "#auth-json-import-dialog")
+        assert Repo.reload!(identity).status == "active"
+        assert Repo.aggregate(UpstreamIdentity, :count) == 1
+      end
+    end
+
+    test "an import opened afterwards is not bound to that account", %{conn: conn, identity: identity} do
+      view = open_replace_dialog(conn, :list, identity)
+      view |> element("#auth-json-import-cancel") |> render_click()
+      view |> element("#upstream-page-import-auth-json-action") |> render_click()
+      assert has_element?(view, "#auth-json-import-dialog h2", "Import auth.json")
+
+      submit_auth_json(view, "acct_new_account")
+      assert Repo.get_by!(UpstreamIdentity, chatgpt_account_id: "acct_new_account")
+    end
+  end
+
+  defp open_replace_dialog(conn, :list, identity) do
+    {:ok, view, _html} = live(conn, ~p"/admin/upstreams")
+    view |> element("#replace-auth-json-upstream-account-#{identity.id}") |> render_click()
+    view
+  end
+
+  defp open_replace_dialog(conn, :cockpit, identity) do
+    {:ok, view, _html} = live(conn, ~p"/admin/upstreams/#{identity.id}")
+    view |> element("#cockpit-replace-auth-json-upstream-account-#{identity.id}") |> render_click()
+    view
   end
 
   defp submit_auth_json(view, account_id), do: submit_auth_json(view, account_id, shown_pool_id(view))

@@ -53,6 +53,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive do
         auth_json_form: UpstreamAuthJsonImport.empty_form(),
         auth_json_upload_limit_label: UpstreamAuthJsonImport.upload_limit_label(),
         importing_auth_json: false,
+        auth_json_replaced_account: nil,
         oauth_linking: false,
         oauth_link_mode: :link,
         oauth_link_target_account: nil,
@@ -364,14 +365,21 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive do
   end
 
   def handle_event("open_import_auth_json", params, socket) do
-    {:noreply,
-     socket
-     |> close_account_workflow_dialogs()
-     |> assign(
-       importing_auth_json: true,
-       auth_json_form: AuthJsonWorkflow.form_for_open(socket.assigns.pools, params)
-     )
-     |> defer_upstreams_reload()}
+    replaced_account = find_account(socket.assigns.upstream_accounts, params["id"])
+
+    if params["id"] && is_nil(replaced_account) do
+      {:noreply, put_flash(socket, :error, gettext("Upstream account was not found"))}
+    else
+      {:noreply,
+       socket
+       |> close_account_workflow_dialogs()
+       |> assign(
+         importing_auth_json: true,
+         auth_json_replaced_account: replaced_account,
+         auth_json_form: AuthJsonWorkflow.form_for_open(socket.assigns.pools, params)
+       )
+       |> defer_upstreams_reload()}
+    end
   end
 
   def handle_event("cancel_import_auth_json", _params, socket) do
@@ -721,6 +729,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive do
         auth_json_form={@auth_json_form}
         auth_json_upload_limit_label={@auth_json_upload_limit_label}
         importing_auth_json={@importing_auth_json}
+        auth_json_replaced_account={@auth_json_replaced_account}
         oauth_linking={@oauth_linking}
         oauth_link_mode={@oauth_link_mode}
         oauth_link_target_account={@oauth_link_target_account}

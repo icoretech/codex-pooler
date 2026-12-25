@@ -160,8 +160,8 @@ defmodule CodexPooler.Upstreams do
               ),
               to: IdentityLifecycle
 
-  @spec import_codex_auth_json(term(), term(), binary()) :: import_result()
-  defdelegate import_codex_auth_json(scope, pool, content), to: Import
+  @spec import_codex_auth_json(term(), term(), binary(), Ecto.UUID.t() | nil) :: import_result()
+  defdelegate import_codex_auth_json(scope, pool, content, replaced_identity_id \\ nil), to: Import
 
   @spec prepare_codex_auth_json_account(term(), term(), binary()) ::
           {:ok, PreparedAccount.t()} | {:error, Ecto.Changeset.t() | lifecycle_error()}

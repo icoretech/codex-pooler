@@ -40,6 +40,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive.WorkflowError do
   def message(%{code: :transaction_not_allowed}), do: gettext("auto-publishing token linking is not allowed inside a caller-owned transaction")
   def message(%{code: :batch_composition_required}), do: gettext("prepared imports must be submitted as one complete batch")
   def message(%{code: :access_token_expired}), do: gettext("access token is expired")
+  def message(%{code: :auth_json_account_mismatch}), do: gettext("This auth.json belongs to another account. Nothing was changed.")
 
   def message(%{message: message}) when is_binary(message), do: localized_message(message)
   def message(_reason), do: gettext("Operation failed")

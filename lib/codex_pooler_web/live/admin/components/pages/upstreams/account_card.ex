@@ -711,6 +711,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
             icon="hero-document-arrow-up"
             label={gettext("Replace auth.json")}
             phx-click="open_import_auth_json"
+            phx-value-id={@account.identity.id}
             phx-value-pool-id={@recovery_default_pool_id}
             disabled={@replace_unavailable_reason != nil}
             title={@replace_unavailable_reason}

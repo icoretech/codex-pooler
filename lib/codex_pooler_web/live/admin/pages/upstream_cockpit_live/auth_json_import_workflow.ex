@@ -90,7 +90,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLive.AuthJsonImportWorkflow do
   end
 
   defp do_import(socket, pool, auth_json_params, content, reload_fun) do
-    case Upstreams.import_codex_auth_json(socket.assigns.current_scope, pool, content) do
+    case Upstreams.import_codex_auth_json(socket.assigns.current_scope, pool, content, socket.assigns.cockpit.identity.id) do
       {:ok, %{status: :created}} ->
         import_success(socket, gettext("Codex auth.json imported"), reload_fun)
 

@@ -28,6 +28,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive.AuthJsonWorkflow do
     |> cancel_upload_entries()
     |> assign(
       importing_auth_json: false,
+      auth_json_replaced_account: nil,
       auth_json_form: UpstreamAuthJsonImport.empty_form()
     )
   end
@@ -76,7 +77,9 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive.AuthJsonWorkflow do
   end
 
   defp do_import(socket, pool, auth_json_params, content, reload_fun) do
-    case Upstreams.import_codex_auth_json(socket.assigns.current_scope, pool, content) do
+    replaced_account = socket.assigns.auth_json_replaced_account
+
+    case Upstreams.import_codex_auth_json(socket.assigns.current_scope, pool, content, replaced_account && replaced_account.identity.id) do
       {:ok, %{status: :created}} ->
         import_success(socket, gettext("Codex auth.json imported"), reload_fun)
 
@@ -107,8 +110,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive.AuthJsonWorkflow do
   defp import_success(socket, message, reload_fun) do
     socket
     |> put_flash(:info, message)
-    |> assign(:auth_json_form, UpstreamAuthJsonImport.empty_form())
-    |> assign(:importing_auth_json, false)
+    |> assign(auth_json_form: UpstreamAuthJsonImport.empty_form(), importing_auth_json: false, auth_json_replaced_account: nil)
     |> reload_fun.()
   end
 

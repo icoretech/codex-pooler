@@ -33,6 +33,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents do
   attr :auth_json_form, :any, required: true
   attr :auth_json_upload_limit_label, :string, required: true
   attr :importing_auth_json, :boolean, required: true
+  attr :auth_json_replaced_account, :map, default: nil
   attr :oauth_linking, :boolean, required: true
   attr :oauth_link_mode, :atom, default: :link, values: [:link, :relink]
   attr :oauth_link_target_account, :map, default: nil
@@ -84,6 +85,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents do
       </AdminComponents.page_header>
 
       <AuthJsonDialog.auth_json_import_dialog
+        replaced_account_label={@auth_json_replaced_account && @auth_json_replaced_account.label}
         auth_json_form={@auth_json_form}
         importing_auth_json={@importing_auth_json}
         pool_options={@dialog_pool_options}
