@@ -2648,7 +2648,7 @@ msgstr "任意发送模型"
 msgid "Any severity"
 msgstr "任意严重程度"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:339
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:355
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:677
 #, elixir-autogen, elixir-format
 msgid "Any state"
@@ -2668,7 +2668,7 @@ msgid "Any upstream identity"
 msgstr "任意上游身份"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:230
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:368
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:384
 #, elixir-autogen, elixir-format
 msgid "Api key"
 msgstr "API 密钥"
@@ -2796,7 +2796,7 @@ msgstr "已分配上游%{state}"
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:155
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:173
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/route_path.ex:33
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:365
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:381
 #, elixir-autogen, elixir-format
 msgid "Assignment"
 msgstr "分配"
@@ -3048,7 +3048,7 @@ msgstr "可用性"
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:316
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:319
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:118
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:351
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:367
 #, elixir-autogen, elixir-format
 msgid "Available"
 msgstr "可用"
@@ -3933,7 +3933,7 @@ msgstr "完成重新关联"
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:81
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:84
 #: lib/codex_pooler_web/live/admin/components/pages/stats/kpi_strip.ex:105
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:355
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:371
 #, elixir-autogen, elixir-format
 msgid "Completed"
 msgstr "已完成"
@@ -9350,7 +9350,7 @@ msgstr "轮询已禁用"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:414
 #: lib/codex_pooler_web/live/admin/components/shared/pool_filter_components.ex:44
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:560
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:367
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:383
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:300
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1637
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:283
@@ -10804,7 +10804,7 @@ msgstr "请重试以加载所选筛选条件下的模型声明。"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:85
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/attempts.ex:93
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:354
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:370
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:462
 #, elixir-autogen, elixir-format
 msgid "Retryable"
@@ -11474,7 +11474,7 @@ msgstr "扫描二维码；无法扫描时请复制密钥，然后下载恢复码
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:87
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_operation.ex:37
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:352
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:368
 #, elixir-autogen, elixir-format
 msgid "Scheduled"
 msgstr "已计划"
@@ -11982,7 +11982,7 @@ msgid "Snapshot when editor opened"
 msgstr "编辑器打开时的快照"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/filters.ex:183
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:118
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:121
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "Some filters were ignored"
@@ -12069,12 +12069,12 @@ msgstr "更早启动：当 Pool 中每个符合条件的账号都达到每周或
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:59
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:261
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:55
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:59
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:62
 #, elixir-autogen, elixir-format
 msgid "State"
 msgstr "状态"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:199
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:211
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:205
 #, elixir-autogen, elixir-format
 msgid "State filter is not supported"
@@ -12276,7 +12276,7 @@ msgid "Switch to pasting a URL."
 msgstr "切换为粘贴 URL。"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:34
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:370
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:386
 #: lib/codex_pooler_web/live/admin/pages/system_live.ex:26
 #: lib/codex_pooler_web/live/admin/pages/system_live.ex:50
 #: lib/codex_pooler_web/live/admin/pages/system_live.ex:331
@@ -13248,7 +13248,7 @@ msgstr "未知严重程度"
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:75
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:160
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:164
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:364
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:380
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:156
 #: lib/codex_pooler_web/live/admin/read_models/alert_notifications_read_model.ex:54
 #, elixir-autogen, elixir-format
@@ -13658,7 +13658,7 @@ msgid "Upstream health"
 msgstr "上游健康"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:229
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:366
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:382
 #, elixir-autogen, elixir-format
 msgid "Upstream identity"
 msgstr "上游身份"
@@ -16187,7 +16187,7 @@ msgid "Bridge ring size"
 msgstr "环大小"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:83
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:357
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:373
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:835
 #, elixir-autogen, elixir-format
 msgid "Cancelled"
@@ -18001,7 +18001,7 @@ msgid "Account reconciliation needs attention: %{code}."
 msgstr "账号协调需要关注：%{code}。"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:209
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:359
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:375
 #, elixir-autogen, elixir-format
 msgid "Active failure"
 msgstr "当前失败"
@@ -18022,17 +18022,17 @@ msgstr "告警评估入队"
 msgid "Alert rule checks"
 msgstr "告警规则检查"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:340
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:356
 #, elixir-autogen, elixir-format
 msgid "Any attention"
 msgstr "任意关注状态"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:227
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:231
 #, elixir-autogen, elixir-format
 msgid "Any target"
 msgstr "所有目标"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:341
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:357
 #, elixir-autogen, elixir-format
 msgid "Any worker"
 msgstr "任意工作进程"
@@ -18047,12 +18047,12 @@ msgstr "尝试 %{attempt}"
 msgid "Attempt %{attempt} · %{detail}"
 msgstr "尝试 %{attempt} · %{detail}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:47
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:50
 #, elixir-autogen, elixir-format
 msgid "Attention"
 msgstr "关注状态"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:221
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:233
 #, elixir-autogen, elixir-format
 msgid "Attention filter is not supported"
 msgstr "不支持此关注状态筛选条件"
@@ -18063,7 +18063,7 @@ msgid "Awaiting first run"
 msgstr "等待首次运行"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:212
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:362
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:378
 #, elixir-autogen, elixir-format
 msgid "Backlog pressure"
 msgstr "积压压力"
@@ -18105,12 +18105,12 @@ msgstr "目录同步进行中"
 msgid "Close job details"
 msgstr "关闭任务详情"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:193
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:205
 #, elixir-autogen, elixir-format
 msgid "Completed jobs require show_completed=true"
 msgstr "已完成任务要求 show_completed=true"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:95
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:98
 #, elixir-autogen, elixir-format
 msgid "Completed visibility"
 msgstr "已完成任务的显示"
@@ -18132,7 +18132,7 @@ msgid "Daily rollup rebuild enqueue"
 msgstr "每日汇总重建入队"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:82
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:356
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:372
 #, elixir-autogen, elixir-format
 msgid "Discarded"
 msgstr "已丢弃"
@@ -18166,7 +18166,7 @@ msgid "Every minute"
 msgstr "每分钟"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:84
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:353
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:369
 #, elixir-autogen, elixir-format
 msgid "Executing"
 msgstr "执行中"
@@ -18181,13 +18181,13 @@ msgstr "过期重放清理"
 msgid "Expired state cleanup"
 msgstr "过期状态清理"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:363
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:379
 #, elixir-autogen, elixir-format
 msgid "Healthy context"
 msgstr "健康上下文"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:232
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:241
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:236
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:245
 #, elixir-autogen, elixir-format
 msgid "Hide completed"
 msgstr "隐藏已完成任务"
@@ -18212,8 +18212,8 @@ msgstr "每小时第 17 分钟"
 msgid "Idle"
 msgstr "空闲"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:233
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:238
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:237
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:242
 #, elixir-autogen, elixir-format
 msgid "Include completed"
 msgstr "包含已完成任务"
@@ -18238,7 +18238,7 @@ msgstr "任务详情"
 msgid "Job id"
 msgstr "任务 ID"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:309
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:321
 #, elixir-autogen, elixir-format
 msgid "Job id must be a positive integer"
 msgstr "任务 ID 必须为正整数"
@@ -18308,7 +18308,7 @@ msgstr "OpenAI 状态保留"
 msgid "OpenAI status sync"
 msgstr "OpenAI 状态同步"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:306
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:318
 #, elixir-autogen, elixir-format
 msgid "Page must be a positive integer"
 msgstr "页码必须为正整数"
@@ -18402,7 +18402,7 @@ msgid "Retry pending"
 msgstr "等待重试"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:210
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:360
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:376
 #, elixir-autogen, elixir-format
 msgid "Retry pressure"
 msgstr "重试压力"
@@ -18412,7 +18412,7 @@ msgstr "重试压力"
 msgid "Rollup %{date}"
 msgstr "汇总 %{date}"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:369
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:385
 #, elixir-autogen, elixir-format
 msgid "Rollup date"
 msgstr "汇总日期"
@@ -18442,19 +18442,19 @@ msgstr "运行时状态清理"
 msgid "Select a job to inspect its details."
 msgstr "选择一个任务以查看其详情。"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:185
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:197
 #, elixir-autogen, elixir-format
 msgid "Show completed must be true or false"
 msgstr "显示已完成任务必须为 true 或 false"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:211
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:361
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:377
 #, elixir-autogen, elixir-format
 msgid "Stuck executing"
 msgstr "执行停滞"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:90
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:358
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:374
 #, elixir-autogen, elixir-format
 msgid "Suspended"
 msgstr "已暂停"
@@ -18466,44 +18466,44 @@ msgid "System job"
 msgstr "系统任务"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:143
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:210
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:218
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:213
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:221
 #, elixir-autogen, elixir-format
 msgid "Target id"
 msgstr "目标 ID"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:248
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:268
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:260
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:280
 #, elixir-autogen, elixir-format
 msgid "Target id is required for the selected target kind"
 msgstr "所选目标类型要求提供目标 ID"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:277
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:289
 #, elixir-autogen, elixir-format
 msgid "Target id must be a valid ISO date for rollup_date"
 msgstr "rollup_date 的目标 ID 必须为有效的 ISO 日期"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:261
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:273
 #, elixir-autogen, elixir-format
 msgid "Target id must be a valid UUID for the selected target kind"
 msgstr "所选目标类型的目标 ID 必须为有效 UUID"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:284
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:296
 #, elixir-autogen, elixir-format
 msgid "Target id must be blank for system jobs"
 msgstr "系统任务的目标 ID 必须留空"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:83
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:86
 #, elixir-autogen, elixir-format
 msgid "Target kind"
 msgstr "目标类型"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:234
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:246
 #, elixir-autogen, elixir-format
 msgid "Target kind filter is not supported"
 msgstr "不支持此目标类型筛选条件"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:228
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:240
 #, elixir-autogen, elixir-format
 msgid "Target kind is required when target id is present"
 msgstr "填写目标 ID 时必须选择目标类型"
@@ -18528,7 +18528,7 @@ msgstr "时间线"
 msgid "Token refresh enqueue"
 msgstr "令牌刷新入队"
 
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:217
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:220
 #, elixir-autogen, elixir-format
 msgid "UUID, date, or blank"
 msgstr "UUID、日期或留空"
@@ -18549,12 +18549,12 @@ msgid "Usage rollup rebuild"
 msgstr "用量汇总重建"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/detail_drawer.ex:51
-#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:71
+#: lib/codex_pooler_web/live/admin/components/pages/jobs/filters.ex:74
 #, elixir-autogen, elixir-format
 msgid "Worker"
 msgstr "工作进程"
 
-#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:380
+#: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:396
 #, elixir-autogen, elixir-format
 msgid "Worker filter contains unsupported characters"
 msgstr "工作进程筛选条件包含不支持的字符"

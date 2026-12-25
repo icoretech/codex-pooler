@@ -72,18 +72,30 @@ defmodule CodexPoolerWeb.Admin.JobFilterForm do
 
   @spec query_params(map()) :: map()
   def query_params(params) when is_map(params) do
-    {filters, _form_values, _errors} = parse_filters(params)
+    {filters, form_values, _errors} = parse_filters(params)
+    {target_kind, target_id} = target_query_values(filters, form_values)
 
     %{}
     |> maybe_put_param("state", filters.state)
     |> maybe_put_param("worker", filters.worker)
     |> maybe_put_param("attention", filters.attention)
-    |> maybe_put_param("target_kind", filters.target_kind)
-    |> maybe_put_param("target_id", filters.target_id)
+    |> maybe_put_param("target_kind", target_kind)
+    |> maybe_put_param("target_id", target_id)
     |> maybe_put_page(filters.page)
     |> maybe_put_show_completed(filters.show_completed)
     |> maybe_put_job_id(filters.job_id)
   end
+
+  @doc """
+  The target the controls show: the applied one, or the half entered so far.
+
+  A kind and its id are entered one after the other, so either alone is kept
+  while the target filter is not applied yet.
+  """
+  @spec target_controls(filters(), map()) :: {String.t(), String.t()}
+  def target_controls(%{target_kind: nil}, %{"target_kind" => kind, "target_id" => ""}) when kind in @target_kind_options, do: {kind, ""}
+  def target_controls(%{target_kind: nil}, %{"target_kind" => "", "target_id" => target_id}), do: {"", target_id}
+  def target_controls(filters, _form_values), do: {filters.target_kind || "", filters.target_id || ""}
 
   @spec open_job_query_params(map(), pos_integer() | String.t()) :: map()
   def open_job_query_params(params, job_id) when is_map(params) do
@@ -307,6 +319,10 @@ defmodule CodexPoolerWeb.Admin.JobFilterForm do
 
   defp positive_integer_error(:job_id),
     do: %{field: :job_id, message: gettext("Job id must be a positive integer")}
+
+  # An id that does not fit the kind is dropped and the kind stays.
+  defp target_query_values(%{target_kind: nil}, %{"target_kind" => kind}) when kind in @target_kind_options, do: {kind, nil}
+  defp target_query_values(filters, form_values), do: target_controls(filters, form_values)
 
   defp maybe_put_param(params, _key, nil), do: params
   defp maybe_put_param(params, _key, ""), do: params

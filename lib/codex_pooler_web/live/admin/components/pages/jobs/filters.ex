@@ -13,8 +13,11 @@ defmodule CodexPoolerWeb.Admin.JobsPageComponents.Filters do
   attr :filter_errors, :list, required: true
 
   def job_filters(assigns) do
+    {target_kind, target_id} = JobFilterForm.target_controls(assigns.filters, assigns.filter_form.params)
+
     assigns =
       assigns
+      |> assign(target_kind: target_kind, target_id: target_id)
       |> assign(:target_kind_options, target_kind_options(assigns.filter_options.target_kind))
       |> assign(:show_completed_options, show_completed_options())
 
@@ -26,7 +29,7 @@ defmodule CodexPoolerWeb.Admin.JobsPageComponents.Filters do
       phx-submit="filter"
       mobile_single_column
       single_row
-      advanced_open={advanced_filters_open?(@filters)}
+      advanced_open={@target_kind != "" or @target_id != ""}
       autocomplete="off"
     >
       <input
@@ -86,8 +89,8 @@ defmodule CodexPoolerWeb.Admin.JobsPageComponents.Filters do
         role="target-kind-filter"
         event="select_target_kind_filter"
         value_attr={:target_kind}
-        selected_value={@filters.target_kind || ""}
-        selected={selected_target_kind_option(@target_kind_options, @filters.target_kind)}
+        selected_value={@target_kind}
+        selected={selected_target_kind_option(@target_kind_options, @target_kind)}
         options={@target_kind_options}
       />
       <.job_filter_dropdown
@@ -104,7 +107,7 @@ defmodule CodexPoolerWeb.Admin.JobsPageComponents.Filters do
       />
 
       <:advanced>
-        <.target_id_filter value={@filters.target_id || ""} />
+        <.target_id_filter value={@target_id} />
       </:advanced>
     </AdminComponents.filter_form>
 
@@ -216,6 +219,7 @@ defmodule CodexPoolerWeb.Admin.JobsPageComponents.Filters do
           value={@value}
           placeholder={gettext("UUID, date, or blank")}
           aria-label={gettext("Target id")}
+          phx-debounce="300"
           class="min-w-0 grow bg-transparent p-0 font-mono text-xs font-normal outline-none placeholder:font-sans placeholder:text-base-content/45"
         />
       </div>
@@ -241,15 +245,11 @@ defmodule CodexPoolerWeb.Admin.JobsPageComponents.Filters do
     do: %{label: gettext("Hide completed"), value: "false", icon: "hero-eye-slash"}
 
   defp selected_target_kind_option(options, target_kind) do
-    Enum.find(options, &(&1.value == (target_kind || ""))) || hd(options)
+    Enum.find(options, &(&1.value == target_kind)) || hd(options)
   end
 
   defp show_completed_value(true), do: "true"
   defp show_completed_value(_show_completed), do: "false"
-
-  defp advanced_filters_open?(filters) do
-    filters.target_kind != nil or filters.target_id != nil
-  end
 
   defp filter_option_value(current_attr, target_attr, option) when current_attr == target_attr,
     do: option.value
