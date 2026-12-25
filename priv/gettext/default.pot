@@ -2686,7 +2686,7 @@ msgstr ""
 msgid "An automatic client interruption or connection loss can produce this outcome. It does not imply zero usage. Excluded from failure totals."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:1019
+#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:1018
 #, elixir-autogen, elixir-format
 msgid "Any account"
 msgstr ""
@@ -2708,7 +2708,7 @@ msgid "Any event"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:135
-#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:990
+#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:989
 #, elixir-autogen, elixir-format
 msgid "Any model"
 msgstr ""
@@ -15924,7 +15924,7 @@ msgstr ""
 msgid "upstream access token is present"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:1028
+#: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:1027
 #, elixir-autogen, elixir-format
 msgid "upstream account"
 msgstr ""

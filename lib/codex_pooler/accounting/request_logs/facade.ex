@@ -45,6 +45,9 @@ defmodule CodexPooler.Accounting.RequestLogs do
   `total` is exact unless `:count_limit` is given: then at most that many rows
   are counted, and when more match `total` is `count_limit` and `total_exact?`
   is `false`, so a reader can say "more than" instead of a wrong number.
+
+  Each item carries its `debug` projection unless `debug: false` is given: a
+  reader that shows rows only does not pay for what one opened request shows.
   """
   @spec list(term(), keyword()) :: map()
   def list(pool_or_id, opts \\ []) do
@@ -150,7 +153,7 @@ defmodule CodexPooler.Accounting.RequestLogs do
       offset: offset,
       filters: filters,
       visible_pool_ids: visible_pool_ids,
-      surface: surface
+      projection: projection
     } =
       request_log_options(opts)
 
@@ -163,7 +166,7 @@ defmodule CodexPooler.Accounting.RequestLogs do
     {total, total_exact?} = count_request_log_rows(query, Keyword.get(opts, :count_limit))
     rows = request_log_rows(query, limit, offset)
 
-    %{items: request_log_items(rows, surface), total: total, total_exact?: total_exact?, limit: limit, offset: offset}
+    %{items: request_log_items(rows, projection), total: total, total_exact?: total_exact?, limit: limit, offset: offset}
   end
 
   # The exact total reads every matching row: for an all-Pools page that is the
@@ -191,7 +194,7 @@ defmodule CodexPooler.Accounting.RequestLogs do
       offset: max(Keyword.get(opts, :offset, 0), 0),
       filters: Keyword.get(opts, :filters, []),
       visible_pool_ids: Keyword.get(opts, :visible_pool_ids),
-      surface: request_log_surface(Keyword.get(opts, :surface))
+      projection: if(Keyword.get(opts, :debug, true), do: request_log_surface(Keyword.get(opts, :surface)), else: :rows)
     }
   end
 
@@ -226,28 +229,24 @@ defmodule CodexPooler.Accounting.RequestLogs do
     )
   end
 
-  defp request_log_items(rows, surface) do
-    attempts_by_request =
-      request_log_attempts_by_request(Enum.map(rows, fn {request, _, _, _, _, _, _} -> request.id end))
+  defp request_log_items(rows, projection) do
+    request_ids = Enum.map(rows, fn {request, _, _, _, _, _, _} -> request.id end)
+    attempts_by_request = request_log_attempts_by_request(request_ids)
+    items = Enum.map(rows, &request_log_item(&1, attempts_by_request))
 
-    turns_by_request =
-      rows
-      |> Enum.map(fn {request, _, _, _, _, _, _} -> request.id end)
-      |> SessionReadModel.request_turns_by_request_ids()
+    if projection == :rows,
+      do: items,
+      else: put_debug(items, rows, attempts_by_request, SessionReadModel.request_turns_by_request_ids(request_ids), projection)
+  end
 
-    Enum.map(rows, fn row ->
-      request_log_item(row, attempts_by_request, turns_by_request, surface)
+  defp put_debug(items, rows, attempts_by_request, turns_by_request, surface) do
+    Enum.zip_with(items, rows, fn %{id: id} = item, {request, _, _, _, _, _, _} ->
+      Map.put(item, :debug, DebugProjection.build(request, item.metadata, Map.get(turns_by_request, id), Map.get(attempts_by_request, id, []), surface))
     end)
   end
 
-  defp request_log_item(
-         {request, pool, key, latest, assignment, identity, settlement},
-         attempts,
-         turns_by_request,
-         surface
-       ) do
+  defp request_log_item({request, pool, key, latest, assignment, identity, settlement}, attempts) do
     request_attempts = Map.get(attempts, request.id, [])
-    turn = Map.get(turns_by_request, request.id)
     metadata = safe_request_log_metadata(request.request_metadata || %{})
     reasoning_metadata = latest_attempt_reasoning_metadata(request_attempts)
 
@@ -295,7 +294,6 @@ defmodule CodexPooler.Accounting.RequestLogs do
       cost: SettlementPresentation.cost(settlement),
       compaction_bridge: CompactionBridgeProjection.build(metadata),
       errors: ErrorSummaries.build(request, metadata, request_attempts),
-      debug: DebugProjection.build(request, metadata, turn, request_attempts, surface),
       admitted_at: request.admitted_at,
       completed_at: request.completed_at,
       metadata: metadata

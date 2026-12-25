@@ -36,6 +36,23 @@ defmodule CodexPoolerWeb.Admin.RequestLogsFiltersLiveTest do
     assert has_element?(view, "#filters_request_id[phx-debounce]")
   end
 
+  # The debug sections of a request are shown in its drawer only. Built for all
+  # rows, they were about half the work of every live refresh.
+  test "the rows are read without the debug sections and the opened request with them", %{conn: conn} = context do
+    %{assignment: assignment} = upstream_assignment_fixture(context.pool)
+    request = request_fixture(context)
+    attempt_fixture(request, assignment)
+
+    view = open!(conn, ~p"/admin/request-logs")
+    assert [row] = :sys.get_state(view.pid).socket.assigns.request_logs.items
+    assert row.id == request.id
+    refute Map.has_key?(row, :debug)
+
+    view |> element("#request-log-row-#{request.id}") |> render_click()
+    assert_patch(view)
+    assert has_element?(view, "#request-log-detail-attempt-1")
+  end
+
   defp open!(conn, path) do
     {:ok, view, _html} = live(conn, path)
     settle!(view)

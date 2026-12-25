@@ -829,13 +829,13 @@ defmodule CodexPoolerWeb.Admin.RequestLogsLive do
 
   defp request_log_page(selected_pool, filters, _visible_pool_ids, opts)
        when not is_nil(selected_pool) do
-    Accounting.list_request_logs(selected_pool, [{:filters, filters} | opts])
+    Accounting.list_request_logs(selected_pool, [{:filters, filters}, {:debug, false} | opts])
   end
 
   defp request_log_page(_selected_pool, filters, visible_pool_ids, opts) do
     Accounting.list_request_logs(
       nil,
-      [{:filters, filters}, {:visible_pool_ids, visible_pool_ids} | opts]
+      [{:filters, filters}, {:visible_pool_ids, visible_pool_ids}, {:debug, false} | opts]
     )
   end
 
@@ -856,8 +856,7 @@ defmodule CodexPoolerWeb.Admin.RequestLogsLive do
     filters = Keyword.put(filters, :after, cursor)
 
     # Only the total is wanted, and only up to the banner's limit. Asking for one
-    # row instead of fifty keeps the join and the debug projection off the
-    # debounce path.
+    # row instead of fifty keeps the join off the debounce path.
     %{total: total, total_exact?: total_exact?} =
       request_log_page(selected_pool, filters, visible_pool_ids, offset: 0, limit: 1, count_limit: @newer_count_limit)
 
