@@ -58,7 +58,7 @@ defmodule CodexPoolerWeb.Admin.RequestLogsPresentation do
       |> assign(:has_issues?, Enum.any?(assigns.request_logs.items, &Issues.has_issues?(&1, assigns.datetime_preferences)))
 
     ~H"""
-    <div id="admin-request-logs" class={["grid min-w-0 gap-3 transition-opacity", @outdated? && "opacity-50 delay-150"]}>
+    <div id="admin-request-logs" data-outdated={@outdated?} class="grid min-w-0 gap-3 transition-opacity data-[outdated]:opacity-50 data-[outdated]:delay-150">
       <div
         :if={@request_logs.items == [] && @loading? && !@loaded?}
         id="request-log-loading-state-wrapper"

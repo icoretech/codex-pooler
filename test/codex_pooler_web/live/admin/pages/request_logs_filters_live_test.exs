@@ -57,14 +57,14 @@ defmodule CodexPoolerWeb.Admin.RequestLogsFiltersLiveTest do
   test "rows of the previous filter do not pass for the answer to the new one", %{conn: conn} = context do
     request = request_fixture(context, %{status: "succeeded"})
     view = open!(conn, ~p"/admin/request-logs")
-    refute has_element?(view, "#admin-request-logs.opacity-50")
+    refute has_element?(view, "#admin-request-logs[data-outdated]")
 
     release = hold_request_queries!(view)
     view |> element("#request-log-status-filter [data-status='failed']") |> render_click()
-    assert has_element?(view, "#admin-request-logs.opacity-50 #request-log-row-#{request.id}")
+    assert has_element?(view, "#admin-request-logs[data-outdated] #request-log-row-#{request.id}")
     release.()
     settle!(view)
-    refute has_element?(view, "#admin-request-logs.opacity-50")
+    refute has_element?(view, "#admin-request-logs[data-outdated]")
     refute has_element?(view, "#request-log-row-#{request.id}")
 
     # A live refresh keeps the same question, so its rows stay a valid answer.
@@ -72,7 +72,7 @@ defmodule CodexPoolerWeb.Admin.RequestLogsFiltersLiveTest do
     release = hold_request_queries!(view)
     send(view.pid, :refresh_request_logs_from_events)
     assert has_element?(view, "#admin-request-logs-live[aria-busy='true']")
-    refute has_element?(view, "#admin-request-logs.opacity-50")
+    refute has_element?(view, "#admin-request-logs[data-outdated]")
     release.()
     settle!(view)
   end
