@@ -5,7 +5,7 @@ defmodule CodexPooler.Accounts.MFA do
   import Ecto.Changeset
   import Ecto.Query
 
-  alias CodexPooler.Accounts.{AuditLog, OperatorEvents, RecoveryCode, TOTPSetting, TOTPSetup, User}
+  alias CodexPooler.Accounts.{AuditLog, OperatorEvents, RecoveryCode, Session, TOTPSetting, TOTPSetup, User}
   alias CodexPooler.Repo
 
   @recovery_code_bytes 10
@@ -36,15 +36,19 @@ defmodule CodexPooler.Accounts.MFA do
   Turns on the second factor once a code proves that the operator's authenticator holds the secret.
 
   The accepted code counts as used, so it cannot sign in. The result carries the recovery codes.
+
+  With `:session_token` the browser session must still be active. A password reset revokes the
+  sessions under the same user lock, so a page it signed out cannot add a factor afterwards.
   """
   @spec confirm_totp_setup(User.t(), TOTPSetup.t(), term()) :: {:ok, TOTPSetup.t()} | {:error, confirm_error()}
-  @spec confirm_totp_setup(User.t(), TOTPSetup.t(), term(), [verification_option()]) ::
+  @spec confirm_totp_setup(User.t(), TOTPSetup.t(), term(), [verification_option() | {:session_token, term()}]) ::
           {:ok, TOTPSetup.t()} | {:error, confirm_error()}
   def confirm_totp_setup(%User{} = user, %TOTPSetup{secret: secret} = setup, code, opts \\ []) when is_binary(secret) do
     Repo.transaction(fn ->
       # The user exists before its first setting, so this also serializes initial enrollment.
       locked_user = Repo.one(from u in User, where: u.id == ^user.id, lock: "FOR UPDATE")
       unless match?(%User{status: "active", deleted_at: nil}, locked_user), do: Repo.rollback(:invalid_credentials)
+      unless current_session?(user, opts), do: Repo.rollback(:invalid_session)
 
       existing = Repo.get_by(TOTPSetting, user_id: user.id)
       if existing && existing.status == "active", do: Repo.rollback(:totp_already_enabled)
@@ -54,6 +58,25 @@ defmodule CodexPooler.Accounts.MFA do
       %TOTPSetup{setup | secret: nil, recovery_codes: activate_totp!(user, existing, secret, step)}
     end)
     |> broadcast_operator_mfa_change(user)
+  end
+
+  defp current_session?(user, opts) do
+    case Keyword.fetch(opts, :session_token) do
+      {:ok, token} when is_binary(token) ->
+        token_hash = :crypto.hash(:sha256, token)
+
+        Repo.exists?(
+          from s in Session,
+            where: s.user_id == ^user.id and s.session_token_hash == ^token_hash,
+            where: s.status == "active" and s.expires_at > ^DateTime.utc_now()
+        )
+
+      {:ok, _no_token} ->
+        false
+
+      :error ->
+        true
+    end
   end
 
   defp activate_totp!(user, existing, secret, step) do
@@ -138,7 +161,7 @@ defmodule CodexPooler.Accounts.MFA do
 
   # Internal trusted clock, sampled after locking; browser/facade callers cannot supply it.
   @type verification_option :: {:clock, (-> DateTime.t())}
-  @type confirm_error :: :invalid_totp_code | :totp_already_enabled | :invalid_credentials
+  @type confirm_error :: :invalid_totp_code | :totp_already_enabled | :invalid_credentials | :invalid_session
 
   @spec verify_second_factor(User.t(), term(), term(), map()) :: :ok | {:error, atom()}
   @spec verify_second_factor(User.t(), term(), term(), map(), [verification_option()]) :: :ok | {:error, atom()}

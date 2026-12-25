@@ -102,7 +102,7 @@ defmodule CodexPooler.AccountsTest do
     end
   end
 
-  describe "confirm_totp_setup/3" do
+  describe "confirm_totp_setup/4" do
     test "a wrong code stores nothing and the same setup still works" do
       %{user: user} = bootstrap_owner_fixture()
       setup = Accounts.new_totp_setup()
@@ -147,7 +147,7 @@ defmodule CodexPooler.AccountsTest do
       second = Accounts.new_totp_setup()
 
       for code <- [Accounts.current_totp_code(second.secret), "wrong"] do
-        assert Accounts.confirm_totp_setup(user, second, code) == {:error, :totp_already_enabled}
+        assert MFA.confirm_totp_setup(user, second, code) == {:error, :totp_already_enabled}
       end
 
       unchanged_setting? = Repo.reload!(setup.setting) == setup.setting
@@ -165,9 +165,32 @@ defmodule CodexPooler.AccountsTest do
         changes = if unquote(state) == :disabled, do: [status: "disabled"], else: [deleted_at: DateTime.utc_now()]
         user |> change(changes) |> Repo.update!()
 
-        assert Accounts.confirm_totp_setup(user, setup, Accounts.current_totp_code(setup.secret)) == {:error, :invalid_credentials}
+        assert MFA.confirm_totp_setup(user, setup, Accounts.current_totp_code(setup.secret)) == {:error, :invalid_credentials}
         refute Repo.exists?(from s in TOTPSetting, where: s.user_id == ^user.id)
       end
+    end
+  end
+
+  describe "confirming a TOTP setup from a browser session" do
+    test "needs the operator's own active session" do
+      %{user: user, session: session, token: token} = bootstrap_owner_fixture()
+      %{user: other, temporary_password: password} = operator_fixture(user, %{"password_change_required" => "false"})
+      {:ok, %{token: other_token}} = Accounts.login_user(%{"email" => other.email, "password" => password})
+      setup = Accounts.new_totp_setup()
+      confirm = &Accounts.confirm_totp_setup(user, setup, Accounts.current_totp_code(setup.secret), &1)
+
+      for unusable <- [nil, "", other_token], do: assert(confirm.(unusable) == {:error, :invalid_session})
+
+      past = DateTime.add(DateTime.utc_now(), -1, :second)
+
+      for changes <- [[expires_at: past], [status: "revoked", revoked_at: past]] do
+        ended = session |> change(changes) |> Repo.update!()
+        assert confirm.(token) == {:error, :invalid_session}
+        ended |> change(status: "active", expires_at: session.expires_at, revoked_at: nil) |> Repo.update!()
+      end
+
+      refute Repo.exists?(from s in TOTPSetting, where: s.user_id == ^user.id)
+      assert {:ok, _confirmed} = confirm.(token)
     end
   end
 
@@ -579,7 +602,7 @@ defmodule CodexPooler.AccountsTOTPEnrollmentConcurrencyTest do
   import Ecto.Query
 
   alias CodexPooler.Accounts
-  alias CodexPooler.Accounts.{RecoveryCode, Session, TOTPSetting}
+  alias CodexPooler.Accounts.{MFA, RecoveryCode, Session, TOTPSetting}
   alias CodexPooler.Repo
   alias Ecto.Adapters.SQL.Sandbox
 
@@ -773,7 +796,7 @@ defmodule CodexPooler.AccountsTOTPEnrollmentConcurrencyTest do
 
   defp confirm_new_setup(user) do
     setup = Accounts.new_totp_setup()
-    Accounts.confirm_totp_setup(user, setup, Accounts.current_totp_code(setup.secret))
+    MFA.confirm_totp_setup(user, setup, Accounts.current_totp_code(setup.secret))
   end
 
   @doc false

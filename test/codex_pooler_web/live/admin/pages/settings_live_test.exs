@@ -5,7 +5,7 @@ defmodule CodexPoolerWeb.Admin.SettingsLiveTest do
   require Ecto.Query
 
   alias CodexPooler.Accounts
-  alias CodexPooler.Accounts.{RecoveryCode, TOTPSetting}
+  alias CodexPooler.Accounts.{RecoveryCode, Session, TOTPSetting}
   alias CodexPooler.InstanceSettings
   alias CodexPooler.InstanceSettings.Settings
   alias CodexPooler.MCP
@@ -500,6 +500,17 @@ defmodule CodexPoolerWeb.Admin.SettingsLiveTest do
       unchanged_codes? = Repo.all(Ecto.Query.from(c in RecoveryCode, where: c.user_id == ^user.id, order_by: c.id)) == before_codes
       assert unchanged_setting?
       assert unchanged_codes?
+    end
+
+    test "a page whose session was revoked cannot turn TOTP on", %{conn: conn, user: user} do
+      view = open_totp_setup(conn)
+      # The message that signs the page out is still on its way.
+      Repo.update_all(Ecto.Query.from(s in Session, where: s.user_id == ^user.id), set: [status: "revoked", revoked_at: DateTime.utc_now()])
+
+      submit_totp_code(view, Accounts.current_totp_code(shown_totp_secret(view)))
+
+      assert_redirect(view, ~p"/login")
+      assert_no_totp_stored(user)
     end
 
     test "neither the page state nor a crash report shows the secret or a code", %{conn: conn, user: user} do

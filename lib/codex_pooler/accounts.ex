@@ -173,8 +173,9 @@ defmodule CodexPooler.Accounts do
   @spec new_totp_setup() :: TOTPSetup.t()
   defdelegate new_totp_setup(), to: MFA
 
-  @spec confirm_totp_setup(User.t(), TOTPSetup.t(), term()) :: {:ok, TOTPSetup.t()} | {:error, MFA.confirm_error()}
-  defdelegate confirm_totp_setup(user, setup, code), to: MFA
+  @spec confirm_totp_setup(User.t(), TOTPSetup.t(), term(), term()) :: {:ok, TOTPSetup.t()} | {:error, MFA.confirm_error()}
+  def confirm_totp_setup(user, setup, code, session_token),
+    do: MFA.confirm_totp_setup(user, setup, code, session_token: session_token)
 
   @spec totp_enabled?(User.t()) :: boolean()
   defdelegate totp_enabled?(user), to: MFA

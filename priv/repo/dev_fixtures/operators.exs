@@ -6,7 +6,7 @@ defmodule CodexPooler.DevFixtures.Operators do
   require Logger
 
   alias CodexPooler.Accounts
-  alias CodexPooler.Accounts.{PlatformBootstrapState, Scope, TOTPSetting, User}
+  alias CodexPooler.Accounts.{MFA, PlatformBootstrapState, Scope, TOTPSetting, User}
   alias CodexPooler.Pools.Membership
   alias CodexPooler.Repo
 
@@ -204,7 +204,7 @@ defmodule CodexPooler.DevFixtures.Operators do
   defp set_totp_state!(operator, true) do
     unless Accounts.totp_enabled?(operator) do
       setup = Accounts.new_totp_setup()
-      {:ok, _confirmed} = Accounts.confirm_totp_setup(operator, setup, Accounts.current_totp_code(setup.secret))
+      {:ok, _confirmed} = MFA.confirm_totp_setup(operator, setup, Accounts.current_totp_code(setup.secret))
     end
   end
 

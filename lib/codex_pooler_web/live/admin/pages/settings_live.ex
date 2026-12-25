@@ -195,7 +195,9 @@ defmodule CodexPoolerWeb.Admin.SettingsLive do
   end
 
   def handle_event("confirm_totp_setup", params, %{assigns: %{totp_setup: %TOTPSetup{secret: secret} = setup}} = socket) when is_binary(secret) do
-    case Accounts.confirm_totp_setup(socket.assigns.current_scope.user, setup, params["totp_code"]) do
+    %{current_scope: %{user: user}, current_user_token: session_token} = socket.assigns
+
+    case Accounts.confirm_totp_setup(user, setup, params["totp_code"], session_token) do
       {:ok, confirmed} ->
         {:noreply,
          socket
@@ -211,6 +213,9 @@ defmodule CodexPoolerWeb.Admin.SettingsLive do
          socket
          |> assign(totp_enabled?: true, totp_setup: nil, totp_form: totp_form())
          |> put_flash(:error, gettext("TOTP was already turned on in another window. Delete the entry you just added to your app."))}
+
+      {:error, :invalid_session} ->
+        {:noreply, redirect(socket, to: ~p"/login")}
 
       {:error, _reason} ->
         {:noreply, put_flash(socket, :error, gettext("TOTP setup failed"))}
