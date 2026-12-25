@@ -8,6 +8,7 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents.MCP do
   alias CodexPoolerWeb.DateTimeDisplay
 
   attr :global_enabled?, :boolean, required: true
+  attr :owner?, :boolean, required: true
   attr :account_enabled?, :boolean, required: true
   attr :toggle_form, :any, required: true
   attr :key_form, :any, required: true
@@ -49,8 +50,9 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents.MCP do
                 {mcp_global_copy(@global_enabled?)}
               </p>
               <.link
+                :if={@owner?}
                 id="settings-mcp-global-settings-link"
-                navigate={~p"/admin/system"}
+                navigate={~p"/admin/system?#{%{"tab" => "mcp"}}"}
                 class="btn btn-secondary btn-sm mt-3 gap-2"
               >
                 <.icon name="hero-adjustments-horizontal" class="size-4" />

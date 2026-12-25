@@ -5,6 +5,7 @@ defmodule CodexPoolerWeb.Admin.SettingsLive do
   alias CodexPooler.Accounts.Scope
   alias CodexPooler.InstanceSettings
   alias CodexPooler.MCP
+  alias CodexPooler.Pools
   alias CodexPoolerWeb.Admin.Components, as: AdminComponents
   alias CodexPoolerWeb.Admin.NotificationCenterHooks
   alias CodexPoolerWeb.Admin.SettingsPageComponents
@@ -339,6 +340,7 @@ defmodule CodexPoolerWeb.Admin.SettingsLive do
             datetime_preferences={@datetime_preferences}
             datetime_format_options={@datetime_format_options}
             timezone_options={@timezone_options}
+            owner?={Pools.owner?(@current_scope)}
             mcp_global_enabled?={@mcp_global_enabled?}
             mcp_account_enabled?={@mcp_account_enabled?}
             mcp_toggle_form={@mcp_toggle_form}

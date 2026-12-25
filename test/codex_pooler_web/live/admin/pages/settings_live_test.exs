@@ -107,6 +107,7 @@ defmodule CodexPoolerWeb.Admin.SettingsLiveTest do
     assert has_element?(view, "#settings-tab-account[aria-selected='true']")
     assert has_element?(view, "#settings-account-form")
     assert has_element?(view, "#settings-mcp-panel")
+    refute has_element?(view, "#settings-mcp-global-settings-link")
     refute has_element?(view, "#system-settings-panel")
     refute has_element?(view, "#admin-nav-jobs")
     refute has_element?(view, "#admin-nav-system")
@@ -275,6 +276,18 @@ defmodule CodexPoolerWeb.Admin.SettingsLiveTest do
   end
 
   @tag slow: "creates a real operator credential and remounts the settings page to prove the raw secret is shown only once"
+  test "an owner reaches the MCP system settings from the global gate", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/admin/settings?tab=account")
+
+    {:ok, system_view, _html} =
+      view
+      |> element("#settings-mcp-global-settings-link")
+      |> render_click()
+      |> follow_redirect(conn)
+
+    assert has_element?(system_view, "#instance-settings-mcp-form")
+  end
+
   test "creates MCP key and reveals raw token only for the create result", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/admin/settings?tab=account")
 

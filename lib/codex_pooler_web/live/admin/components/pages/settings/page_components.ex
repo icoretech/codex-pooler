@@ -81,6 +81,7 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents do
   attr :datetime_preferences, :map, required: true
   attr :datetime_format_options, :list, required: true
   attr :timezone_options, :list, required: true
+  attr :owner?, :boolean, required: true
   attr :mcp_global_enabled?, :boolean, required: true
   attr :mcp_account_enabled?, :boolean, required: true
   attr :mcp_toggle_form, :any, required: true
@@ -100,6 +101,7 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents do
         timezone_options={@timezone_options}
       />
       <MCP.panel
+        owner?={@owner?}
         global_enabled?={@mcp_global_enabled?}
         account_enabled?={@mcp_account_enabled?}
         toggle_form={@mcp_toggle_form}

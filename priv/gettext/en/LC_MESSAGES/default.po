@@ -1148,7 +1148,7 @@ msgstr[1] ""
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:425
 #: lib/codex_pooler_web/live/admin/pages/operators_live.ex:619
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1600
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:445
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:447
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:11
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:157
 #, elixir-autogen, elixir-format
@@ -1967,7 +1967,7 @@ msgstr ""
 msgid "About %{model}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:137
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:139
 #, elixir-autogen, elixir-format
 msgid "Absent Origin headers from CLI clients are accepted. Present browser Origin headers must be trusted by the service policy; wildcard browser access is not allowed."
 msgstr ""
@@ -2026,7 +2026,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:48
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:63
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:154
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:20
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:21
 #, elixir-autogen, elixir-format
 msgid "Account"
 msgstr ""
@@ -2056,7 +2056,7 @@ msgstr ""
 msgid "Account did not report plan or quota details"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:63
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:65
 #, elixir-autogen, elixir-format
 msgid "Account gate"
 msgstr ""
@@ -2092,12 +2092,12 @@ msgstr ""
 msgid "Account secondary window"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:79
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:80
 #, elixir-autogen, elixir-format
 msgid "Account settings could not be updated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:73
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:74
 #, elixir-autogen, elixir-format
 msgid "Account settings updated"
 msgstr ""
@@ -2768,7 +2768,7 @@ msgstr ""
 msgid "Api key"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:19
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:20
 #, elixir-autogen, elixir-format
 msgid "Appearance"
 msgstr ""
@@ -3072,7 +3072,7 @@ msgstr ""
 msgid "Authenticator code is invalid."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:126
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:128
 #, elixir-autogen, elixir-format
 msgid "Authorization"
 msgstr ""
@@ -3310,19 +3310,19 @@ msgstr ""
 msgid "Browser session"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:301
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:302
 #, elixir-autogen, elixir-format
 msgid "Browser session could not be signed out"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:267
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:283
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:292
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:284
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:293
 #, elixir-autogen, elixir-format
 msgid "Browser session signed out"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:298
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:299
 #, elixir-autogen, elixir-format
 msgid "Browser session was already signed out"
 msgstr ""
@@ -3431,7 +3431,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:283
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:123
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:401
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:319
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:321
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:158
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:164
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:236
@@ -3802,7 +3802,7 @@ msgstr ""
 msgid "Client endpoint: %{endpoint}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:349
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:351
 #, elixir-autogen, elixir-format
 msgid "Client requests fail until the global MCP service is enabled in system settings."
 msgstr ""
@@ -3812,7 +3812,7 @@ msgstr ""
 msgid "Client user agent"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:303
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:305
 #, elixir-autogen, elixir-format
 msgid "Clients authenticating with prefix %{prefix} start failing immediately. This cannot be undone."
 msgstr ""
@@ -4077,7 +4077,7 @@ msgid "Configured serving mode"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:196
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:453
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:455
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:64
 #, elixir-autogen, elixir-format
 msgid "Confirm new password"
@@ -4248,7 +4248,7 @@ msgstr ""
 msgid "Copy ID for %{name}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:264
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:266
 #, elixir-autogen, elixir-format
 msgid "Copy MCP token"
 msgstr ""
@@ -4341,12 +4341,12 @@ msgstr ""
 msgid "Copy this password before closing"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:250
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:252
 #, elixir-autogen, elixir-format
 msgid "Copy this token before closing"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:263
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:265
 #, elixir-autogen, elixir-format
 msgid "Copy token"
 msgstr ""
@@ -4414,7 +4414,7 @@ msgstr ""
 msgid "Create API key"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:168
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:170
 #, elixir-autogen, elixir-format
 msgid "Create MCP key"
 msgstr ""
@@ -4449,7 +4449,7 @@ msgstr ""
 msgid "Create a Pool before importing upstream auth.json."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:179
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:181
 #, elixir-autogen, elixir-format
 msgid "Create a labeled key for each trusted MCP host. Raw tokens are shown once."
 msgstr ""
@@ -4567,12 +4567,12 @@ msgid "Current browser"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:180
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:451
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:453
 #, elixir-autogen, elixir-format
 msgid "Current password"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:231
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:232
 #, elixir-autogen, elixir-format
 msgid "Current password is incorrect."
 msgstr ""
@@ -4713,8 +4713,8 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:515
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:130
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:766
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:221
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:326
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:223
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:328
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:793
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:243
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:627
@@ -4723,7 +4723,7 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:301
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:303
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:203
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:587
 #, elixir-autogen, elixir-format
@@ -4825,7 +4825,7 @@ msgstr ""
 msgid "Descriptions differ across the current upstreams."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:162
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:164
 #, elixir-autogen, elixir-format
 msgid "Desktop client"
 msgstr ""
@@ -4969,12 +4969,12 @@ msgstr ""
 msgid "Disabled Pool"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:344
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:346
 #, elixir-autogen, elixir-format
 msgid "Disabled for this operator"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:69
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:71
 #, elixir-autogen, elixir-format
 msgid "Disabling this operator account gate preserves keys, but existing MCP clients fail immediately."
 msgstr ""
@@ -5049,7 +5049,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:54
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:134
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:273
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:275
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:483
 #, elixir-autogen, elixir-format
 msgid "Done"
@@ -5257,7 +5257,7 @@ msgstr ""
 msgid "Enable Impeccable live helper"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:86
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:88
 #, elixir-autogen, elixir-format
 msgid "Enable MCP for my operator account"
 msgstr ""
@@ -5267,7 +5267,7 @@ msgstr ""
 msgid "Enable OpenAI status polling"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:35
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:36
 #, elixir-autogen, elixir-format
 msgid "Enable metadata-only MCP access for this operator account and manage labeled bearer tokens."
 msgstr ""
@@ -5285,14 +5285,14 @@ msgstr ""
 msgid "Enabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:343
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:345
 #, elixir-autogen, elixir-format
 msgid "Enabled for this operator"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:49
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:43
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:104
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:106
 #, elixir-autogen, elixir-format
 msgid "Endpoint"
 msgstr ""
@@ -5993,17 +5993,17 @@ msgstr ""
 msgid "Generation"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:342
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:344
 #, elixir-autogen, elixir-format
 msgid "Global MCP service disabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:341
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:343
 #, elixir-autogen, elixir-format
 msgid "Global MCP service enabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:43
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:44
 #, elixir-autogen, elixir-format
 msgid "Global gate"
 msgstr ""
@@ -6183,7 +6183,7 @@ msgstr ""
 msgid "Identity"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:20
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:21
 #, elixir-autogen, elixir-format
 msgid "Identity details"
 msgstr ""
@@ -6592,7 +6592,7 @@ msgstr ""
 msgid "It is shown once. Afterwards only the fingerprint %{prefix} identifies it."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:255
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:257
 #, elixir-autogen, elixir-format
 msgid "It is shown once. Afterwards only the prefix %{prefix} identifies it."
 msgstr ""
@@ -6670,7 +6670,7 @@ msgid "Known"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:242
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:207
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:209
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:154
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:535
 #, elixir-autogen, elixir-format
@@ -7201,59 +7201,59 @@ msgstr ""
 msgid "MCP"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:31
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:32
 #, elixir-autogen, elixir-format
 msgid "MCP access"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:97
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:98
 #, elixir-autogen, elixir-format
 msgid "MCP account setting could not be updated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:89
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:90
 #, elixir-autogen, elixir-format
 msgid "MCP disabled for this operator"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:89
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:90
 #, elixir-autogen, elixir-format
 msgid "MCP enabled for this operator"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:142
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:144
 #, elixir-autogen, elixir-format
 msgid "MCP hosts can read admin metadata."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:300
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:302
 #, elixir-autogen, elixir-format
 msgid "MCP key"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:108
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:109
 #, elixir-autogen, elixir-format
 msgid "MCP key created. Copy the token now."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:166
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:167
 #, elixir-autogen, elixir-format
 msgid "MCP key deleted"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:128
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:129
 #, elixir-autogen, elixir-format
 msgid "MCP key label could not be updated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:125
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:126
 #, elixir-autogen, elixir-format
 msgid "MCP key label updated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:134
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:150
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:174
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:135
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:151
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:175
 #, elixir-autogen, elixir-format
 msgid "MCP key was not found"
 msgstr ""
@@ -7269,7 +7269,7 @@ msgstr ""
 msgid "MCP service"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:249
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:251
 #, elixir-autogen, elixir-format
 msgid "MCP token"
 msgstr ""
@@ -7830,13 +7830,13 @@ msgstr ""
 msgid "New banked reset evidence"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:161
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:163
 #, elixir-autogen, elixir-format
 msgid "New key label"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:188
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:452
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:454
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:41
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:57
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:164
@@ -7864,7 +7864,7 @@ msgstr ""
 msgid "No API keys are available yet."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:178
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:180
 #, elixir-autogen, elixir-format
 msgid "No MCP keys"
 msgstr ""
@@ -8174,7 +8174,7 @@ msgstr ""
 msgid "No operators match the current filters."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:266
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:267
 #, elixir-autogen, elixir-format
 msgid "No other sessions to sign out"
 msgstr ""
@@ -8775,7 +8775,7 @@ msgstr ""
 msgid "Open saved reset bank: %{label}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:57
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:59
 #, elixir-autogen, elixir-format
 msgid "Open system settings"
 msgstr ""
@@ -8894,7 +8894,7 @@ msgstr ""
 msgid "Operator MCP enabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:33
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:34
 #, elixir-autogen, elixir-format
 msgid "Operator MCP keys"
 msgstr ""
@@ -9079,12 +9079,12 @@ msgstr ""
 msgid "Other models"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:269
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:270
 #, elixir-autogen, elixir-format
 msgid "Other sessions could not be signed out"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:260
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:261
 #, elixir-autogen, elixir-format
 msgid "Other sessions signed out"
 msgstr ""
@@ -9177,7 +9177,7 @@ msgstr ""
 #: lib/codex_pooler_web/controllers/user_session_controller.ex:237
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:168
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:520
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:454
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:456
 #: lib/codex_pooler_web/live/auth_live/bootstrap.ex:45
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:165
 #: lib/codex_pooler_web/live/auth_live/login.ex:50
@@ -9195,12 +9195,12 @@ msgstr ""
 msgid "Password action"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:21
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:22
 #, elixir-autogen, elixir-format
 msgid "Password and second factor"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:448
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:450
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:160
 #, elixir-autogen, elixir-format
 msgid "Password change failed."
@@ -9222,7 +9222,7 @@ msgstr ""
 msgid "Password ciphertext"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:243
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:244
 #, elixir-autogen, elixir-format
 msgid "Password could not be updated"
 msgstr ""
@@ -9242,12 +9242,12 @@ msgstr ""
 msgid "Password policy"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:219
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:220
 #, elixir-autogen, elixir-format
 msgid "Password updated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:225
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:226
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:125
 #, elixir-autogen, elixir-format
 msgid "Passwords do not match."
@@ -9745,7 +9745,7 @@ msgstr ""
 msgid "Prefer the least recent success"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:115
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:117
 #, elixir-autogen, elixir-format
 msgid "Preferred protocol"
 msgstr ""
@@ -9772,7 +9772,7 @@ msgstr ""
 msgid "Prefix"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:191
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:193
 #, elixir-autogen, elixir-format
 msgid "Prefix %{prefix} · Created %{created}"
 msgstr ""
@@ -10540,7 +10540,7 @@ msgstr ""
 msgid "Remove this account from all Pools before deleting it."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:213
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:215
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card.ex:674
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:171
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/sections.ex:283
@@ -11396,7 +11396,7 @@ msgstr ""
 msgid "Save API key"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:91
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:93
 #, elixir-autogen, elixir-format
 msgid "Save MCP account gate"
 msgstr ""
@@ -11653,7 +11653,7 @@ msgstr ""
 msgid "Secret"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:21
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:22
 #, elixir-autogen, elixir-format
 msgid "Security"
 msgstr ""
@@ -11882,8 +11882,8 @@ msgid "Setting"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:115
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:31
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:327
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:32
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:328
 #, elixir-autogen, elixir-format
 msgid "Settings"
 msgstr ""
@@ -12448,13 +12448,13 @@ msgstr ""
 msgid "TOTP enabled"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:187
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:188
 #, elixir-autogen, elixir-format
 msgid "TOTP enabled. Save the setup details now."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:180
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:193
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:181
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:194
 #, elixir-autogen, elixir-format
 msgid "TOTP is already enabled"
 msgstr ""
@@ -12465,7 +12465,7 @@ msgstr ""
 msgid "TOTP not set up"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:196
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:197
 #, elixir-autogen, elixir-format
 msgid "TOTP setup failed"
 msgstr ""
@@ -12590,7 +12590,7 @@ msgstr ""
 msgid "The feed may be out of date. Automatic refresh continues every five minutes."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:346
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:348
 #, elixir-autogen, elixir-format
 msgid "The instance gate currently allows authenticated MCP clients."
 msgstr ""
@@ -12698,7 +12698,7 @@ msgstr ""
 msgid "Theme"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:19
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:20
 #, elixir-autogen, elixir-format
 msgid "Theme and display defaults"
 msgstr ""
@@ -13896,7 +13896,7 @@ msgstr ""
 msgid "Usage unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:144
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:146
 #, elixir-autogen, elixir-format
 msgid "Use a separate labeled key for each trusted client. Usage is not tracked per key."
 msgstr ""
@@ -14283,7 +14283,7 @@ msgstr ""
 msgid "Your current password was issued temporarily. Set a new password before opening the admin workspace."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:328
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:329
 #, elixir-autogen, elixir-format
 msgid "Your operator account: profile, password, two-factor, and browser sessions."
 msgstr ""
@@ -14495,8 +14495,8 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:218
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:299
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:141
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:281
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:335
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:283
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:337
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:174
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:117
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:180
@@ -15216,7 +15216,7 @@ msgstr ""
 msgid "not started"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:359
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:361
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:363
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:473
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:476
