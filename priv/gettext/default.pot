@@ -1139,7 +1139,7 @@ msgid_plural "%{failed} of %{count} requests failed in the last 24h (%{rate}); %
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:222
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:225
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:38
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:425
 #: lib/codex_pooler_web/live/admin/pages/operators_live.ex:619
@@ -5001,7 +5001,7 @@ msgstr ""
 msgid "Dismiss notification"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:233
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:236
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:117
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:61
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:47
@@ -5188,7 +5188,7 @@ msgstr ""
 msgid "Eligible"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:232
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:235
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:239
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:128
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/account.ex:40
@@ -6465,7 +6465,7 @@ msgstr ""
 msgid "Invalid"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:228
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:231
 #, elixir-autogen, elixir-format
 msgid "Invalid bootstrap details."
 msgstr ""
@@ -9170,7 +9170,7 @@ msgstr ""
 msgid "Partial"
 msgstr ""
 
-#: lib/codex_pooler_web/controllers/user_session_controller.ex:234
+#: lib/codex_pooler_web/controllers/user_session_controller.ex:237
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:168
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:520
 #: lib/codex_pooler_web/live/admin/pages/settings_live.ex:454

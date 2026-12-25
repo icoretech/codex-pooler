@@ -428,7 +428,28 @@ defmodule CodexPoolerWeb.AuthControllerTest do
         "user" => %{"recovery_code" => recovery_code}
       })
 
-    assert redirected_to(reused) == ~p"/login?mfa=1"
+    assert redirected_to(reused) == ~p"/login?mfa=1&method=recovery"
+  end
+
+  test "a refused recovery code returns to the recovery code field", %{conn: conn} do
+    %{user: user} = bootstrap_owner_fixture(%{"email" => "owner@example.com"})
+    {:ok, _setup} = Accounts.enable_totp_for_user(user)
+
+    pending = post(conn, ~p"/login", %{"user" => %{"email" => user.email, "password" => valid_user_password()}})
+    recovery_page = pending |> recycle() |> get(~p"/login?mfa=1&method=recovery")
+    refused = post(recycle(recovery_page), ~p"/login", %{"user" => %{"recovery_code" => "mistyped-code"}})
+
+    html = refused |> recycle() |> get(redirected_to(refused)) |> html_response(200)
+
+    assert html =~ "Recovery code is invalid."
+    assert html =~ ~s(name="user[recovery_code]")
+    refute html =~ ~s(name="user[totp_code]")
+
+    refused_totp = post(recycle(refused), ~p"/login", %{"user" => %{"totp_code" => "000000"}})
+    html = refused_totp |> recycle() |> get(redirected_to(refused_totp)) |> html_response(200)
+
+    assert html =~ "Authenticator code is invalid."
+    assert html =~ ~s(name="user[totp_code]")
   end
 
   test "a pending second-factor session without a password version cannot complete the login" do

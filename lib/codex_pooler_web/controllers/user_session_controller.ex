@@ -87,13 +87,13 @@ defmodule CodexPoolerWeb.UserSessionController do
         |> UserAuth.log_in_user(user, token, if(remember?, do: session.expires_at))
 
       {:error, :invalid_totp_code} ->
-        redirect_mfa_failure(conn, gettext("Authenticator code is invalid."))
+        redirect_mfa_failure(conn, user_params, gettext("Authenticator code is invalid."))
 
       {:error, :invalid_recovery_code} ->
-        redirect_mfa_failure(conn, gettext("Recovery code is invalid."))
+        redirect_mfa_failure(conn, user_params, gettext("Recovery code is invalid."))
 
       {:error, :totp_required} ->
-        redirect_mfa_failure(conn, gettext("Second factor required."))
+        redirect_mfa_failure(conn, user_params, gettext("Second factor required."))
 
       {:error, _reason} ->
         conn
@@ -196,10 +196,13 @@ defmodule CodexPoolerWeb.UserSessionController do
     |> redirect(to: path)
   end
 
-  defp redirect_mfa_failure(conn, message) do
+  # Only the panel of the chosen method posts its field, so the field names the method to return to.
+  defp redirect_mfa_failure(conn, user_params, message) do
+    path = if Map.has_key?(user_params, "recovery_code"), do: ~p"/login?mfa=1&method=recovery", else: ~p"/login?mfa=1"
+
     conn
     |> put_flash(:error, message)
-    |> redirect(to: ~p"/login?mfa=1")
+    |> redirect(to: path)
   end
 
   defp clear_pending_mfa(conn) do
