@@ -2599,6 +2599,9 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveTest do
     assert has_element?(view, "#pool-row-#{active_pool.id}", "Filter Active")
     assert has_element?(view, "#pool-row-#{disabled_pool.id}", "Filter Disabled")
 
+    # Every search reads the whole page again, all API keys and accounts included.
+    assert has_element?(view, "#pool_filters_query[phx-debounce]")
+
     view
     |> element("#pool-status-filter [data-status='disabled']")
     |> render_click()

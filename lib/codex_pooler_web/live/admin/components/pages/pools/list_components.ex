@@ -194,6 +194,7 @@ defmodule CodexPoolerWeb.Admin.PoolListComponents do
           type="text"
           value={@value}
           placeholder={gettext("Search pools...")}
+          phx-debounce="300"
           class="peer grow text-sm font-normal"
         />
         <button
