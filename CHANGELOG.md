@@ -1,5 +1,110 @@
 # Changelog
 
+## [0.18.2](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.1...codex-pooler-v0.18.2) (2026-12-25)
+
+
+### Features
+
+* **alerts:** page the incident list ([b55a9d7](https://github.com/icoretech/codex-pooler/commit/b55a9d7a3cc97a0a299f3a0d7f1a8ecd2c8c3e54))
+* **operators:** let an owner turn off TOTP for another operator ([83c8034](https://github.com/icoretech/codex-pooler/commit/83c8034977a14530eabd8eb8b0d9853d75828057))
+
+
+### Bug Fixes
+
+* **admin:** keep dialogs with a one-time value open until Done ([0bab1d7](https://github.com/icoretech/codex-pooler/commit/0bab1d7854f5ac388b58c9accd1ad32be6853e6a))
+* **admin:** show why an action in a menu is disabled ([d17a187](https://github.com/icoretech/codex-pooler/commit/d17a187cf5dc7bb90ed879bf1311b89633ad9e01))
+* **admin:** tell apart no API keys or invites and none that match ([a768aa5](https://github.com/icoretech/codex-pooler/commit/a768aa5bb5c78b3cddac764e20bbaf7f8d8d9e16))
+* **alerts:** count every delivery attempt of an incident ([1de5a77](https://github.com/icoretech/codex-pooler/commit/1de5a77a70b60faf7437f513fb44a908cfea0206))
+* **alerts:** describe the paged incident list ([2cd198a](https://github.com/icoretech/codex-pooler/commit/2cd198afd5d0e0a55f6a16686ca0c1cd5fcb6536))
+* **alerts:** keep a dismissed notification closed while its incident lasts ([b0ee41a](https://github.com/icoretech/codex-pooler/commit/b0ee41a079dca6a9dfc9da14fcce542c266c4a10))
+* **alerts:** let a rule choose the channels it delivers to ([bc711c0](https://github.com/icoretech/codex-pooler/commit/bc711c05c4b4cdd29a4d9af6729decdb017cdf55))
+* **alerts:** lock receipts in one order when dismissing all ([3b0721b](https://github.com/icoretech/codex-pooler/commit/3b0721b95c9fcf377cba078937c1c1292bb13605))
+* **alerts:** say that an email channel cannot deliver without SMTP ([e601794](https://github.com/icoretech/codex-pooler/commit/e60179495c1bbd5e4c57d20029a4ad387ee5a5fd))
+* **alerts:** say when a filter empties the incident list and lead back out ([022aba7](https://github.com/icoretech/codex-pooler/commit/022aba7ae4dfd8ff3671cc48d5945a45efd74cdc))
+* **alerts:** show alert times in the operator's time zone and format ([76739a1](https://github.com/icoretech/codex-pooler/commit/76739a1ea99ca3f61e471d765a5bb6bb71909d18))
+* **alerts:** show the severity a reauthorization rule really has ([8cffc4f](https://github.com/icoretech/codex-pooler/commit/8cffc4ffe204cab6a84934a5516f4e30e3844625))
+* **alerts:** stop reporting a missing signing secret on email channels ([15afd69](https://github.com/icoretech/codex-pooler/commit/15afd69a8389c9506ac18db56182ec49af37f06c))
+* **alerts:** update the open incident list when incidents change ([26234bd](https://github.com/icoretech/codex-pooler/commit/26234bd949d0d2df05a2b2bbbbe679c002130f69))
+* **api-keys:** create a key in the Pool the page is filtered to ([6e4bd7e](https://github.com/icoretech/codex-pooler/commit/6e4bd7e8511cb6a444371d62299bb968d3f8bbfb))
+* **api-keys:** do not show an expired key as active ([8ca4632](https://github.com/icoretech/codex-pooler/commit/8ca46321658c5e3ec794d3a3526ed5ecb13173f4))
+* **api-keys:** name a limit that cannot be saved on Review ([9e408d5](https://github.com/icoretech/codex-pooler/commit/9e408d5d0403ec29f7cd4cf24dfd94c456c322e5))
+* **api-keys:** say that a model override replaces the default policy ([6d7dc18](https://github.com/icoretech/codex-pooler/commit/6d7dc1810c9873cdde652148c91af13afb91c917))
+* **audit:** apply the advanced audit filters when they change ([b109a4d](https://github.com/icoretech/codex-pooler/commit/b109a4d0eb43c22fc8ec6bf31dd925ff8177bd1c))
+* **audit:** find the events about an operator by email ([a379632](https://github.com/icoretech/codex-pooler/commit/a379632c704e3736d677fdc0bf93ca0a68653e8b))
+* **audit:** label the target id of an event as its target ([07bb2b3](https://github.com/icoretech/codex-pooler/commit/07bb2b343068a1d788f307195d16d802f2d9a14a))
+* **audit:** name the API key, alert rule or channel an event is about ([0342905](https://github.com/icoretech/codex-pooler/commit/0342905eb6938635eb243c516eb1bcf7befed3bd))
+* **audit:** offer the operator link only to owners ([1aee459](https://github.com/icoretech/codex-pooler/commit/1aee45995e2a62429318148277ded005f71e7ee7))
+* **auth:** keep the recovery code field after a refused code ([2f82818](https://github.com/icoretech/codex-pooler/commit/2f82818739cd271598e7f64669eb8535710ac747))
+* **invites:** show the new link when the email of a reissued invite fails ([41556b6](https://github.com/icoretech/codex-pooler/commit/41556b61fb643a7b70badb9e6090dd582f7548cd))
+* **jobs:** do not report switched-off status polling as a failure ([6b0f31a](https://github.com/icoretech/codex-pooler/commit/6b0f31acc857ca22085c8db6848cc64fc5a56670))
+* **jobs:** keep a failed alert job listed when another one succeeds ([34ab0f9](https://github.com/icoretech/codex-pooler/commit/34ab0f957c1906d04c56c90e2e4a9415eec3f7a6))
+* **jobs:** let the target filter be entered one half at a time ([1f27c12](https://github.com/icoretech/codex-pooler/commit/1f27c12f4ddc1bb674aaaf1af8aa3e21a0579d87))
+* **jobs:** mark hanging deletions and alert deliveries as stuck ([563f812](https://github.com/icoretech/codex-pooler/commit/563f812e93a2ccb1bdf864c8918ae3ac5c255eb9))
+* **jobs:** show completed jobs when the filter asks for them ([b531797](https://github.com/icoretech/codex-pooler/commit/b531797ffa3f9bb7fb1f667cb966943ee72fae7f))
+* **jobs:** show only what happened to a job in its details ([2cbba3f](https://github.com/icoretech/codex-pooler/commit/2cbba3f10e43aed9bed11d279dc562286e693d79))
+* **jobs:** show the last run of a worker, not a queued job ([f08bc72](https://github.com/icoretech/codex-pooler/commit/f08bc72d87b6c34506d0cd0b525376ea10a871d0))
+* **logging:** filter secrets from submitted LiveView forms ([e429cda](https://github.com/icoretech/codex-pooler/commit/e429cda5529bd0777ff50985f9ec62d1238b1dbc))
+* **mailer:** report an undelivered email when SMTP is not configured ([02f6602](https://github.com/icoretech/codex-pooler/commit/02f660201921d98a33a862b5a0a408cdef02850d))
+* **observatory:** state what the line under the cost is ([b707d5d](https://github.com/icoretech/codex-pooler/commit/b707d5d9d9b9f90105452fc75466a48ed5326224))
+* **onboarding:** keep polling after a temporary provider error ([75e75b1](https://github.com/icoretech/codex-pooler/commit/75e75b13715697a84f08883dfb9409b42ea7d354))
+* **onboarding:** show the connected account when a used invite is reopened ([e2685ab](https://github.com/icoretech/codex-pooler/commit/e2685abea828778eb811fd4c5c1e7ddbdd816e4e))
+* **operators:** refuse an empty manual password ([672251f](https://github.com/icoretech/codex-pooler/commit/672251fd6e46aad2619b154313ca5e0507352d8f))
+* **operators:** say when the email of a new password could not be sent ([ce0ec56](https://github.com/icoretech/codex-pooler/commit/ce0ec56bb5e9f2e3880fb6488a59b11527e7c089))
+* **pools:** announce a refused ring size to assistive technology ([a6407e9](https://github.com/icoretech/codex-pooler/commit/a6407e9aeccc91dfdfaf17ed015bd18413e4731e))
+* **pools:** close the editor of a Pool that is no longer active ([9cad738](https://github.com/icoretech/codex-pooler/commit/9cad738590067c98a6b9395a0746e313b33fdd80))
+* **pools:** count an account shared by several Pools once ([8a40cab](https://github.com/icoretech/codex-pooler/commit/8a40cab9471776c2f112f951e4c85027720198cc))
+* **pools:** judge a new Pool by its name, not by a slug nobody entered ([f56bbab](https://github.com/icoretech/codex-pooler/commit/f56bbab029372d79abdcfeb15434ee1977d89209))
+* **pools:** keep the keys of a Pool ticked in its editor ([0ab5583](https://github.com/icoretech/codex-pooler/commit/0ab5583a940f350ac7031e97827e6acf6785233b))
+* **pools:** open the step whose value a Pool form refuses ([79b1900](https://github.com/icoretech/codex-pooler/commit/79b1900c74f19aa6ff0f83c47b0f8eaed759f796))
+* **pools:** say when the filters hide every Pool ([6cf4883](https://github.com/icoretech/codex-pooler/commit/6cf48835640b9005411a2969852b797d62954a67))
+* **pools:** show no traffic figures on a card before they are read ([1f8d9fb](https://github.com/icoretech/codex-pooler/commit/1f8d9fb1aca9bbe9c817a39f5972f124eb4da71a))
+* **pools:** stop calling a catalog old while its models are being synced ([e68e71f](https://github.com/icoretech/codex-pooler/commit/e68e71fcb77f163b306d192427d248dd6e4cf58f))
+* **request-logs:** dim outdated rows through an attribute ([9d36191](https://github.com/icoretech/codex-pooler/commit/9d361917933f2c2fe97bdd240b32b933c283b0de))
+* **request-logs:** list only the model chosen in the filter ([8333870](https://github.com/icoretech/codex-pooler/commit/83338703884e26a24cb5e4d8560b516295e89826))
+* **request-logs:** mark the rows of the previous filter while the next loads ([b91da66](https://github.com/icoretech/codex-pooler/commit/b91da6620dc9834f45755d10c837691411ff69df))
+* **request-logs:** wait for a pause before searching a request id ([9cb5494](https://github.com/icoretech/codex-pooler/commit/9cb54943da1f075800e983385f336e98161bb9a7))
+* **settings:** keep another owner's change when a second card is saved ([69e9348](https://github.com/icoretech/codex-pooler/commit/69e9348ecac6745f0fe9a1a39da4cad388a80045))
+* **settings:** let a system card load the values another owner saved ([fc003ad](https://github.com/icoretech/codex-pooler/commit/fc003adbd7d20df463b7c879a38efc5a93c22a3e))
+* **settings:** open the MCP settings from the MCP account panel ([f44e659](https://github.com/icoretech/codex-pooler/commit/f44e659bc39a68ed4d5793aabb4b29dcc9fc8c32))
+* **settings:** refuse a TOTP setup from a signed-out session ([c8d347a](https://github.com/icoretech/codex-pooler/commit/c8d347a43289b5540c0b240db41615450f9f5c26))
+* **settings:** stop marking unchanged system cards as unsaved ([73fcf28](https://github.com/icoretech/codex-pooler/commit/73fcf28c8a150f97986474e03e81578d77f17764))
+* **settings:** turn TOTP on only after a code from the app ([d59e341](https://github.com/icoretech/codex-pooler/commit/d59e3410a3c068c80d3e3e5ddc70da6841bdf72a))
+* **upstreams:** ask for the Pool before importing an auth.json ([2c7bd8c](https://github.com/icoretech/codex-pooler/commit/2c7bd8c38c222c4c6d4c3247196be81b6703144d))
+* **upstreams:** disable account changes the operator may not make ([27d6cf2](https://github.com/icoretech/codex-pooler/commit/27d6cf2dd228e8c2a03476141373fd236aa59625))
+* **upstreams:** drop the Pools button of an account without Pools ([b706644](https://github.com/icoretech/codex-pooler/commit/b706644ceb5b4068d9e9becfc8883003b5cd4722))
+* **upstreams:** give the true reason a reinvite is unavailable ([c4371d4](https://github.com/icoretech/codex-pooler/commit/c4371d48b127bba97662b15b483dc3c62cffc6e6))
+* **upstreams:** name the window of each request health figure ([3dd3fed](https://github.com/icoretech/codex-pooler/commit/3dd3fedd31c75708b951cd6e177a7a032a654f01))
+* **upstreams:** offer another sign-in after OpenAI refuses one ([3e4dd1b](https://github.com/icoretech/codex-pooler/commit/3e4dd1bf80ceecad0cd38e52d77b0aafcfe3aca1))
+* **upstreams:** open the request of a recent event after a failover ([ef7a287](https://github.com/icoretech/codex-pooler/commit/ef7a28762c947c9dd31d81e6c804403313ca7993))
+* **upstreams:** refuse an empty or invalid number in the reset policy ([42bdae8](https://github.com/icoretech/codex-pooler/commit/42bdae8357ece82279344d7b8b0565c1865414d4))
+* **upstreams:** refuse the auth.json of another account when replacing one ([5718497](https://github.com/icoretech/codex-pooler/commit/57184977c199a1c7141b6080039f5062d7c2a844))
+* **upstreams:** report refreshed account data once it is there ([51fd925](https://github.com/icoretech/codex-pooler/commit/51fd925115c772a726e32faccb1923a8d0e5969c))
+* **upstreams:** say when a filter hides every account and lead back out ([65f9080](https://github.com/icoretech/codex-pooler/commit/65f90806ee6841426dea7f3b7ce5a6e9aca9c6d2))
+* **upstreams:** say where a pending relink has to be finished ([36ceb3c](https://github.com/icoretech/codex-pooler/commit/36ceb3cd1db650ddca42a029ca548e6425ae460f))
+* **upstreams:** state the quota of an account without a Pool ([8a46be9](https://github.com/icoretech/codex-pooler/commit/8a46be991680490a1101089a229920bce250ace6))
+* **usage:** keep the last figures when a refresh fails ([d45a26c](https://github.com/icoretech/codex-pooler/commit/d45a26cceb7778ed350353a869545a542c112e0e))
+* **usage:** leave running requests out of the success rate ([72cd0a5](https://github.com/icoretech/codex-pooler/commit/72cd0a5a976bdcb9f832055e00cc39caff813bca))
+
+
+### Performance Improvements
+
+* **pools:** stop reading every linked account again while a Pool is edited ([7692b3d](https://github.com/icoretech/codex-pooler/commit/7692b3d6027de66bbac01352a1634792391b95fc))
+* **pools:** wait for a pause before searching the Pools ([98f4fc9](https://github.com/icoretech/codex-pooler/commit/98f4fc95d69431b7866633caece8b18082e55f21))
+* **request-logs:** build debug details only for the opened request ([d434299](https://github.com/icoretech/codex-pooler/commit/d434299f210200b930e7e62d96a86cf7f4614c63))
+* **usage:** stop reading the job table and the audit log for the Usage page ([fe25b6a](https://github.com/icoretech/codex-pooler/commit/fe25b6aeee633436ee2998b1162e36f13945541e))
+
+
+### Tests
+
+* **ingress:** let the client read a refusal before the probe closes ([9ae516d](https://github.com/icoretech/codex-pooler/commit/9ae516d638415f14f006b3833e4ad69f9b4a8a8f))
+* **settings:** keep the slow reason on the MCP key test ([4b58138](https://github.com/icoretech/codex-pooler/commit/4b5813843d767a91edda9b31f96d8f87728b2cdd))
+* **showcase:** give the sample reset account its access ([0737dbe](https://github.com/icoretech/codex-pooler/commit/0737dbe2a53f90717f48d0d25ddc176403b6d875))
+
+
+### Miscellaneous Chores
+
+* **i18n:** clear the fuzzy flag of two empty English entries ([87e5984](https://github.com/icoretech/codex-pooler/commit/87e59845ed057c670b73cc9013cf5f1a4acfbee8))
+
 ## [0.18.1](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.0...codex-pooler-v0.18.1) (2026-12-24)
 
 
