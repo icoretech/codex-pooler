@@ -215,6 +215,7 @@ defmodule CodexPooler.Jobs.ReadModel.WorkerSummaries do
     query =
       query
       |> Query.exclude_terminal_reauth_reconciliation_failures()
+      |> Query.exclude_disabled_openai_status_polls()
 
     case unresolved_failure_limit(opts) do
       nil ->

@@ -8,7 +8,7 @@ defmodule CodexPooler.Jobs.ReadModel.Query do
   alias CodexPooler.Repo
   alias CodexPooler.Upstreams.Schemas.{PoolUpstreamAssignment, UpstreamIdentity}
 
-  alias CodexPooler.Jobs.{AccountReconciliationWorker, HealthPolicy, Schedule}
+  alias CodexPooler.Jobs.{AccountReconciliationWorker, HealthPolicy, OpenAIStatusSyncWorker, Schedule}
 
   @admin_jobs_default_limit 15
   @admin_jobs_max_limit 50
@@ -610,6 +610,14 @@ defmodule CodexPooler.Jobs.ReadModel.Query do
             job.args,
             ^identity_reauth_required
           )
+  end
+
+  # The owner switched polling off, so the cancelled polls are no failures.
+  def exclude_disabled_openai_status_polls(queryable) do
+    from job in queryable,
+      where:
+        job.worker != ^worker_name(OpenAIStatusSyncWorker) or job.state != "cancelled" or
+          not fragment("?::text LIKE '%openai_status_polling_disabled%'", job.errors)
   end
 
   def job_metadata_query(queryable) do

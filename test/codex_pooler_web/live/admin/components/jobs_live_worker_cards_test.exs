@@ -5,10 +5,12 @@ defmodule CodexPoolerWeb.Admin.JobsLiveWorkerCardsTest do
   import Phoenix.LiveViewTest
   import CodexPooler.PoolerFixtures
 
+  alias CodexPooler.InstanceSettings
   alias CodexPooler.Jobs.AccountReconciliationWorker
   alias CodexPooler.Jobs.AlertEvaluationWorker
   alias CodexPooler.Jobs.CatalogSyncWorker
   alias CodexPooler.Jobs.DailyRollupRebuildWorker
+  alias CodexPooler.Jobs.OpenAIStatusSyncWorker
   alias CodexPooler.Jobs.PricingImportWorker
   alias CodexPooler.Jobs.RuntimeStateCleanupWorker
   alias CodexPooler.Jobs.TokenRefreshWorker
@@ -414,6 +416,36 @@ defmodule CodexPoolerWeb.Admin.JobsLiveWorkerCardsTest do
     refute rendered =~ "OpenAI pricing JSON catalog refreshes"
     refute rendered =~ "Quota, health, token, and catalog checks"
     assert has_element?(view, "#job-#{job.id}")
+  end
+
+  test "polling switched off in the system settings is not a failure of its worker", %{conn: conn} do
+    settings = InstanceSettings.ensure_singleton!()
+    {:ok, _settings} = InstanceSettings.update_system_settings(settings, %{"operator" => %{"openai_status_polling_enabled" => false}})
+
+    {:ok, skipped_job} = %{} |> OpenAIStatusSyncWorker.new() |> Oban.insert()
+    assert %{cancelled: 1} = Oban.drain_queue(queue: :jobs)
+
+    {:ok, view, _html} = live(conn, ~p"/admin/jobs")
+    card = worker_card_selector(:openai_status_sync)
+
+    assert has_element?(view, card)
+    refute has_element?(view, "#{card} [data-role='worker-activity-strip']")
+    assert has_element?(view, "#job-#{skipped_job.id}", "Cancelled")
+  end
+
+  test "a poll cancelled for another reason stays a failure of its worker", %{conn: conn} do
+    job =
+      insert_job(1,
+        worker: OpenAIStatusSyncWorker,
+        state: "cancelled",
+        inserted_at: ~U[2026-05-04 10:00:00Z],
+        cancelled_at: ~U[2026-05-04 10:00:01Z],
+        errors: [%{"attempt" => 1, "error" => "** (Oban.PerformError) CodexPooler.Jobs.OpenAIStatusSyncWorker failed with {:cancel, {:status_feed, \"network_error\"}}"}]
+      )
+
+    {:ok, view, _html} = live(conn, ~p"/admin/jobs")
+
+    assert has_element?(view, "#{worker_card_selector(:openai_status_sync)} #job-failure-#{job.id}")
   end
 
   test "the last run is a run, not a job that still waits", %{conn: conn} do
