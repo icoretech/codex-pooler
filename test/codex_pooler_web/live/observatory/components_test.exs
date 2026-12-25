@@ -233,7 +233,7 @@ defmodule CodexPoolerWeb.Observatory.ComponentsTest do
         settled: %{label: "$1.25"},
         estimated: %{label: "$0.30"},
         confidence: "estimated",
-        detail: "+ $0.30 estimated, awaiting settlement"
+        detail: "+ $0.30 estimated"
       },
       tokens: %{value: "130", detail: "42 requests"}
     }

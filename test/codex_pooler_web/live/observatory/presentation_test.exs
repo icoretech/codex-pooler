@@ -61,7 +61,7 @@ defmodule CodexPoolerWeb.Observatory.PresentationTest do
     assert model.overview.cache_rate.detail == "20 of 80 input tokens served from cache"
     assert model.overview.cost.settled.label == "$1.25"
     assert model.overview.cost.estimated.label == "$0.30"
-    assert model.overview.cost.detail == "+ $0.30 estimated, awaiting settlement"
+    assert model.overview.cost.detail == "+ $0.30 estimated"
     assert model.overview.cost.confidence == "estimated"
     assert model.overview.tokens == %{value: "130", detail: "10 requests"}
     refute Map.has_key?(model.overview, :throughput)

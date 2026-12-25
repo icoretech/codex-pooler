@@ -1423,7 +1423,7 @@ msgstr ""
 msgid "%{status} (recorded as %{recorded})"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:451
+#: lib/codex_pooler_web/live/observatory/presentation.ex:454
 #, elixir-autogen, elixir-format
 msgid "%{status} · %{reason}"
 msgstr ""
@@ -1627,7 +1627,7 @@ msgid_plural "%{tokens} tokens"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:462
+#: lib/codex_pooler_web/live/observatory/presentation.ex:465
 #, elixir-autogen, elixir-format
 msgid "%{tokens} token · %{cost}"
 msgid_plural "%{tokens} tokens · %{cost}"
@@ -1685,11 +1685,6 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display.ex:638
 #, elixir-autogen, elixir-format
 msgid "(%{cost} cached)"
-msgstr ""
-
-#: lib/codex_pooler_web/live/observatory/presentation.ex:446
-#, elixir-autogen, elixir-format
-msgid "+ %{label} estimated, awaiting settlement"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:395
@@ -11885,6 +11880,7 @@ msgid "Settled tokens from the last 5 minutes against the previous 1 hour baseli
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/stats/kpi_strip.ex:134
+#: lib/codex_pooler_web/live/observatory/presentation.ex:450
 #, elixir-autogen, elixir-format
 msgid "Settled usage cost"
 msgstr ""
@@ -15139,7 +15135,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/observatory/presentation.ex:76
 #: lib/codex_pooler_web/live/observatory/presentation.ex:130
 #: lib/codex_pooler_web/live/observatory/presentation.ex:144
-#: lib/codex_pooler_web/live/observatory/presentation.ex:448
+#: lib/codex_pooler_web/live/observatory/presentation.ex:451
 #: lib/codex_pooler_web/live/observatory/presentation/safety.ex:55
 #, elixir-autogen, elixir-format
 msgid "not available"
@@ -15168,7 +15164,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:417
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:845
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:870
-#: lib/codex_pooler_web/live/observatory/presentation.ex:489
+#: lib/codex_pooler_web/live/observatory/presentation.ex:492
 #, elixir-autogen, elixir-format
 msgid "not recorded"
 msgstr ""
@@ -18960,4 +18956,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:73
 #, elixir-autogen, elixir-format
 msgid "Optional, for one model. It replaces the whole default policy, so a blank field here is no cap, and it counts the usage of the whole key. The active request cap still applies."
+msgstr ""
+
+#: lib/codex_pooler_web/live/observatory/presentation.ex:448
+#, elixir-autogen, elixir-format
+msgid "+ %{label} estimated"
 msgstr ""

@@ -1351,7 +1351,7 @@ msgstr "%{source}：剩余 %{remaining}，%{freshness}，已选中显示"
 msgid "%{status} (recorded as %{recorded})"
 msgstr "%{status}（记录为%{recorded}）"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:451
+#: lib/codex_pooler_web/live/observatory/presentation.ex:454
 #, elixir-autogen, elixir-format
 msgid "%{status} · %{reason}"
 msgstr "%{status} · %{reason}"
@@ -1544,7 +1544,7 @@ msgid "%{tokens} token"
 msgid_plural "%{tokens} tokens"
 msgstr[0] "%{tokens} 个 Token"
 
-#: lib/codex_pooler_web/live/observatory/presentation.ex:462
+#: lib/codex_pooler_web/live/observatory/presentation.ex:465
 #, elixir-autogen, elixir-format
 msgid "%{tokens} token · %{cost}"
 msgid_plural "%{tokens} tokens · %{cost}"
@@ -1598,11 +1598,6 @@ msgstr "%{window}达到 %{threshold}"
 #, elixir-autogen, elixir-format
 msgid "(%{cost} cached)"
 msgstr "（%{cost} 缓存费用）"
-
-#: lib/codex_pooler_web/live/observatory/presentation.ex:446
-#, elixir-autogen, elixir-format
-msgid "+ %{label} estimated, awaiting settlement"
-msgstr "+ %{label}（预计，等待结算）"
 
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:395
 #, elixir-autogen, elixir-format
@@ -11772,6 +11767,7 @@ msgid "Settled tokens from the last 5 minutes against the previous 1 hour baseli
 msgstr "最近 5 分钟的已结算 Token 与之前 1 小时的基准对比。"
 
 #: lib/codex_pooler_web/live/admin/components/pages/stats/kpi_strip.ex:134
+#: lib/codex_pooler_web/live/observatory/presentation.ex:450
 #, elixir-autogen, elixir-format
 msgid "Settled usage cost"
 msgstr "已结算用量成本"
@@ -15019,7 +15015,7 @@ msgstr "尚无已结算的成功请求"
 #: lib/codex_pooler_web/live/observatory/presentation.ex:76
 #: lib/codex_pooler_web/live/observatory/presentation.ex:130
 #: lib/codex_pooler_web/live/observatory/presentation.ex:144
-#: lib/codex_pooler_web/live/observatory/presentation.ex:448
+#: lib/codex_pooler_web/live/observatory/presentation.ex:451
 #: lib/codex_pooler_web/live/observatory/presentation/safety.ex:55
 #, elixir-autogen, elixir-format
 msgid "not available"
@@ -15048,7 +15044,7 @@ msgstr "未配置"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:417
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:845
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:870
-#: lib/codex_pooler_web/live/observatory/presentation.ex:489
+#: lib/codex_pooler_web/live/observatory/presentation.ex:492
 #, elixir-autogen, elixir-format
 msgid "not recorded"
 msgstr "未记录"
@@ -18830,3 +18826,8 @@ msgstr "没有符合当前筛选条件的 API 密钥。"
 #, elixir-autogen, elixir-format
 msgid "Optional, for one model. It replaces the whole default policy, so a blank field here is no cap, and it counts the usage of the whole key. The active request cap still applies."
 msgstr "可选，仅针对一个模型。它会完全取代默认策略，因此此处留空表示没有上限；用量按整个密钥计算。活跃请求上限仍然适用。"
+
+#: lib/codex_pooler_web/live/observatory/presentation.ex:448
+#, elixir-autogen, elixir-format
+msgid "+ %{label} estimated"
+msgstr "+ %{label}（预计）"

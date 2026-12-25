@@ -87,7 +87,7 @@ defmodule CodexPoolerWeb.Observatory.Presentation do
       cost: %{
         settled: settled,
         estimated: estimated,
-        detail: cost_detail(estimated),
+        detail: cost_detail(settled, estimated),
         confidence: confidence(get(cost, :confidence), total)
       },
       tokens: %{
@@ -442,10 +442,13 @@ defmodule CodexPoolerWeb.Observatory.Presentation do
       else: %{status: "unavailable", micros: 0, label: "—"}
   end
 
-  defp cost_detail(%{status: "estimated", label: label}),
-    do: gettext("+ %{label} estimated, awaiting settlement", label: label)
+  # An estimate belongs to a request settled without usage or without a price, so
+  # it stays one: no settlement is still to come.
+  defp cost_detail(_settled, %{status: "estimated", label: label}),
+    do: gettext("+ %{label} estimated", label: label)
 
-  defp cost_detail(_estimated), do: gettext("not available")
+  defp cost_detail(%{status: "settled"}, _estimated), do: gettext("Settled usage cost")
+  defp cost_detail(_settled, _estimated), do: gettext("not available")
 
   defp status_label(label, nil), do: label
   defp status_label(label, code), do: gettext("%{status} · %{reason}", status: label, reason: Safety.failure_label(code))

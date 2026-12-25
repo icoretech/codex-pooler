@@ -197,6 +197,31 @@ defmodule CodexPoolerWeb.ObservatoryDashboardLiveTest do
            )
   end
 
+  test "a settled cost is not followed by a claim that it is not available", %{conn: conn} do
+    %{conn: conn, pool: pool, api_key: api_key} = authenticated_conn(conn)
+    settled_request(pool, api_key, %{settled_cost_micros: 1_250_000, details: %{"pricing_status" => "priced"}})
+
+    {:ok, view, _html} = live(conn, @observatory_path)
+    activate_initial_refresh(view)
+
+    assert has_element?(view, "#observatory-fact-cost .observatory-kpi-value", "$1.25")
+    assert has_element?(view, "#observatory-fact-cost .observatory-kpi-detail", "Settled usage cost")
+    refute has_element?(view, "#observatory-fact-cost", "not available")
+  end
+
+  # Only a settlement carries an estimate: it was settled without usage or
+  # without a price, so nothing is left to wait for.
+  test "an estimated cost of a settled request does not promise a settlement", %{conn: conn} do
+    %{conn: conn, pool: pool, api_key: api_key} = authenticated_conn(conn)
+    settled_request(pool, api_key, %{usage_status: "usage_unknown", estimated_cost_micros: 300_000, details: %{"pricing_status" => "unavailable"}})
+
+    {:ok, view, _html} = live(conn, @observatory_path)
+    activate_initial_refresh(view)
+
+    assert has_element?(view, "#observatory-fact-cost .observatory-kpi-detail", "+ $0.30 estimated")
+    refute has_element?(view, "#observatory-fact-cost", "awaiting settlement")
+  end
+
   test "reader errors render generic state copy", %{conn: conn} do
     %{conn: conn} = authenticated_conn(conn)
     previous = Application.fetch_env(:codex_pooler, :observatory_reader)
@@ -216,6 +241,16 @@ defmodule CodexPoolerWeb.ObservatoryDashboardLiveTest do
     assert has_element?(view, "#observatory-state-error[role='status'][aria-live='polite']")
     assert html =~ "temporarily unavailable"
     refute html =~ ErrorReader.backend_detail_marker()
+  end
+
+  defp settled_request(pool, api_key, settlement) do
+    observed_at = DateTime.utc_now() |> DateTime.add(-1, :second) |> DateTime.truncate(:microsecond)
+
+    %{pool: pool, api_key: api_key}
+    |> request_fixture(%{status: "succeeded"})
+    |> Ecto.Changeset.change(%{admitted_at: observed_at, completed_at: observed_at})
+    |> Repo.update!()
+    |> ledger_entry_fixture(Map.put(settlement, :occurred_at, observed_at))
   end
 
   defp activate_initial_refresh(view) do

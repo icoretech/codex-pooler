@@ -34,7 +34,7 @@ Four cards open the page:
 
 - **Success rate** is the share of finished requests that succeeded. Requests still running are not part of it. Its detail line counts the requests (`N succeeded · N failed`) and adds the requests the client cancelled when there are any.
 - **Cache rate** is the share of input tokens served from cache, with the cached and total input tokens in its detail line.
-- **Cost** is the settled cost of the window. The line under it adds `+ $N.NN estimated, awaiting settlement` for requests whose accounting is still completing and reads `not available` when there is nothing to estimate.
+- **Cost** is the settled cost of the window. The line under it adds `+ $N.NN estimated` for requests that were settled without usage or without a price, reads `Settled usage cost` when there are none, and `not available` when the window has no cost at all.
 - **Tokens** is the total token usage of the window, with the number of requests.
 
 The first two cards carry a grade badge and a trend. The trend compares the second half of the window with the first half, in percentage points. The grade places the rate in a tier:
@@ -84,7 +84,7 @@ The page refreshes while visible. You can pause and resume refresh, and a hidden
 
 Every value is anchored to the authenticated API key. The Observatory does not combine data from another key, another Pool, or a separate administration view. It does not show prompts, completions, request or response bodies, file or media contents, headers, cookies, bearer credentials, raw idempotency keys, IP addresses, raw user agents, upstream identities, or raw error text.
 
-Costs are usage-reporting values, not provider invoices. A value may be settled, estimated while accounting completes, or unavailable when pricing or accounting data is missing.
+Costs are usage-reporting values, not provider invoices. A value may be settled, estimated when a request was settled without usage or without a price, or unavailable when there is no estimate either.
 
 ## When access ends
 
