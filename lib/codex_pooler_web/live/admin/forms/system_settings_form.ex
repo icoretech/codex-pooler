@@ -95,10 +95,13 @@ defmodule CodexPoolerWeb.Admin.SystemSettingsForm do
     end)
   end
 
-  @spec refresh_saved_group_params(map(), map(), String.t()) :: map()
-  def refresh_saved_group_params(form_params, saved_params, group) do
-    form_params
-    |> put_group_members(saved_params, group)
+  # The cards without a draft follow the stored values, as their snapshots do.
+  @spec refresh_saved_group_params(map(), map(), map(), String.t()) :: map()
+  def refresh_saved_group_params(form_params, group_snapshots, saved_params, saved_group) do
+    settings_groups()
+    |> Enum.reject(&dirty_group?(form_params, group_snapshots, &1))
+    |> Enum.reduce(form_params, &put_group_members(&2, saved_params, &1))
+    |> put_group_members(saved_params, saved_group)
     |> Map.put("lock_version", saved_params["lock_version"])
   end
 

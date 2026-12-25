@@ -415,7 +415,7 @@ defmodule CodexPoolerWeb.Admin.SystemLive do
         saved_params = SystemSettingsForm.params_from_settings(settings)
 
         form_params =
-          SystemSettingsForm.refresh_saved_group_params(form_params, saved_params, group)
+          SystemSettingsForm.refresh_saved_group_params(form_params, socket.assigns.group_snapshots, saved_params, group)
 
         group_snapshots =
           SystemSettingsForm.refresh_group_snapshots(socket.assigns, saved_params, group)

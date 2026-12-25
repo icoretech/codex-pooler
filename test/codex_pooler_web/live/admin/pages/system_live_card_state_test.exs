@@ -53,6 +53,37 @@ defmodule CodexPoolerWeb.Admin.SystemLiveCardStateTest do
     end
   end
 
+  describe "a change by another owner" do
+    test "of a card nobody edited here is shown and kept after another card was saved", %{conn: conn} do
+      InstanceSettings.ensure_singleton!()
+      {:ok, view, _html} = live(conn, ~p"/admin/system?tab=smtp")
+      update_elsewhere(%{"smtp" => %{"host" => "new.smtp.example.com"}})
+
+      open_tab(view, "firewall")
+      save_card(view, "ingress", %{ingress: %{max_compressed_body_bytes: "123456"}})
+      open_tab(view, "smtp")
+
+      assert has_element?(view, "#instance-settings-smtp-host[value='new.smtp.example.com']")
+      refute has_element?(view, "#instance-settings-smtp-status", "Unsaved changes")
+
+      save_card(view, "smtp", %{smtp: %{port: "2526"}})
+
+      assert %{host: "new.smtp.example.com", port: 2526} = InstanceSettings.get!().smtp
+    end
+  end
+
+  defp update_elsewhere(params) do
+    {:ok, _settings} = InstanceSettings.update_system_settings(InstanceSettings.get!(), params)
+  end
+
+  defp open_tab(view, tab) do
+    view |> element("#system-tab-#{tab}") |> render_click()
+  end
+
+  defp save_card(view, group, values) do
+    view |> form("#instance-settings-#{group}-form", instance_settings: values) |> render_submit()
+  end
+
   defp change_card(view, group, values) do
     view |> form("#instance-settings-#{group}-form", instance_settings: values) |> render_change()
   end

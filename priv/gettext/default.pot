@@ -11494,7 +11494,7 @@ msgstr ""
 msgid "Save these details now"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:125
+#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:128
 #: lib/codex_pooler_web/live/admin/pages/system_live.ex:490
 #, elixir-autogen, elixir-format
 msgid "Saved"
@@ -13407,12 +13407,12 @@ msgid "Unrestricted"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:397
-#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:139
+#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:142
 #, elixir-autogen, elixir-format
 msgid "Unsaved changes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:128
+#: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:131
 #, elixir-autogen, elixir-format
 msgid "Unsaved changes, not saved by this action"
 msgstr ""
