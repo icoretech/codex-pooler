@@ -2675,7 +2675,7 @@ msgstr ""
 msgid "Always use the lighter Responses serving path for this model."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:620
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:622
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:137
 #, elixir-autogen, elixir-format
 msgid "An active invite already exists for this Codex account and Pool."
@@ -9539,7 +9539,7 @@ msgstr ""
 msgid "Pool invite could not be created"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:628
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:630
 #, elixir-autogen, elixir-format
 msgid "Pool invite could not be updated"
 msgstr ""
@@ -9555,12 +9555,12 @@ msgstr ""
 msgid "Pool invite created and emailed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:566
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:568
 #, elixir-autogen, elixir-format
 msgid "Pool invite reissued and emailed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:560
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:561
 #, elixir-autogen, elixir-format
 msgid "Pool invite reissued, but email delivery failed"
 msgstr ""
@@ -14376,7 +14376,7 @@ msgid "archived"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:65
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:625
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:627
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1653
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:144
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:97
@@ -14928,17 +14928,17 @@ msgstr ""
 msgid "invite"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:627
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:629
 #, elixir-autogen, elixir-format
 msgid "invite is expired or already consumed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:618
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:620
 #, elixir-autogen, elixir-format
 msgid "invite was not active"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:617
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:619
 #, elixir-autogen, elixir-format
 msgid "invite was not found"
 msgstr ""
@@ -15252,7 +15252,7 @@ msgid "on · near limit"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:60
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:621
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:623
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1648
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:140
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:94
@@ -15261,7 +15261,7 @@ msgid "only node admins can perform this capability"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:64
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:624
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:626
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1652
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:143
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:96
@@ -15343,7 +15343,7 @@ msgid "pool must be archived before deletion"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:43
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:616
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:618
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1608
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:138
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:100
@@ -15732,7 +15732,7 @@ msgid "the Pool is being deleted"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:61
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:622
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:624
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1649
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:141
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:99
@@ -15741,7 +15741,7 @@ msgid "the actor role cannot perform this capability in the requested scope"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:66
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:626
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:628
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1654
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:145
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:98
@@ -15756,7 +15756,7 @@ msgid "the signed-in operator"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:63
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:623
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:625
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1651
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:142
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:95
@@ -15982,7 +15982,7 @@ msgid "user or id"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:62
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:619
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:621
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1650
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:139
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:75

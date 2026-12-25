@@ -543,7 +543,8 @@ defmodule CodexPoolerWeb.Admin.InvitesLive do
   defp selected_status(status) when status in ~w(active accepted expired revoked), do: status
   defp selected_status(_status), do: ""
 
-  defp deliver_reissued_invite({:ok, %{token: token, pool: pool} = result}, socket) do
+  # The old link is already revoked, so a new link that was not emailed is shown here.
+  defp deliver_reissued_invite({:ok, %{invite: invite, token: token, pool: pool} = result}, socket) do
     invite_url = url(~p"/onboarding/invites/#{token}")
 
     result
@@ -554,11 +555,12 @@ defmodule CodexPoolerWeb.Admin.InvitesLive do
       socket.assigns.current_scope
     )
     |> case do
-      %{email_error?: true} ->
+      %{email_error?: true} = undelivered ->
         {:noreply,
          socket
          |> put_flash(:error, gettext("Pool invite reissued, but email delivery failed"))
-         |> load_invites(socket.assigns.filter_values)}
+         |> load_invites(socket.assigns.filter_values)
+         |> assign(creating_invite: true, last_invite: PoolInviteForm.receipt(pool, invite, invite_url, undelivered), revoking_invite: nil)}
 
       %{email_error?: false} ->
         {:noreply,

@@ -2584,7 +2584,7 @@ msgstr "始终使用需要设置推理强度"
 msgid "Always use the lighter Responses serving path for this model."
 msgstr "始终为此模型使用轻量 Responses 服务路径。"
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:620
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:622
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:137
 #, elixir-autogen, elixir-format
 msgid "An active invite already exists for this Codex account and Pool."
@@ -9431,7 +9431,7 @@ msgstr "Pool 邀请"
 msgid "Pool invite could not be created"
 msgstr "无法创建 Pool 邀请"
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:628
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:630
 #, elixir-autogen, elixir-format
 msgid "Pool invite could not be updated"
 msgstr "无法更新 Pool 邀请"
@@ -9447,12 +9447,12 @@ msgstr "Pool 邀请已创建"
 msgid "Pool invite created and emailed"
 msgstr "Pool 邀请已创建并发送邮件"
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:566
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:568
 #, elixir-autogen, elixir-format
 msgid "Pool invite reissued and emailed"
 msgstr "Pool 邀请已重新生成并发送邮件"
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:560
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:561
 #, elixir-autogen, elixir-format
 msgid "Pool invite reissued, but email delivery failed"
 msgstr "Pool 邀请已重新生成，但邮件发送失败"
@@ -14261,7 +14261,7 @@ msgid "archived"
 msgstr "已归档"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:65
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:625
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:627
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1653
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:144
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:97
@@ -14809,17 +14809,17 @@ msgstr "实例设置密钥操作失败"
 msgid "invite"
 msgstr "邀请"
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:627
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:629
 #, elixir-autogen, elixir-format
 msgid "invite is expired or already consumed"
 msgstr "邀请已过期或已使用"
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:618
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:620
 #, elixir-autogen, elixir-format
 msgid "invite was not active"
 msgstr "邀请已失效"
 
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:617
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:619
 #, elixir-autogen, elixir-format
 msgid "invite was not found"
 msgstr "找不到邀请"
@@ -15132,7 +15132,7 @@ msgid "on · near limit"
 msgstr "开 · 接近上限"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:60
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:621
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:623
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1648
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:140
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:94
@@ -15141,7 +15141,7 @@ msgid "only node admins can perform this capability"
 msgstr "只有节点管理员可执行此操作"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:64
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:624
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:626
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1652
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:143
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:96
@@ -15223,7 +15223,7 @@ msgid "pool must be archived before deletion"
 msgstr "删除前必须先归档 Pool"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:43
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:616
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:618
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1608
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:138
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:100
@@ -15611,7 +15611,7 @@ msgid "the Pool is being deleted"
 msgstr "Pool 正在删除"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:61
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:622
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:624
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1649
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:141
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:99
@@ -15620,7 +15620,7 @@ msgid "the actor role cannot perform this capability in the requested scope"
 msgstr "当前角色无法在请求的作用域执行此操作"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:66
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:626
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:628
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1654
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:145
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:98
@@ -15635,7 +15635,7 @@ msgid "the signed-in operator"
 msgstr "已登录的运营者"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:63
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:623
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:625
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1651
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:142
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:95
@@ -15860,7 +15860,7 @@ msgid "user or id"
 msgstr "用户或 ID"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:62
-#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:619
+#: lib/codex_pooler_web/live/admin/pages/invites_live.ex:621
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1650
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/invite_workflow.ex:139
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:75

@@ -17,6 +17,13 @@ defmodule CodexPoolerWeb.Admin.InvitesLiveTest do
   alias CodexPoolerWeb.Admin.InvitesPageComponents
   alias CodexPoolerWeb.Admin.PoolInviteForm
 
+  defmodule RefusingMailAdapter do
+    use Swoosh.Adapter
+
+    @impl true
+    def deliver(_email, _config), do: {:error, :refused}
+  end
+
   setup :owner_session
 
   setup do
@@ -609,6 +616,27 @@ defmodule CodexPoolerWeb.Admin.InvitesLiveTest do
       assert email.text_body =~ "/onboarding/invites/"
       true
     end)
+  end
+
+  test "a reissue whose email fails shows the new link once", %{conn: conn, scope: scope} do
+    pool = pool_fixture(%{slug: "reissue-unsent", name: "Reissue Unsent"})
+    {:ok, %{invite: invite}} = Access.create_invite(scope, pool, %{invited_email: "reissue@example.com"})
+    Application.put_env(:codex_pooler, Mailer, adapter: RefusingMailAdapter)
+
+    {:ok, view, _html} = live(conn, ~p"/admin/invites")
+    view |> element("#invite-reissue-#{invite.id}") |> render_click()
+
+    replacement = Repo.get_by!(Invite, pool_id: pool.id, status: "active")
+    assert Repo.reload!(invite).status == "revoked"
+    assert has_element?(view, "#invite-row-#{replacement.id}")
+
+    assert [url] = Regex.run(~r{http[^\s<]+/onboarding/invites/[^\s<"]+}, view |> element("#invite-url") |> render())
+    "/onboarding/invites/" <> token = URI.parse(url).path
+    assert Access.get_invite_by_token(token).id == replacement.id
+    assert has_element?(view, "#pool-invite-email-status", "Email could not be sent. Share the URL manually.")
+
+    view |> element("#pool-invite-dialog-close") |> render_click()
+    refute render(view) =~ token
   end
 
   test "reloads when an invite changes for a visible pool", %{conn: conn, scope: scope} do
