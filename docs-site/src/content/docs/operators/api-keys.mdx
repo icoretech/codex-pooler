@@ -145,11 +145,11 @@ The authenticated dashboard is read-only and scoped to the one API key used to s
 
 - success rate and cache rate cards with a grade badge and a trend, plus cost and token cards
 - a Traffic chart of tokens per time bucket by model with a cost line, in interval and cumulative views, beside a model distribution based on settled token totals
-- at most 12 recent outcome rows showing time, model with reasoning effort and speed, sanitized endpoint class, status, tokens with their cached share, and cost, drawn from the latest 40 requests with consecutive requests that have no model and no tokens folded into one row
+- a table of the requests admitted in the last 60 minutes, whatever window is selected, loaded 200 at a time, showing time, model with reasoning effort and speed, sanitized activity, client, status, tokens with their cached share, and cost. [API key Observatory](/operators/api-key-observatory/#recent-outcomes) describes each column
 
 Cost values are reporting estimates or settled accounting values, not provider invoices. Partial accounting, missing pricing, no activity, paused refresh, disconnection, and temporary read errors are shown as explicit states rather than invented totals.
 
-Dashboard data is metadata-only. It excludes prompts, completions, file or media contents, request and response bodies, headers, cookies, bearer credentials, raw idempotency keys, IP addresses, user agents, upstream identities, Pool controls, other API keys, and raw error text.
+Dashboard data is metadata-only. It excludes prompts, completions, file or media contents, request and response bodies, headers, cookies, bearer credentials, raw idempotency keys, IP addresses, full user agents, upstream identities, Pool controls, other API keys, and raw error text.
 
 ## Models
 
