@@ -123,24 +123,14 @@ defmodule CodexPoolerWeb.Admin.UpstreamsLive.PoolEditorWorkflow do
       false ->
         put_flash(socket, :error, gettext("Pool was not found"))
 
-      {:error, %Ecto.Changeset{} = changeset} ->
-        socket
-        |> put_flash(:error, error_message(changeset))
-        |> assign(
-          :pool_edit_form,
-          PoolForm.edit_form(
-            socket.assigns.editing_pool,
-            pool_params,
-            PoolForm.changeset_errors(changeset)
-          )
-        )
-
       {:error, reason} ->
+        errors = PoolForm.save_errors(reason)
+
         socket
         |> put_flash(:error, error_message(reason))
         |> assign(
-          :pool_edit_form,
-          PoolForm.edit_form(socket.assigns.editing_pool, pool_params)
+          pool_edit_form: PoolForm.edit_form(socket.assigns.editing_pool, pool_params, errors),
+          pool_editor_step: PoolForm.error_step(errors, socket.assigns.pool_editor_step)
         )
     end
   end

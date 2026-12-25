@@ -137,22 +137,15 @@ defmodule CodexPoolerWeb.Admin.PoolsLive do
        |> load_structural()
        |> start_pool_traffic_load()}
     else
-      {:error, %Ecto.Changeset{} = changeset} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, error_message(changeset))
-         |> assign(:creating_pool, true)
-         |> assign(
-           :create_form,
-           PoolForm.create_form(pool_params, PoolForm.changeset_errors(changeset))
-         )}
-
       {:error, reason} ->
+        errors = PoolForm.save_errors(reason)
+
         {:noreply,
          socket
          |> put_flash(:error, error_message(reason))
          |> assign(:creating_pool, true)
-         |> assign(:create_form, PoolForm.create_form(pool_params))}
+         |> assign(:create_form, PoolForm.create_form(pool_params, errors))
+         |> update(:pool_wizard_step, &PoolForm.error_step(errors, &1))}
     end
   end
 
@@ -257,24 +250,14 @@ defmodule CodexPoolerWeb.Admin.PoolsLive do
        |> load_structural()
        |> start_pool_traffic_load()}
     else
-      {:error, %Ecto.Changeset{} = changeset} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, error_message(changeset))
-         |> assign(
-           :edit_form,
-           PoolForm.edit_form(
-             socket.assigns.editing_pool,
-             pool_params,
-             PoolForm.changeset_errors(changeset)
-           )
-         )}
-
       {:error, reason} ->
+        errors = PoolForm.save_errors(reason)
+
         {:noreply,
          socket
          |> put_flash(:error, error_message(reason))
-         |> assign(:edit_form, PoolForm.edit_form(socket.assigns.editing_pool, pool_params))}
+         |> assign(:edit_form, PoolForm.edit_form(socket.assigns.editing_pool, pool_params, errors))
+         |> show_edit_step(PoolForm.error_step(errors, socket.assigns.pool_wizard_step))}
     end
   end
 
@@ -1286,6 +1269,9 @@ defmodule CodexPoolerWeb.Admin.PoolsLive do
     form = PoolForm.edit_form(pool)
     assign(socket, edit_form: form, edit_base: PoolForm.edit_base(form))
   end
+
+  defp show_edit_step(%{assigns: %{pool_wizard_step: step}} = socket, step), do: socket
+  defp show_edit_step(socket, step), do: push_patch(socket, to: pool_path(socket.assigns.pool_filters, socket.assigns.editing_pool, step))
 
   # The editor opens only an active Pool, so it closes on one that was just disabled or archived.
   defp show_saved_pool(socket, %{status: "active"} = pool), do: socket |> assign(:editing_pool, pool) |> assign_stored_edit_form(pool)

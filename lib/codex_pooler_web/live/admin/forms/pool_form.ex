@@ -291,6 +291,24 @@ defmodule CodexPoolerWeb.Admin.PoolForm do
   def delete_title(%{status: "archived"}), do: gettext("Delete archived Pool")
   def delete_title(_pool), do: gettext("Archive the Pool before hard deletion")
 
+  @doc "The field errors of a refused save, empty when the reason belongs to no field."
+  @spec save_errors(term()) :: keyword()
+  def save_errors(%Ecto.Changeset{} = changeset), do: changeset_errors(changeset)
+  def save_errors(%{message: "name can't be blank"}), do: [name: {"can't be blank", []}]
+  def save_errors(_reason), do: []
+
+  @doc "The editor step that shows the first refused field, or `step` when none is refused."
+  @spec error_step(keyword(), String.t()) :: String.t()
+  def error_step([{field, _error} | _rest], step) do
+    cond do
+      to_string(field) in @routing_fields -> "routing"
+      field in [:name, :slug, :status] -> "details"
+      true -> step
+    end
+  end
+
+  def error_step([], step), do: step
+
   def changeset_errors(%Ecto.Changeset{} = changeset) do
     Enum.flat_map(changeset.errors, fn {field, errors} ->
       errors = if is_list(errors), do: errors, else: [errors]

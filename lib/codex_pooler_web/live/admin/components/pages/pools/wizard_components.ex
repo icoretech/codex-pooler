@@ -161,12 +161,15 @@ defmodule CodexPoolerWeb.Admin.PoolWizardComponents do
         backdrop_event={@cancel_event}
         docs_url={@docs_url}
       >
+        <%!-- The browser cannot show its own message for a field on a hidden step, and then
+        blocks the submit without a word. The server refuses the same values and opens the step. --%>
         <.form
           :if={@mode != :models}
           id={@form_id}
           for={@form}
           phx-submit={@form_submit}
           autocomplete="off"
+          novalidate
           class="grid min-w-0 gap-4"
         >
           <.input :if={@mode == :edit} field={@form[:id]} type="hidden" />
@@ -230,10 +233,14 @@ defmodule CodexPoolerWeb.Admin.PoolWizardComponents do
                         aria-describedby={"#{@form[:bridge_ring_size].id}_help"}
                         name={@form[:bridge_ring_size].name}
                         value={@form[:bridge_ring_size].value}
-                        class="input input-sm w-14 text-center tabular-nums"
+                        aria-invalid={@form[:bridge_ring_size].errors != []}
+                        class={["input input-sm w-14 text-center tabular-nums", @form[:bridge_ring_size].errors != [] && "input-error"]}
                       />
                     </span>
                   </div>
+                  <p :for={error <- @form[:bridge_ring_size].errors} id={"#{@form[:bridge_ring_size].id}_error"} class="text-right text-sm text-error">
+                    {gettext("Ring size")} {CodexPoolerWeb.CoreComponents.translate_error(error)}
+                  </p>
                   <div
                     id={@form[:routing_strategy].id}
                     role="radiogroup"

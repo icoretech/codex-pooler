@@ -59,6 +59,49 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveEditorTest do
     end
   end
 
+  # Both fields can sit on a step that is not shown, where the browser refuses the submit and has
+  # no place for its message: the button looked dead.
+  test "a value that cannot be saved is refused at its field on the step that shows it", %{conn: conn, scope: scope} do
+    pool = pool!(scope, "Refused values")
+    {:ok, view, _html} = live(conn, ~p"/admin/pools")
+
+    for {mode, prefix} <- [{"create", "pool"}, {"edit", "pool_edit"}] do
+      if mode == "create",
+        do: view |> element("#pools-page-create-action") |> render_click(),
+        else: view |> element("#edit-pool-#{pool.id}") |> render_click()
+
+      assert has_element?(view, "#pool-#{mode}-form[novalidate]")
+
+      view |> form("#pool-#{mode}-form", %{prefix => %{"name" => " "}}) |> put_submitter("#pool-#{mode}-dialog-tab-routing") |> render_submit()
+      view |> form("#pool-#{mode}-form") |> render_submit()
+      assert has_element?(view, "#pool-#{mode}-dialog-tab-details[aria-selected='true']")
+      assert has_element?(view, "#pool-#{mode}-dialog-section-details", "can't be blank")
+
+      for {ring_size, message} <- [{"", "can't be blank"}, {"0", "must be greater than or equal to 1"}] do
+        view
+        |> form("#pool-#{mode}-form", %{prefix => %{"name" => "Refused values two", "bridge_ring_size" => ring_size}})
+        |> put_submitter("#pool-#{mode}-dialog-tab-upstreams")
+        |> render_submit()
+
+        view |> form("#pool-#{mode}-form") |> render_submit()
+        assert has_element?(view, "#pool-#{mode}-dialog-tab-routing[aria-selected='true']")
+        assert has_element?(view, "##{prefix}_bridge_ring_size_error", message)
+      end
+
+      view |> element("#pool-#{mode}-cancel") |> render_click()
+    end
+
+    refute Repo.get_by(Pool, name: "Refused values two")
+    await_traffic(view)
+
+    # The same editor on the Upstreams page.
+    {:ok, view, _html} = live(conn, ~p"/admin/upstreams?edit_pool_id=#{pool.id}&step=upstreams")
+    view |> form("#pool-edit-form", pool_edit: %{name: " "}) |> render_submit()
+    assert has_element?(view, "#pool-edit-dialog-tab-details[aria-selected='true']")
+    assert has_element?(view, "#pool-edit-dialog-section-details", "can't be blank")
+    render_async(view)
+  end
+
   defp pool!(scope, name) do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "#{name |> String.downcase() |> String.replace(" ", "-")}-#{System.unique_integer([:positive])}", name: name})
     pool
