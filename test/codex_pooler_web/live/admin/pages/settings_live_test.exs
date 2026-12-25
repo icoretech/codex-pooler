@@ -5,15 +5,17 @@ defmodule CodexPoolerWeb.Admin.SettingsLiveTest do
   require Ecto.Query
 
   alias CodexPooler.Accounts
-  alias CodexPooler.Accounts.TOTPSetting
+  alias CodexPooler.Accounts.{RecoveryCode, TOTPSetting}
   alias CodexPooler.InstanceSettings
   alias CodexPooler.InstanceSettings.Settings
   alias CodexPooler.MCP
   alias CodexPooler.MCP.{OperatorMCPKey, OperatorMCPSettings, ProtocolVersions}
   alias CodexPooler.Repo
+  alias CodexPooler.TestAppEnv
   alias CodexPoolerWeb.DateTimeDisplay
   alias CodexPoolerWeb.UserAuth
 
+  import ExUnit.CaptureLog
   import CodexPooler.AccountsFixtures, only: [operator_fixture: 2, valid_user_password: 0]
 
   setup :register_and_log_in_user
@@ -396,49 +398,174 @@ defmodule CodexPoolerWeb.Admin.SettingsLiveTest do
     assert {:error, %{code: :mcp_account_disabled}} = MCP.authenticate_token(raw_token)
   end
 
-  test "stale setup preserves the active factor and refreshes the enabled state", %{conn: conn, user: user} do
-    {:ok, stale, _html} = live(conn, ~p"/admin/settings?tab=security")
-    {:ok, fresh, _html} = live(conn, ~p"/admin/settings?tab=security")
-    assert has_element?(stale, "#settings-enable-totp")
-    fresh |> element("#settings-enable-totp") |> render_click()
-    before_setting = Repo.get_by!(TOTPSetting, user_id: user.id)
-    before_codes = Repo.all(Ecto.Query.from(c in CodexPooler.Accounts.RecoveryCode, where: c.user_id == ^user.id, order_by: c.id))
+  describe "setting up TOTP" do
+    test "stores nothing until a code from the app is accepted", %{conn: conn, user: user} do
+      view = open_totp_setup(conn)
+      secret = shown_totp_secret(view)
 
-    html = stale |> element("#settings-enable-totp") |> render_click()
+      assert has_element?(view, "#settings-totp-setup-tools[data-otpauth-uri*='#{secret}']")
+      assert has_element?(view, "#settings-totp-secret-copy[data-copy-text='#{secret}']")
+      assert has_element?(view, "#settings-totp-status", "TOTP not set up")
+      refute has_element?(view, "#settings-enable-totp")
+      refute has_element?(view, "#settings-totp-recovery-codes")
+      assert_no_totp_stored(user)
 
-    unchanged_setting? = Repo.get_by!(TOTPSetting, user_id: user.id) == before_setting
-    unchanged_codes? = Repo.all(Ecto.Query.from(c in CodexPooler.Accounts.RecoveryCode, where: c.user_id == ^user.id, order_by: c.id)) == before_codes
-    assert unchanged_setting?
-    assert unchanged_codes?
-    assert html =~ "TOTP is already enabled"
-    assert has_element?(stale, "#settings-totp-status", "TOTP enabled")
-    refute has_element?(stale, "#settings-enable-totp")
-    refute has_element?(stale, "#settings-totp-secret")
-    refute has_element?(stale, "#settings-totp-recovery-codes")
+      # Leaving here, or losing the connection, starts over and claims nothing.
+      {:ok, returned, _html} = live(conn, ~p"/admin/settings?tab=security")
+      assert has_element?(returned, "#settings-totp-status", "TOTP not set up")
+      assert has_element?(returned, "#settings-enable-totp")
+      refute has_element?(returned, "#settings-totp-setup")
+      assert {:ok, _login} = Accounts.login_user(%{"email" => user.email, "password" => valid_user_password()})
+    end
+
+    test "a wrong code says so and keeps the same secret, the right one shows the recovery codes once", %{conn: conn, user: user} do
+      view = open_totp_setup(conn)
+      secret = shown_totp_secret(view)
+      right = Accounts.current_totp_code(secret)
+      wrong = if String.starts_with?(right, "0"), do: "1" <> String.slice(right, 1..5), else: "0" <> String.slice(right, 1..5)
+
+      html = submit_totp_code(view, wrong)
+      assert has_element?(view, "#settings-totp-form", "This code is not valid. Enter the one your app shows now.")
+      assert shown_totp_secret(view) == secret
+      refute html =~ wrong
+      assert has_element?(view, "#settings-totp-status", "TOTP not set up")
+      assert_no_totp_stored(user)
+
+      # Apps show the code in two groups, and some copy it that way.
+      right = Accounts.current_totp_code(secret)
+      submit_totp_code(view, String.slice(right, 0..2) <> " " <> String.slice(right, 3..5))
+
+      assert Repo.get_by!(TOTPSetting, user_id: user.id).status == "active"
+      assert has_element?(view, "#settings-totp-status", "TOTP enabled")
+      refute has_element?(view, "#settings-totp-setup")
+      refute render(view) =~ secret
+      codes = shown_recovery_codes(view)
+      assert length(codes) == 10
+      assert has_element?(view, "#settings-totp-recovery-download[href*='#{hd(codes)}']")
+
+      credentials = %{"email" => user.email, "password" => valid_user_password()}
+      assert Accounts.login_user(Map.put(credentials, "totp_code", right)) == {:error, :invalid_totp_code}
+      assert {:ok, _login} = Accounts.login_user(Map.put(credentials, "recovery_code", hd(codes)))
+
+      {:ok, _remounted, remounted_html} = live(conn, ~p"/admin/settings?tab=security")
+      for code <- codes, do: refute(remounted_html =~ code)
+
+      # A cancel sent before the answer arrived does not take the codes away; Done does.
+      render_click(view, "cancel_totp_setup")
+      assert shown_recovery_codes(view) == codes
+      view |> element("#settings-totp-recovery-done") |> render_click()
+      refute has_element?(view, "#settings-totp-recovery")
+      assert has_element?(view, "#settings-totp-status", "TOTP enabled")
+    end
+
+    test "cancel drops the secret, and the next setup gets another one", %{conn: conn, user: user} do
+      view = open_totp_setup(conn)
+      secret = shown_totp_secret(view)
+
+      view |> element("#settings-totp-cancel") |> render_click()
+      refute has_element?(view, "#settings-totp-setup")
+      refute render(view) =~ secret
+      render_submit(view, "confirm_totp_setup", %{"totp_code" => Accounts.current_totp_code(secret)})
+      assert_no_totp_stored(user)
+
+      view |> element("#settings-enable-totp") |> render_click()
+      second_secret = shown_totp_secret(view)
+      refute second_secret == secret
+
+      # The second click of a double click does not replace the secret just scanned.
+      render_click(view, "start_totp_setup")
+      assert shown_totp_secret(view) == second_secret
+    end
+
+    test "a setup finished in another window is reported and this one is dropped", %{conn: conn, user: user} do
+      stale = open_totp_setup(conn)
+      {:ok, idle, _html} = live(conn, ~p"/admin/settings?tab=security")
+      fresh = open_totp_setup(conn)
+      submit_totp_code(fresh, Accounts.current_totp_code(shown_totp_secret(fresh)))
+      before_setting = Repo.get_by!(TOTPSetting, user_id: user.id)
+      before_codes = Repo.all(Ecto.Query.from(c in RecoveryCode, where: c.user_id == ^user.id, order_by: c.id))
+
+      html = submit_totp_code(stale, Accounts.current_totp_code(shown_totp_secret(stale)))
+      assert html =~ "TOTP was already turned on in another window."
+      assert idle |> element("#settings-enable-totp") |> render_click() =~ "TOTP is already enabled"
+
+      for view <- [stale, idle] do
+        assert has_element?(view, "#settings-totp-status", "TOTP enabled")
+        refute has_element?(view, "#settings-enable-totp")
+        refute has_element?(view, "#settings-totp-setup")
+        refute has_element?(view, "#settings-totp-recovery")
+      end
+
+      unchanged_setting? = Repo.get_by!(TOTPSetting, user_id: user.id) == before_setting
+      unchanged_codes? = Repo.all(Ecto.Query.from(c in RecoveryCode, where: c.user_id == ^user.id, order_by: c.id)) == before_codes
+      assert unchanged_setting?
+      assert unchanged_codes?
+    end
+
+    test "neither the page state nor a crash report shows the secret or a code", %{conn: conn, user: user} do
+      Process.flag(:trap_exit, true)
+      view = open_totp_setup(conn)
+      secret = shown_totp_secret(view)
+      code = Accounts.current_totp_code(secret)
+      refute inspect(:sys.get_state(view.pid), limit: :infinity, printable_limit: :infinity) =~ secret
+
+      # An unusable encryption key makes the page crash while it holds both.
+      config = TestAppEnv.restore_on_exit(Accounts)
+      Application.put_env(:codex_pooler, Accounts, Keyword.put(config, :totp_encryption_key, "unusable"))
+
+      log =
+        capture_log(fn ->
+          monitor = Process.monitor(view.pid)
+          catch_exit(submit_totp_code(view, code))
+          assert_receive {:DOWN, ^monitor, :process, _pid, _reason}, 5_000
+        end)
+
+      assert log =~ "confirm_totp_setup"
+      refute log =~ secret
+      refute log =~ code
+      Application.put_env(:codex_pooler, Accounts, config)
+      assert_no_totp_stored(user)
+
+      view = open_totp_setup(conn)
+      submit_totp_code(view, Accounts.current_totp_code(shown_totp_secret(view)))
+      codes = shown_recovery_codes(view)
+      state = inspect(:sys.get_state(view.pid), limit: :infinity, printable_limit: :infinity)
+      for code <- codes, do: refute(state =~ code)
+    end
+
+    test "is available in Chinese", %{conn: conn} do
+      view = open_totp_setup(put_locale(conn, "zh-CN"))
+      submit_totp_code(view, "000")
+
+      assert has_element?(view, "#settings-totp-submit", "启用 TOTP")
+      assert has_element?(view, "#settings-totp-form", "验证码无效")
+    end
   end
 
-  test "enables totp and renders one-time setup material only after creation", %{
-    conn: conn,
-    user: user
-  } do
+  defp open_totp_setup(conn) do
     {:ok, view, _html} = live(conn, ~p"/admin/settings?tab=security")
-
+    view |> element("#settings-enable-totp") |> render_click()
     view
-    |> element("#settings-enable-totp")
-    |> render_click()
+  end
 
-    setting = Repo.get_by!(TOTPSetting, user_id: user.id)
-    assert setting.status == "active"
-    assert has_element?(view, "#settings-totp-status", "TOTP enabled")
-    assert has_element?(view, "#settings-totp-secret")
-    assert has_element?(view, "#settings-totp-recovery-codes li")
-    refute render(view) =~ "TOTP not set up"
+  defp submit_totp_code(view, code) do
+    view |> form("#settings-totp-form", %{"totp_code" => code}) |> render_submit()
+  end
 
-    {:ok, remounted_view, remounted_html} = live(conn, ~p"/admin/settings?tab=security")
+  defp shown_totp_secret(view), do: view |> element("#settings-totp-secret") |> render() |> LazyHTML.from_fragment() |> LazyHTML.text() |> String.trim()
 
-    assert has_element?(remounted_view, "#settings-totp-status", "TOTP enabled")
-    refute remounted_html =~ "settings-totp-secret"
-    refute remounted_html =~ "settings-totp-recovery-codes"
+  defp shown_recovery_codes(view) do
+    view
+    |> element("#settings-totp-recovery-codes")
+    |> render()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query("li")
+    |> Enum.map(&(&1 |> LazyHTML.text() |> String.trim()))
+  end
+
+  defp assert_no_totp_stored(user) do
+    refute Repo.get_by(TOTPSetting, user_id: user.id)
+    refute Repo.get_by(RecoveryCode, user_id: user.id)
   end
 
   test "changes the signed-in operator password from the security tab", %{

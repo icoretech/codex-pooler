@@ -118,7 +118,8 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents do
   end
 
   attr :totp_enabled?, :boolean, required: true
-  attr :totp_setup, :map, default: nil
+  attr :totp_setup, :any, default: nil
+  attr :totp_form, :any, required: true
   attr :current_scope, :any, required: true
   attr :datetime_preferences, :map, required: true
   attr :password_form, :any, required: true
@@ -130,6 +131,7 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents do
       current_scope={@current_scope}
       totp_enabled?={@totp_enabled?}
       totp_setup={@totp_setup}
+      totp_form={@totp_form}
       password_form={@password_form}
       browser_sessions={@browser_sessions}
       datetime_preferences={@datetime_preferences}

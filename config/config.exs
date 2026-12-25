@@ -239,8 +239,10 @@ config :phoenix, :filter_parameters, [
   "password",
   "password_action",
   "prompt",
+  "recovery_code",
   "refresh_token",
-  "token"
+  "token",
+  "totp_code"
 ]
 
 config :mime, :types, %{

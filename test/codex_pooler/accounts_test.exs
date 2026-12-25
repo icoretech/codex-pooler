@@ -23,7 +23,7 @@ defmodule CodexPooler.AccountsTest do
       key = :crypto.strong_rand_bytes(32)
       Application.put_env(:codex_pooler, Accounts, Keyword.put(previous, :totp_encryption_key, Base.encode64(key)))
       %{user: user} = bootstrap_owner_fixture()
-      {:ok, setup} = Accounts.enable_totp_for_user(user)
+      setup = totp_fixture(user)
       <<nonce::binary-size(12), tag::binary-size(16), ciphertext::binary>> = setup.setting.secret_ciphertext
       decrypted = :crypto.crypto_one_time_aead(:aes_256_gcm, key, nonce, ciphertext, "totp", tag, false)
       unchanged_derivation? = decrypted == setup.secret
@@ -46,7 +46,7 @@ defmodule CodexPooler.AccountsTest do
       previous = CodexPooler.TestAppEnv.restore_on_exit(Accounts)
       Application.put_env(:codex_pooler, Accounts, Keyword.put(previous, :totp_encryption_key, nil))
       %{user: user} = bootstrap_owner_fixture()
-      {:ok, setup} = Accounts.enable_totp_for_user(user)
+      setup = totp_fixture(user)
       <<nonce::binary-size(12), tag::binary-size(16), ciphertext::binary>> = setup.setting.secret_ciphertext
       key = :crypto.hash(:sha256, "codex-pooler-local-totp-key")
       same_secret? = :crypto.crypto_one_time_aead(:aes_256_gcm, key, nonce, ciphertext, "totp", tag, false) == setup.secret
@@ -102,19 +102,54 @@ defmodule CodexPooler.AccountsTest do
     end
   end
 
-  describe "enable_totp_for_user/1" do
+  describe "confirm_totp_setup/3" do
+    test "a wrong code stores nothing and the same setup still works" do
+      %{user: user} = bootstrap_owner_fixture()
+      setup = Accounts.new_totp_setup()
+      at = totp_test_time(setup.secret)
+      step = div(DateTime.to_unix(at), 30)
+      confirm = &MFA.confirm_totp_setup(user, setup, &1, clock: fn -> at end)
+
+      for code <- ["", "not-a-code", nil, %{"nested" => "1"}, totp_for_step(setup.secret, step - 2)] do
+        assert confirm.(code) == {:error, :invalid_totp_code}
+      end
+
+      refute Accounts.totp_enabled?(user)
+      refute Repo.exists?(from s in TOTPSetting, where: s.user_id == ^user.id)
+      refute Repo.exists?(from c in RecoveryCode, where: c.user_id == ^user.id)
+      refute Repo.get_by(AuditEvent, action: "auth.totp_enrolled", actor_user_id: user.id)
+      assert {:ok, _login} = Accounts.login_user(%{"email" => user.email, "password" => valid_user_password()})
+
+      assert {:ok, _confirmed} = confirm.(totp_for_step(setup.secret, step))
+      assert Accounts.totp_enabled?(user)
+    end
+
+    test "the code that confirms the setup counts as used" do
+      %{user: user} = bootstrap_owner_fixture()
+      setup = Accounts.new_totp_setup()
+      at = totp_test_time(setup.secret)
+      step = div(DateTime.to_unix(at), 30)
+      code = totp_for_step(setup.secret, step)
+      clock = fn -> at end
+
+      assert {:ok, confirmed} = MFA.confirm_totp_setup(user, setup, code, clock: clock)
+      assert length(confirmed.recovery_codes) == 10
+      assert is_nil(confirmed.secret)
+
+      assert MFA.verify_second_factor(user, code, nil, %{}, clock: clock) == {:error, :invalid_totp_code}
+      assert :ok = MFA.verify_second_factor(user, totp_for_step(setup.secret, step + 1), nil, %{}, clock: clock)
+    end
+
     test "refuses active enrollment without replacing the factor or recovery codes" do
       %{user: user} = bootstrap_owner_fixture()
-      {:ok, setup} = Accounts.enable_totp_for_user(user)
+      setup = totp_fixture(user)
       before_codes = Repo.all(from c in RecoveryCode, where: c.user_id == ^user.id, order_by: c.id)
+      second = Accounts.new_totp_setup()
 
-      outcome =
-        case Accounts.enable_totp_for_user(user) do
-          {:ok, _setup} -> :enrolled
-          {:error, reason} -> reason
-        end
+      for code <- [Accounts.current_totp_code(second.secret), "wrong"] do
+        assert Accounts.confirm_totp_setup(user, second, code) == {:error, :totp_already_enabled}
+      end
 
-      assert outcome == :totp_already_enabled
       unchanged_setting? = Repo.reload!(setup.setting) == setup.setting
       unchanged_codes? = Repo.all(from c in RecoveryCode, where: c.user_id == ^user.id, order_by: c.id) == before_codes
       assert unchanged_setting?
@@ -122,13 +157,25 @@ defmodule CodexPooler.AccountsTest do
       assert :ok = MFA.verify_second_factor(user, Accounts.current_totp_code(setup.secret), nil, %{})
       assert :ok = MFA.verify_second_factor(user, nil, hd(setup.recovery_codes), %{})
     end
+
+    for state <- [:disabled, :deleted] do
+      test "a #{state} operator cannot confirm a setup through a stale user struct" do
+        %{user: user} = bootstrap_owner_fixture()
+        setup = Accounts.new_totp_setup()
+        changes = if unquote(state) == :disabled, do: [status: "disabled"], else: [deleted_at: DateTime.utc_now()]
+        user |> change(changes) |> Repo.update!()
+
+        assert Accounts.confirm_totp_setup(user, setup, Accounts.current_totp_code(setup.secret)) == {:error, :invalid_credentials}
+        refute Repo.exists?(from s in TOTPSetting, where: s.user_id == ^user.id)
+      end
+    end
   end
 
   describe "TOTP replay protection" do
     for offset <- [-1, 0, 1] do
       test "consumes the matched #{offset} drift step and rejects its replay" do
         %{user: user} = bootstrap_owner_fixture()
-        {:ok, setup} = Accounts.enable_totp_for_user(user)
+        setup = totp_fixture(user)
         at = totp_test_time(setup.secret)
         step = div(DateTime.to_unix(at), 30) + unquote(offset)
         code = totp_for_step(setup.secret, step)
@@ -143,16 +190,16 @@ defmodule CodexPooler.AccountsTest do
 
     test "advances only for newer in-window codes and leaves invalid and rolled-back attempts unconsumed" do
       %{user: user} = bootstrap_owner_fixture()
-      {:ok, setup} = Accounts.enable_totp_for_user(user)
+      setup = totp_fixture(user)
       at = totp_test_time(setup.secret)
       step = div(DateTime.to_unix(at), 30)
       clock = fn -> at end
       invalid = MFA.verify_second_factor(user, "not-a-code", nil, %{}, clock: clock)
       assert invalid == {:error, :totp_required}
-      assert is_nil(Repo.reload!(setup.setting).last_used_step)
+      assert Repo.reload!(setup.setting).last_used_step == setup.setting.last_used_step
       outside = MFA.verify_second_factor(user, totp_for_step(setup.secret, step - 2), nil, %{}, clock: clock)
       assert outside == {:error, :invalid_totp_code}
-      assert is_nil(Repo.reload!(setup.setting).last_used_step)
+      assert Repo.reload!(setup.setting).last_used_step == setup.setting.last_used_step
 
       assert {:error, :cancelled} =
                Repo.transaction(fn ->
@@ -160,7 +207,7 @@ defmodule CodexPooler.AccountsTest do
                  Repo.rollback(:cancelled)
                end)
 
-      assert is_nil(Repo.reload!(setup.setting).last_used_step)
+      assert Repo.reload!(setup.setting).last_used_step == setup.setting.last_used_step
       assert :ok = MFA.verify_second_factor(user, totp_for_step(setup.secret, step), nil, %{}, clock: clock)
       previous = MFA.verify_second_factor(user, totp_for_step(setup.secret, step - 1), nil, %{}, clock: clock)
       assert previous == {:error, :invalid_totp_code}
@@ -171,7 +218,7 @@ defmodule CodexPooler.AccountsTest do
     for state <- [:disabled, :deleted] do
       test "#{state} operator cannot consume a factor through a stale user struct" do
         %{user: user} = bootstrap_owner_fixture()
-        {:ok, setup} = Accounts.enable_totp_for_user(user)
+        setup = totp_fixture(user)
 
         changes =
           case unquote(state) do
@@ -182,13 +229,13 @@ defmodule CodexPooler.AccountsTest do
         user |> change(changes) |> Repo.update!()
         result = MFA.verify_second_factor(user, Accounts.current_totp_code(setup.secret), nil, %{})
         assert result == {:error, :invalid_credentials}
-        assert is_nil(Repo.reload!(setup.setting).last_used_step)
+        assert Repo.reload!(setup.setting).last_used_step == setup.setting.last_used_step
       end
     end
 
     test "the verifier refuses a successfully consumed code" do
       %{user: user} = bootstrap_owner_fixture()
-      {:ok, setup} = Accounts.enable_totp_for_user(user)
+      setup = totp_fixture(user)
       code = Accounts.current_totp_code(setup.secret)
       assert :ok = MFA.verify_second_factor(user, code, nil, %{})
       result = MFA.verify_second_factor(user, code, nil, %{})
@@ -198,7 +245,7 @@ defmodule CodexPooler.AccountsTest do
     for path <- [:password, :pending] do
       test "#{path} login issues only one session for the same code" do
         %{user: user} = bootstrap_owner_fixture()
-        {:ok, setup} = Accounts.enable_totp_for_user(user)
+        setup = totp_fixture(user)
         code = Accounts.current_totp_code(setup.secret)
         attrs = %{"email" => user.email, "password" => valid_user_password(), "totp_code" => code}
 
@@ -244,8 +291,7 @@ defmodule CodexPooler.AccountsTest do
     test "requires TOTP and consumes recovery codes only once" do
       %{user: user} = bootstrap_owner_fixture(%{"email" => "owner@example.com"})
 
-      {:ok, %{secret: secret, recovery_codes: [recovery_code | _]}} =
-        Accounts.enable_totp_for_user(user)
+      %{secret: secret, recovery_codes: [recovery_code | _]} = totp_fixture(user)
 
       setting = Repo.get_by!(TOTPSetting, user_id: user.id)
       assert setting.status == "active"
@@ -522,13 +568,6 @@ defmodule CodexPooler.AccountsTest do
       if length(Enum.uniq(codes)) == 4, do: at
     end)
   end
-
-  defp totp_for_step(secret, step) do
-    hmac = :crypto.mac(:hmac, :sha, Base.decode32!(secret, padding: false), <<step::64>>)
-    offset = Bitwise.band(:binary.last(hmac), 15)
-    <<value::32>> = binary_part(hmac, offset, 4)
-    value |> Bitwise.band(0x7FFFFFFF) |> rem(1_000_000) |> Integer.to_string() |> String.pad_leading(6, "0")
-  end
 end
 
 defmodule CodexPooler.AccountsTOTPEnrollmentConcurrencyTest do
@@ -559,7 +598,7 @@ defmodule CodexPooler.AccountsTOTPEnrollmentConcurrencyTest do
       Task.Supervisor.async_nolink(supervisor, fn ->
         Sandbox.unboxed_run(Repo, fn ->
           Repo.transaction(fn ->
-            {:ok, setup} = Accounts.enable_totp_for_user(user)
+            setup = totp_fixture(user)
             %{rows: [[backend]]} = Repo.query!("SELECT pg_backend_pid()")
             send(parent, {barrier, :holder, backend, setup.setting.id})
 
@@ -591,7 +630,7 @@ defmodule CodexPooler.AccountsTOTPEnrollmentConcurrencyTest do
               try do
                 Repo.transaction(fn ->
                   Repo.query!("SET LOCAL lock_timeout = '200ms'")
-                  Accounts.enable_totp_for_user(user)
+                  confirm_new_setup(user)
                 end)
 
                 :did_not_wait
@@ -603,7 +642,7 @@ defmodule CodexPooler.AccountsTOTPEnrollmentConcurrencyTest do
             send(parent, {barrier, :lock_proof, lock_proof})
 
             receive do
-              {^barrier, :retry} -> Accounts.enable_totp_for_user(user)
+              {^barrier, :retry} -> confirm_new_setup(user)
             after
               @budget -> raise "enrollment retry release missing"
             end
@@ -644,7 +683,7 @@ defmodule CodexPooler.AccountsTOTPEnrollmentConcurrencyTest do
 
   test "independent concurrent logins consume one step and issue exactly one session" do
     %{user: user} = committed_bootstrap_owner_fixture!()
-    {:ok, setup} = run_unboxed(fn -> Accounts.enable_totp_for_user(user) end)
+    setup = run_unboxed(fn -> totp_fixture(user) end)
     code = Accounts.current_totp_code(setup.secret)
     parent = self()
     barrier = make_ref()
@@ -674,7 +713,7 @@ defmodule CodexPooler.AccountsTOTPEnrollmentConcurrencyTest do
 
     holder_monitor = Process.monitor(holder.pid)
     assert_receive {^barrier, :holder, holder_backend}, @budget
-    assert run_unboxed(fn -> is_nil(Repo.reload!(setup.setting).last_used_step) end)
+    assert run_unboxed(fn -> Repo.reload!(setup.setting).last_used_step == setup.setting.last_used_step end)
 
     waiter =
       Task.Supervisor.async_nolink(supervisor, fn ->
@@ -727,9 +766,14 @@ defmodule CodexPooler.AccountsTOTPEnrollmentConcurrencyTest do
       current = Repo.reload!(setup.setting)
       unchanged_secret? = current.secret_ciphertext == setup.setting.secret_ciphertext
       assert unchanged_secret?
-      assert is_integer(current.last_used_step)
+      assert current.last_used_step > setup.setting.last_used_step
       assert Repo.aggregate(from(c in RecoveryCode, where: c.user_id == ^user.id and c.status == "active"), :count) == 10
     end)
+  end
+
+  defp confirm_new_setup(user) do
+    setup = Accounts.new_totp_setup()
+    Accounts.confirm_totp_setup(user, setup, Accounts.current_totp_code(setup.secret))
   end
 
   @doc false

@@ -5,7 +5,7 @@ defmodule CodexPooler.Accounts.MFA do
   import Ecto.Changeset
   import Ecto.Query
 
-  alias CodexPooler.Accounts.{AuditLog, OperatorEvents, RecoveryCode, TOTPSetting, User}
+  alias CodexPooler.Accounts.{AuditLog, OperatorEvents, RecoveryCode, TOTPSetting, TOTPSetup, User}
   alias CodexPooler.Repo
 
   @recovery_code_bytes 10
@@ -28,55 +28,72 @@ defmodule CodexPooler.Accounts.MFA do
 
   def validate_totp_encryption_key!(_value), do: raise(@invalid_totp_key_message)
 
-  @spec enable_totp_for_user(User.t()) :: {:ok, map()} | {:error, term()}
-  def enable_totp_for_user(%User{} = user) do
+  @doc "Starts a two-factor setup. Nothing is stored until `confirm_totp_setup/4` accepts a code."
+  @spec new_totp_setup() :: TOTPSetup.t()
+  def new_totp_setup, do: %TOTPSetup{secret: generate_totp_secret()}
+
+  @doc """
+  Turns on the second factor once a code proves that the operator's authenticator holds the secret.
+
+  The accepted code counts as used, so it cannot sign in. The result carries the recovery codes.
+  """
+  @spec confirm_totp_setup(User.t(), TOTPSetup.t(), term()) :: {:ok, TOTPSetup.t()} | {:error, confirm_error()}
+  @spec confirm_totp_setup(User.t(), TOTPSetup.t(), term(), [verification_option()]) ::
+          {:ok, TOTPSetup.t()} | {:error, confirm_error()}
+  def confirm_totp_setup(%User{} = user, %TOTPSetup{secret: secret} = setup, code, opts \\ []) when is_binary(secret) do
     Repo.transaction(fn ->
       # The user exists before its first setting, so this also serializes initial enrollment.
-      Repo.one!(from u in User, where: u.id == ^user.id, lock: "FOR UPDATE")
-      existing = Repo.get_by(TOTPSetting, user_id: user.id)
+      locked_user = Repo.one(from u in User, where: u.id == ^user.id, lock: "FOR UPDATE")
+      unless match?(%User{status: "active", deleted_at: nil}, locked_user), do: Repo.rollback(:invalid_credentials)
 
+      existing = Repo.get_by(TOTPSetting, user_id: user.id)
       if existing && existing.status == "active", do: Repo.rollback(:totp_already_enabled)
 
-      secret = generate_totp_secret()
-      encrypted_secret = encrypt_totp_secret!(secret)
-      now = DateTime.utc_now()
-      recovery_generation = if existing, do: existing.recovery_generation + 1, else: 1
-
-      setting_changes = %{
-        secret_ciphertext: encrypted_secret,
-        secret_key_version: totp_key_version(),
-        recovery_generation: recovery_generation,
-        last_used_step: nil,
-        status: "active",
-        enrolled_at: now,
-        verified_at: now,
-        disabled_at: nil,
-        updated_at: now
-      }
-
-      setting =
-        if existing do
-          existing
-          |> change(setting_changes)
-          |> Repo.update!()
-        else
-          %TOTPSetting{user_id: user.id, created_at: now}
-          |> change(setting_changes)
-          |> Repo.insert!()
-        end
-
-      revoke_recovery_codes(setting.id, now)
-      codes = insert_recovery_codes(user, setting, now)
-
-      AuditLog.record_user_event(user, %{
-        action: "auth.totp_enrolled",
-        target_type: "totp_setting",
-        target_id: setting.id
-      })
-
-      %{secret: secret, recovery_codes: codes, setting: setting}
+      confirmed_at = Keyword.get(opts, :clock, &DateTime.utc_now/0).()
+      step = matching_totp_step(secret, code, confirmed_at) || Repo.rollback(:invalid_totp_code)
+      %TOTPSetup{setup | secret: nil, recovery_codes: activate_totp!(user, existing, secret, step)}
     end)
     |> broadcast_operator_mfa_change(user)
+  end
+
+  defp activate_totp!(user, existing, secret, step) do
+    encrypted_secret = encrypt_totp_secret!(secret)
+    now = DateTime.utc_now()
+    recovery_generation = if existing, do: existing.recovery_generation + 1, else: 1
+
+    setting_changes = %{
+      secret_ciphertext: encrypted_secret,
+      secret_key_version: totp_key_version(),
+      recovery_generation: recovery_generation,
+      last_used_step: step,
+      status: "active",
+      enrolled_at: now,
+      verified_at: now,
+      disabled_at: nil,
+      updated_at: now
+    }
+
+    setting =
+      if existing do
+        existing
+        |> change(setting_changes)
+        |> Repo.update!()
+      else
+        %TOTPSetting{user_id: user.id, created_at: now}
+        |> change(setting_changes)
+        |> Repo.insert!()
+      end
+
+    revoke_recovery_codes(setting.id, now)
+    codes = insert_recovery_codes(user, setting, now)
+
+    AuditLog.record_user_event(user, %{
+      action: "auth.totp_enrolled",
+      target_type: "totp_setting",
+      target_id: setting.id
+    })
+
+    codes
   end
 
   defp broadcast_operator_mfa_change({:ok, _result} = result, %User{id: user_id}) do
@@ -103,6 +120,7 @@ defmodule CodexPooler.Accounts.MFA do
 
   # Internal trusted clock, sampled after locking; browser/facade callers cannot supply it.
   @type verification_option :: {:clock, (-> DateTime.t())}
+  @type confirm_error :: :invalid_totp_code | :totp_already_enabled | :invalid_credentials
 
   @spec verify_second_factor(User.t(), term(), term(), map()) :: :ok | {:error, atom()}
   @spec verify_second_factor(User.t(), term(), term(), map(), [verification_option()]) :: :ok | {:error, atom()}
@@ -208,11 +226,8 @@ defmodule CodexPooler.Accounts.MFA do
 
   defp hash_recovery_code(code), do: :crypto.hash(:sha256, normalize_recovery_code(code))
 
-  defp normalize_totp_code(code) do
-    code
-    |> to_string()
-    |> String.replace(~r/\D/, "")
-  end
+  defp normalize_totp_code(code) when is_binary(code), do: String.replace(code, ~r/\D/, "")
+  defp normalize_totp_code(_code), do: ""
 
   defp normalize_recovery_code(code) do
     code

@@ -125,7 +125,7 @@ defmodule CodexPoolerWeb.Admin.OperatorsLiveTest do
   end
 
   test "renders active TOTP shield state for enrolled operators", %{conn: conn, user: user} do
-    {:ok, %{setting: setting}} = Accounts.enable_totp_for_user(user)
+    %{setting: setting} = totp_fixture(user)
 
     {:ok, view, _html} = live(conn, ~p"/admin/operators")
 

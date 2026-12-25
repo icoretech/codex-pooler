@@ -3,11 +3,13 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents.Security do
 
   use CodexPoolerWeb, :html
 
+  alias CodexPooler.Accounts.TOTPSetup
   alias CodexPoolerWeb.Admin.Components, as: AdminComponents
   alias CodexPoolerWeb.DateTimeDisplay
 
   attr :totp_enabled?, :boolean, required: true
-  attr :totp_setup, :map, default: nil
+  attr :totp_setup, TOTPSetup, default: nil
+  attr :totp_form, :any, required: true
   attr :current_scope, :any, required: true
   attr :datetime_preferences, :map, required: true
   attr :password_form, :any, required: true
@@ -21,6 +23,7 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents.Security do
         current_scope={@current_scope}
         totp_enabled?={@totp_enabled?}
         totp_setup={@totp_setup}
+        totp_form={@totp_form}
       />
       <.password_panel password_form={@password_form} />
       <.browser_sessions_panel
@@ -32,7 +35,8 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents.Security do
   end
 
   attr :totp_enabled?, :boolean, required: true
-  attr :totp_setup, :map, default: nil
+  attr :totp_setup, TOTPSetup, default: nil
+  attr :totp_form, :any, required: true
   attr :current_scope, :any, required: true
 
   defp totp_panel(assigns) do
@@ -51,104 +55,166 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents.Security do
           </p>
         </div>
         <AdminComponents.action_button
-          :if={!@totp_enabled?}
+          :if={!@totp_enabled? && !@totp_setup}
           id="settings-enable-totp"
           icon="hero-shield-check"
           label={gettext("Set up TOTP")}
-          phx-click="enable_totp"
+          phx-click="start_totp_setup"
           variant={:primary}
         />
       </div>
 
+      <.totp_scan :if={pending_setup?(@totp_setup)} setup={@totp_setup} form={@totp_form} user={@current_scope.user} />
+      <.recovery_codes :if={@totp_setup && !pending_setup?(@totp_setup)} setup={@totp_setup} />
+    </div>
+    """
+  end
+
+  attr :setup, TOTPSetup, required: true
+  attr :form, :any, required: true
+  attr :user, :any, required: true
+
+  defp totp_scan(assigns) do
+    ~H"""
+    <div
+      id="settings-totp-setup"
+      class="mt-5 grid gap-4 rounded-box border border-warning/25 bg-warning/10 p-4 lg:grid-cols-[13rem_minmax(0,1fr)]"
+    >
       <div
-        :if={@totp_setup}
-        id="settings-totp-setup-result"
-        class="mt-5 grid gap-4 rounded-box border border-warning/25 bg-warning/10 p-4 lg:grid-cols-[13rem_minmax(0,1fr)]"
+        id="settings-totp-setup-tools"
+        class="grid content-start gap-3"
+        phx-hook="TotpSetupTools"
+        data-otpauth-uri={totp_otpauth_uri(@setup, @user)}
+        data-qr-label={gettext("Authenticator app QR code")}
+        data-qr-error-label={gettext("QR code could not be rendered")}
       >
-        <div
-          id="settings-totp-setup-tools"
-          class="grid content-start gap-3"
-          phx-hook="TotpSetupTools"
-          data-otpauth-uri={totp_otpauth_uri(@totp_setup, @current_scope.user)}
-          data-qr-label={gettext("Authenticator app QR code")}
-          data-qr-error-label={gettext("QR code could not be rendered")}
+        <div class="rounded-box border border-base-300 bg-base-100 p-3">
+          <div
+            id="settings-totp-qr"
+            data-totp-qr
+            data-qr-size="176"
+            class="size-44"
+          >
+          </div>
+        </div>
+        <button
+          id="settings-totp-secret-copy"
+          type="button"
+          class="btn btn-secondary btn-sm gap-2"
+          phx-hook="ClipboardCopy"
+          data-copy-text={@setup.secret}
+          data-copy-label={gettext("Copy secret")}
+          data-copied-label={gettext("Copied")}
         >
-          <div class="rounded-box border border-base-300 bg-base-100 p-3">
-            <div
-              id="settings-totp-qr"
-              data-totp-qr
-              data-qr-size="176"
-              class="size-44"
-            >
-            </div>
+          <.icon name="hero-clipboard-document" class="copy-icon size-4" />
+          <span data-copy-label>{gettext("Copy secret")}</span>
+        </button>
+      </div>
+      <div class="grid min-w-0 content-start gap-4">
+        <p class="text-sm leading-6 text-base-content/70">
+          {gettext("Scan the QR code, or enter the secret in your authenticator app. TOTP turns on when you enter the code the app shows.")}
+        </p>
+        <code
+          id="settings-totp-secret"
+          class="break-all rounded-box border border-base-300 bg-base-100 p-3 font-mono text-sm"
+        >
+          {@setup.secret}
+        </code>
+        <.form
+          id="settings-totp-form"
+          for={@form}
+          phx-submit="confirm_totp_setup"
+          autocomplete="off"
+          class="grid gap-2"
+        >
+          <div class="max-w-xs">
+            <.input
+              field={@form[:totp_code]}
+              type="text"
+              label={gettext("Six-digit code")}
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              required
+            />
           </div>
-          <button
-            id="settings-totp-secret-copy"
-            type="button"
-            class="btn btn-secondary btn-sm gap-2"
-            phx-hook="ClipboardCopy"
-            data-copy-text={@totp_setup.secret}
-            data-copy-label={gettext("Copy secret")}
-            data-copied-label={gettext("Copied")}
-          >
-            <.icon name="hero-clipboard-document" class="copy-icon size-4" />
-            <span data-copy-label>{gettext("Copy secret")}</span>
-          </button>
-        </div>
-        <div class="grid min-w-0 gap-4">
-          <div class="grid gap-1">
-            <p class="font-semibold text-base-content">{gettext("Save these details now")}</p>
-            <p class="text-sm leading-6 text-base-content/70">
-              {gettext("Scan the QR code, copy the secret if scanning is not available, then download the recovery codes.")}
-            </p>
+          <div class="flex flex-wrap gap-2">
+            <AdminComponents.action_button
+              id="settings-totp-cancel"
+              label={gettext("Cancel")}
+              variant={:ghost}
+              phx-click="cancel_totp_setup"
+            />
+            <AdminComponents.action_button
+              id="settings-totp-submit"
+              icon="hero-shield-check"
+              label={gettext("Turn on TOTP")}
+              type="submit"
+              variant={:primary}
+            />
           </div>
-          <code
-            id="settings-totp-secret"
-            class="break-all rounded-box border border-base-300 bg-base-100 p-3 font-mono text-sm"
-          >
-            {@totp_setup.secret}
-          </code>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs font-semibold uppercase tracking-wide text-base-content/50">
-              {gettext("Recovery codes")}
-            </p>
-            <div class="flex flex-wrap gap-2">
-              <button
-                id="settings-totp-recovery-copy"
-                type="button"
-                class="btn btn-secondary btn-sm gap-2"
-                phx-hook="ClipboardCopy"
-                data-copy-text={recovery_codes_text(@totp_setup)}
-                data-copy-label={gettext("Copy codes")}
-                data-copied-label={gettext("Copied")}
-              >
-                <.icon name="hero-clipboard-document" class="copy-icon size-4" />
-                <span data-copy-label>{gettext("Copy codes")}</span>
-              </button>
-              <a
-                id="settings-totp-recovery-download"
-                class="btn btn-secondary btn-sm gap-2"
-                href={recovery_codes_data_uri(@totp_setup)}
-                download="codex-pooler-recovery-codes.txt"
-              >
-                <.icon name="hero-arrow-down-tray" class="size-4" />
-                <span>{gettext("Download")}</span>
-              </a>
-            </div>
-          </div>
-          <ul id="settings-totp-recovery-codes" class="grid gap-1 sm:grid-cols-2">
-            <li
-              :for={code <- @totp_setup.recovery_codes}
-              class="rounded border border-base-300 bg-base-100 px-3 py-2 font-mono text-xs"
-            >
-              {code}
-            </li>
-          </ul>
-        </div>
+        </.form>
       </div>
     </div>
     """
   end
+
+  attr :setup, TOTPSetup, required: true
+
+  defp recovery_codes(assigns) do
+    ~H"""
+    <div id="settings-totp-recovery" class="mt-5 grid gap-4 rounded-box border border-warning/25 bg-warning/10 p-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="grid gap-1">
+          <p class="font-semibold text-base-content">{gettext("Save your recovery codes now")}</p>
+          <p class="text-sm leading-6 text-base-content/70">
+            {gettext("If you lose the authenticator app, each code signs you in once. They are not shown again.")}
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="settings-totp-recovery-copy"
+            type="button"
+            class="btn btn-secondary btn-sm gap-2"
+            phx-hook="ClipboardCopy"
+            data-copy-text={recovery_codes_text(@setup)}
+            data-copy-label={gettext("Copy codes")}
+            data-copied-label={gettext("Copied")}
+          >
+            <.icon name="hero-clipboard-document" class="copy-icon size-4" />
+            <span data-copy-label>{gettext("Copy codes")}</span>
+          </button>
+          <a
+            id="settings-totp-recovery-download"
+            class="btn btn-secondary btn-sm gap-2"
+            href={recovery_codes_data_uri(@setup)}
+            download="codex-pooler-recovery-codes.txt"
+          >
+            <.icon name="hero-arrow-down-tray" class="size-4" />
+            <span>{gettext("Download")}</span>
+          </a>
+          <AdminComponents.action_button
+            id="settings-totp-recovery-done"
+            icon="hero-check"
+            label={gettext("Done")}
+            variant={:primary}
+            phx-click="close_totp_recovery_codes"
+          />
+        </div>
+      </div>
+      <ul id="settings-totp-recovery-codes" class="grid gap-1 sm:grid-cols-2">
+        <li
+          :for={index <- recovery_code_indexes(@setup)}
+          class="rounded border border-base-300 bg-base-100 px-3 py-2 font-mono text-xs"
+        >
+          {Enum.at(@setup.recovery_codes, index)}
+        </li>
+      </ul>
+    </div>
+    """
+  end
+
+  defp pending_setup?(%TOTPSetup{secret: secret}), do: is_binary(secret)
+  defp pending_setup?(nil), do: false
 
   attr :password_form, :any, required: true
 
@@ -315,6 +381,10 @@ defmodule CodexPoolerWeb.Admin.SettingsPageComponents.Security do
 
     "otpauth://totp/#{label}?#{query}"
   end
+
+  # LiveView keeps the values a list is rendered from in the page process, so the list goes
+  # over positions: a crash report then shows numbers instead of the codes.
+  defp recovery_code_indexes(%TOTPSetup{recovery_codes: codes}), do: Enum.to_list(0..(length(codes) - 1)//1)
 
   defp recovery_codes_text(%{recovery_codes: codes}) when is_list(codes) do
     Enum.join(codes, "\n") <> "\n"

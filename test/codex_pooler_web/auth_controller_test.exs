@@ -309,7 +309,7 @@ defmodule CodexPoolerWeb.AuthControllerTest do
 
   test "two pending login sessions cannot reuse one TOTP code" do
     %{user: user} = bootstrap_owner_fixture()
-    {:ok, setup} = Accounts.enable_totp_for_user(user)
+    setup = totp_fixture(user)
 
     pending =
       for _ <- 1..2 do
@@ -327,7 +327,7 @@ defmodule CodexPoolerWeb.AuthControllerTest do
 
   test "TOTP-required login continues on a second-factor screen", %{conn: conn} do
     %{user: user} = bootstrap_owner_fixture(%{"email" => "owner@example.com"})
-    {:ok, %{secret: secret}} = Accounts.enable_totp_for_user(user)
+    %{secret: secret} = totp_fixture(user)
 
     pending_mfa =
       post(conn, ~p"/login", %{
@@ -393,7 +393,7 @@ defmodule CodexPoolerWeb.AuthControllerTest do
 
   test "TOTP-required login can finish with an unused recovery code", %{conn: conn} do
     %{user: user} = bootstrap_owner_fixture(%{"email" => "owner@example.com"})
-    {:ok, %{recovery_codes: [recovery_code | _]}} = Accounts.enable_totp_for_user(user)
+    %{recovery_codes: [recovery_code | _]} = totp_fixture(user)
 
     missing_totp =
       post(conn, ~p"/login", %{
@@ -433,7 +433,7 @@ defmodule CodexPoolerWeb.AuthControllerTest do
 
   test "a refused recovery code returns to the recovery code field", %{conn: conn} do
     %{user: user} = bootstrap_owner_fixture(%{"email" => "owner@example.com"})
-    {:ok, _setup} = Accounts.enable_totp_for_user(user)
+    totp_fixture(user)
 
     pending = post(conn, ~p"/login", %{"user" => %{"email" => user.email, "password" => valid_user_password()}})
     recovery_page = pending |> recycle() |> get(~p"/login?mfa=1&method=recovery")
@@ -455,7 +455,7 @@ defmodule CodexPoolerWeb.AuthControllerTest do
   test "a pending second-factor session without a password version cannot complete the login" do
     %{user: owner} = bootstrap_owner_fixture(%{"email" => "owner@example.com"})
     %{user: operator, temporary_password: temporary_password} = operator_fixture(owner)
-    {:ok, %{recovery_codes: [recovery_code | _]}} = Accounts.enable_totp_for_user(operator)
+    %{recovery_codes: [recovery_code | _]} = totp_fixture(operator)
 
     for session <- [%{pending_mfa_user_id: operator.id}, %{pending_mfa_user_id: operator.id, pending_mfa_password_version: ""}] do
       unbound = post(build_conn() |> init_test_session(session), ~p"/login", %{"user" => %{"recovery_code" => recovery_code}})
@@ -475,7 +475,7 @@ defmodule CodexPoolerWeb.AuthControllerTest do
   test "a pending second-factor login ends when the operator's password is reset", %{conn: conn} do
     %{user: owner} = bootstrap_owner_fixture(%{"email" => "owner@example.com"})
     %{user: operator, temporary_password: temporary_password} = operator_fixture(owner)
-    {:ok, %{recovery_codes: [recovery_code | _]}} = Accounts.enable_totp_for_user(operator)
+    %{recovery_codes: [recovery_code | _]} = totp_fixture(operator)
 
     pending = post(conn, ~p"/login", %{"user" => %{"email" => operator.email, "password" => temporary_password}})
     assert redirected_to(pending) == ~p"/login?mfa=1"

@@ -11,6 +11,7 @@ defmodule CodexPooler.Accounts do
     OperatorManagement,
     Scope,
     Session,
+    TOTPSetup,
     User
   }
 
@@ -165,8 +166,11 @@ defmodule CodexPooler.Accounts do
               ),
               to: Authentication
 
-  @spec enable_totp_for_user(User.t()) :: {:ok, map()} | {:error, term()}
-  defdelegate enable_totp_for_user(user), to: MFA
+  @spec new_totp_setup() :: TOTPSetup.t()
+  defdelegate new_totp_setup(), to: MFA
+
+  @spec confirm_totp_setup(User.t(), TOTPSetup.t(), term()) :: {:ok, TOTPSetup.t()} | {:error, MFA.confirm_error()}
+  defdelegate confirm_totp_setup(user, setup, code), to: MFA
 
   @spec totp_enabled?(User.t()) :: boolean()
   defdelegate totp_enabled?(user), to: MFA

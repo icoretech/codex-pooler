@@ -175,6 +175,12 @@ Password reset and reactivation use the same temporary-password flow. The operat
 
 The one-time password receipt is shown only after the reset or reactivation succeeds. Copy it immediately when email delivery is not used or fails. After the dialog closes, the raw password is not available again.
 
+## Two-factor sign-in
+
+Operators set up TOTP for themselves in account settings, on the Security tab. `Set up TOTP` shows a QR code and a secret for the authenticator app. TOTP turns on only after the operator enters the code the app shows, so leaving the page before that changes nothing. A wrong code can be corrected with the same QR code.
+
+Ten recovery codes are shown once, right after TOTP turns on. Each one replaces the authenticator code for one sign-in.
+
 ## Operational Checklist
 
 When an operator cannot use the admin UI, check operators in this order:

@@ -140,12 +140,13 @@ defmodule CodexPooler.DevFixtures.Operators do
         create_operator!(scope, attrs)
       end
 
-    operator =
-      operator
-      |> set_status!(attrs.status)
-      |> set_last_login!(attrs.last_login_at)
+    # Only an active operator can confirm a TOTP setup, so the status comes last.
+    active_operator = set_status!(operator, "active")
+    set_totp_state!(active_operator, attrs.mfa_enabled?)
 
-    set_totp_state!(operator, attrs.mfa_enabled?)
+    active_operator
+    |> set_status!(attrs.status)
+    |> set_last_login!(attrs.last_login_at)
 
     %{
       action: if(existing, do: :updated, else: :created),
@@ -202,7 +203,8 @@ defmodule CodexPooler.DevFixtures.Operators do
 
   defp set_totp_state!(operator, true) do
     unless Accounts.totp_enabled?(operator) do
-      {:ok, _result} = Accounts.enable_totp_for_user(operator)
+      setup = Accounts.new_totp_setup()
+      {:ok, _confirmed} = Accounts.confirm_totp_setup(operator, setup, Accounts.current_totp_code(setup.secret))
     end
   end
 

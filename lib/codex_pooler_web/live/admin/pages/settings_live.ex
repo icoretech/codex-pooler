@@ -2,7 +2,7 @@ defmodule CodexPoolerWeb.Admin.SettingsLive do
   use CodexPoolerWeb, :admin_live_view
 
   alias CodexPooler.Accounts
-  alias CodexPooler.Accounts.Scope
+  alias CodexPooler.Accounts.{Scope, TOTPSetup}
   alias CodexPooler.InstanceSettings
   alias CodexPooler.MCP
   alias CodexPooler.Pools
@@ -39,6 +39,7 @@ defmodule CodexPoolerWeb.Admin.SettingsLive do
         password_form: password_form(),
         totp_enabled?: Accounts.totp_enabled?(user),
         totp_setup: nil,
+        totp_form: totp_form(),
         mcp_created_secret: nil,
         mcp_delete_key: nil,
         mcp_delete_form: mcp_delete_form(nil)
@@ -176,27 +177,57 @@ defmodule CodexPoolerWeb.Admin.SettingsLive do
     end
   end
 
-  def handle_event("enable_totp", _params, socket) do
-    if socket.assigns.totp_enabled? do
-      {:noreply, put_flash(socket, :info, gettext("TOTP is already enabled"))}
-    else
-      case Accounts.enable_totp_for_user(socket.assigns.current_scope.user) do
-        {:ok, setup} ->
-          {:noreply,
-           socket
-           |> assign(totp_enabled?: true, totp_setup: setup)
-           |> put_flash(:info, gettext("TOTP enabled. Save the setup details now."))}
+  # Nothing is stored yet, so leaving the page now changes nothing for the next sign-in.
+  def handle_event("start_totp_setup", _params, socket) do
+    cond do
+      socket.assigns.totp_setup ->
+        {:noreply, socket}
 
-        {:error, :totp_already_enabled} ->
-          {:noreply,
-           socket
-           |> assign(totp_enabled?: true, totp_setup: nil)
-           |> put_flash(:info, gettext("TOTP is already enabled"))}
+      Accounts.totp_enabled?(socket.assigns.current_scope.user) ->
+        {:noreply,
+         socket
+         |> assign(:totp_enabled?, true)
+         |> put_flash(:info, gettext("TOTP is already enabled"))}
 
-        {:error, _reason} ->
-          {:noreply, put_flash(socket, :error, gettext("TOTP setup failed"))}
-      end
+      true ->
+        {:noreply, assign(socket, totp_enabled?: false, totp_setup: Accounts.new_totp_setup(), totp_form: totp_form())}
     end
+  end
+
+  def handle_event("confirm_totp_setup", params, %{assigns: %{totp_setup: %TOTPSetup{secret: secret} = setup}} = socket) when is_binary(secret) do
+    case Accounts.confirm_totp_setup(socket.assigns.current_scope.user, setup, params["totp_code"]) do
+      {:ok, confirmed} ->
+        {:noreply,
+         socket
+         |> assign(totp_enabled?: true, totp_setup: confirmed, totp_form: totp_form())
+         |> put_flash(:info, gettext("TOTP enabled"))}
+
+      {:error, :invalid_totp_code} ->
+        error = gettext("This code is not valid. Enter the one your app shows now.")
+        {:noreply, assign(socket, :totp_form, totp_form(totp_code: {error, []}))}
+
+      {:error, :totp_already_enabled} ->
+        {:noreply,
+         socket
+         |> assign(totp_enabled?: true, totp_setup: nil, totp_form: totp_form())
+         |> put_flash(:error, gettext("TOTP was already turned on in another window. Delete the entry you just added to your app."))}
+
+      {:error, _reason} ->
+        {:noreply, put_flash(socket, :error, gettext("TOTP setup failed"))}
+    end
+  end
+
+  def handle_event("confirm_totp_setup", _params, socket), do: {:noreply, socket}
+
+  # A cancel that crosses an accepted code must not discard the recovery codes unseen.
+  def handle_event("cancel_totp_setup", _params, %{assigns: %{totp_setup: %TOTPSetup{secret: nil}}} = socket), do: {:noreply, socket}
+
+  def handle_event("cancel_totp_setup", _params, socket) do
+    {:noreply, assign(socket, totp_setup: nil, totp_form: totp_form())}
+  end
+
+  def handle_event("close_totp_recovery_codes", _params, socket) do
+    {:noreply, assign(socket, :totp_setup, nil)}
   end
 
   def handle_event("save_password", %{"user" => user_params}, socket) do
@@ -358,6 +389,7 @@ defmodule CodexPoolerWeb.Admin.SettingsLive do
             datetime_preferences={@datetime_preferences}
             totp_enabled?={@totp_enabled?}
             totp_setup={@totp_setup}
+            totp_form={@totp_form}
             password_form={@password_form}
             browser_sessions={@browser_sessions}
           />
@@ -369,6 +401,11 @@ defmodule CodexPoolerWeb.Admin.SettingsLive do
 
   defp account_form(user), do: to_form(Accounts.change_operator(user), as: :user)
   defp password_form, do: to_form(%{}, as: :user)
+
+  # The field has no form prefix, so its submitted name is the one the logger filters.
+  # What was typed never comes back: the form keeps an error, not the code.
+  defp totp_form(errors \\ []), do: to_form(%{"totp_code" => ""}, errors: errors)
+
   defp mcp_key_form, do: to_form(%{"label" => ""}, as: :mcp_key)
   defp mcp_delete_form(nil), do: to_form(%{"id" => ""}, as: :mcp_key_delete)
   defp mcp_delete_form(key), do: to_form(%{"id" => key.id}, as: :mcp_key_delete)

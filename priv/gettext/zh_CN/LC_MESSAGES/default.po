@@ -1083,7 +1083,7 @@ msgstr[0] "最近 24h 的 %{count} 个请求中有 %{failed} 个失败（%{rate}
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:435
 #: lib/codex_pooler_web/live/admin/pages/operators_live.ex:619
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1590
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:447
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:484
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:11
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:157
 #, elixir-autogen, elixir-format
@@ -1993,12 +1993,12 @@ msgstr "已暂停账号核对"
 msgid "Account secondary window"
 msgstr "账号次配额窗口"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:80
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:81
 #, elixir-autogen, elixir-format
 msgid "Account settings could not be updated"
 msgstr "无法更新账号设置"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:74
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:75
 #, elixir-autogen, elixir-format
 msgid "Account settings updated"
 msgstr "账号设置已更新"
@@ -2942,13 +2942,13 @@ msgstr "认证验证"
 msgid "Authentication issue"
 msgstr "身份验证问题"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:46
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:50
 #: lib/codex_pooler_web/live/auth_live/login.ex:100
 #, elixir-autogen, elixir-format
 msgid "Authenticator app"
 msgstr "身份验证器应用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:73
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:88
 #, elixir-autogen, elixir-format
 msgid "Authenticator app QR code"
 msgstr "身份验证器应用二维码"
@@ -3202,29 +3202,29 @@ msgid "Browser pages"
 msgstr "浏览器页面"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:101
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:350
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:420
 #, elixir-autogen, elixir-format
 msgid "Browser session"
 msgstr "浏览器会话"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:302
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:333
 #, elixir-autogen, elixir-format
 msgid "Browser session could not be signed out"
 msgstr "无法退出浏览器会话"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:268
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:284
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:293
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:315
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:324
 #, elixir-autogen, elixir-format
 msgid "Browser session signed out"
 msgstr "浏览器会话已退出"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:299
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:330
 #, elixir-autogen, elixir-format
 msgid "Browser session was already signed out"
 msgstr "浏览器会话已退出"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:230
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:296
 #, elixir-autogen, elixir-format
 msgid "Browser sessions"
 msgstr "浏览器会话"
@@ -3329,6 +3329,7 @@ msgstr "回调 URL"
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:139
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:410
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:318
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:143
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:165
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:164
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:236
@@ -3396,7 +3397,7 @@ msgstr "目录不可用"
 msgid "Change filters or sign in with an operator account that can manage pools."
 msgstr "请更改筛选条件，或使用可管理 Pool 的运营者账号登录。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:170
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:236
 #, elixir-autogen, elixir-format
 msgid "Change password"
 msgstr "修改密码"
@@ -3968,8 +3969,8 @@ msgstr "配置模式"
 msgid "Configured serving mode"
 msgstr "配置的服务模式"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:196
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:455
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:262
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:492
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:64
 #, elixir-autogen, elixir-format
 msgid "Confirm new password"
@@ -4113,8 +4114,8 @@ msgstr "冷却时间（分钟）"
 
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:114
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:759
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:92
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:123
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:107
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:181
 #: lib/codex_pooler_web/live/admin/components/shared/components.ex:1167
 #: lib/codex_pooler_web/live/onboarding_live/invite/components.ex:250
 #, elixir-autogen, elixir-format
@@ -4161,8 +4162,8 @@ msgstr "复制 Pool ID"
 msgid "Copy code"
 msgstr "复制代码"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:122
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:126
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:180
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:184
 #, elixir-autogen, elixir-format
 msgid "Copy codes"
 msgstr "复制恢复码"
@@ -4217,8 +4218,8 @@ msgstr "复制一次性密码"
 msgid "Copy password"
 msgstr "复制密码"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:91
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:95
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:106
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:110
 #, elixir-autogen, elixir-format
 msgid "Copy secret"
 msgstr "复制密钥"
@@ -4454,18 +4455,18 @@ msgstr "严重"
 msgid "Cumulative"
 msgstr "累计"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:349
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:419
 #, elixir-autogen, elixir-format
 msgid "Current browser"
 msgstr "当前浏览器"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:180
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:453
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:246
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:490
 #, elixir-autogen, elixir-format
 msgid "Current password"
 msgstr "当前密码"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:232
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:263
 #, elixir-autogen, elixir-format
 msgid "Current password is incorrect."
 msgstr "当前密码不正确。"
@@ -4941,12 +4942,13 @@ msgstr "不与流式传输或持久会话共享容量。"
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:54
 #: lib/codex_pooler_web/live/admin/components/pages/invites/creation_dialog.ex:134
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:275
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:198
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:481
 #, elixir-autogen, elixir-format
 msgid "Done"
 msgstr "完成"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:135
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:193
 #, elixir-autogen, elixir-format
 msgid "Download"
 msgstr "下载"
@@ -5294,7 +5296,7 @@ msgstr "请输入有效的电子邮箱地址"
 msgid "Enter your authenticator code to finish signing in."
 msgstr "请输入身份验证器代码以完成登录。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:172
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:238
 #, elixir-autogen, elixir-format
 msgid "Enter your current password and choose the password you will use next."
 msgstr "输入当前密码，然后设置新密码。"
@@ -6041,7 +6043,7 @@ msgstr "活跃的桥接所有者在任务运行期间续期租约的间隔。最
 msgid "I'm a teapot"
 msgstr "我是茶壶"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:277
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:343
 #, elixir-autogen, elixir-format
 msgid "IP %{ip} · Created %{created} · Last seen %{last_seen} · Expires %{expires}"
 msgstr "IP %{ip} · 创建时间 %{created} · 最后活动 %{last_seen} · 到期时间 %{expires}"
@@ -7002,7 +7004,7 @@ msgstr "已锁定"
 msgid "Log out"
 msgstr "退出登录"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:238
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:304
 #, elixir-autogen, elixir-format
 msgid "Log out other sessions"
 msgstr "退出其他会话"
@@ -7086,17 +7088,17 @@ msgstr "MCP"
 msgid "MCP access"
 msgstr "MCP 访问"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:98
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:99
 #, elixir-autogen, elixir-format
 msgid "MCP account setting could not be updated"
 msgstr "无法更新 MCP 账号设置"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:90
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:91
 #, elixir-autogen, elixir-format
 msgid "MCP disabled for this operator"
 msgstr "已为此运营者停用 MCP"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:90
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:91
 #, elixir-autogen, elixir-format
 msgid "MCP enabled for this operator"
 msgstr "已为此运营者启用 MCP"
@@ -7111,29 +7113,29 @@ msgstr "MCP 主机可以读取管理元数据。"
 msgid "MCP key"
 msgstr "MCP 密钥"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:109
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:110
 #, elixir-autogen, elixir-format
 msgid "MCP key created. Copy the token now."
 msgstr "MCP 密钥已创建。请立即复制令牌。"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:167
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:168
 #, elixir-autogen, elixir-format
 msgid "MCP key deleted"
 msgstr "MCP 密钥已删除"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:129
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:130
 #, elixir-autogen, elixir-format
 msgid "MCP key label could not be updated"
 msgstr "无法更新 MCP 密钥标签"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:126
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:127
 #, elixir-autogen, elixir-format
 msgid "MCP key label updated"
 msgstr "MCP 密钥标签已更新"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:135
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:151
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:175
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:136
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:152
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:176
 #, elixir-autogen, elixir-format
 msgid "MCP key was not found"
 msgstr "未找到 MCP 密钥"
@@ -7713,8 +7715,8 @@ msgstr "新的储备重置证据"
 msgid "New key label"
 msgstr "新密钥标签"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:188
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:454
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:254
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:491
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:41
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:57
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:164
@@ -8051,7 +8053,7 @@ msgstr "没有匹配的运营者"
 msgid "No operators match the current filters."
 msgstr "没有符合当前筛选条件的运营者。"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:267
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:298
 #, elixir-autogen, elixir-format
 msgid "No other sessions to sign out"
 msgstr "没有可退出的其他会话"
@@ -8950,12 +8952,12 @@ msgstr "其他模型覆盖"
 msgid "Other models"
 msgstr "其他模型"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:270
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:301
 #, elixir-autogen, elixir-format
 msgid "Other sessions could not be signed out"
 msgstr "无法退出其他会话"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:261
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:292
 #, elixir-autogen, elixir-format
 msgid "Other sessions signed out"
 msgstr "其他会话已退出"
@@ -9046,9 +9048,9 @@ msgid "Partial"
 msgstr "部分完成"
 
 #: lib/codex_pooler_web/controllers/user_session_controller.ex:237
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:168
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:234
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:530
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:456
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:493
 #: lib/codex_pooler_web/live/auth_live/bootstrap.ex:45
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:165
 #: lib/codex_pooler_web/live/auth_live/login.ex:50
@@ -9071,7 +9073,7 @@ msgstr "密码操作"
 msgid "Password and second factor"
 msgstr "密码和第二验证因素"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:450
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:487
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:160
 #, elixir-autogen, elixir-format
 msgid "Password change failed."
@@ -9093,7 +9095,7 @@ msgstr "密码已更改"
 msgid "Password ciphertext"
 msgstr "密码密文"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:244
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:275
 #, elixir-autogen, elixir-format
 msgid "Password could not be updated"
 msgstr "无法更新密码"
@@ -9113,12 +9115,12 @@ msgstr "密码随机数"
 msgid "Password policy"
 msgstr "密码策略"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:220
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:251
 #, elixir-autogen, elixir-format
 msgid "Password updated"
 msgstr "密码已更新"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:226
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:257
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:125
 #, elixir-autogen, elixir-format
 msgid "Passwords do not match."
@@ -9854,7 +9856,7 @@ msgstr "运营者应用公开 URL"
 msgid "Published OpenAI pricing JSON used by the hourly pricing snapshot refresh."
 msgstr "每小时刷新定价快照时使用的已发布 OpenAI 定价 JSON。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:74
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:89
 #, elixir-autogen, elixir-format
 msgid "QR code could not be rendered"
 msgstr "无法显示二维码"
@@ -10207,11 +10209,6 @@ msgstr "恢复码无效。"
 #, elixir-autogen, elixir-format
 msgid "Recovery code used"
 msgstr "已使用恢复码"
-
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:113
-#, elixir-autogen, elixir-format
-msgid "Recovery codes"
-msgstr "恢复码"
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:857
 #, elixir-autogen, elixir-format
@@ -10801,7 +10798,7 @@ msgstr "已复用"
 msgid "Review"
 msgstr "检查"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:232
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:298
 #, elixir-autogen, elixir-format
 msgid "Review active browser sessions for this operator account."
 msgstr "查看此运营者账号的活跃浏览器会话。"
@@ -11358,11 +11355,6 @@ msgstr "保存规则"
 msgid "Save runtime ingress"
 msgstr "保存运行时入口"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:100
-#, elixir-autogen, elixir-format
-msgid "Save these details now"
-msgstr "请立即保存这些信息"
-
 #: lib/codex_pooler_web/live/admin/forms/system_settings_form.ex:139
 #: lib/codex_pooler_web/live/admin/pages/system_live.ex:503
 #, elixir-autogen, elixir-format
@@ -11449,11 +11441,6 @@ msgstr "正在保存…"
 msgid "Scale - scale capacity"
 msgstr "Scale - 扩展容量"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:102
-#, elixir-autogen, elixir-format
-msgid "Scan the QR code, copy the secret if scanning is not available, then download the recovery codes."
-msgstr "扫描二维码；无法扫描时请复制密钥，然后下载恢复码。"
-
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/state.ex:87
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_operation.ex:37
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:368
@@ -11494,7 +11481,7 @@ msgstr "搜索 Pool…"
 msgid "Search upstreams..."
 msgstr "搜索上游..."
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:44
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:48
 #: lib/codex_pooler_web/live/auth_live/login.ex:28
 #: lib/codex_pooler_web/live/auth_live/login.ex:179
 #, elixir-autogen, elixir-format
@@ -11710,7 +11697,7 @@ msgstr "服务模式来源"
 msgid "Session ref"
 msgstr "会话引用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:228
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:294
 #, elixir-autogen, elixir-format
 msgid "Sessions"
 msgstr "会话"
@@ -11730,7 +11717,7 @@ msgstr "设置运营者标签、所属 Pool、当前状态和可选到期时间�
 msgid "Set the operator-facing name and lifecycle state for this Pool."
 msgstr "设置运营者看到的 Pool 名称和生命周期状态。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:57
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:61
 #, elixir-autogen, elixir-format
 msgid "Set up TOTP"
 msgstr "设置 TOTP"
@@ -11747,7 +11734,7 @@ msgstr "设置项"
 
 #: lib/codex_pooler_web/live/admin/components/shared/components/shell.ex:116
 #: lib/codex_pooler_web/live/admin/pages/settings_live.ex:32
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:328
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:359
 #, elixir-autogen, elixir-format
 msgid "Settings"
 msgstr "设置"
@@ -11912,7 +11899,7 @@ msgstr "显示最近已知的用量。"
 msgid "Sign in"
 msgstr "登录"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:293
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:359
 #, elixir-autogen, elixir-format
 msgid "Sign out"
 msgstr "退出登录"
@@ -11947,6 +11934,7 @@ msgstr "签名密钥%{status}"
 msgid "Singleton"
 msgstr "单例"
 
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:134
 #: lib/codex_pooler_web/live/auth_live/login.ex:109
 #, elixir-autogen, elixir-format
 msgid "Six-digit code"
@@ -12308,30 +12296,25 @@ msgstr "TOKEN 消耗"
 msgid "TOTP"
 msgstr "TOTP"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:49
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:53
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:434
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:203
 #, elixir-autogen, elixir-format
 msgid "TOTP enabled"
 msgstr "已启用 TOTP"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:188
-#, elixir-autogen, elixir-format
-msgid "TOTP enabled. Save the setup details now."
-msgstr "TOTP 已启用。请立即保存设置信息。"
-
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:181
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:194
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:190
 #, elixir-autogen, elixir-format
 msgid "TOTP is already enabled"
 msgstr "TOTP 已启用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:50
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:54
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:435
 #, elixir-autogen, elixir-format
 msgid "TOTP not set up"
 msgstr "尚未设置 TOTP"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:197
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:216
 #, elixir-autogen, elixir-format
 msgid "TOTP setup failed"
 msgstr "TOTP 设置失败"
@@ -12644,7 +12627,7 @@ msgstr "当已持久化的已保存重置元数据首次显示某个已分配上
 msgid "This rule fires when the selected Pool has no usable upstream assignments for the optional model scope."
 msgstr "当所选 Pool 在指定模型范围内没有可用的上游分配时，此规则会触发。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:265
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:331
 #, elixir-autogen, elixir-format
 msgid "This session"
 msgstr "当前会话"
@@ -13186,7 +13169,7 @@ msgstr "未知"
 msgid "Unknown Pool"
 msgstr "未知 Pool"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:355
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:425
 #, elixir-autogen, elixir-format
 msgid "Unknown browser"
 msgstr "未知浏览器"
@@ -13295,7 +13278,7 @@ msgstr "不支持的语言。"
 msgid "Update lifecycle details, routing, upstream assignments, and related API key context."
 msgstr "更新生命周期详情、路由、上游分配及关联的 API 密钥信息。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:206
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:272
 #: lib/codex_pooler_web/live/auth_live/force_password_change.ex:72
 #, elixir-autogen, elixir-format
 msgid "Update password"
@@ -14142,7 +14125,7 @@ msgstr "一览访问密钥通过 Codex Pooler 发送的内容：只读查看成�
 msgid "Your current password was issued temporarily. Set a new password before opening the admin workspace."
 msgstr "当前密码为临时密码。请设置新密码后再打开管理工作区。"
 
-#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:329
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:360
 #, elixir-autogen, elixir-format
 msgid "Your operator account: profile, password, two-factor, and browser sessions."
 msgstr "您的运营者账号：资料、密码、双重验证和浏览器会话。"
@@ -15043,7 +15026,7 @@ msgstr "未配置"
 #: lib/codex_pooler_web/live/admin/components/pages/incidents/page_components.ex:345
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display.ex:150
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display.ex:153
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:360
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:430
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/firewall.ex:64
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:400
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:417
@@ -15070,7 +15053,7 @@ msgid "not started"
 msgstr "未开始"
 
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:358
-#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:363
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:433
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:473
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:476
 #, elixir-autogen, elixir-format
@@ -18837,3 +18820,33 @@ msgstr "可选，仅针对一个模型。它会完全取代默认策略，因此
 #, elixir-autogen, elixir-format
 msgid "+ %{label} estimated"
 msgstr "+ %{label}（预计）"
+
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:170
+#, elixir-autogen, elixir-format
+msgid "If you lose the authenticator app, each code signs you in once. They are not shown again."
+msgstr "如果无法使用验证器应用，每个恢复码可供登录一次。这些恢复码不会再次显示。"
+
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:168
+#, elixir-autogen, elixir-format
+msgid "Save your recovery codes now"
+msgstr "请立即保存恢复码"
+
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:115
+#, elixir-autogen, elixir-format
+msgid "Scan the QR code, or enter the secret in your authenticator app. TOTP turns on when you enter the code the app shows."
+msgstr "扫描二维码，或在验证器应用中输入密钥。输入应用显示的验证码后，TOTP 才会启用。"
+
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:213
+#, elixir-autogen, elixir-format
+msgid "TOTP was already turned on in another window. Delete the entry you just added to your app."
+msgstr "TOTP 已在另一个窗口中启用。请删除刚刚添加到应用中的条目。"
+
+#: lib/codex_pooler_web/live/admin/pages/settings_live.ex:206
+#, elixir-autogen, elixir-format
+msgid "This code is not valid. Enter the one your app shows now."
+msgstr "验证码无效。请输入应用当前显示的验证码。"
+
+#: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/security.ex:150
+#, elixir-autogen, elixir-format
+msgid "Turn on TOTP"
+msgstr "启用 TOTP"

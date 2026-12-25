@@ -7,7 +7,7 @@ defmodule CodexPooler.AccountsFixtures do
   import CodexPooler.UnboxedFixture, only: [register_unboxed_cleanup!: 1, run_unboxed: 1]
 
   alias CodexPooler.Accounts
-  alias CodexPooler.Accounts.{PlatformBootstrapState, User}
+  alias CodexPooler.Accounts.{MFA, PlatformBootstrapState, TOTPSetting, User}
   alias CodexPooler.Pools.Membership
   alias CodexPooler.Repo
 
@@ -308,6 +308,29 @@ defmodule CodexPooler.AccountsFixtures do
       )
 
     result
+  end
+
+  @doc """
+  Turns on TOTP for `user` the way the Settings page does, and returns the secret the
+  authenticator holds, the recovery codes and the stored setting.
+
+  The code that confirms it is an hour old, so every code of the test's own time is unused.
+  """
+  def totp_fixture(%User{} = user) do
+    setup = Accounts.new_totp_setup()
+    confirmed_at = DateTime.add(DateTime.utc_now(), -1, :hour)
+    code = totp_for_step(setup.secret, div(DateTime.to_unix(confirmed_at), 30))
+
+    {:ok, %{recovery_codes: recovery_codes}} = MFA.confirm_totp_setup(user, setup, code, clock: fn -> confirmed_at end)
+    %{secret: setup.secret, recovery_codes: recovery_codes, setting: Repo.get_by!(TOTPSetting, user_id: user.id)}
+  end
+
+  @doc "The code an authenticator holding `secret` shows during the 30-second `step`."
+  def totp_for_step(secret, step) do
+    hmac = :crypto.mac(:hmac, :sha, Base.decode32!(secret, padding: false), <<step::64>>)
+    offset = Bitwise.band(:binary.last(hmac), 15)
+    <<value::32>> = binary_part(hmac, offset, 4)
+    value |> Bitwise.band(0x7FFFFFFF) |> rem(1_000_000) |> Integer.to_string() |> String.pad_leading(6, "0")
   end
 
   defp requested_email(attrs), do: Map.get(attrs, "email") || Map.get(attrs, :email)
