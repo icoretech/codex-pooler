@@ -27,11 +27,8 @@ defmodule CodexPoolerWeb.Admin.UnassignedUpstreamsLiveTest do
     pool_count = "#upstream-account-#{identity.id} [data-role='upstream-pool-count-cell']"
     assert has_element?(list_view, "#{pool_count} .text-warning", "No Pools")
 
-    list_view
-    |> element("#upstream-account-#{identity.id}-pools-panel-trigger")
-    |> render_click()
-
-    assert has_element?(list_view, "#{pool_count} .text-warning", "No Pools")
+    # There is no assignment to open, so the cell offers no button.
+    refute has_element?(list_view, "#{pool_count} button")
 
     assert has_element?(
              list_view,

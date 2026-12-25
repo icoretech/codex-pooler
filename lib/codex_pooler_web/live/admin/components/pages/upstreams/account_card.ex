@@ -386,12 +386,13 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
               {@routing_readiness.label}
             </AdminComponents.card_fact_value>
           </:fact>
-          <:fact role="upstream-pool-count-cell" interactive>
+          <:fact role="upstream-pool-count-cell" interactive={pools_panel_available?(@account)}>
             <AdminComponents.card_fact_label
               tone_class={footer_panel_label_tone(@panel_view == :pools)}
               class="transition-colors"
             >
               <button
+                :if={pools_panel_available?(@account)}
                 id={"upstream-account-#{@account.identity.id}-pools-panel-trigger"}
                 type="button"
                 class={footer_panel_trigger_class(@panel_view == :pools, :middle)}
