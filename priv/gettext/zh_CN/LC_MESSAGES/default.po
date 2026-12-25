@@ -714,7 +714,7 @@ msgid "%{count} credit-backed quota probe"
 msgid_plural "%{count} credit-backed quota probe"
 msgstr[0] "%{count} 个服务商额度支持的配额探测"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:395
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:396
 #, elixir-autogen, elixir-format
 msgid "%{count} days"
 msgid_plural "%{count} days"
@@ -889,7 +889,7 @@ msgid "%{count} saved reset"
 msgid_plural "%{count} saved resets"
 msgstr[0] "%{count} 次已保存的重置"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:684
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:685
 #, elixir-autogen, elixir-format
 msgid "%{count} selected model"
 msgid_plural "%{count} selected models"
@@ -979,7 +979,7 @@ msgid "%{count} unavailable"
 msgid_plural "%{count} unavailable"
 msgstr[0] "%{count} 个不可用"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:693
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:694
 #, elixir-autogen, elixir-format
 msgid "%{count} unavailable saved"
 msgid_plural "%{count} unavailable saved"
@@ -1125,7 +1125,7 @@ msgstr "%{freshness} · 保留的测量值"
 msgid "%{full} Full · %{lite} Lite"
 msgstr "%{full} Full · %{lite} Lite"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:394
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:395
 #, elixir-autogen, elixir-format
 msgid "%{hours} h %{minutes} min"
 msgstr "%{hours} h %{minutes} min"
@@ -1203,7 +1203,7 @@ msgstr "%{label}：%{state}"
 msgid "%{limit} %{value}"
 msgstr "%{limit} %{value}"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:393
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:394
 #, elixir-autogen, elixir-format
 msgid "%{minutes} min"
 msgstr "%{minutes} min"
@@ -1220,12 +1220,12 @@ msgid "%{mismatches} different from sent · %{count} name change within a respon
 msgid_plural "%{mismatches} different from sent · %{count} name changes within a response"
 msgstr[0] "%{mismatches} 次与发送模型不同 · %{count} 次响应期间名称变化"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:597
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:598
 #, elixir-autogen, elixir-format
 msgid "%{models} (kept as saved)"
 msgstr "%{models}（按保存值保留）"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:339
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:340
 #, elixir-autogen, elixir-format
 msgid "%{model} already has its own model override"
 msgstr "%{model} 已有独立的模型覆盖"
@@ -1315,7 +1315,7 @@ msgstr "%{seconds} 秒前"
 msgid "%{selected} (%{requested} requested)"
 msgstr "%{selected}（已请求 %{requested}）"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:693
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:694
 #, elixir-autogen, elixir-format
 msgid "%{selection} · %{unavailable}"
 msgstr "%{selection} · %{unavailable}"
@@ -2112,7 +2112,7 @@ msgstr "有效邀请"
 msgid "Active request limit must be a positive whole number"
 msgstr "活跃请求限制必须为正整数"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:589
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:590
 #, elixir-autogen, elixir-format
 msgid "Active requests across all models"
 msgstr "所有模型的活跃请求"
@@ -2477,7 +2477,7 @@ msgstr "全部分配处于指定状态"
 msgid "All attempts"
 msgstr "所有尝试"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:682
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:683
 #, elixir-autogen, elixir-format
 msgid "All current and future models"
 msgstr "所有当前和未来模型"
@@ -2490,7 +2490,7 @@ msgstr "全部到期时间"
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:250
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:592
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:152
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:635
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:636
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:225
 #, elixir-autogen, elixir-format
 msgid "All models"
@@ -2543,17 +2543,17 @@ msgid "Allow this key to open the read-only Observatory."
 msgstr "允许此密钥打开只读观测台。"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:329
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:653
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:654
 #, elixir-autogen, elixir-format
 msgid "Allow up to"
 msgstr "允许的最高值"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:657
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:658
 #, elixir-autogen, elixir-format
 msgid "Allow up to %{effort}"
 msgstr "允许的最高值：%{effort}"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:211
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:212
 #, elixir-autogen, elixir-format
 msgid "Allow up to needs a maximum reasoning effort"
 msgstr "允许的最高值需要设置最大推理强度"
@@ -2564,17 +2564,17 @@ msgid "Always"
 msgstr "始终"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:336
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:653
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:654
 #, elixir-autogen, elixir-format
 msgid "Always use"
 msgstr "始终使用"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:658
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:659
 #, elixir-autogen, elixir-format
 msgid "Always use %{effort}"
 msgstr "始终使用%{effort}"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:215
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:216
 #, elixir-autogen, elixir-format
 msgid "Always use needs a reasoning effort"
 msgstr "始终使用需要设置推理强度"
@@ -2999,7 +2999,7 @@ msgstr "通过 OpenAI 授权，然后粘贴返回的回调 URL 以完成操作�
 msgid "Auto"
 msgstr "自动"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:239
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:240
 #, elixir-autogen, elixir-format
 msgid "Auto - upstream chooses"
 msgstr "Auto - 由上游选择"
@@ -3109,7 +3109,7 @@ msgid "Banked reset expires — %{label}"
 msgstr "储备重置到期 — %{label}"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:19
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:268
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:269
 #, elixir-autogen, elixir-format
 msgid "Basics"
 msgstr "基础"
@@ -4563,12 +4563,12 @@ msgstr "解压算法"
 msgid "Default"
 msgstr "默认"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:582
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:742
 #, elixir-autogen, elixir-format
 msgid "Default %{limit}"
 msgstr "默认%{limit}"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:240
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:241
 #, elixir-autogen, elixir-format
 msgid "Default - standard capacity"
 msgstr "Default - 标准容量"
@@ -4712,7 +4712,7 @@ msgstr "运营者邮件在投递时使用的电子邮件设置。"
 msgid "Deny all"
 msgstr "全部拒绝"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:634
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:635
 #, elixir-autogen, elixir-format
 msgid "Deny all models"
 msgstr "拒绝全部模型"
@@ -4851,8 +4851,8 @@ msgstr "出站访问受限时，请禁用轮询。现有事件历史记录会保
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:501
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:69
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:43
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:589
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:756
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:590
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:768
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:282
 #: lib/codex_pooler_web/live/admin/forms/upstream_filter_form.ex:97
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:509
@@ -4917,8 +4917,8 @@ msgstr "显示名称"
 msgid "Display name is required"
 msgstr "显示名称为必填项"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:223
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:261
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:224
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:262
 #, elixir-autogen, elixir-format
 msgid "Do not enforce"
 msgstr "不强制"
@@ -5177,7 +5177,7 @@ msgstr "为此运营者账号启用仅限元数据的 MCP 访问，并管理带�
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:491
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:69
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:42
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:755
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:767
 #, elixir-autogen, elixir-format
 msgid "Enabled"
 msgstr "已启用"
@@ -5216,7 +5216,7 @@ msgstr "端点 · 传输 · 客户端"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:124
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:370
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:571
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:572
 #, elixir-autogen, elixir-format
 msgid "Enforced model"
 msgstr "强制模型"
@@ -5231,7 +5231,7 @@ msgstr "强制模型 %{model} 不在当前可路由目录中；更改前运行�
 msgid "Enforced model %{model} is unavailable"
 msgstr "强制模型 %{model} 不可用"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:207
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:208
 #, elixir-autogen, elixir-format
 msgid "Enforced model must be allowed"
 msgstr "强制模型必须在允许列表中"
@@ -5426,7 +5426,7 @@ msgstr "已过期 · %{time}"
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:342
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:122
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:130
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:563
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:564
 #: lib/codex_pooler_web/live/onboarding_live/invite/components.ex:107
 #, elixir-autogen, elixir-format
 msgid "Expires"
@@ -5465,7 +5465,7 @@ msgstr[0] "将在 %{count} 分钟后到期"
 msgid "Expires in under 1 minute"
 msgstr "将在 1 分钟内到期"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:382
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:383
 #, elixir-autogen, elixir-format
 msgid "Expiry %{message}"
 msgstr "到期时间%{message}"
@@ -5475,8 +5475,8 @@ msgstr "到期时间%{message}"
 msgid "Expiry unavailable"
 msgstr "到期时间不可用"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:229
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:662
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:230
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:663
 #, elixir-autogen, elixir-format
 msgid "Extra high"
 msgstr "极高"
@@ -5544,7 +5544,7 @@ msgstr "一般"
 msgid "Fast (priority tier)"
 msgstr "快速（优先级层级）"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:242
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:243
 #, elixir-autogen, elixir-format
 msgid "Fast/Priority mode"
 msgstr "快速/Priority 模式"
@@ -5781,7 +5781,7 @@ msgstr "首次出现 %{time}"
 msgid "First-seen banked saved reset"
 msgstr "首次发现储备重置"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:241
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:242
 #, elixir-autogen, elixir-format
 msgid "Flex - flexible capacity"
 msgstr "Flex - 弹性容量"
@@ -5995,8 +5995,8 @@ msgstr "隐藏此运营者的 Pool 可见性"
 msgid "Hide assigned Pools (%{pools}) for this operator"
 msgstr "隐藏分配给此运营者的 Pool（%{pools}）"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:228
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:667
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:229
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:668
 #, elixir-autogen, elixir-format
 msgid "High"
 msgstr "高"
@@ -6255,7 +6255,7 @@ msgstr "输入 Token"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:133
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:185
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:703
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:704
 #, elixir-autogen, elixir-format
 msgid "Input tokens per request"
 msgstr "每请求输入 Token 数"
@@ -6351,7 +6351,7 @@ msgstr "区间"
 msgid "Interval for downstream SSE heartbeat events; 0 disables heartbeats."
 msgstr "下游 SSE 心跳事件的间隔；设为 0 可禁用心跳。"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:757
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:769
 #, elixir-autogen, elixir-format
 msgid "Invalid"
 msgstr "无效"
@@ -6743,7 +6743,7 @@ msgstr "保持请求不变、设置上限，或始终发送同一推理强度。
 msgid "Leave the SMTP password blank to keep the stored value."
 msgstr "将 SMTP 密码留空可保留已存储的值。"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:238
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:239
 #, elixir-autogen, elixir-format
 msgid "Leave unchanged"
 msgstr "保持不变"
@@ -6793,7 +6793,7 @@ msgid "Light theme"
 msgstr "浅色主题"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:22
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:270
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:271
 #, elixir-autogen, elixir-format
 msgid "Limits"
 msgstr "限制"
@@ -7062,8 +7062,8 @@ msgstr "长窗口配额已阻塞"
 msgid "Loop Detected"
 msgstr "检测到循环"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:226
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:665
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:227
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:666
 #: lib/codex_pooler_web/live/observatory/presentation.ex:108
 #, elixir-autogen, elixir-format
 msgid "Low"
@@ -7221,8 +7221,8 @@ msgstr "跟随系统主题"
 msgid "Matching cache keys prefer the same eligible upstream."
 msgstr "匹配的缓存键优先使用同一符合条件的上游。"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:230
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:668
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:231
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:669
 #, elixir-autogen, elixir-format
 msgid "Max"
 msgstr "最大"
@@ -7330,8 +7330,8 @@ msgstr "平均响应时间"
 msgid "Measured usage"
 msgstr "实测用量"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:227
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:666
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:228
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:667
 #, elixir-autogen, elixir-format
 msgid "Medium"
 msgstr "中"
@@ -7387,8 +7387,8 @@ msgstr "最低 Codex 版本 %{first}-%{last} · 因上游而异"
 msgid "Min Codex %{version}"
 msgstr "最低 Codex 版本 %{version}"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:225
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:664
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:226
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:665
 #, elixir-autogen, elixir-format
 msgid "Minimal"
 msgstr "最低"
@@ -7409,8 +7409,8 @@ msgstr "最少可用分配"
 msgid "Misdirected Request"
 msgstr "请求指向错误"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:559
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:607
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:560
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:608
 #, elixir-autogen, elixir-format
 msgid "Missing"
 msgstr "缺失"
@@ -7420,7 +7420,7 @@ msgstr "缺失"
 msgid "Missing quota evidence"
 msgstr "缺少配额证据"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:569
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:570
 #, elixir-autogen, elixir-format
 msgid "Mode"
 msgstr "模式"
@@ -7436,7 +7436,7 @@ msgstr "模式"
 msgid "Model"
 msgstr "模型"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:583
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:743
 #, elixir-autogen, elixir-format
 msgid "Model %{limit}"
 msgstr "模型%{limit}"
@@ -7538,7 +7538,7 @@ msgid "Model observation history"
 msgstr "模型观测历史"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:70
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:592
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:593
 #, elixir-autogen, elixir-format
 msgid "Model override"
 msgstr "模型覆盖"
@@ -7615,7 +7615,7 @@ msgstr "在上游元数据缺失或需要修正时，使用各模型的原始原
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:20
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:757
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:20
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:269
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:270
 #, elixir-autogen, elixir-format
 msgid "Models"
 msgstr "模型"
@@ -7632,7 +7632,7 @@ msgstr "监控中"
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:242
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:191
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:559
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:560
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr "名称"
@@ -7885,7 +7885,7 @@ msgstr "没有缓存输入"
 msgid "No caps"
 msgstr "无上限"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:601
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:602
 #, elixir-autogen, elixir-format
 msgid "No caps configured"
 msgstr "未配置上限"
@@ -8008,7 +8008,7 @@ msgstr "没有符合条件的尝试"
 msgid "No metrics bearer token is stored, so /metrics returns 200 without Authorization."
 msgstr "未存储指标 Bearer Token，因此 /metrics 在没有 Authorization 的情况下也会返回 200。"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:683
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:684
 #, elixir-autogen, elixir-format
 msgid "No model access"
 msgstr "不允许模型访问"
@@ -8215,12 +8215,12 @@ msgstr "没有符合所选筛选条件的可见告警事件。"
 msgid "No visible impacted Pools"
 msgstr "没有可见的受影响 Pool"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:663
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:664
 #, elixir-autogen, elixir-format
 msgid "None"
 msgstr "无"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:224
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:225
 #, elixir-autogen, elixir-format
 msgid "None (request no reasoning)"
 msgstr "无（请求不进行推理）"
@@ -8274,8 +8274,8 @@ msgstr "不适用"
 msgid "Not collected"
 msgstr "未采集"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:571
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:573
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:572
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:574
 #, elixir-autogen, elixir-format
 msgid "Not enforced"
 msgstr "未强制"
@@ -8476,12 +8476,12 @@ msgstr "观测台"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:120
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:99
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:562
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:563
 #, elixir-autogen, elixir-format
 msgid "Observatory access"
 msgstr "观测台访问"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:197
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:198
 #, elixir-autogen, elixir-format
 msgid "Observatory access must be enabled or disabled"
 msgstr "观测台访问必须设为启用或禁用"
@@ -8949,7 +8949,7 @@ msgid "Other browser sessions signed out"
 msgstr "其他浏览器会话已注销"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:92
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:597
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:598
 #, elixir-autogen, elixir-format
 msgid "Other model overrides"
 msgstr "其他模型覆盖"
@@ -9004,7 +9004,7 @@ msgstr "输出 Token"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:134
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:186
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:704
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:705
 #, elixir-autogen, elixir-format
 msgid "Output tokens per request"
 msgstr "每请求输出 Token 数"
@@ -9338,7 +9338,7 @@ msgstr "轮询已禁用"
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:167
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:434
 #: lib/codex_pooler_web/live/admin/components/shared/pool_filter_components.ex:44
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:560
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:561
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:383
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:300
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1627
@@ -10062,7 +10062,7 @@ msgid "Reason class"
 msgstr "原因类别"
 
 #: lib/codex_pooler_web/live/admin/components/pages/stats/token_cost_chart.ex:34
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:572
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:573
 #, elixir-autogen, elixir-format
 msgid "Reasoning"
 msgstr "推理"
@@ -10655,7 +10655,7 @@ msgstr "故障时拒绝请求"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:130
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:182
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:700
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:701
 #, elixir-autogen, elixir-format
 msgid "Requests per minute"
 msgstr "每分钟请求数"
@@ -11453,7 +11453,7 @@ msgstr "已保存但不可用的模型"
 msgid "Saving…"
 msgstr "正在保存…"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:244
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:245
 #, elixir-autogen, elixir-format
 msgid "Scale - scale capacity"
 msgstr "Scale - 扩展容量"
@@ -11580,7 +11580,7 @@ msgid "Select the upstream accounts available to this Pool."
 msgstr "选择此 Pool 可用的上游账号。"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:160
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:570
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:571
 #, elixir-autogen, elixir-format
 msgid "Selected"
 msgstr "已选"
@@ -11590,12 +11590,12 @@ msgstr "已选"
 msgid "Selected first, then newest"
 msgstr "先显示选中项，再按最新排序"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:205
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:206
 #, elixir-autogen, elixir-format
 msgid "Selected model mode needs at least one model"
 msgstr "选择模型模式需要至少一个模型"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:633
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:634
 #, elixir-autogen, elixir-format
 msgid "Selected models"
 msgstr "所选模型"
@@ -11688,7 +11688,7 @@ msgstr "系列 %{index}"
 msgid "Service Unavailable"
 msgstr "服务不可用"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:573
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:574
 #, elixir-autogen, elixir-format
 msgid "Service tier"
 msgstr "服务层级"
@@ -12093,7 +12093,7 @@ msgstr "统计数据不可用"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:254
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:71
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:314
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:561
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:562
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:307
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:290
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:182
@@ -12747,7 +12747,7 @@ msgstr "切换 %{pool} 的%{label}"
 msgid "Token activity by model, with cost, shown for each time bucket."
 msgstr "按模型显示每个时间段的 Token 活动和成本。"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:601
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:602
 #, elixir-autogen, elixir-format
 msgid "Token and rate limits"
 msgstr "Token 和速率限制"
@@ -12817,7 +12817,7 @@ msgstr "Token"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:131
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:183
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:701
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:702
 #, elixir-autogen, elixir-format
 msgid "Tokens per day"
 msgstr "每日 Token 数"
@@ -12829,7 +12829,7 @@ msgstr "每秒 Token 数"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:132
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:184
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:702
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:703
 #, elixir-autogen, elixir-format
 msgid "Tokens per week"
 msgstr "每周 Token 数"
@@ -13065,8 +13065,8 @@ msgstr "输入 %{slug} 以确认"
 msgid "Type the API key prefix to confirm deletion"
 msgstr "输入 API 密钥前缀以确认删除"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:231
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:669
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:232
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:670
 #, elixir-autogen, elixir-format
 msgid "Ultra"
 msgstr "超高"
@@ -13077,7 +13077,7 @@ msgstr "超高"
 msgid "Ultrafast"
 msgstr "超快"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:243
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:244
 #, elixir-autogen, elixir-format
 msgid "Ultrafast mode"
 msgstr "Ultrafast 模式"
@@ -13263,7 +13263,7 @@ msgid "Unread"
 msgstr "未读"
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:321
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:646
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:647
 #, elixir-autogen, elixir-format
 msgid "Unrestricted"
 msgstr "不限制"
@@ -14194,7 +14194,7 @@ msgstr "操作不可用"
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:160
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:147
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:38
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:695
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:696
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:759
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:406
 #, elixir-autogen, elixir-format
@@ -14844,7 +14844,7 @@ msgstr "最近尝试 %{age}"
 msgid "latest expires %{time}"
 msgstr "最晚到期 %{time}"
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:392
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:393
 #, elixir-autogen, elixir-format
 msgid "less than a minute"
 msgstr "不到一分钟"
@@ -15164,7 +15164,7 @@ msgstr "必须更改密码"
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:164
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:40
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:696
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:697
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:762
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:407
 #, elixir-autogen, elixir-format
@@ -15421,7 +15421,7 @@ msgid "retryable"
 msgstr "可重试"
 
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:330
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:697
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:698
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:763
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:408
 #, elixir-autogen, elixir-format
@@ -18798,3 +18798,8 @@ msgstr "发起此次重新关联的页面会持续向提供商查询，直到代
 #, elixir-autogen, elixir-format
 msgid "Ticking a key moves it here from the Pool it is in. A key of this Pool leaves only when it is moved to another one."
 msgstr "勾选某个密钥会将它从当前所属的 Pool 移到此处。此 Pool 的密钥只有移到其他 Pool 时才会离开。"
+
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:736
+#, elixir-autogen, elixir-format
+msgid "%{limit} must be a positive whole number"
+msgstr "%{limit}必须是正整数"

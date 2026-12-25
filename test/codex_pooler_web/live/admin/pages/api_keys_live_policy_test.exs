@@ -101,6 +101,25 @@ defmodule CodexPoolerWeb.Admin.ApiKeysLivePolicyTest do
     end
   end
 
+  # The browser refuses 0 in a field with min=1. On Review that field is not shown, so the button
+  # neither saved nor said why.
+  test "Review names a token or rate limit that cannot be saved", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "zero-limit", name: "Zero limit"})
+    {:ok, view, _} = live(conn, ~p"/admin/api-keys")
+    open_create_dialog(view)
+
+    for {field, name} <- [{:default_max_tokens_per_day, "Default Tokens per day"}, {:model_max_requests_per_minute, "Model Requests per minute"}], value <- ["0", "1.5"] do
+      view |> form("#api-key-form", api_key: %{"display_name" => "Zero limit key", "pool_id" => pool.id, "model_policy_model_identifier" => "sample-model", field => value}) |> render_change()
+      select_api_key_section(view, :review)
+      assert has_element?(view, "#api-key-review-errors", "#{name} must be a positive whole number")
+      assert has_element?(view, "#api-key-submit[disabled]")
+
+      view |> form("#api-key-form", api_key: %{field => "5"}) |> render_change()
+      refute has_element?(view, "#api-key-review-errors")
+      refute has_element?(view, "#api-key-submit[disabled]")
+    end
+  end
+
   @tag :create_once_secret
   test "creates an API key and shows the raw secret exactly once", %{conn: conn, scope: scope} do
     {:ok, pool} = Pools.create_pool(scope, %{slug: "one-time-key", name: "One-time Key"})

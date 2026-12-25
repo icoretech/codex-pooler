@@ -729,7 +729,7 @@ msgid_plural "%{count} credit-backed quota probe"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:395
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:396
 #, elixir-autogen, elixir-format
 msgid "%{count} days"
 msgid_plural "%{count} days"
@@ -932,7 +932,7 @@ msgid_plural "%{count} saved resets"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:684
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:685
 #, elixir-autogen, elixir-format
 msgid "%{count} selected model"
 msgid_plural "%{count} selected models"
@@ -1036,7 +1036,7 @@ msgid_plural "%{count} unavailable"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:693
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:694
 #, elixir-autogen, elixir-format
 msgid "%{count} unavailable saved"
 msgid_plural "%{count} unavailable saved"
@@ -1190,7 +1190,7 @@ msgstr ""
 msgid "%{full} Full · %{lite} Lite"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:394
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:395
 #, elixir-autogen, elixir-format
 msgid "%{hours} h %{minutes} min"
 msgstr ""
@@ -1269,7 +1269,7 @@ msgstr ""
 msgid "%{limit} %{value}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:393
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:394
 #, elixir-autogen, elixir-format
 msgid "%{minutes} min"
 msgstr ""
@@ -1288,12 +1288,12 @@ msgid_plural "%{mismatches} different from sent · %{count} name changes within 
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:597
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:598
 #, elixir-autogen, elixir-format
 msgid "%{models} (kept as saved)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:339
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:340
 #, elixir-autogen, elixir-format
 msgid "%{model} already has its own model override"
 msgstr ""
@@ -1390,7 +1390,7 @@ msgstr ""
 msgid "%{selected} (%{requested} requested)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:693
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:694
 #, elixir-autogen, elixir-format
 msgid "%{selection} · %{unavailable}"
 msgstr ""
@@ -2206,7 +2206,7 @@ msgstr ""
 msgid "Active request limit must be a positive whole number"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:589
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:590
 #, elixir-autogen, elixir-format
 msgid "Active requests across all models"
 msgstr ""
@@ -2572,7 +2572,7 @@ msgstr ""
 msgid "All attempts"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:682
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:683
 #, elixir-autogen, elixir-format
 msgid "All current and future models"
 msgstr ""
@@ -2585,7 +2585,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:250
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:592
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:152
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:635
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:636
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:225
 #, elixir-autogen, elixir-format
 msgid "All models"
@@ -2638,17 +2638,17 @@ msgid "Allow this key to open the read-only Observatory."
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:329
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:653
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:654
 #, elixir-autogen, elixir-format
 msgid "Allow up to"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:657
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:658
 #, elixir-autogen, elixir-format
 msgid "Allow up to %{effort}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:211
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:212
 #, elixir-autogen, elixir-format
 msgid "Allow up to needs a maximum reasoning effort"
 msgstr ""
@@ -2659,17 +2659,17 @@ msgid "Always"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:336
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:653
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:654
 #, elixir-autogen, elixir-format
 msgid "Always use"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:658
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:659
 #, elixir-autogen, elixir-format
 msgid "Always use %{effort}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:215
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:216
 #, elixir-autogen, elixir-format
 msgid "Always use needs a reasoning effort"
 msgstr ""
@@ -3097,7 +3097,7 @@ msgstr ""
 msgid "Auto"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:239
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:240
 #, elixir-autogen, elixir-format
 msgid "Auto - upstream chooses"
 msgstr ""
@@ -3207,7 +3207,7 @@ msgid "Banked reset expires — %{label}"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:19
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:268
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:269
 #, elixir-autogen, elixir-format
 msgid "Basics"
 msgstr ""
@@ -4661,12 +4661,12 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:582
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:742
 #, elixir-autogen, elixir-format
 msgid "Default %{limit}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:240
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:241
 #, elixir-autogen, elixir-format
 msgid "Default - standard capacity"
 msgstr ""
@@ -4811,7 +4811,7 @@ msgstr ""
 msgid "Deny all"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:634
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:635
 #, elixir-autogen, elixir-format
 msgid "Deny all models"
 msgstr ""
@@ -4951,8 +4951,8 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:501
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:69
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:43
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:589
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:756
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:590
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:768
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:282
 #: lib/codex_pooler_web/live/admin/forms/upstream_filter_form.ex:97
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:509
@@ -5017,8 +5017,8 @@ msgstr ""
 msgid "Display name is required"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:223
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:261
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:224
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:262
 #, elixir-autogen, elixir-format
 msgid "Do not enforce"
 msgstr ""
@@ -5277,7 +5277,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:491
 #: lib/codex_pooler_web/live/admin/forms/alert_channel_form.ex:69
 #: lib/codex_pooler_web/live/admin/forms/alert_rule_form.ex:42
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:755
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:767
 #, elixir-autogen, elixir-format
 msgid "Enabled"
 msgstr ""
@@ -5316,7 +5316,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:124
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:370
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:571
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:572
 #, elixir-autogen, elixir-format
 msgid "Enforced model"
 msgstr ""
@@ -5331,7 +5331,7 @@ msgstr ""
 msgid "Enforced model %{model} is unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:207
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:208
 #, elixir-autogen, elixir-format
 msgid "Enforced model must be allowed"
 msgstr ""
@@ -5526,7 +5526,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:342
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:122
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:130
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:563
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:564
 #: lib/codex_pooler_web/live/onboarding_live/invite/components.ex:107
 #, elixir-autogen, elixir-format
 msgid "Expires"
@@ -5568,7 +5568,7 @@ msgstr[1] ""
 msgid "Expires in under 1 minute"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:382
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:383
 #, elixir-autogen, elixir-format
 msgid "Expiry %{message}"
 msgstr ""
@@ -5578,8 +5578,8 @@ msgstr ""
 msgid "Expiry unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:229
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:662
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:230
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:663
 #, elixir-autogen, elixir-format
 msgid "Extra high"
 msgstr ""
@@ -5648,7 +5648,7 @@ msgstr ""
 msgid "Fast (priority tier)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:242
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:243
 #, elixir-autogen, elixir-format
 msgid "Fast/Priority mode"
 msgstr ""
@@ -5885,7 +5885,7 @@ msgstr ""
 msgid "First-seen banked saved reset"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:241
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:242
 #, elixir-autogen, elixir-format
 msgid "Flex - flexible capacity"
 msgstr ""
@@ -6099,8 +6099,8 @@ msgstr ""
 msgid "Hide assigned Pools (%{pools}) for this operator"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:228
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:667
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:229
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:668
 #, elixir-autogen, elixir-format
 msgid "High"
 msgstr ""
@@ -6359,7 +6359,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:133
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:185
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:703
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:704
 #, elixir-autogen, elixir-format
 msgid "Input tokens per request"
 msgstr ""
@@ -6455,7 +6455,7 @@ msgstr ""
 msgid "Interval for downstream SSE heartbeat events; 0 disables heartbeats."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:757
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:769
 #, elixir-autogen, elixir-format
 msgid "Invalid"
 msgstr ""
@@ -6849,7 +6849,7 @@ msgstr ""
 msgid "Leave the SMTP password blank to keep the stored value."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:238
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:239
 #, elixir-autogen, elixir-format
 msgid "Leave unchanged"
 msgstr ""
@@ -6899,7 +6899,7 @@ msgid "Light theme"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:22
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:270
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:271
 #, elixir-autogen, elixir-format
 msgid "Limits"
 msgstr ""
@@ -7168,8 +7168,8 @@ msgstr ""
 msgid "Loop Detected"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:226
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:665
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:227
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:666
 #: lib/codex_pooler_web/live/observatory/presentation.ex:108
 #, elixir-autogen, elixir-format
 msgid "Low"
@@ -7327,8 +7327,8 @@ msgstr ""
 msgid "Matching cache keys prefer the same eligible upstream."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:230
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:668
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:231
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:669
 #, elixir-autogen, elixir-format
 msgid "Max"
 msgstr ""
@@ -7436,8 +7436,8 @@ msgstr ""
 msgid "Measured usage"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:227
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:666
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:228
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:667
 #, elixir-autogen, elixir-format
 msgid "Medium"
 msgstr ""
@@ -7493,8 +7493,8 @@ msgstr ""
 msgid "Min Codex %{version}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:225
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:664
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:226
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:665
 #, elixir-autogen, elixir-format
 msgid "Minimal"
 msgstr ""
@@ -7516,8 +7516,8 @@ msgstr ""
 msgid "Misdirected Request"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:559
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:607
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:560
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:608
 #, elixir-autogen, elixir-format
 msgid "Missing"
 msgstr ""
@@ -7527,7 +7527,7 @@ msgstr ""
 msgid "Missing quota evidence"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:569
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:570
 #, elixir-autogen, elixir-format
 msgid "Mode"
 msgstr ""
@@ -7543,7 +7543,7 @@ msgstr ""
 msgid "Model"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:583
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:743
 #, elixir-autogen, elixir-format
 msgid "Model %{limit}"
 msgstr ""
@@ -7645,7 +7645,7 @@ msgid "Model observation history"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:70
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:592
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:593
 #, elixir-autogen, elixir-format
 msgid "Model override"
 msgstr ""
@@ -7722,7 +7722,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:20
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:757
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:20
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:269
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:270
 #, elixir-autogen, elixir-format
 msgid "Models"
 msgstr ""
@@ -7739,7 +7739,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/audit_logs/components/presentation.ex:242
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:191
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:559
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:560
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr ""
@@ -7993,7 +7993,7 @@ msgstr ""
 msgid "No caps"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:601
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:602
 #, elixir-autogen, elixir-format
 msgid "No caps configured"
 msgstr ""
@@ -8117,7 +8117,7 @@ msgstr ""
 msgid "No metrics bearer token is stored, so /metrics returns 200 without Authorization."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:683
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:684
 #, elixir-autogen, elixir-format
 msgid "No model access"
 msgstr ""
@@ -8324,12 +8324,12 @@ msgstr ""
 msgid "No visible impacted Pools"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:663
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:664
 #, elixir-autogen, elixir-format
 msgid "None"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:224
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:225
 #, elixir-autogen, elixir-format
 msgid "None (request no reasoning)"
 msgstr ""
@@ -8383,8 +8383,8 @@ msgstr ""
 msgid "Not collected"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:571
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:573
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:572
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:574
 #, elixir-autogen, elixir-format
 msgid "Not enforced"
 msgstr ""
@@ -8586,12 +8586,12 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:120
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:99
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:562
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:563
 #, elixir-autogen, elixir-format
 msgid "Observatory access"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:197
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:198
 #, elixir-autogen, elixir-format
 msgid "Observatory access must be enabled or disabled"
 msgstr ""
@@ -9060,7 +9060,7 @@ msgid "Other browser sessions signed out"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:92
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:597
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:598
 #, elixir-autogen, elixir-format
 msgid "Other model overrides"
 msgstr ""
@@ -9115,7 +9115,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:134
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:186
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:704
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:705
 #, elixir-autogen, elixir-format
 msgid "Output tokens per request"
 msgstr ""
@@ -9450,7 +9450,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:167
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:434
 #: lib/codex_pooler_web/live/admin/components/shared/pool_filter_components.ex:44
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:560
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:561
 #: lib/codex_pooler_web/live/admin/forms/job_filter_form.ex:383
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:300
 #: lib/codex_pooler_web/live/admin/pages/pools_live.ex:1627
@@ -10175,7 +10175,7 @@ msgid "Reason class"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/stats/token_cost_chart.ex:34
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:572
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:573
 #, elixir-autogen, elixir-format
 msgid "Reasoning"
 msgstr ""
@@ -10771,7 +10771,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:130
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:182
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:700
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:701
 #, elixir-autogen, elixir-format
 msgid "Requests per minute"
 msgstr ""
@@ -11570,7 +11570,7 @@ msgstr ""
 msgid "Saving…"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:244
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:245
 #, elixir-autogen, elixir-format
 msgid "Scale - scale capacity"
 msgstr ""
@@ -11697,7 +11697,7 @@ msgid "Select the upstream accounts available to this Pool."
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:160
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:570
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:571
 #, elixir-autogen, elixir-format
 msgid "Selected"
 msgstr ""
@@ -11707,12 +11707,12 @@ msgstr ""
 msgid "Selected first, then newest"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:205
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:206
 #, elixir-autogen, elixir-format
 msgid "Selected model mode needs at least one model"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:633
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:634
 #, elixir-autogen, elixir-format
 msgid "Selected models"
 msgstr ""
@@ -11805,7 +11805,7 @@ msgstr ""
 msgid "Service Unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:573
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:574
 #, elixir-autogen, elixir-format
 msgid "Service tier"
 msgstr ""
@@ -12211,7 +12211,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:254
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:71
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components.ex:314
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:561
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:562
 #: lib/codex_pooler_web/live/admin/pages/invites_live.ex:307
 #: lib/codex_pooler_web/live/admin/pages/request_logs_live.ex:290
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:182
@@ -12866,7 +12866,7 @@ msgstr ""
 msgid "Token activity by model, with cost, shown for each time bucket."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:601
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:602
 #, elixir-autogen, elixir-format
 msgid "Token and rate limits"
 msgstr ""
@@ -12936,7 +12936,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:131
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:183
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:701
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:702
 #, elixir-autogen, elixir-format
 msgid "Tokens per day"
 msgstr ""
@@ -12948,7 +12948,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_support.ex:132
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components/limits.ex:184
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:702
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:703
 #, elixir-autogen, elixir-format
 msgid "Tokens per week"
 msgstr ""
@@ -13184,8 +13184,8 @@ msgstr ""
 msgid "Type the API key prefix to confirm deletion"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:231
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:669
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:232
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:670
 #, elixir-autogen, elixir-format
 msgid "Ultra"
 msgstr ""
@@ -13196,7 +13196,7 @@ msgstr ""
 msgid "Ultrafast"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:243
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:244
 #, elixir-autogen, elixir-format
 msgid "Ultrafast mode"
 msgstr ""
@@ -13382,7 +13382,7 @@ msgid "Unread"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:321
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:646
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:647
 #, elixir-autogen, elixir-format
 msgid "Unrestricted"
 msgstr ""
@@ -14313,7 +14313,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:160
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:147
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:38
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:695
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:696
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:759
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:406
 #, elixir-autogen, elixir-format
@@ -14967,7 +14967,7 @@ msgstr ""
 msgid "latest expires %{time}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:392
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:393
 #, elixir-autogen, elixir-format
 msgid "less than a minute"
 msgstr ""
@@ -15288,7 +15288,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/jobs/presentation/targets.ex:164
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:40
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:696
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:697
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:762
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:407
 #, elixir-autogen, elixir-format
@@ -15546,7 +15546,7 @@ msgid "retryable"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:330
-#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:697
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:698
 #: lib/codex_pooler_web/live/admin/forms/pool_form.ex:763
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:408
 #, elixir-autogen, elixir-format
@@ -18932,4 +18932,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:106
 #, elixir-autogen, elixir-format
 msgid "Ticking a key moves it here from the Pool it is in. A key of this Pool leaves only when it is moved to another one."
+msgstr ""
+
+#: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:736
+#, elixir-autogen, elixir-format
+msgid "%{limit} must be a positive whole number"
 msgstr ""

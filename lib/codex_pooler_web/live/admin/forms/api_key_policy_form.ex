@@ -192,6 +192,7 @@ defmodule CodexPoolerWeb.Admin.ApiKeyPolicyForm do
       active_request_errors(params) != [],
       gettext("Active request limit must be a positive whole number")
     )
+    |> add_limit_errors(params)
     |> maybe_add_error(
       invalid_dashboard_access?(params["dashboard_access"]),
       gettext("Observatory access must be enabled or disabled")
@@ -579,8 +580,8 @@ defmodule CodexPoolerWeb.Admin.ApiKeyPolicyForm do
       @limit_fields
       |> Enum.flat_map(fn field ->
         [
-          {gettext("Default %{limit}", limit: limit_field_label(field)), normalized_limit_value(form[String.to_atom("default_#{field}")].value)},
-          {gettext("Model %{limit}", limit: limit_field_label(field)), normalized_limit_value(form[String.to_atom("model_#{field}")].value)}
+          {prefixed_limit_label("default", field), normalized_limit_value(form[String.to_atom("default_#{field}")].value)},
+          {prefixed_limit_label("model", field), normalized_limit_value(form[String.to_atom("model_#{field}")].value)}
         ]
       end)
       |> Enum.reject(fn {_label, value} -> is_nil(value) end)
@@ -729,6 +730,17 @@ defmodule CodexPoolerWeb.Admin.ApiKeyPolicyForm do
       :error -> nil
     end
   end
+
+  defp add_limit_errors(errors, params) do
+    for prefix <- ["default", "model"], field <- @limit_fields, not valid_limit?(params["#{prefix}_#{field}"]), reduce: errors do
+      errors -> [gettext("%{limit} must be a positive whole number", limit: prefixed_limit_label(prefix, field)) | errors]
+    end
+  end
+
+  defp valid_limit?(value), do: is_nil(blank_to_nil(value)) or match?({:ok, limit} when limit > 0, value |> blank_to_nil() |> parse_integer())
+
+  defp prefixed_limit_label("default", field), do: gettext("Default %{limit}", limit: limit_field_label(field))
+  defp prefixed_limit_label("model", field), do: gettext("Model %{limit}", limit: limit_field_label(field))
 
   defp active_request_errors(params) do
     case blank_to_nil(params["max_active_requests"]) do
