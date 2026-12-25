@@ -18947,7 +18947,7 @@ msgid "Until it finishes, the list shows the models of the last finished sync."
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:44
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "No Pools match the current filters."
 msgstr ""
 
@@ -18957,7 +18957,7 @@ msgid "Traffic could not be loaded. The next update tries again."
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:208
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "No API keys match the current filters."
 msgstr ""
 
