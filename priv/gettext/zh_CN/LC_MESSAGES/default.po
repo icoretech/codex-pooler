@@ -2488,7 +2488,7 @@ msgid "All expirations"
 msgstr "全部到期时间"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:250
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:599
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:601
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:152
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:636
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:225
@@ -5418,7 +5418,7 @@ msgstr "过期别名 TTL（s）"
 msgid "Expired alias ttl seconds"
 msgstr "过期别名 TTL（秒）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:550
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:556
 #, elixir-autogen, elixir-format
 msgid "Expired · %{time}"
 msgstr "已过期 · %{time}"
@@ -7184,7 +7184,7 @@ msgstr "在账号设置中管理您自己的 MCP 密钥。"
 msgid "Manages only the Pools assigned below."
 msgstr "仅管理下方分配的 Pool。"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:426
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:427
 #, elixir-autogen, elixir-format
 msgid "Manual model cannot be verified until the catalog is available"
 msgstr "目录可用前无法验证手动模型"
@@ -7195,7 +7195,7 @@ msgstr "目录可用前无法验证手动模型"
 msgid "Manual model identifiers"
 msgstr "手动模型标识符"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:425
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:426
 #, elixir-autogen, elixir-format
 msgid "Manual model will be allowed even though it is not in the catalog"
 msgstr "即使目录中没有此手动模型，也会允许使用"
@@ -7458,17 +7458,17 @@ msgstr "模型分布"
 msgid "Model access"
 msgstr "模型访问"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:434
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:435
 #, elixir-autogen, elixir-format
 msgid "Model catalog has no routable models"
 msgstr "模型目录没有可路由的模型"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:433
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:434
 #, elixir-autogen, elixir-format
 msgid "Model catalog has not been synced yet"
 msgstr "模型目录尚未同步"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:430
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:431
 #, elixir-autogen, elixir-format
 msgid "Model catalog is stale"
 msgstr "模型目录已过期"
@@ -7483,13 +7483,13 @@ msgstr "模型目录可能已过期"
 msgid "Model catalog needs attention"
 msgstr "模型目录需要处理"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:431
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:436
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:432
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:437
 #, elixir-autogen, elixir-format
 msgid "Model catalog sync failed"
 msgstr "模型目录同步失败"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:429
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:430
 #, elixir-autogen, elixir-format
 msgid "Model catalog sync is still running"
 msgstr "模型目录同步仍在进行"
@@ -7932,8 +7932,8 @@ msgstr "无详细信息"
 msgid "No expiration dates reported for the available saved resets yet."
 msgstr "尚未报告可用的已保存重置的到期日期。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:544
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:554
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:550
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:560
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:359
 #, elixir-autogen, elixir-format
 msgid "No expiry"
@@ -8029,7 +8029,7 @@ msgstr "未报告模型"
 msgid "No model reported (info)"
 msgstr "未报告模型（信息）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:605
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:607
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:226
 #, elixir-autogen, elixir-format
 msgid "No models"
@@ -8315,7 +8315,7 @@ msgstr "尚未设置"
 msgid "Not stored in admin history"
 msgstr "不会存储在管理历史中"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:580
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:582
 #, elixir-autogen, elixir-format
 msgid "Notes"
 msgstr "备注"
@@ -8841,7 +8841,7 @@ msgstr "运营者邮件"
 msgid "Operator email could not be sent. Copy the temporary password now."
 msgstr "无法发送运营者邮件。请立即复制临时密码。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:587
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:589
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:117
 #, elixir-autogen, elixir-format
 msgid "Operator notes"
@@ -11378,7 +11378,7 @@ msgstr "请立即保存这些信息"
 msgid "Saved"
 msgstr "已保存"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:415
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:416
 #, elixir-autogen, elixir-format
 msgid "Saved model is not available in the current routable catalog"
 msgstr "已保存的模型不在当前可路由目录中"
@@ -11824,7 +11824,7 @@ msgstr "显示 %{label} 配额观测记录"
 msgid "Show %{label} quota observations; %{percent} remaining; %{detail}"
 msgstr "显示 %{label} 配额观测记录；剩余 %{percent}；%{detail}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:577
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:579
 #, elixir-autogen, elixir-format
 msgid "Show API key notes"
 msgstr "显示 API 密钥备注"
@@ -14630,6 +14630,7 @@ msgstr "已耗尽"
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card/saved_reset_meter.ex:215
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:60
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:475
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:409
 #, elixir-autogen, elixir-format
 msgid "expired"
 msgstr "已过期"
@@ -17191,7 +17192,7 @@ msgstr "调用方拥有的事务中不允许自动发布 Token 关联"
 msgid "catalog refreshed"
 msgstr "目录已刷新"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:440
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:441
 #, elixir-autogen, elixir-format
 msgid "catalog sync already running"
 msgstr "目录同步已在进行"
@@ -17206,7 +17207,7 @@ msgstr "目录同步失败"
 msgid "catalog sync in progress"
 msgstr "目录同步中"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:443
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:444
 #, elixir-autogen, elixir-format
 msgid "catalog sync no longer owns a running claim"
 msgstr "目录同步不再持有运行中的执行权"
@@ -17221,7 +17222,7 @@ msgstr "目录同步部分完成"
 msgid "catalog sync skipped"
 msgstr "已跳过目录同步"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:439
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:440
 #, elixir-autogen, elixir-format
 msgid "catalog sync timed out before completion"
 msgstr "目录同步在完成前超时"
@@ -17333,17 +17334,17 @@ msgstr "配额证据已陈旧，上次报告的重置时间未确认"
 msgid "model"
 msgstr "模型"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:437
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:438
 #, elixir-autogen, elixir-format
 msgid "model catalog sync failed"
 msgstr "模型目录同步失败"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:438
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:439
 #, elixir-autogen, elixir-format
 msgid "model catalog sync failed unexpectedly"
 msgstr "模型目录同步意外失败"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:444
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:445
 #, elixir-autogen, elixir-format
 msgid "model list request failed with %{status}"
 msgstr "模型列表请求失败，状态为 %{status}"
@@ -17643,7 +17644,7 @@ msgstr "上游访问令牌需要重新认证"
 msgid "upstream access token is refresh_due"
 msgstr "上游访问令牌需要刷新"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:442
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:443
 #, elixir-autogen, elixir-format
 msgid "upstream base URL is invalid"
 msgstr "上游基础 URL 无效"
@@ -17653,7 +17654,7 @@ msgstr "上游基础 URL 无效"
 msgid "upstream model"
 msgstr "上游模型"
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:441
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:442
 #, elixir-autogen, elixir-format
 msgid "upstream model catalog contains invalid entries"
 msgstr "上游模型目录包含无效条目"

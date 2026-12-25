@@ -406,6 +406,7 @@ defmodule CodexPoolerWeb.Admin.ApiKeysReadModel do
   def status_label("active"), do: gettext("active")
   def status_label("paused"), do: gettext("paused")
   def status_label("revoked"), do: gettext("revoked")
+  def status_label("expired"), do: gettext("expired")
   def status_label(status), do: status
 
   defp localize_model_selector_state(state) do

@@ -448,6 +448,9 @@ defmodule CodexPoolerWeb.Admin.ApiKeysLiveTest do
     assert has_element?(view, "#api-key-row-#{unused_key.id}-expires", "No expiry")
     assert has_element?(view, "#api-key-row-#{expired_key.id}-expires", "Expired")
     assert has_element?(view, "#api-key-row-#{expired_key.id}-expires", "2020")
+    assert has_element?(view, "#api-key-row-#{expired_key.id}-status", "expired")
+    refute has_element?(view, "#api-key-row-#{expired_key.id}-status", "active")
+    assert has_element?(view, "#api-key-row-#{used_key.id}-status", "active")
     refute has_element?(view, "[id$='-usage']")
 
     html = render(view)

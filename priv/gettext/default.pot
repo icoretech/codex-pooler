@@ -2579,7 +2579,7 @@ msgid "All expirations"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/rules.ex:250
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:599
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:601
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:152
 #: lib/codex_pooler_web/live/admin/forms/api_key_policy_form.ex:636
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:225
@@ -5514,7 +5514,7 @@ msgstr ""
 msgid "Expired alias ttl seconds"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:550
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:556
 #, elixir-autogen, elixir-format
 msgid "Expired · %{time}"
 msgstr ""
@@ -7286,7 +7286,7 @@ msgstr ""
 msgid "Manages only the Pools assigned below."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:426
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:427
 #, elixir-autogen, elixir-format
 msgid "Manual model cannot be verified until the catalog is available"
 msgstr ""
@@ -7297,7 +7297,7 @@ msgstr ""
 msgid "Manual model identifiers"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:425
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:426
 #, elixir-autogen, elixir-format
 msgid "Manual model will be allowed even though it is not in the catalog"
 msgstr ""
@@ -7561,17 +7561,17 @@ msgstr ""
 msgid "Model access"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:434
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:435
 #, elixir-autogen, elixir-format
 msgid "Model catalog has no routable models"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:433
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:434
 #, elixir-autogen, elixir-format
 msgid "Model catalog has not been synced yet"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:430
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:431
 #, elixir-autogen, elixir-format
 msgid "Model catalog is stale"
 msgstr ""
@@ -7586,13 +7586,13 @@ msgstr ""
 msgid "Model catalog needs attention"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:431
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:436
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:432
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:437
 #, elixir-autogen, elixir-format
 msgid "Model catalog sync failed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:429
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:430
 #, elixir-autogen, elixir-format
 msgid "Model catalog sync is still running"
 msgstr ""
@@ -8036,8 +8036,8 @@ msgstr ""
 msgid "No expiration dates reported for the available saved resets yet."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:544
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:554
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:550
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:560
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:359
 #, elixir-autogen, elixir-format
 msgid "No expiry"
@@ -8134,7 +8134,7 @@ msgstr ""
 msgid "No model reported (info)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:605
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:607
 #: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:226
 #, elixir-autogen, elixir-format
 msgid "No models"
@@ -8420,7 +8420,7 @@ msgstr ""
 msgid "Not stored in admin history"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:580
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:582
 #, elixir-autogen, elixir-format
 msgid "Notes"
 msgstr ""
@@ -8948,7 +8948,7 @@ msgstr ""
 msgid "Operator email could not be sent. Copy the temporary password now."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:587
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:589
 #: lib/codex_pooler_web/live/admin/components/pages/api_keys/wizard_components.ex:117
 #, elixir-autogen, elixir-format
 msgid "Operator notes"
@@ -11491,7 +11491,7 @@ msgstr ""
 msgid "Saved"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:415
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:416
 #, elixir-autogen, elixir-format
 msgid "Saved model is not available in the current routable catalog"
 msgstr ""
@@ -11937,7 +11937,7 @@ msgstr ""
 msgid "Show %{label} quota observations; %{percent} remaining; %{detail}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:577
+#: lib/codex_pooler_web/live/admin/components/pages/api_keys/page_components.ex:579
 #, elixir-autogen, elixir-format
 msgid "Show API key notes"
 msgstr ""
@@ -14746,6 +14746,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/account_card/saved_reset_meter.ex:215
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:60
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/saved_reset_components.ex:475
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:409
 #, elixir-autogen, elixir-format
 msgid "expired"
 msgstr ""
@@ -17321,7 +17322,7 @@ msgstr ""
 msgid "catalog refreshed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:440
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:441
 #, elixir-autogen, elixir-format
 msgid "catalog sync already running"
 msgstr ""
@@ -17336,7 +17337,7 @@ msgstr ""
 msgid "catalog sync in progress"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:443
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:444
 #, elixir-autogen, elixir-format
 msgid "catalog sync no longer owns a running claim"
 msgstr ""
@@ -17351,7 +17352,7 @@ msgstr ""
 msgid "catalog sync skipped"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:439
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:440
 #, elixir-autogen, elixir-format
 msgid "catalog sync timed out before completion"
 msgstr ""
@@ -17463,17 +17464,17 @@ msgstr ""
 msgid "model"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:437
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:438
 #, elixir-autogen, elixir-format
 msgid "model catalog sync failed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:438
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:439
 #, elixir-autogen, elixir-format
 msgid "model catalog sync failed unexpectedly"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:444
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:445
 #, elixir-autogen, elixir-format
 msgid "model list request failed with %{status}"
 msgstr ""
@@ -17773,7 +17774,7 @@ msgstr ""
 msgid "upstream access token is refresh_due"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:442
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:443
 #, elixir-autogen, elixir-format
 msgid "upstream base URL is invalid"
 msgstr ""
@@ -17783,7 +17784,7 @@ msgstr ""
 msgid "upstream model"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:441
+#: lib/codex_pooler_web/live/admin/read_models/api_keys_read_model.ex:442
 #, elixir-autogen, elixir-format
 msgid "upstream model catalog contains invalid entries"
 msgstr ""

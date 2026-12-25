@@ -385,9 +385,9 @@ defmodule CodexPoolerWeb.Admin.ApiKeyPageComponents do
             >
               <span
                 id={"api-key-row-#{api_key.id}-status"}
-                class={[AdminBadges.lifecycle_chip_class(api_key.status), "shrink-0"]}
+                class={[AdminBadges.lifecycle_chip_class(shown_status(api_key)), "shrink-0"]}
               >
-                {ApiKeysReadModel.status_label(api_key.status)}
+                {ApiKeysReadModel.status_label(shown_status(api_key))}
               </span>
               <span
                 :if={Map.get(api_key, :deletion) == :in_progress}
@@ -541,23 +541,25 @@ defmodule CodexPoolerWeb.Admin.ApiKeyPageComponents do
 
   defp last_used_label(_last_used_at, _datetime_preferences), do: gettext("Never used")
 
+  # An expired key keeps its stored status, but it opens nothing any more.
+  defp shown_status(%{status: "active", expires_at: %DateTime{} = expires_at}), do: if(expired?(expires_at), do: "expired", else: "active")
+  defp shown_status(%{status: status}), do: status
+
+  defp expired?(expires_at), do: DateTime.before?(expires_at, DateTime.utc_now())
+
   defp expiry_label(nil, _datetime_preferences), do: gettext("No expiry")
 
   defp expiry_label(%DateTime{} = expires_at, datetime_preferences) do
     formatted = DateTimeDisplay.format_datetime(expires_at, datetime_preferences)
 
-    if DateTime.compare(expires_at, DateTime.utc_now()) == :lt,
+    if expired?(expires_at),
       do: gettext("Expired · %{time}", time: formatted),
       else: formatted
   end
 
   defp expiry_label(_expires_at, _datetime_preferences), do: gettext("No expiry")
 
-  defp expiry_label_class(%DateTime{} = expires_at) do
-    if DateTime.compare(expires_at, DateTime.utc_now()) == :lt,
-      do: "font-medium text-error",
-      else: nil
-  end
+  defp expiry_label_class(%DateTime{} = expires_at), do: if(expired?(expires_at), do: "font-medium text-error")
 
   defp expiry_label_class(_expires_at), do: nil
 
