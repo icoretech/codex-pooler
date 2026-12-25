@@ -34,6 +34,22 @@ defmodule CodexPoolerWeb.Admin.PoolsLiveInventoryTest do
     end
   end
 
+  # Zeros and $0.00 looked like the traffic of a quiet Pool until the figures were there.
+  test "a card shows no traffic figures before they are read", %{conn: conn, scope: scope} do
+    pool = pool!(scope, "Figures pending")
+    {:ok, view, html} = live(conn, ~p"/admin/pools")
+    page = LazyHTML.from_document(html)
+    figure = fn id -> page |> LazyHTML.query("#pool-row-#{pool.id}-#{id}") |> LazyHTML.text() |> String.split() |> Enum.join(" ") end
+
+    assert figure.("request-throughput") == "… / …"
+    assert figure.("settled-cost") == "…"
+    assert figure.("traffic-histogram-total") == "… tokens / … requests"
+
+    await_traffic(view)
+    assert has_element?(view, "#pool-row-#{pool.id}-request-throughput", "0 / 0")
+    assert has_element?(view, "#pool-row-#{pool.id}-settled-cost", "$0.00")
+  end
+
   test "an account shared by two Pools counts once in the page total", %{conn: conn, scope: scope} do
     [first, second] = for name <- ["Shared one", "Shared two"], do: pool!(scope, name)
     %{identity: shared} = upstream_assignment_fixture(first)

@@ -5,6 +5,7 @@ defmodule CodexPoolerWeb.Admin.PoolsReadModelTest do
   alias CodexPoolerWeb.Admin.PoolsReadModel
 
   @traffic_fields [
+    :traffic_loaded?,
     :request_count,
     :tokens_per_second,
     :total_tokens,
@@ -50,6 +51,7 @@ defmodule CodexPoolerWeb.Admin.PoolsReadModelTest do
 
     [merged_visible, merged_untouched] = merged_rows
 
+    assert merged_visible.traffic_loaded?
     assert merged_visible.request_count == 3
     assert merged_visible.total_tokens == 300
     assert merged_visible.settled_cost_micros == 42
@@ -146,6 +148,7 @@ defmodule CodexPoolerWeb.Admin.PoolsReadModelTest do
       pool: %Pool{id: pool_id, name: name, slug: String.downcase(name), status: "active"},
       api_key_count: 4,
       upstream_count: 2,
+      traffic_loaded?: false,
       request_count: 0,
       tokens_per_second: nil,
       total_tokens: 0,

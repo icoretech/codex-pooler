@@ -95,6 +95,27 @@ defmodule CodexPoolerWeb.Admin.PoolsAsyncPauseLiveTest do
     end)
   end
 
+  # A failed read left an empty area on the card, under zeros that were never measured.
+  test "a failed traffic read is named on the card and leaves its figures open", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{name: "Failed sample", slug: "failed-sample"})
+    {:ok, view, _} = live(conn, ~p"/admin/pools")
+    render_async(view)
+    render_hook(view, "set_pool_traffic_visibility", %{"pool_id" => pool.id, "visible" => true})
+    expire_cooldown(view)
+    render_async(view)
+    expire_cooldown(view)
+
+    with_barrier(view, fn barrier ->
+      render_patch(view, ~p"/admin/pools?traffic_window=1h")
+      assert_receive {^barrier, task}, 5_000
+      send(task, {barrier, :lose_gate})
+      render_async(view)
+      assert has_element?(view, "#pool-row-#{pool.id}-traffic-histogram [data-role='pool-traffic-error']", "Traffic could not be loaded")
+      assert has_element?(view, "#pool-row-#{pool.id}-settled-cost", "…")
+      assert has_element?(view, "#pool-metric-requests", "…")
+    end)
+  end
+
   # PoolTrafficGate owns a checkout across the read. Queue real UI events
   # before releasing it instead of deadlocking the shared sandbox connection.
   defp release_after_events(view, task, barrier, actions, completion \\ :release) do
@@ -178,6 +199,10 @@ defmodule CodexPoolerWeb.Admin.PoolsAsyncPauseLiveTest do
 
               {^barrier, {:stale_owner, operator_id}} ->
                 Repo.query!("UPDATE admin_pool_traffic_gates SET owner_token = NULL, lease_expires_at = NULL WHERE operator_id = $1::text::uuid", [operator_id])
+
+              # The gate cannot be given back, so the read counts as failed.
+              {^barrier, :lose_gate} ->
+                Repo.query!("SELECT pg_advisory_unlock_all()")
 
               {^barrier, :exit} ->
                 Process.unlink(view.pid)

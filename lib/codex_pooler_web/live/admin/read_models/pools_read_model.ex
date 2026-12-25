@@ -52,6 +52,7 @@ defmodule CodexPoolerWeb.Admin.PoolsReadModel do
           required(:token_usage) => token_usage(),
           required(:token_histogram) => [map()],
           required(:request_histogram) => [map()],
+          required(:traffic_loaded?) => boolean(),
           required(:histogram_state) => :unobserved | :loading | :ready | :error,
           required(:settled_cost_micros) => non_neg_integer(),
           required(:traffic_window) => String.t(),
@@ -244,6 +245,7 @@ defmodule CodexPoolerWeb.Admin.PoolsReadModel do
         pool: pool,
         api_key_count: Map.get(api_key_counts, pool.id, 0),
         upstream_count: Map.get(upstream_counts, pool.id, 0),
+        traffic_loaded?: false,
         request_count: 0,
         tokens_per_second: nil,
         total_tokens: 0,
@@ -269,7 +271,8 @@ defmodule CodexPoolerWeb.Admin.PoolsReadModel do
   defp put_row_usage(pool_row, usage, histogram_by_pool_id) do
     row = %{
       pool_row
-      | request_count: usage.request_count,
+      | traffic_loaded?: true,
+        request_count: usage.request_count,
         tokens_per_second: usage.tokens_per_second,
         total_tokens: usage.total_tokens,
         latency_ms: usage.latency_ms,

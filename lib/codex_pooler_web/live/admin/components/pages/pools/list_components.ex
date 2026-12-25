@@ -515,18 +515,18 @@ defmodule CodexPoolerWeb.Admin.PoolListComponents do
             wrapper_class="min-w-0 pr-3 sm:px-3"
           >
             <span id={"pool-row-#{@pool_row.pool.id}-request-count"}>
-              {PoolsReadModel.format_metric_integer(@pool_row.request_count)}
+              {traffic_figure(@pool_row.traffic_loaded?, PoolsReadModel.format_metric_integer(@pool_row.request_count))}
             </span>
             <span aria-hidden="true"> / </span>
             <span id={"pool-row-#{@pool_row.pool.id}-tokens-per-sec"}>
-              {PoolsReadModel.format_metric_rate(@pool_row.tokens_per_second)}
+              {traffic_figure(@pool_row.traffic_loaded?, PoolsReadModel.format_metric_rate(@pool_row.tokens_per_second))}
             </span>
           </.pool_metric_link>
           <.pool_metric_link
             data_role="pool-cost-cell"
             href={~p"/admin/stats?pool_id=#{@pool_row.pool.id}"}
             label={gettext("Cost %{window}", window: @pool_row.traffic_window_label)}
-            value={PoolsReadModel.format_settled_cost_micros(@pool_row.settled_cost_micros)}
+            value={traffic_figure(@pool_row.traffic_loaded?, PoolsReadModel.format_settled_cost_micros(@pool_row.settled_cost_micros))}
             value_id={"pool-row-#{@pool_row.pool.id}-settled-cost"}
             wrapper_class="min-w-0 pl-3"
             position={:last}
@@ -536,6 +536,10 @@ defmodule CodexPoolerWeb.Admin.PoolListComponents do
     </article>
     """
   end
+
+  # The page is there before its traffic is read. A figure not read yet is no zero.
+  defp traffic_figure(true = _known?, value), do: value
+  defp traffic_figure(false = _known?, _value), do: "…"
 
   attr :data_role, :string, required: true
   attr :href, :string, required: true
@@ -624,12 +628,12 @@ defmodule CodexPoolerWeb.Admin.PoolListComponents do
             class="pool-token-histogram-total"
           >
             <span class="pool-token-histogram-value">
-              {@traffic_histogram_card.token_total_label}
+              {traffic_figure(@pool_row.histogram_state == :ready, @traffic_histogram_card.token_total_label)}
             </span>
             <span class="pool-token-histogram-label">{" " <> gettext("tokens")}</span>
             <span aria-hidden="true"> / </span>
             <span class="pool-token-histogram-value">
-              {@traffic_histogram_card.request_total_label}
+              {traffic_figure(@pool_row.histogram_state == :ready, @traffic_histogram_card.request_total_label)}
             </span>
             <span class="pool-token-histogram-label">
               {" " <> @traffic_histogram_card.request_total_unit}
@@ -696,7 +700,18 @@ defmodule CodexPoolerWeb.Admin.PoolListComponents do
           <p class="pool-activity-empty-copy">{gettext("Loading traffic")}</p>
         </div>
         <div
-          :if={@pool_row.histogram_state in [:unobserved, :error]}
+          :if={@pool_row.histogram_state == :error}
+          class="pool-activity-empty-state"
+          data-role="pool-traffic-error"
+          role="status"
+        >
+          <span class="pool-activity-empty-state-icon" aria-hidden="true">
+            <.icon name="hero-exclamation-triangle" class="size-4" />
+          </span>
+          <p class="pool-activity-empty-copy">{gettext("Traffic could not be loaded. The next update tries again.")}</p>
+        </div>
+        <div
+          :if={@pool_row.histogram_state == :unobserved}
           class="pool-token-histogram-plot admin-apex-bar-chart"
           aria-hidden="true"
         >

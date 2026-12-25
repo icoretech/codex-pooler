@@ -662,7 +662,7 @@ defmodule CodexPoolerWeb.Admin.PoolsLive do
     socket = socket |> assign(:pool_traffic_running?, false) |> schedule_pool_traffic_load_cooldown(cooldown_ms)
 
     if socket.assigns.pool_traffic_reason == :automatic and LiveUpdatesHooks.paused?(socket) do
-      {:noreply, socket |> assign(:pool_traffic_loading?, false) |> LiveUpdatesHooks.hold()}
+      {:noreply, socket |> assign(:pool_traffic_loading?, is_nil(socket.assigns.pool_traffic_usage)) |> LiveUpdatesHooks.hold()}
     else
       {:noreply, apply_result.(socket)}
     end
