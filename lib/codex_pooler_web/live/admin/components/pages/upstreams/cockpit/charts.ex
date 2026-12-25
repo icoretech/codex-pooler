@@ -224,7 +224,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Charts do
         <div class="grid min-w-0 gap-0.5">
           <h2 class="text-base font-semibold leading-5 text-base-content">{gettext("Request health")}</h2>
           <p class="text-xs leading-5 text-base-content/60">
-            {gettext("Traffic routed through this account · last 7 days")}
+            {gettext("Traffic routed through this account · last 7 days (UTC)")}
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -301,7 +301,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Charts do
           title={gettext("Requests the client closed before the response finished; not counted as failures")}
         />
         <.health_fact
-          label={gettext("Failure rate")}
+          id="request-health-failure-rate"
+          label={gettext("24h failure rate")}
           value={@model.failure_rate_label}
           title={gettext("Failed requests over the requests that were not cancelled by the client")}
         />
@@ -311,7 +312,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Charts do
         />
         <.health_fact
           :if={@model.p50_latency_label}
-          label={gettext("p50 latency")}
+          id="request-health-p50-latency"
+          label={gettext("24h p50 latency")}
           value={@model.p50_latency_label}
         />
       </div>
@@ -361,6 +363,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Charts do
         id="request-health-error-breakdown"
         class="border-t border-base-300/60"
       >
+        <p class="px-4 pb-1 pt-3 text-xs text-base-content/60">{gettext("Errors in the last 24h")}</p>
         <div
           :for={entry <- @model.error_breakdown}
           data-role="request-error-breakdown-row"

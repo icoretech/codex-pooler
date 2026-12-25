@@ -857,7 +857,7 @@ msgid "%{count} request"
 msgid_plural "%{count} requests"
 msgstr[0] "%{count} 个请求"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:450
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:453
 #, elixir-autogen, elixir-format
 msgid "%{count} request over seven days; %{failed} failed in the last 24h; failure rate %{rate}; %{cancelled} cancelled by the client, not counted as failures."
 msgid_plural "%{count} requests over seven days; %{failed} failed in the last 24h; failure rate %{rate}; %{cancelled} cancelled by the client, not counted as failures."
@@ -1017,7 +1017,7 @@ msgstr "%{date}必须是有效日期"
 msgid "%{date} timezone is unavailable; update your timezone in Settings"
 msgstr "%{date}的时区不可用；请在设置中更新时区"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:354
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:356
 #, elixir-autogen, elixir-format
 msgid "%{date}: %{succeeded} succeeded, %{failed} failed, %{cancelled} client cancelled, %{count} total request"
 msgid_plural "%{date}: %{succeeded} succeeded, %{failed} failed, %{cancelled} client cancelled, %{count} total requests"
@@ -1674,7 +1674,7 @@ msgstr "5-49 位活跃用户"
 msgid "50+ active users"
 msgstr "50+ 位活跃用户"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:309
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:310
 #, elixir-autogen, elixir-format
 msgid "7d requests"
 msgstr "7d 请求"
@@ -2018,7 +2018,7 @@ msgstr "账号已验证"
 msgid "Account-level quota recovery capacity: spent automatically by policy or through one queued manual attempt."
 msgstr "账号级配额恢复容量：按策略自动消耗，或通过一次排队的手动尝试消耗。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:411
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:414
 #, elixir-autogen, elixir-format
 msgid "Account-level windows and the saved-reset bank"
 msgstr "账号级窗口和已保存的重置储备"
@@ -3691,7 +3691,7 @@ msgid "Client"
 msgstr "客户端"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:98
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:441
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:444
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:828
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:314
 #: lib/codex_pooler_web/live/observatory/presentation.ex:427
@@ -5487,7 +5487,7 @@ msgid "Extra high"
 msgstr "极高"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:96
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:440
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:443
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:100
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:831
 #: lib/codex_pooler_web/live/observatory/presentation.ex:421
@@ -5511,7 +5511,7 @@ msgstr[0] "失败和重试请求的搜索范围为每个 Pool 分配的最近 %{
 msgid "Failed requests and account changes"
 msgstr "失败请求和账号变更"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:306
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:307
 #, elixir-autogen, elixir-format
 msgid "Failed requests over the requests that were not cancelled by the client"
 msgstr "失败请求占未被客户端取消的请求的比例"
@@ -5531,11 +5531,6 @@ msgstr "失败"
 #, elixir-autogen, elixir-format
 msgid "Failure code"
 msgstr "失败代码"
-
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:304
-#, elixir-autogen, elixir-format
-msgid "Failure rate"
-msgstr "失败率"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:376
 #, elixir-autogen, elixir-format
@@ -9923,7 +9918,7 @@ msgstr "配额证据 %{age}"
 msgid "Quota evidence age"
 msgstr "配额证据时间"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:409
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:412
 #, elixir-autogen, elixir-format
 msgid "Quota evidence is missing for this account"
 msgstr "缺少此账号的配额证据"
@@ -9945,7 +9940,7 @@ msgstr "配额已耗尽"
 msgid "Quota first"
 msgstr "配额优先"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:413
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:416
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/formatting.ex:208
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_projection.ex:1006
 #, elixir-autogen, elixir-format
@@ -10551,7 +10546,7 @@ msgstr "此账号的请求失败和审计活动将显示在这里。"
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:219
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:225
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:348
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:350
 #, elixir-autogen, elixir-format
 msgid "Request health"
 msgstr "请求健康"
@@ -11691,7 +11686,7 @@ msgstr "发送："
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:642
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:68
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:145
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:339
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:341
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:84
 #, elixir-autogen, elixir-format
 msgid "Series %{index}"
@@ -11903,7 +11898,7 @@ msgstr "显示 %{range}"
 
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:70
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:147
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:337
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:339
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:97
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:109
 #, elixir-autogen, elixir-format
@@ -11914,7 +11909,7 @@ msgstr "显示截至每个时间区间的累计总值。"
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:91
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:146
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:167
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:336
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:338
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:98
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:111
 #, elixir-autogen, elixir-format
@@ -12226,8 +12221,8 @@ msgid "Streaming responses"
 msgstr "流式响应"
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:95
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:439
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:445
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:442
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:448
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:830
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:313
 #: lib/codex_pooler_web/live/observatory/presentation.ex:420
@@ -12974,11 +12969,6 @@ msgstr "过去 %{window} 的流量：%{tokens} 个 Token 和%{requests}"
 #, elixir-autogen, elixir-format
 msgid "Traffic over time"
 msgstr "随时间变化的流量"
-
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:227
-#, elixir-autogen, elixir-format
-msgid "Traffic routed through this account · last 7 days"
-msgstr "通过此账号路由的流量 · 最近 7 天"
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:311
 #, elixir-autogen, elixir-format
@@ -13879,7 +13869,7 @@ msgstr "用户名"
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:641
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:67
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:144
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:338
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:340
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:83
 #, elixir-autogen, elixir-format
 msgid "Value"
@@ -14035,7 +14025,7 @@ msgstr "WebSocket 所有者空闲超时（ms）"
 msgid "Websocket owner post-detach retention (ms)"
 msgstr "Websocket 所有者脱离后的保留时间（ms）"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:414
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:417
 #, elixir-autogen, elixir-format
 msgid "Weekly-only"
 msgstr "仅每周"
@@ -14358,7 +14348,7 @@ msgstr "字节"
 msgid "cache n/a"
 msgstr "缓存不可用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:444
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:447
 #, elixir-autogen, elixir-format
 msgid "cancellations"
 msgstr "取消"
@@ -14699,7 +14689,7 @@ msgid "failed"
 msgstr "失败"
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:309
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:444
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:447
 #, elixir-autogen, elixir-format
 msgid "failures"
 msgstr "失败"
@@ -15115,7 +15105,7 @@ msgstr "现在"
 msgid "number of proxies between the internet and the pooler, including the one connected directly; 0 uses trusted-CIDR walking."
 msgstr "互联网与 Pooler 之间的代理数量，包括直接连接的代理；设为 0 时使用可信 CIDR 逐级回溯。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:422
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:425
 #, elixir-autogen, elixir-format
 msgid "off"
 msgstr "关"
@@ -15125,12 +15115,12 @@ msgstr "关"
 msgid "ok"
 msgstr "正常"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:421
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:424
 #, elixir-autogen, elixir-format
 msgid "on · blocked/expiring"
 msgstr "开 · 阻塞/即将到期"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:420
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:423
 #, elixir-autogen, elixir-format
 msgid "on · near limit"
 msgstr "开 · 接近上限"
@@ -15165,11 +15155,6 @@ msgstr "开放"
 #, elixir-autogen, elixir-format
 msgid "operator"
 msgstr "运营者"
-
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:314
-#, elixir-autogen, elixir-format
-msgid "p50 latency"
-msgstr "p50 延迟"
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:46
 #, elixir-autogen, elixir-format
@@ -15410,9 +15395,9 @@ msgstr "请求强度：%{effort}"
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:988
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:56
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:61
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:334
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:444
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:445
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:336
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:447
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:448
 #, elixir-autogen, elixir-format
 msgid "requests"
 msgstr "请求"
@@ -15728,7 +15713,7 @@ msgstr "请准确输入当前账号标签"
 msgid "unavailable"
 msgstr "不可用"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:470
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:473
 #, elixir-autogen, elixir-format
 msgid "unclassified failure"
 msgstr "未分类的失败"
@@ -18791,3 +18776,23 @@ msgstr "要管理此账号，你必须拥有使用此上游的所有 Pool 的访
 #, elixir-autogen, elixir-format
 msgid "This auth.json belongs to another account. Nothing was changed."
 msgstr "此 auth.json 属于另一个账号。未做任何更改。"
+
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:305
+#, elixir-autogen, elixir-format
+msgid "24h failure rate"
+msgstr "24h 失败率"
+
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:316
+#, elixir-autogen, elixir-format
+msgid "24h p50 latency"
+msgstr "24h p50 延迟"
+
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:366
+#, elixir-autogen, elixir-format
+msgid "Errors in the last 24h"
+msgstr "最近 24 小时的错误"
+
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:227
+#, elixir-autogen, elixir-format
+msgid "Traffic routed through this account · last 7 days (UTC)"
+msgstr "通过此账号路由的流量 · 最近 7 天（UTC）"

@@ -5938,6 +5938,24 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitLiveTest do
     end
   end
 
+  # The section is headed by its seven days, so a figure of another window names it.
+  test "request health names the window of every 24 hour figure", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{slug: "health-windows", name: "Health windows"})
+    %{identity: identity, assignment: assignment} = upstream_assignment_fixture(pool)
+    now = DateTime.utc_now()
+    request_health_request_fixture(pool, assignment, %{status: "failed", admitted_at: DateTime.add(now, -1, :hour)})
+    request_health_request_fixture(pool, assignment, %{status: "succeeded", admitted_at: DateTime.add(now, -2, :hour), completed_at: DateTime.add(now, -7_199, :second)})
+
+    {:ok, view, _html} = live(conn, ~p"/admin/upstreams/#{identity.id}")
+    await_cockpit_metrics!(view)
+
+    assert has_element?(view, "#request-health-failure-rate", "24h failure rate")
+    assert has_element?(view, "#request-health-failure-rate", "50.0%")
+    assert has_element?(view, "#request-health-p50-latency", "24h p50 latency")
+    assert has_element?(view, "#request-health-error-breakdown", "Errors in the last 24h")
+    assert has_element?(view, "#request-health-error-breakdown [data-role='request-error-breakdown-row']")
+  end
+
   test "manual refresh computes request metrics outside the LiveView process", %{
     conn: conn,
     scope: scope

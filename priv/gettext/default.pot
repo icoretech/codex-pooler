@@ -891,7 +891,7 @@ msgid_plural "%{count} requests"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:450
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:453
 #, elixir-autogen, elixir-format
 msgid "%{count} request over seven days; %{failed} failed in the last 24h; failure rate %{rate}; %{cancelled} cancelled by the client, not counted as failures."
 msgid_plural "%{count} requests over seven days; %{failed} failed in the last 24h; failure rate %{rate}; %{cancelled} cancelled by the client, not counted as failures."
@@ -1073,7 +1073,7 @@ msgstr ""
 msgid "%{date} timezone is unavailable; update your timezone in Settings"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:354
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:356
 #, elixir-autogen, elixir-format
 msgid "%{date}: %{succeeded} succeeded, %{failed} failed, %{cancelled} client cancelled, %{count} total request"
 msgid_plural "%{date}: %{succeeded} succeeded, %{failed} failed, %{cancelled} client cancelled, %{count} total requests"
@@ -1764,7 +1764,7 @@ msgstr ""
 msgid "50+ active users"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:309
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:310
 #, elixir-autogen, elixir-format
 msgid "7d requests"
 msgstr ""
@@ -2108,7 +2108,7 @@ msgstr ""
 msgid "Account-level quota recovery capacity: spent automatically by policy or through one queued manual attempt."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:411
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:414
 #, elixir-autogen, elixir-format
 msgid "Account-level windows and the saved-reset bank"
 msgstr ""
@@ -3785,7 +3785,7 @@ msgid "Client"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:98
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:441
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:444
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:828
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:314
 #: lib/codex_pooler_web/live/observatory/presentation.ex:427
@@ -5586,7 +5586,7 @@ msgid "Extra high"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:96
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:440
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:443
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:100
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:831
 #: lib/codex_pooler_web/live/observatory/presentation.ex:421
@@ -5611,7 +5611,7 @@ msgstr[1] ""
 msgid "Failed requests and account changes"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:306
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:307
 #, elixir-autogen, elixir-format
 msgid "Failed requests over the requests that were not cancelled by the client"
 msgstr ""
@@ -5630,11 +5630,6 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/read_models/alert_incidents_read_model.ex:461
 #, elixir-autogen, elixir-format
 msgid "Failure code"
-msgstr ""
-
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:304
-#, elixir-autogen, elixir-format
-msgid "Failure rate"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/detail_drawer/rows.ex:376
@@ -10032,7 +10027,7 @@ msgstr ""
 msgid "Quota evidence age"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:409
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:412
 #, elixir-autogen, elixir-format
 msgid "Quota evidence is missing for this account"
 msgstr ""
@@ -10054,7 +10049,7 @@ msgstr ""
 msgid "Quota first"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:413
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:416
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/formatting.ex:208
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_projection.ex:1006
 #, elixir-autogen, elixir-format
@@ -10661,7 +10656,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:219
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:225
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:348
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:350
 #, elixir-autogen, elixir-format
 msgid "Request health"
 msgstr ""
@@ -11804,7 +11799,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:642
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:68
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:145
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:339
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:341
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:84
 #, elixir-autogen, elixir-format
 msgid "Series %{index}"
@@ -12017,7 +12012,7 @@ msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:70
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:147
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:337
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:339
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:97
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:109
 #, elixir-autogen, elixir-format
@@ -12028,7 +12023,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:91
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:146
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:167
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:336
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:338
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:98
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:111
 #, elixir-autogen, elixir-format
@@ -12340,8 +12335,8 @@ msgid "Streaming responses"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/request_logs/display/status.ex:95
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:439
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:445
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:442
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:448
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:830
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:313
 #: lib/codex_pooler_web/live/observatory/presentation.ex:420
@@ -13088,11 +13083,6 @@ msgstr ""
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:103
 #, elixir-autogen, elixir-format
 msgid "Traffic over time"
-msgstr ""
-
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:227
-#, elixir-autogen, elixir-format
-msgid "Traffic routed through this account · last 7 days"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:311
@@ -13994,7 +13984,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:641
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:67
 #: lib/codex_pooler_web/live/admin/components/pages/stats/presentation_charts.ex:144
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:338
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:340
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:83
 #, elixir-autogen, elixir-format
 msgid "Value"
@@ -14150,7 +14140,7 @@ msgstr ""
 msgid "Websocket owner post-detach retention (ms)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:414
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:417
 #, elixir-autogen, elixir-format
 msgid "Weekly-only"
 msgstr ""
@@ -14474,7 +14464,7 @@ msgstr ""
 msgid "cache n/a"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:444
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:447
 #, elixir-autogen, elixir-format
 msgid "cancellations"
 msgstr ""
@@ -14815,7 +14805,7 @@ msgid "failed"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/gateway.ex:309
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:444
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:447
 #, elixir-autogen, elixir-format
 msgid "failures"
 msgstr ""
@@ -15235,7 +15225,7 @@ msgstr ""
 msgid "number of proxies between the internet and the pooler, including the one connected directly; 0 uses trusted-CIDR walking."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:422
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:425
 #, elixir-autogen, elixir-format
 msgid "off"
 msgstr ""
@@ -15245,12 +15235,12 @@ msgstr ""
 msgid "ok"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:421
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:424
 #, elixir-autogen, elixir-format
 msgid "on · blocked/expiring"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:420
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:423
 #, elixir-autogen, elixir-format
 msgid "on · near limit"
 msgstr ""
@@ -15284,11 +15274,6 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/shared/operator_components/dialogs.ex:535
 #, elixir-autogen, elixir-format
 msgid "operator"
-msgstr ""
-
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:314
-#, elixir-autogen, elixir-format
-msgid "p50 latency"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/formatting.ex:46
@@ -15531,9 +15516,9 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:988
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:56
 #: lib/codex_pooler_web/live/admin/components/pages/stats/traffic_chart.ex:61
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:334
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:444
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:445
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:336
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:447
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:448
 #, elixir-autogen, elixir-format
 msgid "requests"
 msgstr ""
@@ -15850,7 +15835,7 @@ msgstr ""
 msgid "unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:470
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:473
 #, elixir-autogen, elixir-format
 msgid "unclassified failure"
 msgstr ""
@@ -18921,4 +18906,24 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/pages/upstreams_live/workflow_error.ex:43
 #, elixir-autogen, elixir-format
 msgid "This auth.json belongs to another account. Nothing was changed."
+msgstr ""
+
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:305
+#, elixir-autogen, elixir-format
+msgid "24h failure rate"
+msgstr ""
+
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:316
+#, elixir-autogen, elixir-format
+msgid "24h p50 latency"
+msgstr ""
+
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:366
+#, elixir-autogen, elixir-format
+msgid "Errors in the last 24h"
+msgstr ""
+
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/charts.ex:227
+#, elixir-autogen, elixir-format
+msgid "Traffic routed through this account · last 7 days (UTC)"
 msgstr ""
