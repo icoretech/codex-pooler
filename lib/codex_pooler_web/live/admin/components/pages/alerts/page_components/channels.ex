@@ -105,7 +105,7 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Channels do
                   id={"alert-channel-row-#{channel.id}-secret"}
                   class="text-xs text-base-content/70"
                 >
-                  {gettext("Signing secret %{status}", status: AlertChannelForm.secret_status_label(channel.webhook_signing_secret_key_version))}
+                  {channel_secret_label(channel)}
                 </td>
                 <td class="text-right">
                   <div class="flex justify-end gap-2">
@@ -319,6 +319,11 @@ defmodule CodexPoolerWeb.Admin.AlertsPageComponents.Channels do
   end
 
   defp channel_endpoint_label(_channel), do: gettext("not configured")
+
+  defp channel_secret_label(%{channel_type: "webhook"} = channel),
+    do: gettext("Signing secret %{status}", status: AlertChannelForm.secret_status_label(channel.webhook_signing_secret_key_version))
+
+  defp channel_secret_label(_channel), do: gettext("Not applicable")
 
   defp channel_form_secret_status(%{webhook_signing_secret_key_version: key_version}),
     do: AlertChannelForm.secret_status_label(key_version)

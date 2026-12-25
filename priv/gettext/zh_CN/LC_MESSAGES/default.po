@@ -8266,6 +8266,7 @@ msgstr "未找到"
 msgid "Not Implemented"
 msgstr "未实现"
 
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:326
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:210
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:379
 #: lib/codex_pooler_web/live/observatory/presentation.ex:346
@@ -11954,7 +11955,7 @@ msgstr "正在登录…"
 msgid "Signing secret"
 msgstr "签名密钥"
 
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:108
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:324
 #, elixir-autogen, elixir-format
 msgid "Signing secret %{status}"
 msgstr "签名密钥%{status}"
@@ -15049,7 +15050,7 @@ msgid "not available"
 msgstr "不可用"
 
 #: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:321
-#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:326
+#: lib/codex_pooler_web/live/admin/components/pages/alerts/page_components/channels.ex:331
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:402
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/form_controls.ex:404
 #: lib/codex_pooler_web/live/admin/components/pages/system/page_components/metrics.ex:101

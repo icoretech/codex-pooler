@@ -731,6 +731,10 @@ defmodule CodexPoolerWeb.Admin.AlertsLiveTest do
              "ops-alerts@example.com"
            )
 
+    # Only webhooks are signed, so an email channel lacks nothing.
+    refute has_element?(view, "#alert-channel-row-#{channel.id}-secret", "not configured")
+    assert has_element?(view, "#alert-channel-row-#{channel.id}-secret", "Not applicable")
+
     assert has_element?(view, "#alert-channel-disable-#{channel.id}")
   end
 
