@@ -1376,7 +1376,7 @@ msgid_plural "%{retries} retries failed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/observatory_live.ex:301
+#: lib/codex_pooler_web/live/observatory_live.ex:306
 #, elixir-autogen, elixir-format
 msgid "%{seconds}s ago"
 msgstr ""
@@ -3338,7 +3338,7 @@ msgstr ""
 msgid "Building request health and Pool contribution for this account."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:272
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:666
 #, elixir-autogen, elixir-format
 msgid "Building the dashboard for the Pools and window you picked."
 msgstr ""
@@ -3485,7 +3485,7 @@ msgstr ""
 msgid "Catalog unavailable"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:273
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:668
 #, elixir-autogen, elixir-format
 msgid "Change filters or sign in with an operator account that can manage pools."
 msgstr ""
@@ -3602,7 +3602,7 @@ msgstr ""
 msgid "Choose a private password"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:47
+#: lib/codex_pooler_web/live/observatory/components/states.ex:48
 #, elixir-autogen, elixir-format
 msgid "Choose another window or wait for new usage to arrive."
 msgstr ""
@@ -3965,7 +3965,7 @@ msgstr ""
 msgid "Codex token exchange failed"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:39
+#: lib/codex_pooler_web/live/observatory/components/states.ex:40
 #, elixir-autogen, elixir-format
 msgid "Collecting the selected window."
 msgstr ""
@@ -4120,7 +4120,7 @@ msgstr ""
 msgid "Connection idle bound (ms)"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory_live.ex:290
+#: lib/codex_pooler_web/live/observatory_live.ex:295
 #, elixir-autogen, elixir-format
 msgid "Connection interrupted"
 msgstr ""
@@ -4966,7 +4966,7 @@ msgstr ""
 msgid "Disabling this operator account gate preserves keys, but existing MCP clients fail immediately."
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory_live.ex:291
+#: lib/codex_pooler_web/live/observatory_live.ex:296
 #, elixir-autogen, elixir-format
 msgid "Disconnected"
 msgstr ""
@@ -5748,7 +5748,7 @@ msgstr ""
 msgid "Filter keys…"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:239
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:657
 #, elixir-autogen, elixir-format
 msgid "Filters were not applied"
 msgstr ""
@@ -6670,17 +6670,17 @@ msgstr ""
 msgid "Language updated"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:636
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:640
 #, elixir-autogen, elixir-format
 msgid "Last %{count} day"
 msgid_plural "Last %{count} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:633
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:634
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:635
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:644
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:637
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:638
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:639
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:648
 #, elixir-autogen, elixir-format
 msgid "Last %{count} hour"
 msgid_plural "Last %{count} hours"
@@ -6936,7 +6936,7 @@ msgid "Lite for %{model}"
 msgstr ""
 
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:141
-#: lib/codex_pooler_web/live/observatory_live.ex:300
+#: lib/codex_pooler_web/live/observatory_live.ex:305
 #, elixir-autogen, elixir-format
 msgid "Live"
 msgstr ""
@@ -7055,7 +7055,7 @@ msgstr ""
 msgid "Loading requests…"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:269
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:276
 #, elixir-autogen, elixir-format
 msgid "Loading stats"
 msgstr ""
@@ -7070,7 +7070,7 @@ msgstr ""
 msgid "Loading traffic"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:38
+#: lib/codex_pooler_web/live/observatory/components/states.ex:39
 #, elixir-autogen, elixir-format
 msgid "Loading usage"
 msgstr ""
@@ -7949,7 +7949,7 @@ msgid "No alert rules"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:59
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:614
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:618
 #, elixir-autogen, elixir-format
 msgid "No assigned Pools"
 msgstr ""
@@ -8300,7 +8300,7 @@ msgstr ""
 msgid "No usage"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:46
+#: lib/codex_pooler_web/live/observatory/components/states.ex:47
 #, elixir-autogen, elixir-format
 msgid "No usage in this window"
 msgstr ""
@@ -9287,7 +9287,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/forms/upstream_filter_form.ex:92
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:515
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:141
-#: lib/codex_pooler_web/live/observatory_live.ex:294
+#: lib/codex_pooler_web/live/observatory_live.ex:299
 #, elixir-autogen, elixir-format
 msgid "Paused"
 msgstr ""
@@ -9299,7 +9299,7 @@ msgid_plural "Paused on %{count} usage hosts; the latest deadline is shown."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/codex_pooler_web/live/observatory_live.ex:297
+#: lib/codex_pooler_web/live/observatory_live.ex:302
 #, elixir-autogen, elixir-format
 msgid "Paused while hidden"
 msgstr ""
@@ -10093,7 +10093,7 @@ msgstr ""
 msgid "Quota, health and required continuity always apply."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:203
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:207
 #, elixir-autogen, elixir-format
 msgid "Range"
 msgstr ""
@@ -10359,7 +10359,7 @@ msgstr ""
 msgid "Refresh active accounts near token expiry, including busy accounts. Disabling this leaves manual refresh, recovery, and refresh after authentication failure enabled."
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory_live.ex:289
+#: lib/codex_pooler_web/live/observatory_live.ex:294
 #, elixir-autogen, elixir-format
 msgid "Refresh disconnected"
 msgstr ""
@@ -10381,18 +10381,18 @@ msgid "Refresh failed"
 msgstr ""
 
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:134
-#: lib/codex_pooler_web/live/observatory_live.ex:298
+#: lib/codex_pooler_web/live/observatory_live.ex:303
 #, elixir-autogen, elixir-format
 msgid "Refresh live"
 msgstr ""
 
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:134
-#: lib/codex_pooler_web/live/observatory_live.ex:292
+#: lib/codex_pooler_web/live/observatory_live.ex:297
 #, elixir-autogen, elixir-format
 msgid "Refresh paused"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory_live.ex:295
+#: lib/codex_pooler_web/live/observatory_live.ex:300
 #, elixir-autogen, elixir-format
 msgid "Refresh paused while tab hidden"
 msgstr ""
@@ -10880,6 +10880,7 @@ msgid "Retries"
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/pages/lens_live.ex:211
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "Retry"
 msgstr ""
@@ -11578,7 +11579,7 @@ msgstr ""
 msgid "Scheduled recovery refreshes an active account once its access token is this close to expiring, so an account with no traffic cannot age into required re-authentication. Accounts already inside the margin are retried on a bounded cooldown, not on every recovery pass."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:183
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:187
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_observations.ex:217
 #, elixir-autogen, elixir-format
 msgid "Scope"
@@ -12012,7 +12013,9 @@ msgstr ""
 msgid "Showing interval values for each time bucket."
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:57
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:660
+#: lib/codex_pooler_web/live/observatory/components/states.ex:58
+#: lib/codex_pooler_web/live/observatory/components/states.ex:72
 #, elixir-autogen, elixir-format
 msgid "Showing the last known usage."
 msgstr ""
@@ -12178,7 +12181,7 @@ msgstr ""
 msgid "Stats"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:269
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:276
 #, elixir-autogen, elixir-format
 msgid "Stats are not available"
 msgstr ""
@@ -12962,7 +12965,7 @@ msgstr ""
 msgid "Tokens · Cached"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:172
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:176
 #, elixir-autogen, elixir-format
 msgid "Tokens, spend, latency, and cache activity for the Pools and window you pick."
 msgstr ""
@@ -13120,7 +13123,8 @@ msgstr ""
 msgid "Trusted proxies"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:71
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:659
+#: lib/codex_pooler_web/live/observatory/components/states.ex:72
 #, elixir-autogen, elixir-format
 msgid "Try again shortly."
 msgstr ""
@@ -13437,7 +13441,7 @@ msgstr ""
 msgid "Update the operator label shown on this page and on the upstream account list."
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory_live.ex:270
+#: lib/codex_pooler_web/live/observatory_live.ex:275
 #, elixir-autogen, elixir-format
 msgid "Update unavailable"
 msgstr ""
@@ -13452,15 +13456,15 @@ msgstr ""
 msgid "Updates arrive by polling — slightly slower but complete."
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:56
+#: lib/codex_pooler_web/live/observatory/components/states.ex:57
 #: lib/codex_pooler_web/live/observatory_live.ex:26
 #: lib/codex_pooler_web/live/observatory_live.ex:67
-#: lib/codex_pooler_web/live/observatory_live.ex:293
+#: lib/codex_pooler_web/live/observatory_live.ex:298
 #, elixir-autogen, elixir-format
 msgid "Updates paused"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory_live.ex:296
+#: lib/codex_pooler_web/live/observatory_live.ex:301
 #, elixir-autogen, elixir-format
 msgid "Updates paused while hidden"
 msgstr ""
@@ -13476,7 +13480,7 @@ msgid "Updating password..."
 msgstr ""
 
 #: lib/codex_pooler_web/live/observatory_live.ex:26
-#: lib/codex_pooler_web/live/observatory_live.ex:299
+#: lib/codex_pooler_web/live/observatory_live.ex:304
 #, elixir-autogen, elixir-format
 msgid "Updating usage"
 msgstr ""
@@ -13812,7 +13816,7 @@ msgstr ""
 msgid "Upstreams"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:171
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:175
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:386
 #, elixir-autogen, elixir-format
 msgid "Usage"
@@ -13828,7 +13832,8 @@ msgstr ""
 msgid "Usage complete"
 msgstr ""
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:70
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:656
+#: lib/codex_pooler_web/live/observatory/components/states.ex:71
 #, elixir-autogen, elixir-format
 msgid "Usage is temporarily unavailable"
 msgstr ""
@@ -14307,12 +14312,12 @@ msgstr ""
 msgid "active"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:649
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:661
 #, elixir-autogen, elixir-format
 msgid "admin statistics require an authenticated operator"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:629
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:633
 #, elixir-autogen, elixir-format
 msgid "all visible pools"
 msgstr ""
@@ -15298,7 +15303,7 @@ msgstr ""
 msgid "pool assignment was not found"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:650
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:662
 #, elixir-autogen, elixir-format
 msgid "pool filter is not available"
 msgstr ""
@@ -15650,7 +15655,8 @@ msgstr ""
 msgid "stale"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:652
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:664
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:667
 #, elixir-autogen, elixir-format
 msgid "statistics could not be loaded"
 msgstr ""
@@ -15972,7 +15978,7 @@ msgstr ""
 msgid "waiting"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:651
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:663
 #, elixir-autogen, elixir-format
 msgid "window must be one of 1h, 5h, 24h, or 7d"
 msgstr ""

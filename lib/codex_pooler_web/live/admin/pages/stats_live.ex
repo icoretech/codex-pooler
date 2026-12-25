@@ -80,6 +80,10 @@ defmodule CodexPoolerWeb.Admin.StatsLive do
 
   def handle_event("set_leaderboard_sort", _params, socket), do: {:noreply, socket}
 
+  def handle_event("retry_stats", _params, socket) do
+    {:noreply, request_stats_dashboard(socket, socket.assigns.current_params)}
+  end
+
   @impl true
   def handle_info({Events, %{pool_id: pool_id, topics: topics}}, socket) do
     if stats_event?(topics) and MapSet.member?(socket.assigns.subscribed_pool_ids, pool_id) do
@@ -236,9 +240,12 @@ defmodule CodexPoolerWeb.Admin.StatsLive do
         <div :if={@filter_error} id="stats-filter-error" class="alert alert-warning items-start">
           <.icon name="hero-exclamation-triangle" class="size-5" />
           <div>
-            <p class="font-semibold">{gettext("Filters were not applied")}</p>
-            <p class="text-sm">{stats_error_message(@filter_error)}</p>
+            <p class="font-semibold">{stats_error_title(@filter_error)}</p>
+            <p class="text-sm">{stats_error_message(@filter_error, @dashboard)}</p>
           </div>
+          <button :if={load_failed?(@filter_error)} id="stats-retry" type="button" phx-click="retry_stats" class="btn btn-sm sm:ml-auto">
+            {gettext("Retry")}
+          </button>
         </div>
 
         <%= if @dashboard do %>
@@ -267,11 +274,7 @@ defmodule CodexPoolerWeb.Admin.StatsLive do
           <AdminComponents.empty_state
             id={if @dashboard_loading?, do: "stats-dashboard-loading", else: "stats-dashboard-error"}
             title={if @dashboard_loading?, do: gettext("Loading stats"), else: gettext("Stats are not available")}
-            description={
-              if @dashboard_loading?,
-                do: gettext("Building the dashboard for the Pools and window you picked."),
-                else: gettext("Change filters or sign in with an operator account that can manage pools.")
-            }
+            description={stats_placeholder_description(@dashboard_loading?, @filter_error)}
             icon={if @dashboard_loading?, do: "hero-arrow-path", else: "hero-chart-bar"}
             loading?={@dashboard_loading?}
           />
@@ -413,9 +416,10 @@ defmodule CodexPoolerWeb.Admin.StatsLive do
     )
   end
 
+  # The figures still on screen belong to the filters in force, because a request
+  # for other ones clears them first, so a failed rebuild leaves them there.
   defp apply_stats_dashboard_result(socket, {:error, error}) do
     assign(socket,
-      dashboard: nil,
       dashboard_loading?: false,
       filter_error: error,
       stats_dashboard_rerun?: false
@@ -646,10 +650,22 @@ defmodule CodexPoolerWeb.Admin.StatsLive do
     end)
   end
 
-  defp stats_error_message(%{code: :unauthorized}), do: gettext("admin statistics require an authenticated operator")
-  defp stats_error_message(%{code: :pool_not_found}), do: gettext("pool filter is not available")
-  defp stats_error_message(%{code: :invalid_window}), do: gettext("window must be one of 1h, 5h, 24h, or 7d")
-  defp stats_error_message(_error), do: gettext("statistics could not be loaded")
+  defp load_failed?(%{code: :load_failed}), do: true
+  defp load_failed?(_error), do: false
+
+  defp stats_error_title(%{code: :load_failed}), do: gettext("Usage is temporarily unavailable")
+  defp stats_error_title(_error), do: gettext("Filters were not applied")
+
+  defp stats_error_message(%{code: :load_failed}, nil), do: gettext("Try again shortly.")
+  defp stats_error_message(%{code: :load_failed}, _dashboard), do: gettext("Showing the last known usage.")
+  defp stats_error_message(%{code: :unauthorized}, _dashboard), do: gettext("admin statistics require an authenticated operator")
+  defp stats_error_message(%{code: :pool_not_found}, _dashboard), do: gettext("pool filter is not available")
+  defp stats_error_message(%{code: :invalid_window}, _dashboard), do: gettext("window must be one of 1h, 5h, 24h, or 7d")
+  defp stats_error_message(_error, _dashboard), do: gettext("statistics could not be loaded")
+
+  defp stats_placeholder_description(true, _error), do: gettext("Building the dashboard for the Pools and window you picked.")
+  defp stats_placeholder_description(false, %{code: :load_failed}), do: gettext("statistics could not be loaded")
+  defp stats_placeholder_description(false, _error), do: gettext("Change filters or sign in with an operator account that can manage pools.")
 
   defp normalize_window(window) when window in ["1h", "5h", "24h", "7d"], do: window
   defp normalize_window(_window), do: "24h"

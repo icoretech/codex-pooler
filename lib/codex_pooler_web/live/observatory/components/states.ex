@@ -10,11 +10,12 @@ defmodule CodexPoolerWeb.Observatory.Components.States do
   alias CodexPoolerWeb.CoreComponents
 
   attr :state, :atom, required: true
+  attr :last_known, :boolean, default: false, doc: "whether the figures of the last successful read stay on screen"
 
   @spec state(map()) :: Phoenix.LiveView.Rendered.t()
   def state(%{state: state} = assigns)
       when state in [:loading, :empty, :stale, :error] do
-    assigns = assign(assigns, :state_id, state_id(state))
+    assigns = assigns |> assign(:state_id, state_id(state)) |> assign_new(:last_known, fn -> false end)
 
     ~H"""
     <div
@@ -68,7 +69,7 @@ defmodule CodexPoolerWeb.Observatory.Components.States do
             />
             <div class="grid gap-0.5">
               <p class="font-semibold text-base-content">{gettext("Usage is temporarily unavailable")}</p>
-              <p class="text-base-content/70">{gettext("Try again shortly.")}</p>
+              <p class="text-base-content/70">{if @last_known, do: gettext("Showing the last known usage."), else: gettext("Try again shortly.")}</p>
             </div>
           </div>
       <% end %>

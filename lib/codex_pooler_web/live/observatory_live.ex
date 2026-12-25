@@ -183,13 +183,13 @@ defmodule CodexPoolerWeb.ObservatoryLive do
           class={["grid gap-3 py-4", @refreshing && "opacity-40 transition-opacity"]}
         >
           <div :if={@loading}><States.state state={:loading} /></div>
-          <div :if={@observatory_state == :error}><States.state state={:error} /></div>
+          <div :if={@observatory_state == :error}><States.state state={:error} last_known={@observatory_report != nil} /></div>
           <div :if={@observatory_state == :empty}><States.state state={:empty} /></div>
           <div :if={@observatory_state == :stale}><States.state state={:stale} /></div>
         </div>
 
         <div
-          :if={@observatory_report && @observatory_state in [:ready, :partial, :stale]}
+          :if={@observatory_report && @observatory_state in [:ready, :partial, :stale, :error]}
           id="observatory-widgets"
           class={[
             "mt-4 grid min-w-0 gap-6",
@@ -264,13 +264,18 @@ defmodule CodexPoolerWeb.ObservatoryLive do
     )
   end
 
+  # A failed read keeps the last figures of the same window on screen. The ones
+  # of the window before a switch would answer for a window nobody selected.
   defp apply_refresh_result(socket, generation, _error) do
+    report = socket.assigns.observatory_report
+    report = if report && report.window.key == socket.assigns.selected_window, do: report
+
     assign(socket,
       applied_generation: generation,
       freshness: gettext("Update unavailable"),
       loading: false,
       refreshing: false,
-      observatory_report: nil,
+      observatory_report: report,
       outcomes_page: nil,
       observatory_state: :error
     )

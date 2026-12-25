@@ -1305,7 +1305,7 @@ msgid "%{retries} retry failed"
 msgid_plural "%{retries} retries failed"
 msgstr[0] "%{retries} 次重试失败"
 
-#: lib/codex_pooler_web/live/observatory_live.ex:301
+#: lib/codex_pooler_web/live/observatory_live.ex:306
 #, elixir-autogen, elixir-format
 msgid "%{seconds}s ago"
 msgstr "%{seconds} 秒前"
@@ -3244,7 +3244,7 @@ msgstr "缓冲请求"
 msgid "Building request health and Pool contribution for this account."
 msgstr "正在构建此账号的请求健康和 Pool 贡献数据。"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:272
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:666
 #, elixir-autogen, elixir-format
 msgid "Building the dashboard for the Pools and window you picked."
 msgstr "正在根据所选 Pool 和时间窗口构建仪表板。"
@@ -3391,7 +3391,7 @@ msgstr "目录模型"
 msgid "Catalog unavailable"
 msgstr "目录不可用"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:273
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:668
 #, elixir-autogen, elixir-format
 msgid "Change filters or sign in with an operator account that can manage pools."
 msgstr "请更改筛选条件，或使用可管理 Pool 的运营者账号登录。"
@@ -3508,7 +3508,7 @@ msgstr "选择 Pool，然后批准账号。"
 msgid "Choose a private password"
 msgstr "设置专用密码"
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:47
+#: lib/codex_pooler_web/live/observatory/components/states.ex:48
 #, elixir-autogen, elixir-format
 msgid "Choose another window or wait for new usage to arrive."
 msgstr "请选择其他时间窗口，或等待新的用量到达。"
@@ -3871,7 +3871,7 @@ msgstr "Codex 已保存的重置 · %{label}"
 msgid "Codex token exchange failed"
 msgstr "Codex Token 交换失败"
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:39
+#: lib/codex_pooler_web/live/observatory/components/states.ex:40
 #, elixir-autogen, elixir-format
 msgid "Collecting the selected window."
 msgstr "正在收集所选时间窗口的数据。"
@@ -4026,7 +4026,7 @@ msgstr "正在连接实时更新"
 msgid "Connection idle bound (ms)"
 msgstr "连接空闲上限（ms）"
 
-#: lib/codex_pooler_web/live/observatory_live.ex:290
+#: lib/codex_pooler_web/live/observatory_live.ex:295
 #, elixir-autogen, elixir-format
 msgid "Connection interrupted"
 msgstr "连接中断"
@@ -4870,7 +4870,7 @@ msgstr "已为此运营者停用"
 msgid "Disabling this operator account gate preserves keys, but existing MCP clients fail immediately."
 msgstr "停用此运营者账号的开关会保留密钥，但现有 MCP 客户端将立即无法访问。"
 
-#: lib/codex_pooler_web/live/observatory_live.ex:291
+#: lib/codex_pooler_web/live/observatory_live.ex:296
 #, elixir-autogen, elixir-format
 msgid "Disconnected"
 msgstr "已断开连接"
@@ -5648,7 +5648,7 @@ msgstr "按目标 %{target} 筛选"
 msgid "Filter keys…"
 msgstr "筛选密钥…"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:239
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:657
 #, elixir-autogen, elixir-format
 msgid "Filters were not applied"
 msgstr "筛选条件未应用"
@@ -6570,16 +6570,16 @@ msgstr "语言"
 msgid "Language updated"
 msgstr "语言已更新"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:636
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:640
 #, elixir-autogen, elixir-format
 msgid "Last %{count} day"
 msgid_plural "Last %{count} days"
 msgstr[0] "过去 %{count} 天"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:633
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:634
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:635
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:644
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:637
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:638
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:639
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:648
 #, elixir-autogen, elixir-format
 msgid "Last %{count} hour"
 msgid_plural "Last %{count} hours"
@@ -6834,7 +6834,7 @@ msgid "Lite for %{model}"
 msgstr "%{model} 使用 Lite"
 
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:141
-#: lib/codex_pooler_web/live/observatory_live.ex:300
+#: lib/codex_pooler_web/live/observatory_live.ex:305
 #, elixir-autogen, elixir-format
 msgid "Live"
 msgstr "运行中"
@@ -6953,7 +6953,7 @@ msgstr "正在加载请求指标"
 msgid "Loading requests…"
 msgstr "正在加载请求…"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:269
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:276
 #, elixir-autogen, elixir-format
 msgid "Loading stats"
 msgstr "正在加载统计数据"
@@ -6968,7 +6968,7 @@ msgstr "正在加载所选筛选条件下的最新请求。"
 msgid "Loading traffic"
 msgstr "正在加载流量"
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:38
+#: lib/codex_pooler_web/live/observatory/components/states.ex:39
 #, elixir-autogen, elixir-format
 msgid "Loading usage"
 msgstr "正在加载用量"
@@ -7845,7 +7845,7 @@ msgid "No alert rules"
 msgstr "暂无告警规则"
 
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:59
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:614
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:618
 #, elixir-autogen, elixir-format
 msgid "No assigned Pools"
 msgstr "没有分配的 Pool"
@@ -8195,7 +8195,7 @@ msgstr "无可用分配"
 msgid "No usage"
 msgstr "无用量"
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:46
+#: lib/codex_pooler_web/live/observatory/components/states.ex:47
 #, elixir-autogen, elixir-format
 msgid "No usage in this window"
 msgstr "此时间窗口内没有用量"
@@ -9180,7 +9180,7 @@ msgstr "暂停实时更新"
 #: lib/codex_pooler_web/live/admin/forms/upstream_filter_form.ex:92
 #: lib/codex_pooler_web/live/admin/read_models/upstream_cockpit_read_model.ex:515
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:141
-#: lib/codex_pooler_web/live/observatory_live.ex:294
+#: lib/codex_pooler_web/live/observatory_live.ex:299
 #, elixir-autogen, elixir-format
 msgid "Paused"
 msgstr "已暂停"
@@ -9191,7 +9191,7 @@ msgid "Paused on %{count} usage host; the latest deadline is shown."
 msgid_plural "Paused on %{count} usage hosts; the latest deadline is shown."
 msgstr[0] "已在 %{count} 个用量主机上暂停；显示的是最晚截止时间。"
 
-#: lib/codex_pooler_web/live/observatory_live.ex:297
+#: lib/codex_pooler_web/live/observatory_live.ex:302
 #, elixir-autogen, elixir-format
 msgid "Paused while hidden"
 msgstr "标签页隐藏时已暂停"
@@ -9984,7 +9984,7 @@ msgstr "配额窗口"
 msgid "Quota, health and required continuity always apply."
 msgstr "始终遵守配额、健康状态和必要的连续性要求。"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:203
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:207
 #, elixir-autogen, elixir-format
 msgid "Range"
 msgstr "范围"
@@ -10249,7 +10249,7 @@ msgstr "刷新"
 msgid "Refresh active accounts near token expiry, including busy accounts. Disabling this leaves manual refresh, recovery, and refresh after authentication failure enabled."
 msgstr "在 Token 即将过期时刷新活跃账号，包括繁忙账号。禁用此项后，手动刷新、恢复和身份验证失败后的刷新仍然可用。"
 
-#: lib/codex_pooler_web/live/observatory_live.ex:289
+#: lib/codex_pooler_web/live/observatory_live.ex:294
 #, elixir-autogen, elixir-format
 msgid "Refresh disconnected"
 msgstr "刷新已断开"
@@ -10271,18 +10271,18 @@ msgid "Refresh failed"
 msgstr "刷新失败"
 
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:134
-#: lib/codex_pooler_web/live/observatory_live.ex:298
+#: lib/codex_pooler_web/live/observatory_live.ex:303
 #, elixir-autogen, elixir-format
 msgid "Refresh live"
 msgstr "刷新运行中"
 
 #: lib/codex_pooler_web/live/observatory/components/toolbar.ex:134
-#: lib/codex_pooler_web/live/observatory_live.ex:292
+#: lib/codex_pooler_web/live/observatory_live.ex:297
 #, elixir-autogen, elixir-format
 msgid "Refresh paused"
 msgstr "刷新已暂停"
 
-#: lib/codex_pooler_web/live/observatory_live.ex:295
+#: lib/codex_pooler_web/live/observatory_live.ex:300
 #, elixir-autogen, elixir-format
 msgid "Refresh paused while tab hidden"
 msgstr "标签页隐藏时刷新已暂停"
@@ -10768,6 +10768,7 @@ msgid "Retries"
 msgstr "重试次数"
 
 #: lib/codex_pooler_web/live/admin/pages/lens_live.ex:211
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "Retry"
 msgstr "重试"
@@ -11465,7 +11466,7 @@ msgstr "已计划"
 msgid "Scheduled recovery refreshes an active account once its access token is this close to expiring, so an account with no traffic cannot age into required re-authentication. Accounts already inside the margin are retried on a bounded cooldown, not on every recovery pass."
 msgstr "当活跃账号的访问 Token 剩余有效期达到此值时，定时恢复会刷新该账号，避免无流量账号因凭据过期而需要重新认证。已进入提前刷新窗口的账号会按有界冷却间隔重试，而不是在每轮恢复时都重试。"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:183
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:187
 #: lib/codex_pooler_web/live/admin/read_models/upstream_accounts_read_model/quota_observations.ex:217
 #, elixir-autogen, elixir-format
 msgid "Scope"
@@ -11898,7 +11899,9 @@ msgstr "显示截至每个时间区间的累计总值。"
 msgid "Showing interval values for each time bucket."
 msgstr "显示每个时间区间的区间值。"
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:57
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:660
+#: lib/codex_pooler_web/live/observatory/components/states.ex:58
+#: lib/codex_pooler_web/live/observatory/components/states.ex:72
 #, elixir-autogen, elixir-format
 msgid "Showing the last known usage."
 msgstr "显示最近已知的用量。"
@@ -12064,7 +12067,7 @@ msgstr "不支持此状态筛选条件"
 msgid "Stats"
 msgstr "统计"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:269
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:276
 #, elixir-autogen, elixir-format
 msgid "Stats are not available"
 msgstr "统计数据不可用"
@@ -12847,7 +12850,7 @@ msgstr "Token · 缓存"
 msgid "Tokens · Cached"
 msgstr "Token · 缓存"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:172
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:176
 #, elixir-autogen, elixir-format
 msgid "Tokens, spend, latency, and cache activity for the Pools and window you pick."
 msgstr "针对所选 Pool 和时间窗口的 Token、支出、延迟和缓存活动。"
@@ -13005,7 +13008,8 @@ msgstr "传输失败诊断"
 msgid "Trusted proxies"
 msgstr "受信任代理"
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:71
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:659
+#: lib/codex_pooler_web/live/observatory/components/states.ex:72
 #, elixir-autogen, elixir-format
 msgid "Try again shortly."
 msgstr "请稍后重试。"
@@ -13322,7 +13326,7 @@ msgstr "更新为此上游账号显示的运营者标签。"
 msgid "Update the operator label shown on this page and on the upstream account list."
 msgstr "更新此页面和上游账号列表中显示的运营者标签。"
 
-#: lib/codex_pooler_web/live/observatory_live.ex:270
+#: lib/codex_pooler_web/live/observatory_live.ex:275
 #, elixir-autogen, elixir-format
 msgid "Update unavailable"
 msgstr "更新不可用"
@@ -13337,15 +13341,15 @@ msgstr "更新用户"
 msgid "Updates arrive by polling — slightly slower but complete."
 msgstr "通过轮询接收更新——稍慢，但内容完整。"
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:56
+#: lib/codex_pooler_web/live/observatory/components/states.ex:57
 #: lib/codex_pooler_web/live/observatory_live.ex:26
 #: lib/codex_pooler_web/live/observatory_live.ex:67
-#: lib/codex_pooler_web/live/observatory_live.ex:293
+#: lib/codex_pooler_web/live/observatory_live.ex:298
 #, elixir-autogen, elixir-format
 msgid "Updates paused"
 msgstr "更新已暂停"
 
-#: lib/codex_pooler_web/live/observatory_live.ex:296
+#: lib/codex_pooler_web/live/observatory_live.ex:301
 #, elixir-autogen, elixir-format
 msgid "Updates paused while hidden"
 msgstr "标签页隐藏时更新已暂停"
@@ -13361,7 +13365,7 @@ msgid "Updating password..."
 msgstr "正在更新密码…"
 
 #: lib/codex_pooler_web/live/observatory_live.ex:26
-#: lib/codex_pooler_web/live/observatory_live.ex:299
+#: lib/codex_pooler_web/live/observatory_live.ex:304
 #, elixir-autogen, elixir-format
 msgid "Updating usage"
 msgstr "正在更新用量"
@@ -13697,7 +13701,7 @@ msgstr "上游 · Pool · 密钥"
 msgid "Upstreams"
 msgstr "上游"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:171
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:175
 #: lib/codex_pooler_web/live/observatory/components/activity.ex:386
 #, elixir-autogen, elixir-format
 msgid "Usage"
@@ -13713,7 +13717,8 @@ msgstr "用量与费用"
 msgid "Usage complete"
 msgstr "用量完整"
 
-#: lib/codex_pooler_web/live/observatory/components/states.ex:70
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:656
+#: lib/codex_pooler_web/live/observatory/components/states.ex:71
 #, elixir-autogen, elixir-format
 msgid "Usage is temporarily unavailable"
 msgstr "用量暂时不可用"
@@ -14192,12 +14197,12 @@ msgstr "操作不可用"
 msgid "active"
 msgstr "启用"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:649
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:661
 #, elixir-autogen, elixir-format
 msgid "admin statistics require an authenticated operator"
 msgstr "管理员统计数据需要经过身份验证的运营者"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:629
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:633
 #, elixir-autogen, elixir-format
 msgid "all visible pools"
 msgstr "所有可见 Pool"
@@ -15178,7 +15183,7 @@ msgstr "待处理"
 msgid "pool assignment was not found"
 msgstr "未找到 Pool 分配"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:650
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:662
 #, elixir-autogen, elixir-format
 msgid "pool filter is not available"
 msgstr "Pool 筛选条件不可用"
@@ -15529,7 +15534,8 @@ msgstr "标识"
 msgid "stale"
 msgstr "已过期"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:652
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:664
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:667
 #, elixir-autogen, elixir-format
 msgid "statistics could not be loaded"
 msgstr "无法加载统计数据"
@@ -15850,7 +15856,7 @@ msgstr "通过 OAuth（浏览器）"
 msgid "waiting"
 msgstr "等待中"
 
-#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:651
+#: lib/codex_pooler_web/live/admin/pages/stats_live.ex:663
 #, elixir-autogen, elixir-format
 msgid "window must be one of 1h, 5h, 24h, or 7d"
 msgstr "时间窗口必须是 1h、5h、24h 或 7d"

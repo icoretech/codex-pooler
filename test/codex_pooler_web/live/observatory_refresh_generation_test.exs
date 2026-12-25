@@ -98,6 +98,33 @@ defmodule CodexPoolerWeb.ObservatoryRefreshGenerationTest do
     assert has_element?(view, "[data-role='observatory-freshness-label']", "Update unavailable")
   end
 
+  test "a failed refresh keeps the last figures of the window on screen", %{conn: conn} do
+    view = authenticated_view(conn)
+    install_controlled_reader()
+    complete_read(start_refresh(view), {:ok, report(444)})
+    complete_read(start_refresh(view), {:error, :current_failure})
+
+    assert has_element?(view, "#observatory-state-error", "Showing the last known usage.")
+    assert has_element?(view, "#observatory-traffic-fallback-total", "444 tokens · $0.00")
+
+    complete_read(start_refresh(view), {:ok, report(555)})
+    refute has_element?(view, "#observatory-state-error")
+    assert has_element?(view, "#observatory-traffic-fallback-total", "555 tokens · $0.00")
+  end
+
+  test "a failed window switch does not show the figures of the window before it", %{conn: conn} do
+    view = authenticated_view(conn)
+    install_controlled_reader()
+    complete_read(start_refresh(view), {:ok, report(444)})
+
+    view |> element("#observatory-window-7d") |> render_click()
+    assert_receive {:observatory_read_started, task, reference}
+    complete_read({task, reference, Process.monitor(task)}, {:error, :current_failure})
+
+    assert has_element?(view, "#observatory-state-error", "Try again shortly.")
+    refute has_element?(view, "#observatory-widgets")
+  end
+
   defp authenticated_view(conn) do
     pool = pool_fixture()
     %{api_key: api_key, raw_key: raw_key} = active_api_key_fixture(pool)

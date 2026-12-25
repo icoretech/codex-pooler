@@ -43,6 +43,53 @@ defmodule CodexPoolerWeb.Admin.StatsAsyncPauseLiveTest do
     end
   end
 
+  test "a failed automatic reload keeps the figures and offers to load them again", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{name: "Failed reload sample", slug: "failed-reload-sample"})
+    %{api_key: key} = api_key_fixture(pool)
+    request_fixture(%{pool: pool, api_key: key})
+    {:ok, view, _} = live(conn, ~p"/admin/stats?pool_id=#{pool.id}")
+    render_async(view)
+    request_fixture(%{pool: pool, api_key: key})
+
+    with_barrier(view, fn barrier ->
+      reload(view)
+      assert_receive {^barrier, task}, 5_000
+      send(task, {barrier, :exit})
+      render_async(view)
+      assert has_element?(view, "#stats-kpi-requests [data-role='metric-card-value']", "1")
+      assert has_element?(view, "#stats-filter-error", "Showing the last known usage.")
+      refute has_element?(view, "#stats-filter-error", "Filters were not applied")
+    end)
+
+    view |> element("#stats-retry") |> render_click()
+    render_async(view)
+    assert has_element?(view, "#stats-kpi-requests [data-role='metric-card-value']", "2")
+    refute has_element?(view, "#stats-filter-error")
+  end
+
+  test "a failed load of another Pool shows no figures, blames no filter and can be retried", %{conn: conn, scope: scope} do
+    {:ok, pool} = Pools.create_pool(scope, %{name: "Failed load sample", slug: "failed-load-sample"})
+    %{api_key: key} = api_key_fixture(pool)
+    request_fixture(%{pool: pool, api_key: key})
+    {:ok, view, _} = live(conn, ~p"/admin/stats")
+    render_async(view)
+
+    with_barrier(view, fn barrier ->
+      view |> element("#stats-pool-filter-control [data-pool-id='#{pool.id}']") |> render_click()
+      assert_receive {^barrier, task}, 5_000
+      send(task, {barrier, :exit})
+      render_async(view)
+      refute has_element?(view, "#stats-kpis")
+      assert has_element?(view, "#stats-filter-error", "Try again shortly.")
+      refute has_element?(view, "#stats-filter-error", "Filters were not applied")
+      refute has_element?(view, "#stats-dashboard-error", "sign in with an operator account")
+    end)
+
+    view |> element("#stats-retry") |> render_click()
+    render_async(view)
+    assert has_element?(view, "#stats-kpi-requests [data-role='metric-card-value']", "1")
+  end
+
   test "a queued automatic rebuild stays held when an explicit build finishes while paused", %{conn: conn, scope: scope} do
     {:ok, pool} = Pools.create_pool(scope, %{name: "Queued automatic sample", slug: "queued-automatic-sample"})
     %{api_key: key} = api_key_fixture(pool)
