@@ -1251,7 +1251,7 @@ msgstr "观测基准的 %{percent}"
 msgid "%{pool} route path: %{segments}"
 msgstr "%{pool} 路由路径：%{segments}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:112
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:114
 #, elixir-autogen, elixir-format
 msgid "%{progress}% uploaded"
 msgstr "已上传 %{progress}%"
@@ -3334,7 +3334,7 @@ msgstr "回调 URL"
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:123
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:401
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:318
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:158
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:160
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:164
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:236
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:309
@@ -3518,7 +3518,7 @@ msgstr "设置专用密码"
 msgid "Choose another window or wait for new usage to arrive."
 msgstr "请选择其他时间窗口，或等待新的用量到达。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:96
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:98
 #, elixir-autogen, elixir-format
 msgid "Choose file"
 msgstr "选择文件"
@@ -4981,7 +4981,7 @@ msgstr "下载重置日历"
 msgid "Downstream delivery"
 msgstr "下游交付"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:89
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:91
 #, elixir-autogen, elixir-format
 msgid "Drop auth.json"
 msgstr "拖放 auth.json"
@@ -5584,7 +5584,7 @@ msgstr "文件桥接"
 msgid "File bridge limits"
 msgstr "文件桥接限制"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:75
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:77
 #, elixir-autogen, elixir-format
 msgid "File contents"
 msgstr "文件内容"
@@ -5601,7 +5601,7 @@ msgstr "文件元数据 TTL（s）"
 msgid "File must be %{limit} or smaller"
 msgstr "文件大小不得超过 %{limit}"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:201
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:203
 #, elixir-autogen, elixir-format
 msgid "File must be 64 KB or smaller"
 msgstr "文件大小不得超过 64 KB"
@@ -6127,7 +6127,7 @@ msgid "Import a Codex CLI or Codex Desktop auth.json into encrypted upstream sto
 msgstr "将 Codex CLI 或 Codex Desktop 的 auth.json 导入加密的上游存储。"
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:32
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:165
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:167
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:336
 #, elixir-autogen, elixir-format
 msgid "Import auth.json"
@@ -9150,7 +9150,7 @@ msgstr "密码不匹配。"
 msgid "Paste"
 msgstr "粘贴"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:76
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:78
 #, elixir-autogen, elixir-format
 msgid "Paste auth.json contents"
 msgstr "粘贴 auth.json 内容"
@@ -9162,7 +9162,7 @@ msgstr "粘贴 auth.json 内容"
 msgid "Paste auth.json or upload one .json file"
 msgstr "粘贴 auth.json 或上传一个 .json 文件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:67
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:69
 #, elixir-autogen, elixir-format
 msgid "Paste contents"
 msgstr "粘贴内容"
@@ -10418,7 +10418,7 @@ msgstr "请重新加载此卡片后重试。"
 msgid "Remaining quota"
 msgstr "剩余配额"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:120
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:122
 #, elixir-autogen, elixir-format
 msgid "Remove selected auth.json file"
 msgstr "移除选中的 auth.json 文件"
@@ -11544,6 +11544,7 @@ msgstr "密钥"
 msgid "Security"
 msgstr "安全"
 
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:51
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:440
 #, elixir-autogen, elixir-format
 msgid "Select Pool"
@@ -13408,12 +13409,12 @@ msgstr "需要升级"
 msgid "Upload a .json file"
 msgstr "上传 .json 文件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:203
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:205
 #, elixir-autogen, elixir-format
 msgid "Upload auth.json as a .json file"
 msgstr "请以 .json 文件形式上传 auth.json"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:91
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:93
 #, elixir-autogen, elixir-format
 msgid "Upload auth.json up to %{limit}."
 msgstr "上传不超过 %{limit} 的 auth.json。"
@@ -13428,7 +13429,7 @@ msgstr "文件仍在上传；请等待上传完成后再导入"
 msgid "Upload one .json file"
 msgstr "上传一个 .json 文件"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:202
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:204
 #, elixir-autogen, elixir-format
 msgid "Upload one auth.json file"
 msgstr "上传一个 auth.json 文件"
@@ -13444,7 +13445,7 @@ msgstr "上传 TTL（秒）"
 msgid "Uploaded auth.json could not be read"
 msgstr "无法读取已上传的 auth.json"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:204
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:206
 #: lib/codex_pooler_web/live/admin/forms/upstream_auth_json_import.ex:141
 #, elixir-autogen, elixir-format
 msgid "Uploaded file is invalid"
@@ -13837,7 +13838,7 @@ msgstr "使用此运营者账号当前的六位验证码。"
 msgid "Use these settings for operator email."
 msgstr "运营者邮件将使用这些设置。"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:69
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:71
 #, elixir-autogen, elixir-format
 msgid "Use this when the file is already open."
 msgstr "文件已经打开时可使用此方式。"
@@ -14309,7 +14310,7 @@ msgstr "审计"
 msgid "auth.json import"
 msgstr "导入 auth.json"
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:111
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:113
 #, elixir-autogen, elixir-format
 msgid "auth.json selected"
 msgstr "已选择 auth.json"
@@ -14378,7 +14379,7 @@ msgstr "检查于 %{time}"
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:299
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:141
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:334
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:174
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:176
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:117
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:180
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:252

@@ -48,6 +48,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AuthJsonDialog do
             type="select"
             label={gettext("Target Pool")}
             options={@pool_options}
+            prompt={if match?([_, _ | _], @pool_options), do: gettext("Select Pool")}
+            required
           />
 
           <div

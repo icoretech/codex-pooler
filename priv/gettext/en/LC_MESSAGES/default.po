@@ -1320,7 +1320,7 @@ msgstr ""
 msgid "%{pool} route path: %{segments}"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:112
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:114
 #, elixir-autogen, elixir-format
 msgid "%{progress}% uploaded"
 msgstr ""
@@ -3432,7 +3432,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:123
 #: lib/codex_pooler_web/live/admin/components/pages/pools/wizard_components.ex:401
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:318
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:158
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:160
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:164
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:236
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:309
@@ -3616,7 +3616,7 @@ msgstr ""
 msgid "Choose another window or wait for new usage to arrive."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:96
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:98
 #, elixir-autogen, elixir-format
 msgid "Choose file"
 msgstr ""
@@ -5081,7 +5081,7 @@ msgstr ""
 msgid "Downstream delivery"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:89
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:91
 #, elixir-autogen, elixir-format
 msgid "Drop auth.json"
 msgstr ""
@@ -5688,7 +5688,7 @@ msgstr ""
 msgid "File bridge limits"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:75
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:77
 #, elixir-autogen, elixir-format
 msgid "File contents"
 msgstr ""
@@ -5705,7 +5705,7 @@ msgstr ""
 msgid "File must be %{limit} or smaller"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:201
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:203
 #, elixir-autogen, elixir-format
 msgid "File must be 64 KB or smaller"
 msgstr ""
@@ -6231,7 +6231,7 @@ msgid "Import a Codex CLI or Codex Desktop auth.json into encrypted upstream sto
 msgstr ""
 
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:32
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:165
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:167
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:336
 #, elixir-autogen, elixir-format
 msgid "Import auth.json"
@@ -9261,7 +9261,7 @@ msgstr ""
 msgid "Paste"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:76
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:78
 #, elixir-autogen, elixir-format
 msgid "Paste auth.json contents"
 msgstr ""
@@ -9273,7 +9273,7 @@ msgstr ""
 msgid "Paste auth.json or upload one .json file"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:67
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:69
 #, elixir-autogen, elixir-format
 msgid "Paste contents"
 msgstr ""
@@ -10532,7 +10532,7 @@ msgstr ""
 msgid "Remaining quota"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:120
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:122
 #, elixir-autogen, elixir-format
 msgid "Remove selected auth.json file"
 msgstr ""
@@ -11661,6 +11661,7 @@ msgstr ""
 msgid "Security"
 msgstr ""
 
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:51
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/page_components.ex:440
 #, elixir-autogen, elixir-format
 msgid "Select Pool"
@@ -13527,12 +13528,12 @@ msgstr ""
 msgid "Upload a .json file"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:203
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:205
 #, elixir-autogen, elixir-format
 msgid "Upload auth.json as a .json file"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:91
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:93
 #, elixir-autogen, elixir-format
 msgid "Upload auth.json up to %{limit}."
 msgstr ""
@@ -13547,7 +13548,7 @@ msgstr ""
 msgid "Upload one .json file"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:202
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:204
 #, elixir-autogen, elixir-format
 msgid "Upload one auth.json file"
 msgstr ""
@@ -13563,7 +13564,7 @@ msgstr ""
 msgid "Uploaded auth.json could not be read"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:204
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:206
 #: lib/codex_pooler_web/live/admin/forms/upstream_auth_json_import.ex:141
 #, elixir-autogen, elixir-format
 msgid "Uploaded file is invalid"
@@ -13956,7 +13957,7 @@ msgstr ""
 msgid "Use these settings for operator email."
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:69
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:71
 #, elixir-autogen, elixir-format
 msgid "Use this when the file is already open."
 msgstr ""
@@ -14429,7 +14430,7 @@ msgstr ""
 msgid "auth.json import"
 msgstr ""
 
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:111
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:113
 #, elixir-autogen, elixir-format
 msgid "auth.json selected"
 msgstr ""
@@ -14498,7 +14499,7 @@ msgstr ""
 #: lib/codex_pooler_web/live/admin/components/pages/invites/page_components.ex:299
 #: lib/codex_pooler_web/live/admin/components/pages/pools/list_components.ex:141
 #: lib/codex_pooler_web/live/admin/components/pages/settings/page_components/mcp.ex:334
-#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:174
+#: lib/codex_pooler_web/live/admin/components/pages/upstreams/auth_json_dialog.ex:176
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:117
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:180
 #: lib/codex_pooler_web/live/admin/components/pages/upstreams/cockpit/dialogs.ex:252
