@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.4](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.3...codex-pooler-v0.18.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **pricing:** bundle GPT-6.2 Cyber and GPT-6.3 Astra for Law ([0159b46](https://github.com/icoretech/codex-pooler/commit/0159b4667992dfe587fe3b5c8ae9686f2820c900))
+
 ## [0.18.3](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.2...codex-pooler-v0.18.3) (2026-12-29)
 
 
