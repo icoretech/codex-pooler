@@ -51,6 +51,9 @@ export default defineConfig({
     // Only canonical content belongs in the sitemap, never legacy redirect stubs.
     sitemap({ filter: isIndexablePage }),
     starlight({
+      expressiveCode: {
+        shiki: { langAlias: { "elixir-heex": "heex" } },
+      },
       title: "Codex Pooler",
       description: siteDescription,
       favicon: "/icon.svg",
