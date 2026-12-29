@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T16:25:28.827180Z",
+  "generated_at": "2026-12-21T20:25:30.462438Z",
   "models": {
     "chat-latest": {
       "categories": [
@@ -3262,6 +3262,55 @@
         "per_1m_tokens"
       ]
     },
+    "gpt-6.2-cyber": {
+      "categories": [
+        "cyber"
+      ],
+      "category": "cyber",
+      "context_pricing": {
+        "tiers": {
+          "standard": {
+            "long_context_input_tokens_gt": 272000,
+            "provenance": {
+              "evidence_sha256": "49946ba9438cf21bb25d54a74e1b44400d63f65ed64d562ca129d3cc9334517e",
+              "locator": "gpt-6.2-cyber/standard/context"
+            },
+            "status": "known"
+          }
+        },
+        "version": 1
+      },
+      "model": "gpt-6.2-cyber",
+      "prices": {
+        "standard": {
+          "default": {
+            "cache_write_12h": 100.0,
+            "cache_write_30m": 50.0,
+            "cached_input": 2.0,
+            "input": 40.0,
+            "output": 200.0
+          },
+          "long_context": {
+            "cache_write_12h": 200.0,
+            "cache_write_30m": 100.0,
+            "cached_input": 4.0,
+            "input": 80.0,
+            "output": 300.0
+          },
+          "short_context": {
+            "cache_write_12h": 100.0,
+            "cache_write_30m": 50.0,
+            "cached_input": 2.0,
+            "input": 40.0,
+            "output": 200.0
+          }
+        }
+      },
+      "pricing_type": "per_1m_tokens",
+      "pricing_types": [
+        "per_1m_tokens"
+      ]
+    },
     "gpt-6.2-sol": {
       "categories": [
         "language_model"
@@ -3879,6 +3928,65 @@
           "standard": {
             "mode": "unavailable",
             "reason": "promotional_at_least_through_2026-12-31",
+            "status": "unsupported"
+          }
+        },
+        "version": 1
+      },
+      "pricing_type": "per_1m_tokens",
+      "pricing_types": [
+        "per_1m_tokens"
+      ]
+    },
+    "gpt-6.3-astra-law": {
+      "categories": [
+        "legal_model_configurations"
+      ],
+      "category": "legal_model_configurations",
+      "context_pricing": {
+        "tiers": {
+          "standard": {
+            "long_context_input_tokens_gt": 272000,
+            "provenance": {
+              "evidence_sha256": "49946ba9438cf21bb25d54a74e1b44400d63f65ed64d562ca129d3cc9334517e",
+              "locator": "gpt-6.3-astra-law/standard/context"
+            },
+            "status": "known"
+          }
+        },
+        "version": 1
+      },
+      "model": "gpt-6.3-astra-law",
+      "prices": {
+        "standard": {
+          "default": {
+            "cache_write_12h": 20.0,
+            "cache_write_30m": 10.0,
+            "cached_input": 0.4,
+            "input": 8.0,
+            "output": 40.0
+          },
+          "long_context": {
+            "cache_write_12h": 40.0,
+            "cache_write_30m": 20.0,
+            "cached_input": 0.8,
+            "input": 16.0,
+            "output": 60.0
+          },
+          "short_context": {
+            "cache_write_12h": 20.0,
+            "cache_write_30m": 10.0,
+            "cached_input": 0.4,
+            "input": 8.0,
+            "output": 40.0
+          }
+        }
+      },
+      "pricing_applicability": {
+        "tiers": {
+          "standard": {
+            "mode": "unavailable",
+            "reason": "promotional_through_2027-03-31",
             "status": "unsupported"
           }
         },
@@ -4699,7 +4807,7 @@
       ]
     }
   },
-  "models_count": 78,
+  "models_count": 80,
   "schema_version": 2,
   "source": "openai_official_pricing_page",
   "source_url": "https://developers.openai.com/api/docs/pricing",

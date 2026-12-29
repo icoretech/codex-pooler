@@ -574,6 +574,27 @@ defmodule CodexPooler.Catalog.OpenAIPricingImporterTest do
     assert_imported_target_settles("gpt-6.1-sol", ultrafast: "19440")
   end
 
+  test "the bundled catalog prices Cyber but leaves the dated Astra for Law promotion unavailable" do
+    assert {:ok, %{price_version: version}} = OpenAIPricingImporter.import_file(@target)
+    rows = Repo.all(from row in PricingSnapshot, where: row.price_version == ^version)
+
+    for bucket <- ~w(default short_context) do
+      assert_snapshot_rates(rows, "gpt-6.2-cyber", "standard", ~w(40 2 50 100 200), bucket)
+    end
+
+    assert_snapshot_rates(rows, "gpt-6.2-cyber", "standard", ~w(80 4 100 200 300), "long_context")
+
+    law = Enum.filter(rows, &(&1.model_identifier == "gpt-6.3-astra-law" and &1.config["service_tier"] == "standard"))
+    assert Enum.sort(Enum.map(law, & &1.config["price_bucket"])) == ~w(default long_context short_context)
+
+    for row <- law do
+      assert row.config["availability"] == "unavailable"
+      assert get_in(row.config, ["pricing_applicability", "tiers", "standard", "reason"]) == "promotional_through_2027-03-31"
+      assert is_nil(row.input_token_micros)
+      assert is_nil(row.output_token_micros)
+    end
+  end
+
   test "Healthcare Standard cost stays unavailable while Fast settles in its context band" do
     assert {:ok, %{price_version: version}} = OpenAIPricingImporter.import_file(@target)
     %{pool: pool, authorization: authorization} = active_api_key_fixture()
