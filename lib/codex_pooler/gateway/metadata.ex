@@ -11,6 +11,7 @@ defmodule CodexPooler.Gateway.Metadata do
   alias CodexPooler.Gateway.Metadata.Accounting, as: MetadataAccounting
   alias CodexPooler.Gateway.Metadata.CatalogRepresentation
   alias CodexPooler.Gateway.Metadata.CodexCatalog
+  alias CodexPooler.Gateway.Metadata.OpenAIModelPage
   alias CodexPooler.Gateway.OperationalSettings
   alias CodexPooler.Gateway.Payloads.RequestOptions
   alias CodexPooler.Gateway.Routing.CandidateEligibility
@@ -188,18 +189,14 @@ defmodule CodexPooler.Gateway.Metadata do
     |> Enum.map(fn {assignment, _identity} -> assignment.id end)
   end
 
-  @spec serve_openai_models(auth(), opts()) :: {:ok, gateway_result()} | {:error, gateway_error()}
-  def serve_openai_models(auth, %RequestOptions{} = request_options) do
+  @spec serve_openai_models(auth(), opts(), map()) :: {:ok, gateway_result()} | {:error, gateway_error()}
+  def serve_openai_models(auth, %RequestOptions{} = request_options, query) do
     request_options = request_options(request_options, "/v1/models", %{})
 
     with {:ok, snapshot} <- codex_catalog_snapshot(auth, "/v1/models", request_options),
+         {:ok, page} <- OpenAIModelPage.build(openai_models(snapshot), query),
          :ok <- record_metadata_request(auth, "/v1/models", request_options, snapshot) do
-      {:ok,
-       %{
-         status: 200,
-         headers: json_headers(),
-         body: %{"object" => "list", "data" => openai_models(snapshot)}
-       }}
+      {:ok, %{status: 200, headers: json_headers(), body: page}}
     end
   end
 

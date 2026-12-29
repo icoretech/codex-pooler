@@ -394,6 +394,12 @@ assistant message, is rejected before dispatch with `400 invalid_request`.
 
 `GET /v1/models` may include `context_length` for clients that probe OpenAI-compatible model lists, such as Hermes. That probe is an ordinary authenticated request: a client that issues it without the Pool API key is refused like any other route, and a client that caches the refusal will keep using whatever context window it bundles for the model instead. Configure the context window explicitly wherever the client allows it. The official OpenAI SDK request APIs and Vercel AI SDK generation APIs do not expose Codex model-catalog context controls. Their output-budget fields are `max_output_tokens` in OpenAI Responses, `max_completion_tokens` in Chat Completions, and `maxOutputTokens` at the Vercel AI SDK layer; availability at the SDK layer does not establish upstream support or a hard generation limit. Codex Pooler's public `/v1/responses` rejects `context_management`, and direct `POST /v1/responses/compact` remains unsupported. Explicit compaction is available on the normal `/v1/responses` route.
 
+### Paging through models
+
+`GET /v1/models?limit=1&order=asc` returns the oldest visible model first. The default order is `desc` (newest first). Models with the same `created` timestamp are sorted by ID in the same direction. The default and maximum page size is 10,000.
+
+When `has_more` is true, use the page's `last_id` as `after` on the next request and keep the same `order`. Each page reflects the models currently visible to the Pool API key. If the cursor model disappears or becomes unavailable, restart without `after`.
+
 ### Continuing with `previous_response_id`
 
 Use a nonblank `previous_response_id` with a tool result. On the Responses websocket, you can also send it with a single `compaction_trigger` to compact the context on the same connection. Other inputs without a tool result return `400 invalid_request` with `param: previous_response_id` before Codex Pooler checks the connection.

@@ -9,7 +9,7 @@ defmodule CodexPoolerWeb.V1.ModelsController do
 
   def index(conn, _params) do
     PublicGatewayDispatch.authenticated(conn, RouteClass.proxy_http(), "/v1/models", fn auth ->
-      Metadata.serve_openai_models(auth, request_options(conn))
+      Metadata.serve_openai_models(auth, request_options(conn), conn.query_params)
     end)
   end
 

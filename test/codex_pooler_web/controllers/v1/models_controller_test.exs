@@ -28,7 +28,8 @@ defmodule CodexPoolerWeb.V1.ModelsControllerTest do
 
     conn = conn |> auth(setup) |> get("/v1/models")
 
-    assert %{"object" => "list", "data" => [model]} = json_response(conn, 200)
+    assert %{"object" => "list", "data" => [model], "first_id" => first_id, "last_id" => last_id, "has_more" => false} = json_response(conn, 200)
+    assert first_id == model["id"] and last_id == first_id
     assert model["id"] == setup.model.exposed_model_id
     assert model["object"] == "model"
     assert model["owned_by"] == "codex-pooler"
@@ -48,6 +49,80 @@ defmodule CodexPoolerWeb.V1.ModelsControllerTest do
     assert request.status == "succeeded"
     assert request.request_metadata["operation"] == "models"
     assert request.request_metadata["model_source"]["upstream_identity_id"] == setup.identity.id
+  end
+
+  test "GET /v1/models pages the current visible catalog in both directions with stable timestamp ties", %{conn: conn} do
+    upstream = start_upstream(FakeUpstream.json_response(%{}))
+    setup = gateway_setup(upstream)
+    setup.model |> Ecto.Changeset.change(first_seen_at: ~U[2025-01-01 00:00:00.000000Z]) |> Repo.update!()
+    original = setup.model.exposed_model_id
+
+    for {id, created} <- [
+          {"model-b", ~U[2025-01-02 00:00:00.000001Z]},
+          {"model-az-hidden", ~U[2025-01-02 00:00:00.000003Z]},
+          {"model-a", ~U[2025-01-02 00:00:00.000002Z]}
+        ] do
+      model_fixture(setup.pool, %{
+        exposed_model_id: id,
+        metadata: %{"source_assignment_ids" => [setup.assignment.id], "source_assignment_models" => %{setup.assignment.id => %{"slug" => id}}}
+      })
+      |> Ecto.Changeset.change(first_seen_at: created)
+      |> Repo.update!()
+    end
+
+    visible = [original, "model-a", "model-b"]
+    key = setup.api_key |> Ecto.Changeset.change(allowed_model_identifiers: visible) |> Repo.update!()
+    page = fn params -> conn |> recycle() |> auth(setup) |> get("/v1/models", params) |> json_response(200) end
+
+    assert %{"first_id" => "model-b", "last_id" => ^original, "has_more" => false, "data" => all} = page.(%{})
+    assert Enum.map(all, & &1["id"]) == Enum.reverse(visible)
+    assert page.(%{"limit" => "10000", "order" => "desc"}) == page.(%{})
+
+    for {order, [first, second, third]} <- [{"asc", visible}, {"desc", Enum.reverse(visible)}] do
+      params = %{"order" => order, "limit" => "1"}
+      assert %{"data" => [%{"id" => ^first}], "first_id" => ^first, "last_id" => ^first, "has_more" => true} = page.(params)
+      assert %{"data" => [%{"id" => ^second}], "first_id" => ^second, "last_id" => ^second, "has_more" => true} = page.(Map.put(params, "after", first))
+      assert %{"data" => [%{"id" => ^third}], "first_id" => ^third, "last_id" => ^third, "has_more" => false} = page.(Map.put(params, "after", second))
+      assert %{"data" => [], "first_id" => nil, "last_id" => nil, "has_more" => false} = page.(Map.put(params, "after", third))
+      assert %{"data" => [_, _], "first_id" => ^first, "last_id" => ^second, "has_more" => true} = page.(%{params | "limit" => "2"})
+    end
+
+    key |> Ecto.Changeset.change(allowed_model_identifiers: [original]) |> Repo.update!()
+
+    for cursor <- ["model-a", "model-az-hidden", "model-unknown"] do
+      response = conn |> recycle() |> auth(setup) |> get("/v1/models", %{"after" => cursor})
+      assert %{"error" => %{"code" => "invalid_request", "param" => "after"}} = json_response(response, 400)
+      refute response.resp_body =~ cursor
+    end
+
+    assert %{"data" => [%{"id" => ^original}], "has_more" => false} = page.(%{})
+    assert FakeUpstream.count(upstream) == 0
+    assert Repo.aggregate(from(r in Request, where: r.pool_id == ^setup.pool.id and r.status == "succeeded"), :count) == 14
+  end
+
+  test "GET /v1/models returns a terminal empty page when the key sees no models", %{conn: conn} do
+    upstream = start_upstream(FakeUpstream.json_response(%{}))
+    setup = gateway_setup(upstream)
+    setup.api_key |> Ecto.Changeset.change(allowed_model_identifiers: ["unavailable-model"]) |> Repo.update!()
+    response = conn |> auth(setup) |> get("/v1/models?limit=1")
+
+    assert %{"object" => "list", "data" => [], "first_id" => nil, "last_id" => nil, "has_more" => false} = json_response(response, 200)
+    assert FakeUpstream.count(upstream) == 0
+  end
+
+  test "GET /v1/models authenticates before validating pagination and rejects malformed query values", %{conn: conn} do
+    upstream = start_upstream(FakeUpstream.json_response(%{}))
+    setup = gateway_setup(upstream)
+    assert get(conn, "/v1/models?limit=0").status == 401
+
+    for {param, values} <- [{"limit", ["0", "-1", "1.5", "10001", "2x", "", String.duplicate("9", 100), ["1"]]}, {"order", ["", "ASC", "newest", ["asc"]]}, {"after", ["", ["model"]]}],
+        value <- values do
+      response = conn |> recycle() |> auth(setup) |> get("/v1/models", %{param => value})
+      assert %{"error" => %{"code" => "invalid_request", "param" => ^param}} = json_response(response, 400)
+    end
+
+    assert FakeUpstream.count(upstream) == 0
+    refute Repo.exists?(from(r in Request, where: r.pool_id == ^setup.pool.id and r.status == "succeeded"))
   end
 
   test "GET /v1/models omits the raw idempotency key at the accounting boundary", %{
@@ -200,8 +275,8 @@ defmodule CodexPoolerWeb.V1.ModelsControllerTest do
     assert %{"object" => "list", "data" => data} = json_response(conn, 200)
 
     assert Enum.map(data, & &1["id"]) == [
-             setup.model.exposed_model_id,
-             allowed_visible.exposed_model_id
+             allowed_visible.exposed_model_id,
+             setup.model.exposed_model_id
            ]
 
     refute Enum.any?(data, &(&1["id"] == "gpt-policy-hidden"))
