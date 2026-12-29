@@ -232,13 +232,19 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.SocketLifecycleTest do
   end
 
   test "socket terminate after request work starts does not emit pre-request lifecycle line" do
+    dispatched = make_ref()
+
     upstream =
       start_upstream(
-        FakeUpstream.json_response(%{
-          "id" => "resp_ws_post_work_close",
-          "object" => "response",
-          "usage" => %{"input_tokens" => 4, "output_tokens" => 3, "total_tokens" => 7}
-        })
+        # provenance: synthetic_adversarial (terminate after dispatch, before any response)
+        FakeUpstream.strict_sequence([
+          FakeUpstream.expect_request(
+            method: "WEBSOCKET",
+            path: "/backend-api/codex/responses",
+            json: [valid: true, equals: %{"type" => "response.create"}],
+            respond: FakeUpstream.barrier_websocket_frames([], notify: self(), release_ref: dispatched)
+          )
+        ])
       )
 
     setup = gateway_setup(upstream)
@@ -263,7 +269,14 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.SocketLifecycleTest do
 
         assert {:ok, state} = CodexResponsesSocket.handle_in({payload, [opcode: :text]}, state)
         assert state.request_response_work_started?
+        # handle_in starts the task. Until the peer reads the create, termination
+        # can still cancel the write and emit the before_payload transport phase.
+        {state, _handler} = receive_socket_upstream_barrier!(state, {:fake_upstream_frame_barrier, 0, dispatched}, @detection_timeout_ms)
+        assert :ok = FakeUpstream.release_frame(upstream, dispatched)
+        [task_pid] = MapSet.to_list(state.tasks)
+        release_task_after_socket_cleanup!(upstream, task_pid)
         assert :ok = CodexResponsesSocket.terminate(:closed, state)
+        assert_receive {:socket_cleanup_finished, ^task_pid}, @connection_shutdown_timeout_ms
       end)
 
     refute logs =~ WebsocketConnectionLogger.closed_message()
@@ -275,6 +288,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocket.SocketLifecycleTest do
 
     assert request.endpoint == "/backend-api/codex/responses"
     assert request.transport == "websocket"
+    assert :ok = FakeUpstream.verify!(upstream)
   end
 
   test "completed native websocket turn records a delivered downstream receipt on the attempt" do

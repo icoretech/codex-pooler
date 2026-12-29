@@ -615,7 +615,7 @@ defmodule CodexPoolerWeb.Runtime.BackendCodexWebsocketSupport do
   # frames and results remain for the caller's existing assertions.
   @spec receive_socket_upstream_barrier!(map(), {atom(), atom() | non_neg_integer(), reference()}, non_neg_integer()) :: {map(), pid()}
   def receive_socket_upstream_barrier!(state, {tag, _phase, release_ref} = barrier, timeout_ms)
-      when tag in [:fake_upstream_chunk_barrier, :fake_upstream_timeout_barrier, :fake_upstream_websocket_barrier] and is_reference(release_ref) do
+      when tag in [:fake_upstream_chunk_barrier, :fake_upstream_timeout_barrier, :fake_upstream_websocket_barrier, :fake_upstream_frame_barrier] and is_reference(release_ref) do
     await_socket_upstream_barrier!(state, barrier, System.monotonic_time(:millisecond) + timeout_ms)
   end
 
