@@ -120,18 +120,11 @@
 			"groupSlug": "tailwind-css-cli"
 		},
 		{
-			"description": "Keep Astro check on the TypeScript JavaScript API until native compiler support is available",
+			"description": "Keep Astro check and the OpenCode AST extractor on the TypeScript JavaScript compiler API",
 			"matchManagers": ["npm"],
-			"matchFileNames": ["docs-site/package.json"],
+			"matchFileNames": ["docs-site/package.json", "test/contract_probes/ai_sdk_openai/package.json"],
 			"matchPackageNames": ["typescript"],
 			"allowedVersions": "<7"
-		},
-		{
-			"description": "Keep social-card font shaping on opentype.js 1 until its GSUB type 6 format 2 lookup is supported",
-			"matchManagers": ["npm"],
-			"matchFileNames": ["docs-site/package.json"],
-			"matchPackageNames": ["opentype.js"],
-			"allowedVersions": "<2"
 		},
 		{
 			"description": "Use the dependency changelog section for dependency updates",

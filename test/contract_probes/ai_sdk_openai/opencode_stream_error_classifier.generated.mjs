@@ -60,4 +60,10 @@ export function parseStreamError(input) {
                 responseBody,
             };
     }
+    return {
+        type: "api_error",
+        message: typeof body?.error?.message === "string" ? body.error.message : "Server error.",
+        isRetryable: true,
+        responseBody,
+    };
 }

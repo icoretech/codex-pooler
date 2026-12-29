@@ -48,9 +48,7 @@ The project explicitly uses Astro's `scopedStyleStrategy: "where"` to preserve l
 
 Docs social cards are rendered at build time by `src/og/card.ts`: the bundled Roboto Condensed 400 and 700 TTF files supply the glyph outlines, and sharp rasterizes the complete SVG into a 1200×630 JPEG. The renderer does not depend on system fonts or Pango.
 
-`opentype.js` remains pinned to 1.3.4. The published 2.0.0 release applies a `ccmp` composition lookup that requires GSUB chaining contextual substitution type 6, format 2, which it cannot execute. Both bundled fonts throw `substitutionType : 62 lookupType: 6 - substFormat: 2 is not yet supported` even when measuring `CODEX POOLER`; passing `features: { ccmp: false }` does not disable that lookup. The publisher also deprecated 1.3.5 as an accidental publication of 2.0.0, so it is not a compatible v1 update. Removing font lookup tables or bypassing word shaping is not a safe upgrade.
-
-The dependency update remains pending until a published release can execute these fonts' class-based chaining substitutions correctly. Before upgrading, verify glyph selection, advance widths, wrapping and SVG path placement with both weights; font changes or exception fallbacks must not hide an incompatibility.
+Both font weights require GSUB chaining contextual substitution type 6, format 2. Use a release that supports this lookup, such as [opentype.js 2.0.2](https://github.com/opentypejs/opentype.js/releases/tag/2.0.2). Before updating, compare glyph selection, advance widths, wrapping and SVG path placement with both weights and rebuild the complete card set. Keep the font tables and word shaping enabled.
 
 TypeScript stays on the newest 6.x release while `@astrojs/check` requires the TypeScript JavaScript API and accepts only `^5.0.0 || ^6.0.0`. The Grafana Foundation SDK uses its stable `latest` release, pinned to `0.0.22`; the older `11-6-latest` channel is not the update target. Lock-file maintenance refreshes compatible transitive dependencies without overriding consumers' exact version or major-version constraints.
 
