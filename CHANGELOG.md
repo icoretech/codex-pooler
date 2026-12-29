@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.18.3](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.2...codex-pooler-v0.18.3) (2026-12-29)
+
+
+### Features
+
+* **models:** paginate the authorized OpenAI model catalog ([bdfae2c](https://github.com/icoretech/codex-pooler/commit/bdfae2c5027d1157a4972e56f64eed5cc6aa1b62))
+
+
+### Bug Fixes
+
+* **docs:** resolve the Markdown HEEx grammar with the bundled Shiki alias ([ea8026b](https://github.com/icoretech/codex-pooler/commit/ea8026b700beac72ea5c4132686e2032a5f4cd50))
+* **responses:** compact an anchored context from a lone websocket trigger ([10526cc](https://github.com/icoretech/codex-pooler/commit/10526cceb29f1db3fb5c6d7ffbbfdcab59557594))
+* **responses:** preserve developer notices beside in-place tool updates ([11f8b59](https://github.com/icoretech/codex-pooler/commit/11f8b59cb799d4bbb1f9f89713d48e15faf73af2))
+
+
+### Dependencies
+
+* update dependency apexcharts to v8.10.2 ([#739](https://github.com/icoretech/codex-pooler/issues/739)) ([ee7775c](https://github.com/icoretech/codex-pooler/commit/ee7775c825fc8127e40f92dce48e0593bb5ec610))
+* update dependency tailwind to v0.5.3 ([#740](https://github.com/icoretech/codex-pooler/issues/740)) ([c11c144](https://github.com/icoretech/codex-pooler/commit/c11c144b860673eedac85f0c806efbb4dcfbc05d))
+* update helm release codex-pooler to v0.19.2 ([#737](https://github.com/icoretech/codex-pooler/issues/737)) ([4108141](https://github.com/icoretech/codex-pooler/commit/41081416752793cad7f43eaddf234b5ae8d8a6e1))
+* update Mint, Astro, font rendering and the Responses SDK probe ([c11c7d3](https://github.com/icoretech/codex-pooler/commit/c11c7d3009062710d4fd7726aef38ba4c16f08dd))
+
+
+### Tests
+
+* **websocket:** wait for upstream dispatch before testing socket termination ([b08f0b7](https://github.com/icoretech/codex-pooler/commit/b08f0b7f4b23f365740b303a1e801ee63fbeed5b))
+
 ## [0.18.2](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.1...codex-pooler-v0.18.2) (2026-12-25)
 
 
