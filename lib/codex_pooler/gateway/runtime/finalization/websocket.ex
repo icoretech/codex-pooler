@@ -5,6 +5,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Websocket do
 
   alias CodexPooler.Accounting.ClientRetry
   alias CodexPooler.Accounting.NativeContentFilterRetry
+  alias CodexPooler.Gateway.OpenAICompatibility.Error, as: OpenAICompatibilityError
   alias CodexPooler.Gateway.Payloads.{CompactionTrigger, NativeCodexTurnMetadata, RequestOptions}
   alias CodexPooler.Gateway.Runtime.Dispatch.SelectedCandidateContext
   alias CodexPooler.Gateway.Runtime.Finalization
@@ -184,7 +185,7 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Websocket do
     finalization =
       cond do
         anchor_refusal?(context.request_options, finalization, failure) ->
-          Map.put(finalization, :collected_provider_failure_event, previous_response_retry_event())
+          put_anchor_refusal(finalization, context.request_options)
 
         native_full_history_compaction?(context.request_options) or
             (native_collected_compaction?(context.request_options) and finalization.status == 502) ->
@@ -218,19 +219,30 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Websocket do
   #   model (findings#232 rows 232-277 and 232-279).
   # The resend policies admit the retry of both (`ClientRetry.compaction_resend_shape/3`).
   defp anchor_refusal?(request_options, finalization, failure) do
-    native_collected_compaction?(request_options) and
+    RequestOptions.connection_bound_compaction?(request_options) and
       (map_size(continuation_guard_metadata(failure.upstream_code, Map.get(finalization, :transport_failure))) > 0 or
          provider_anchor_refusal?(request_options, finalization, failure))
   end
 
   defp provider_anchor_refusal?(request_options, %{body: body}, %{upstream_code: "previous_response_not_found", event_type: "error"}) when is_binary(body) do
-    match?(
-      %{"rejection_upstream_status" => 400, "rejection_error_type" => "invalid_request_error", "rejection_message_class" => "invalid_previous_response_id"},
-      provider_rejection_metadata(body, request_options)
-    )
+    # Only native turns retain the status in rejection metadata. Both
+    # transports carry it on the terminal frame.
+    provider_refusal_status(body) == 400 and
+      match?(
+        %{"rejection_error_type" => "invalid_request_error", "rejection_message_class" => "invalid_previous_response_id"},
+        provider_rejection_metadata(body, request_options)
+      )
   end
 
   defp provider_anchor_refusal?(_request_options, _finalization, _failure), do: false
+
+  defp put_anchor_refusal(finalization, %RequestOptions{payload_context: %{compaction_result_mode: :public_websocket}}) do
+    Map.put(finalization, :collected_provider_failure_error, OpenAICompatibilityError.previous_response_not_found())
+  end
+
+  defp put_anchor_refusal(finalization, %RequestOptions{payload_context: %{compaction_result_mode: :native_websocket}}) do
+    Map.put(finalization, :collected_provider_failure_event, previous_response_retry_event())
+  end
 
   # The guard's refusal passes through the collector as if the provider had
   # sent it, so its terminal decision line names the guard instead
@@ -1147,6 +1159,8 @@ defmodule CodexPooler.Gateway.Runtime.Finalization.Websocket do
       do: MisalignmentPolicyViolation.fallback_message(),
       else: code
   end
+
+  defp terminal_failure_result(%{collected_provider_failure_error: error}, _code), do: {:error, error}
 
   defp terminal_failure_result(
          %{collected_provider_failure_event: event},

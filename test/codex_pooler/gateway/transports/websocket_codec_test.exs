@@ -1497,7 +1497,34 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodecTest do
       assert coerced.payload["input"] == payload["input"]
     end
 
-    test "does not widen public admission for anchors without tool output" do
+    test "public websocket compaction accepts a lone trigger only with a usable anchor" do
+      trigger = %{"type" => "compaction_trigger"}
+      payload = %{"model" => "gpt-fixture", "previous_response_id" => "resp_fixture_public_0001", "input" => [trigger]}
+
+      coerce = fn request ->
+        WebsocketCodec.coerce_request(Map.put(request, "type", "response.create"), public_responses_options(request), &unexpected_push/1)
+      end
+
+      assert {:ok, compact} = coerce.(payload)
+      assert compact.endpoint == "/backend-api/codex/responses/compact"
+      assert compact.payload["previous_response_id"] == payload["previous_response_id"]
+      assert compact.payload["input"] == [trigger]
+      assert compact.request_options.payload_context.compaction_input_mode == :incremental
+      assert compact.request_options.transport.websocket_delivery_mode == :collect_compaction
+
+      for invalid <- [
+            Map.delete(payload, "previous_response_id"),
+            Map.put(payload, "previous_response_id", "  "),
+            Map.put(payload, "previous_response_id", 1),
+            Map.put(payload, "input", [trigger, trigger]),
+            Map.put(payload, "input", [Map.put(trigger, "extra", true)]),
+            Map.put(payload, "input", [trigger, %{"role" => "user", "content" => "next"}])
+          ] do
+        assert {:error, %{status: 400, code: "invalid_request"}} = coerce.(invalid)
+      end
+    end
+
+    test "rejects a public anchor with an ordinary message before the trigger" do
       payload = %{
         "type" => "response.create",
         "model" => "gpt-fixture",

@@ -43,10 +43,10 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketOwnerCompactionDeliveryTest do
   # provider frames are synthetic.
   @detection_timeout_ms 15_000
 
-  for topology <- [:local_owner, :peer_owner], mode <- ["full", "lite"] do
-    @tag topology: topology, mode: mode
-    test "#{topology} #{mode} anchored /v1 websocket compaction is delivered and the next turn is served on the same connection",
-         %{topology: topology, mode: mode} do
+  for topology <- [:local_owner, :peer_owner], mode <- ["full", "lite"], shape <- [:tool_output, :trigger_only] do
+    @tag topology: topology, mode: mode, shape: shape
+    test "#{topology} #{mode} anchored /v1 websocket compaction with #{shape} is delivered and the next turn is served on the same connection",
+         %{topology: topology, mode: mode, shape: shape} do
       TestAppEnv.restore_on_exit(:websocket_owner_forwarding_enabled, false)
       Application.put_env(:codex_pooler, :websocket_owner_forwarding_enabled, true)
       if topology == :peer_owner, do: enter_peer_owner_topology!()
@@ -55,13 +55,13 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketOwnerCompactionDeliveryTest do
       compacted = "resp_v1_owner_delivery_compact_#{mode}"
       next = "resp_v1_owner_delivery_next_#{mode}"
       item = %{"type" => "compaction", "encrypted_content" => "synthetic-v1-owner-delivery-#{mode}"}
-      input = tool_output_compaction_trigger_input()
+      input = compaction_input(shape)
 
       upstream =
         start_upstream(
           FakeUpstream.strict_sequence([
             native_turn(completed_frames(lineage, []), forbidden: ["previous_response_id"]),
-            native_turn(completed_frames(compacted, [item], [item]), equals: %{"previous_response_id" => lineage}),
+            native_turn(completed_frames(compacted, [item], [item]), equals: %{"previous_response_id" => lineage, "input" => input}),
             native_turn(completed_frames(next, []), forbidden: ["previous_response_id"])
           ])
         )
@@ -112,6 +112,60 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketOwnerCompactionDeliveryTest do
     end
   end
 
+  for forwarding <- [true, false] do
+    @tag forwarding: forwarding
+    test "a trigger alone cannot start a fresh provider connection (forwarding #{forwarding})", %{forwarding: forwarding} do
+      TestAppEnv.restore_on_exit(:websocket_owner_forwarding_enabled)
+      Application.put_env(:codex_pooler, :websocket_owner_forwarding_enabled, forwarding)
+      upstream = start_upstream(completed_frames("resp_unexpected", []))
+      setup = gateway_setup(upstream, compact?: true)
+      client = connect!(start_public_endpoint!(), setup, "fresh-compact-#{System.unique_integer([:positive])}")
+
+      try do
+        {_client, frames} =
+          client
+          |> send_create!(setup, %{"previous_response_id" => "resp_not_from_this_connection", "input" => compaction_input(:trigger_only)})
+          |> receive_until_terminal([])
+
+        assert [%{"type" => "error", "status" => 400, "error" => %{"code" => "previous_response_not_found", "param" => "previous_response_id"}}] = frames
+        assert FakeUpstream.requests(upstream) == []
+        assert [%{usage_status: "not_applicable"}] = await_settled!(setup.pool.id, 1)
+      after
+        Mint.HTTP.close(client.conn)
+      end
+    end
+  end
+
+  test "a provider refusal of another connection's anchor is reported without replaying the compact" do
+    refusal = CodexPooler.JSON.encode!(%{"type" => "error", "status" => 400, "error" => %{"type" => "invalid_request_error", "message" => "Invalid `previous_response_id`."}})
+
+    upstream =
+      start_upstream(
+        FakeUpstream.strict_sequence([
+          native_turn(completed_frames("resp_compact_opener", []), forbidden: ["previous_response_id"]),
+          native_turn(FakeUpstream.websocket_text_frames([refusal]), equals: %{"previous_response_id" => "resp_other_connection"})
+        ])
+      )
+
+    setup = gateway_setup(upstream, compact?: true)
+    client = connect!(start_public_endpoint!(), setup, "other-compact-#{System.unique_integer([:positive])}")
+
+    try do
+      {client, [%{"type" => "response.completed"}]} = client |> send_create!(setup, %{"input" => "synthetic opener"}) |> receive_until_terminal([])
+
+      {_client, frames} =
+        client
+        |> send_create!(setup, %{"previous_response_id" => "resp_other_connection", "input" => compaction_input(:trigger_only)})
+        |> receive_until_terminal([])
+
+      assert [%{"type" => "error", "status" => 400, "error" => %{"code" => "previous_response_not_found", "param" => "previous_response_id"}}] = frames
+      assert FakeUpstream.count(upstream) == 2
+      assert :ok = FakeUpstream.verify!(upstream)
+    after
+      Mint.HTTP.close(client.conn)
+    end
+  end
+
   # The socket forwarded to the peer's owner instead of taking the session
   # over: the peer owner still holds the lease and the provider connection
   # (a public `/v1` turn detaches its downstream when it ends), and no owner of
@@ -145,7 +199,9 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketOwnerCompactionDeliveryTest do
     )
   end
 
-  defp tool_output_compaction_trigger_input do
+  defp compaction_input(:trigger_only), do: [%{"type" => "compaction_trigger"}]
+
+  defp compaction_input(:tool_output) do
     [
       %{"type" => "function_call_output", "call_id" => "call_v1_owner_compaction_delivery", "output" => "synthetic tool output"},
       %{"type" => "compaction_trigger"}

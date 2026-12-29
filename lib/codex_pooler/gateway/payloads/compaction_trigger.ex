@@ -51,6 +51,15 @@ defmodule CodexPooler.Gateway.Payloads.CompactionTrigger do
 
   def compaction_input_mode(%{}), do: :full_history
 
+  # A websocket client can ask to compact the context already held on its
+  # producing connection. The trigger is then the entire incremental input.
+  @spec anchored_trigger_only?(term()) :: boolean()
+  def anchored_trigger_only?(%{"input" => [%{"type" => "compaction_trigger"} = trigger], "previous_response_id" => id})
+      when map_size(trigger) == 1 and is_binary(id),
+      do: String.trim(id) != ""
+
+  def anchored_trigger_only?(_payload), do: false
+
   @spec compaction_result_transport(payload()) :: compaction_result_transport()
   def compaction_result_transport(%{"input" => input} = payload) when is_list(input) do
     if Enum.any?(input, &match?(%{"type" => "compaction_trigger"}, &1)),
@@ -82,6 +91,13 @@ defmodule CodexPooler.Gateway.Payloads.CompactionTrigger do
   def v2_streaming?(payload), do: declared_result_transport(payload) == :sse
 
   @type result_mode :: :sse | :public_sse | :response | :websocket | :native_websocket
+
+  @spec prepare_public_websocket_bridge(payload()) :: bridge_decision()
+  def prepare_public_websocket_bridge(payload) do
+    if anchored_trigger_only?(payload),
+      do: prepare_input_bridge(payload, require_visible?: false),
+      else: prepare_bridge(@public_response_endpoint, payload)
+  end
 
   @spec prepare_bridge(String.t(), payload()) :: bridge_decision()
   def prepare_bridge(@public_response_endpoint, %{"input" => input} = payload)

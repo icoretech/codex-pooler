@@ -1477,7 +1477,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodec do
     with {:ok, payload} <- without_stream_id(payload) do
       payload
       |> Map.drop(["type", "generate"])
-      |> Responses.coerce(opts)
+      |> Responses.coerce_websocket(opts)
       |> case do
         {:ok, coerced} ->
           coerced
@@ -1628,7 +1628,7 @@ defmodule CodexPooler.Gateway.Transports.Streaming.WebsocketCodec do
   defp prepare_public_compaction_bridge(%{payload: payload} = coerced) do
     coerced = put_public_compaction_input_mode(coerced)
 
-    case CompactionTrigger.prepare_bridge("/v1/responses", payload) do
+    case CompactionTrigger.prepare_public_websocket_bridge(payload) do
       :passthrough ->
         {:ok, coerced}
 

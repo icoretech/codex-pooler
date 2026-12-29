@@ -18,7 +18,7 @@ defmodule CodexPoolerWeb.V1.ResponsesPreviousResponseConnectionTest do
   import CodexPooler.AccountingTestSupport, only: [key_usage_events: 1]
 
   import CodexPoolerWeb.Runtime.BackendCodexTestSupport,
-    only: [auth: 2, gateway_setup: 1, start_upstream: 1]
+    only: [auth: 2, gateway_setup: 1, gateway_setup: 2, start_upstream: 1]
 
   alias CodexPooler.Accounting.{Attempt, LedgerEntry, Request}
   alias CodexPooler.FakeUpstream
@@ -39,6 +39,19 @@ defmodule CodexPoolerWeb.V1.ResponsesPreviousResponseConnectionTest do
     setup = gateway_setup(upstream)
     response = post_v1(conn, setup, turn_body(setup, %{"input" => "synthetic", "previous_response_id" => @anchor, "stream" => true}), session: session_id("invalid-input"))
     assert %{"error" => %{"code" => "invalid_request", "param" => "previous_response_id", "message" => "previous_response_id requires a tool-output continuation"}} = json_response(response, 400)
+    assert FakeUpstream.requests(upstream) == []
+  end
+
+  test "an anchored trigger by itself is not a valid HTTP continuation, even with a session", %{conn: conn} do
+    upstream = start_upstream(completed_sse("resp_unexpected"))
+    setup = gateway_setup(upstream, compact?: true)
+
+    for stream <- [true, false] do
+      body = anchored_body(setup, %{"input" => [%{"type" => "compaction_trigger"}], "stream" => stream})
+      response = post_v1(conn, setup, body, session: session_id("trigger"))
+      assert %{"error" => %{"code" => "invalid_request", "param" => "previous_response_id"}} = json_response(response, 400)
+    end
+
     assert FakeUpstream.requests(upstream) == []
   end
 

@@ -62,7 +62,7 @@ defmodule CodexPooler.CompatibilityMatrixTest do
                },
                transport_contracts: public_compaction_transport_contracts(),
                closed_item: %{"type" => "compaction_trigger"},
-               valid_trigger: "exactly_one_final_after_visible_input",
+               valid_trigger: "exactly_one_final_after_visible_input_or_alone_on_anchored_websocket",
                malformed_trigger: %{status: 400, param: "input", upstream_dispatch: false},
                retained: ["final_compaction_trigger"],
                strips: ["include", "prompt_cache_options"],

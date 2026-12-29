@@ -5,6 +5,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses do
   alias CodexPooler.Gateway.OpenAICompatibility.Responses.{Input, SSE}
 
   alias CodexPooler.Gateway.Payloads.{
+    CompactionTrigger,
     InputShape,
     RequestOptions,
     StrictSchema,
@@ -51,7 +52,9 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses do
   def validate(payload), do: validate(payload, [])
 
   @spec validate(term(), map() | keyword()) :: {:ok, map()} | {:error, Error.reason()}
-  def validate(payload, opts) do
+  def validate(payload, opts), do: validate(payload, opts, :http)
+
+  defp validate(payload, opts, transport) do
     surface = surface(opts)
 
     with {:ok, payload} <- Validation.normalize_payload(payload),
@@ -72,7 +75,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses do
          payload = ToolSchemaLowering.lower_non_strict_function_tools(payload),
          has_tool_result? = ToolResultShape.any?(Map.get(payload, "input")),
          :ok <- Input.validate_input(payload, has_tool_result?),
-         :ok <- Input.validate_previous_response_continuation(payload, has_tool_result?),
+         :ok <- validate_continuation(payload, has_tool_result?, transport),
          :ok <- validate_tools(payload),
          :ok <- StrictSchema.validate_public_type_vocabulary(payload),
          :ok <- StrictSchema.validate_public_root_contract(payload),
@@ -90,13 +93,25 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses do
     end
   end
 
+  defp validate_continuation(payload, has_tool_result?, transport) do
+    if transport == :websocket and CompactionTrigger.anchored_trigger_only?(payload),
+      do: :ok,
+      else: Input.validate_previous_response_continuation(payload, has_tool_result?)
+  end
+
+  @spec coerce_websocket(map(), RequestOptions.t()) ::
+          {:ok, %{endpoint: String.t(), payload: map(), request_options: RequestOptions.t()}} | {:error, Error.reason()}
+  def coerce_websocket(payload, %RequestOptions{} = opts), do: coerce(payload, opts, :websocket)
+
   @spec coerce(term(), map() | keyword()) ::
           {:ok, %{endpoint: String.t(), payload: map(), request_options: RequestOptions.t()}}
           | {:error, Error.reason()}
-  def coerce(payload, opts \\ %{}) do
+  def coerce(payload, opts \\ %{}), do: coerce(payload, opts, :http)
+
+  defp coerce(payload, opts, transport) do
     original_input = if is_map(payload), do: Map.get(payload, "input")
 
-    with {:ok, payload} <- validate(payload, opts),
+    with {:ok, payload} <- validate(payload, opts, transport),
          {:ok, payload} <-
            payload
            |> Map.take(Matrix.forwarded_fields(:responses))
