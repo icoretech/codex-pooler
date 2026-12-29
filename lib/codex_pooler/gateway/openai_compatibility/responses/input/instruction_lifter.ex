@@ -3,9 +3,10 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.InstructionLif
 
   @spec lift(map()) :: map()
   def lift(%{"input" => input} = payload) when is_list(input) do
-    # Removing or relocating instruction messages can manufacture consecutive
-    # configuration updates, whose ordering policy belongs to the provider.
-    if Enum.any?(input, &match?(%{"type" => "configuration_update"}, &1)) do
+    # Lifting can join separate configuration updates or move a tool notice
+    # ahead of the turn it applies to. A removal may be just a developer
+    # message after an earlier manifest, with no adjacent declaration.
+    if Enum.any?(input, &ordered_update?/1) do
       payload
     else
       lift_instructions(payload, input)
@@ -13,6 +14,9 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.InstructionLif
   end
 
   def lift(payload), do: payload
+
+  defp ordered_update?(%{"type" => type}) when type in ["configuration_update", "additional_tools"], do: true
+  defp ordered_update?(_item), do: false
 
   defp lift_instructions(payload, input) do
     {input, instruction_texts} =

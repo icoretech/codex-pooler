@@ -165,6 +165,8 @@ Local tools such as shell commands and file edits execute in OpenCode, with resu
 
 Image input uses `capabilities.input: ["text", "image"]`, not the ignored v1 `attachment` field. Attach local PNG, JPEG, GIF or WebP files; OpenCode's attachment interface does not accept remote HTTP image URLs.
 
+When OpenCode has `tool_updates` enabled and the model supports in-place tool changes, OpenCode sends declarations as `additional_tools` items. Pooler keeps their developer notices in conversation order. A removal notice tells the model to stop using a tool. OpenCode still enforces which tools it can run.
+
 Image input does not enable an image-generation tool in OpenCode's stock coding-agent toolset. For image generation through Pooler's separate Images API, see the [OpenAI-compatible guide](/clients/openai-compatible/).
 
 ### Migrating v1 settings

@@ -586,6 +586,27 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
   end
 
   describe "Responses additional_tools input item compatibility" do
+    test "tool changes retain developer notices in place, including a removal without a second manifest" do
+      first = %{"type" => "additional_tools", "role" => "developer", "tools" => [flat_function_tool("first_tool", %{"type" => "object", "properties" => %{}}, nil)]}
+      second = put_in(first, ["tools", Access.at(0), "name"], "second_tool")
+      message = fn role, text -> %{"type" => "message", "role" => role, "content" => [%{"type" => "input_text", "text" => text}]} end
+      user = message.("user", "first turn")
+      update = message.("developer", "synthetic addition")
+      removal = message.("developer", "synthetic removal")
+      followup = message.("user", "next turn")
+
+      for input <- [[first, user, update, second, removal, followup], [first, user, removal, followup], [user, first, followup, update, second]] do
+        assert {:ok, result} = Responses.coerce(%{"model" => "gpt-fixture-text", "instructions" => "base", "input" => input})
+        assert result.payload["input"] == input
+        assert result.payload["instructions"] == "base"
+        refute Map.has_key?(result.payload, "tools")
+      end
+
+      assert {:ok, ordinary} = Responses.coerce(%{"model" => "gpt-fixture-text", "instructions" => "base", "input" => [user, update, followup]})
+      assert ordinary.payload["input"] == [user, followup]
+      assert ordinary.payload["instructions"] == "base\nsynthetic addition"
+    end
+
     @tag :responses_coercion
     test "Responses preserves request-shaped additional_tools input items without executable tool merging" do
       additional_tool =
