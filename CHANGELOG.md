@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.18.5](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.4...codex-pooler-v0.18.5) (2026-12-30)
+
+
+### Features
+
+* **upstreams:** reserve five-hour quota independently of the long window ([f521d4a](https://github.com/icoretech/codex-pooler/commit/f521d4a26dceb2a93cd53cd85e3aeee32ee00cc9))
+
+
+### Bug Fixes
+
+* **responses:** identify unsupported persistent reasoning and hosted clock requests ([b0c5b3e](https://github.com/icoretech/codex-pooler/commit/b0c5b3eb2bc975713332ec9bec0df17d6699c552))
+* **upstreams:** align reserve percentages with quota labels and expose marker tooltips ([abda014](https://github.com/icoretech/codex-pooler/commit/abda0148fd8f2b22739805e0721745c74c1c5aa8))
+
+
+### Tests
+
+* **websocket:** await the owner relay before checking expired admissions ([d9e279b](https://github.com/icoretech/codex-pooler/commit/d9e279bc60d6be81bf085ca880b43d01f8c7bf6f))
+
 ## [0.18.4](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.3...codex-pooler-v0.18.4) (2026-12-29)
 
 
