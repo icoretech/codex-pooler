@@ -201,11 +201,20 @@ eligible account for that model.
 
 The [OpenAI persistent reasoning API](https://developers.openai.com/api/docs/guides/persistent-reasoning) requires OpenAI to provide the clock and track the deadline across requests. Codex Pooler does not support this API on its Codex backend, including for `gpt-6.3-astra`. A `persistent` setting in the native Codex catalog describes a client capability. It does not establish support for the hosted API.
 
-An application can supply its own clock as a regular function. The application returns the time in a follow-up request and decides when to stop or renew its own deadline. Each request counts towards usage. A function named `clock` does not activate a provider-managed deadline.
-
 On `/v1/responses`, HTTP JSON, SSE and websocket requests in Full and Lite receive a `400` error with code `unsupported_parameter` and parameter `reasoning.experimental.persistent`. A standalone clock declaration in the top-level `tools` array points to `tools[N].type`. Client-supplied manifests inside input items are validated separately. Both errors occur before dispatch. The request never silently switches to ordinary reasoning.
 
 Clients can hide this option for Codex Pooler. To request ordinary reasoning explicitly, remove the entire `reasoning.experimental` object, the hosted `clock` tool and any `background` options. Choose a supported reasoning effort.
+
+### Set a deadline in your client
+
+If your application already runs a tool loop, it can offer a separate time limit for ordinary Responses requests. This gives the application control over when to stop. It does not activate persistent reasoning or guarantee that the model works longer.
+
+1. Pick an absolute UTC deadline and a maximum number of model requests. Start a timer in the application. An inactivity timeout alone can reset every time a stream event arrives.
+2. Set `store: false`. Include the deadline in the instructions. If the model needs to check the time, declare a regular function such as `curr_time` with no arguments.
+3. When the model calls the function, read the current UTC time. Append the model's output items in order, then a `function_call_output` with the matching `call_id` and the time as its `output`. Send the complete input without `previous_response_id`.
+4. Stop on a final answer, cancellation or either limit. Cancel in-flight work when the timer expires. A reminder to the model cannot enforce the limit.
+
+Keep the history, tool results and limits together if the task must survive a disconnect. For example, if two of four attempts have been used and 30 seconds remain, resume with at most two attempts and 30 seconds. Reuse completed tool results. If an external action might have succeeded before its result was saved, check its outcome before retrying.
 
 ### Mid-conversation reasoning effort
 
