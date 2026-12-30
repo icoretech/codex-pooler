@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.6](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.5...codex-pooler-v0.18.6) (2026-12-30)
+
+
+### Bug Fixes
+
+* **responses:** keep new guidance in order on tool continuations ([b7989a8](https://github.com/icoretech/codex-pooler/commit/b7989a809b2c0c40ac2d957f77f8db1c09bc2387))
+
 ## [0.18.5](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.4...codex-pooler-v0.18.5) (2026-12-30)
 
 
