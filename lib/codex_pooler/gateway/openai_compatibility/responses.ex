@@ -419,6 +419,12 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses do
          "prompt_cache_options.ttl"
        )}
 
+  # Match the feature before validating tools. A client sending the required
+  # pair should see a single actionable error, even with background enabled.
+  defp reject_locally_unsupported_fields(%{"reasoning" => %{"experimental" => %{"persistent" => _}}}) do
+    {:error, Error.reason(400, "unsupported_parameter", "Codex Pooler does not support persistent reasoning or the hosted clock tool on /v1/responses.", "reasoning.experimental.persistent")}
+  end
+
   defp reject_locally_unsupported_fields(payload) do
     payload
     |> Map.keys()
@@ -458,7 +464,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses do
   end
 
   defp validate_reasoning_keys(reasoning) do
-    case reasoning |> Map.keys() |> Enum.reject(&(&1 in ["effort", "summary", "context"])) do
+    case reasoning |> Map.keys() |> Enum.reject(&(&1 in Matrix.responses_reasoning_fields())) do
       [] ->
         :ok
 
@@ -638,10 +644,14 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses do
   defp validate_tools(_payload), do: :ok
 
   defp validate_each_tool(tools) do
-    Validation.validate_indexed(tools, "tools", fn tool, param ->
-      with :ok <- Validation.validate_tool_async(tool, param) do
-        validate_tool(tool)
-      end
+    Validation.validate_indexed(tools, "tools", fn
+      %{"type" => "clock"}, param ->
+        {:error, Error.reason(400, "unsupported_parameter", "The hosted clock tool is unavailable on Codex Pooler.", param <> ".type")}
+
+      tool, param ->
+        with :ok <- Validation.validate_tool_async(tool, param) do
+          validate_tool(tool)
+        end
     end)
   end
 

@@ -134,6 +134,14 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
   end
 
   @tag :responses_coercion
+  test "the hosted clock refusal does not shadow a user function named clock" do
+    tool = %{"type" => "function", "name" => "clock", "parameters" => %{"type" => "object", "properties" => %{}}}
+    payload = %{"model" => "gpt-6.3-astra", "input" => "synthetic input", "tools" => [tool]}
+    assert {:ok, result} = Responses.coerce(payload)
+    assert [%{"type" => "function", "name" => "clock"}] = result.payload["tools"]
+    assert {:error, %{code: "invalid_request", param: "reasoning.experimental"}} = Responses.coerce(Map.put(payload, "reasoning", %{"experimental" => %{"other" => true}}))
+  end
+
   test "Responses accepts SDK reasoning context variants and forwards normalized values" do
     accepted_contexts = [
       {"auto", "auto"},

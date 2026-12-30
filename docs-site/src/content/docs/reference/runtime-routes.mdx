@@ -526,6 +526,8 @@ upstream dispatch.
 
 The Pool setting `allow_audio_transcription` controls `POST /backend-api/transcribe` and `POST /v1/audio/transcriptions`. It defaults to `true`, including for existing Pools. A disabled Pool returns `403 audio_transcription_disabled` after Pool API-key authentication and before decompression, multipart parsing, admission, accounting reservation, or upstream dispatch. The gateway also reads the current shared setting before transcription execution. Image permission and unsupported audio routes retain their separate behavior.
 
+[Persistent reasoning](/clients/openai-compatible/#persistent-reasoning) and the hosted `clock` tool are unavailable on `/v1/responses`. Full and Lite return `400 unsupported_parameter` before dispatch. The parameter is `reasoning.experimental.persistent` for the combined request and `tools[N].type` for a standalone clock declaration.
+
 `POST /v1/responses` accepts `reasoning.context` only for `auto`,
 `current_turn`, and `all_turns` after trimming and lowercasing. Unknown, empty,
 or non-string context values fail before dispatch with

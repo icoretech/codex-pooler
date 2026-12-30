@@ -4165,7 +4165,9 @@ defmodule CodexPooler.CompatibilityMatrix do
         forwarded_upstream: false,
         native_routes: "stripped"
       },
+      responses_persistent_reasoning: %{accepted: false, serving_modes: ["full", "lite"], refusal: %{status: 400, code: "unsupported_parameter", param: "reasoning.experimental.persistent", upstream_dispatch: false}, fallback: false},
       responses_builtin_tools: %{
+        clock: %{accepted: false, serving_modes: ["full", "lite"], refusal: %{status: 400, code: "unsupported_parameter", param: "tools[N].type", upstream_dispatch: false}},
         web_search_preview: %{accepted: false, serving_modes: ["full", "lite"], refusal: %{status: 400, code: "invalid_request", param: "tools", upstream_dispatch: false}, rewritten: false},
         web_search: %{
           accepted_required: ["type"],

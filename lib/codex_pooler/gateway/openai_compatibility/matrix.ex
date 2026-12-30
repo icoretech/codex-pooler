@@ -22,6 +22,9 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Matrix do
     chat: ~w(audio frequency_penalty logit_bias logprobs max_completion_tokens max_tokens modalities moderation n prediction presence_penalty reasoning_effort seed service_tier stop stream_options top_logprobs verbosity)
   }
 
+  @spec responses_reasoning_fields() :: [String.t()]
+  def responses_reasoning_fields, do: ~w(effort summary context)
+
   @spec supported_fields(atom()) :: [String.t()]
   def supported_fields(adapter), do: Map.fetch!(@fields, adapter)
 

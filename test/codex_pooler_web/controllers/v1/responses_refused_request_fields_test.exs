@@ -246,6 +246,57 @@ defmodule CodexPoolerWeb.V1.ResponsesRefusedRequestFieldsTest do
     end
   end
 
+  describe "persistent reasoning" do
+    @persistent %{"experimental" => %{"persistent" => %{"deadline" => "24h"}}}
+    @hosted_clock %{"type" => "clock"}
+    @persistent_param "reasoning.experimental.persistent"
+
+    for mode <- ["full", "lite"] do
+      @tag mode: mode
+      test "HTTP JSON and SSE name the unsupported feature before accounting or dispatch (#{mode})", %{conn: conn, mode: mode} do
+        upstream = start_upstream(stream_success_sse())
+        setup = serve!(gateway_setup(upstream), mode)
+
+        for stream <- [true, false],
+            {fields, param, message} <- [
+              {%{"reasoning" => @persistent, "tools" => [@hosted_clock]}, @persistent_param, "persistent reasoning"},
+              {%{"reasoning" => @persistent}, @persistent_param, "persistent reasoning"},
+              {%{"reasoning" => @persistent, "background" => true, "tools" => [@hosted_clock]}, @persistent_param, "persistent reasoning"},
+              {%{"tools" => [%{"type" => "web_search"}, @hosted_clock]}, "tools[1].type", "hosted clock"}
+            ] do
+          payload = Map.merge(%{"model" => setup.model.exposed_model_id, "input" => "synthetic", "stream" => stream, "store" => false}, fields)
+          response = conn |> auth(setup) |> post("/v1/responses", payload)
+          assert %{"error" => %{"type" => "invalid_request_error", "code" => "unsupported_parameter", "param" => ^param, "message" => detail}} = json_response(response, 400)
+          assert detail =~ message
+        end
+
+        assert no_requests?(setup)
+        assert FakeUpstream.count(upstream) == 0
+      end
+
+      @tag mode: mode
+      test "websocket creates refuse persistent reasoning and hosted clock without dispatch (#{mode})", %{mode: mode} do
+        upstream = start_upstream(FakeUpstream.websocket_text_frames([completed_frame("resp_never")]))
+        setup = serve!(gateway_setup(upstream), mode)
+        client = connect!(setup)
+
+        try do
+          Enum.reduce([{%{"reasoning" => @persistent, "tools" => [@hosted_clock]}, @persistent_param}, {%{"tools" => [@hosted_clock]}, "tools[0].type"}], client, fn {fields, param}, client ->
+            client = send_create!(client, setup, Ecto.UUID.generate(), fields)
+            {client, [text]} = receive_terminals!(client, 1)
+            assert %{"type" => "error", "status" => 400, "error" => %{"code" => "unsupported_parameter", "param" => ^param}} = CodexPooler.JSON.decode!(text)
+            client
+          end)
+
+          assert no_requests?(setup)
+          assert FakeUpstream.count(upstream) == 0
+        after
+          Mint.HTTP.close(client.conn)
+        end
+      end
+    end
+  end
+
   describe "web_search_preview" do
     for mode <- ["full", "lite"] do
       @tag mode: mode

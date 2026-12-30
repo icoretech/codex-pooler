@@ -197,6 +197,14 @@ lifetime. GPT-6 model ids are passed through to the Pool catalog and
 assignment policy; naming one here does not guarantee that every Pool has an
 eligible account for that model.
 
+### Persistent reasoning
+
+The [OpenAI persistent reasoning API](https://developers.openai.com/api/docs/guides/persistent-reasoning) requires a hosted `clock` tool. Codex Pooler cannot run this mode on its Codex backend, including for `gpt-6.3-astra`. Advertising the model does not establish support for this feature.
+
+On `/v1/responses`, HTTP JSON, SSE and websocket requests in Full and Lite receive a `400` error with code `unsupported_parameter` and parameter `reasoning.experimental.persistent`. Declaring the hosted clock alone points to `tools[N].type`. Both errors occur before dispatch. The request never silently switches to ordinary reasoning.
+
+Clients can hide this option for Codex Pooler. To request ordinary reasoning explicitly, remove the entire `reasoning.experimental` object, the hosted `clock` tool and any `background` options. Choose a supported reasoning effort.
+
 ### Mid-conversation reasoning effort
 
 Direct `POST /v1/responses` JSON/SSE and narrow Responses websocket
