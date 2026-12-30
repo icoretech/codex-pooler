@@ -62,7 +62,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.UsageCapComponents do
     <div id={@id <> "-control"} phx-hook="QuotaReserve" data-off={@off} class="grid gap-2">
       <div class="flex items-center justify-between gap-3 text-sm font-semibold">
         <label for={@id}>{@label}</label>
-        <output for={@id} class="shrink-0 font-mono text-base tabular-nums">
+        <output for={@id} class="shrink-0 font-medium tabular-nums">
           {if @value == 0, do: @off, else: "#{@value}%"}
         </output>
       </div>

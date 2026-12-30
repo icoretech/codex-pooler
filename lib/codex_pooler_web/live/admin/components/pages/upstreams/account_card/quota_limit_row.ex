@@ -37,8 +37,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard.QuotaLimitRow 
           measurement_pending?(@limit) && "cursor-help"
         ]}
         aria-label={quota_observations_trigger_label(@limit)}
-        aria-describedby={if measurement_pending?(@limit), do: pending_description_id(@id)}
-        title={if measurement_pending?(@limit), do: measurement_pending_detail(@limit)}
+        aria-describedby={observation_descriptions(@id, @limit)}
+        title={observation_title(@limit)}
         aria-haspopup="dialog"
         aria-controls={"#{@id}-observations-dialog"}
         phx-click={QuotaObservationsDialog.open("#{@id}-observations-dialog")}
@@ -265,6 +265,28 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard.QuotaLimitRow 
       gettext("Show %{label} quota observations; %{percent} remaining; %{detail}", label: limit.label, percent: limit.percent_label, detail: measurement_pending_detail(limit))
     else
       gettext("Show %{label} quota observations", label: limit.label)
+    end
+  end
+
+  # The observations button is the pointer target over the entire quota row.
+  defp observation_title(limit) do
+    join_details([
+      if(measurement_pending?(limit), do: measurement_pending_detail(limit)),
+      if(usage_cap_percent(limit), do: usage_cap_label(limit))
+    ])
+  end
+
+  defp observation_descriptions(id, limit) do
+    join_details([
+      if(measurement_pending?(limit), do: pending_description_id(id)),
+      if(usage_cap_percent(limit), do: "#{id}-usage-cap-marker")
+    ])
+  end
+
+  defp join_details(values) do
+    case Enum.reject(values, &is_nil/1) do
+      [] -> nil
+      present -> Enum.join(present, " ")
     end
   end
 end

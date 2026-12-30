@@ -318,6 +318,28 @@ defmodule CodexPoolerWeb.Admin.QuotaLimitRowTest do
     refute Enum.empty?(LazyHTML.query(document, "#credits-progress[value='99.9'][aria-valuetext='99.9% of observed baseline'].progress-striped"))
   end
 
+  test "the observations button exposes the reserve alongside the pending measurement" do
+    limit = %{
+      label: "Weekly",
+      percent: Decimal.new(20),
+      percent_value: 20,
+      percent_label: "20%",
+      usage_cap_percent: 80,
+      observations: [%{observation() | measurement_pending?: true}],
+      measurement_pending?: true,
+      measurement_pending_label: "Pending confirmation",
+      measurement_pending_detail: "Waiting for a new reading.",
+      evidence_state: :fresh,
+      meter_state: :current,
+      reset_display_state: :absent,
+      reset_semantics: :unknown
+    }
+
+    html = render_component(&QuotaLimitRow.quota_limit_row/1, %{id: "quota-held", account_label: "Sample upstream", limit: limit})
+    doc = LazyHTML.from_fragment(html)
+    assert LazyHTML.query(doc, "#quota-held-observations-open[title='Waiting for a new reading. Stop at 20% remaining'][aria-describedby='quota-held-pending-description quota-held-usage-cap-marker']") != []
+  end
+
   test "qualifies a retained zero-percent measurement pending provider confirmation through the existing compact trigger" do
     baseline_html =
       render_component(&QuotaLimitRow.quota_limit_row/1, %{

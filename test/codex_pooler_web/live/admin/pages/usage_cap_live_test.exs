@@ -27,7 +27,7 @@ defmodule CodexPoolerWeb.Admin.UsageCapLiveTest do
 
     for id <- ["usage-cap-percent", "usage-cap-five-hour-percent"] do
       assert has_element?(list, "#usage-cap-policy-dialog ##{id}[type='range'][min='0'][max='99'][step='1'][value='0']")
-      assert has_element?(list, "##{id}-control[phx-hook='QuotaReserve'] output[for='#{id}']", "Off")
+      assert has_element?(list, "##{id}-control[phx-hook='QuotaReserve'] output[for='#{id}'].tabular-nums.font-medium:not(.font-mono)", "Off")
     end
 
     assert has_element?(list, "#usage-cap-policy-dialog-eyebrow", "Upstream account · Synthetic usage cap")
@@ -46,6 +46,8 @@ defmodule CodexPoolerWeb.Admin.UsageCapLiveTest do
 
     assert has_element?(list, "#upstream-account-#{identity.id}-limit-primary_5h-usage-cap-marker[data-reserve-percent='35'][style*='left: 35%']")
     await_element!(cockpit, "#upstream-quota-limit-primary_5h-usage-cap-marker[data-cap-percent='65'][style*='left: 35%']")
+    assert has_element?(cockpit, "#upstream-quota-limit-primary_5h-observations-open[title='Stop at 35% remaining'][aria-describedby='upstream-quota-limit-primary_5h-usage-cap-marker']")
+    assert has_element?(list, "#upstream-account-#{identity.id}-limit-weekly-observations-open[title='Stop at 20% remaining']")
 
     events = Repo.all(from audit in AuditEvent, where: audit.action == "upstream_account.usage_cap_policy_update", select: audit.pool_id)
     assert Enum.sort(events) == Enum.sort([fixture.a.id, fixture.b.id])
