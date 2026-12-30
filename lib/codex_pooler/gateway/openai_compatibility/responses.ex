@@ -131,6 +131,10 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses do
     end
   end
 
+  # Anchored input adds new items to an existing conversation. Lifting a
+  # message would reorder it in Full and lose it when Lite omits the base prefix.
+  defp finalize_input(%{"previous_response_id" => _, "input" => input} = payload, _original, :responses) when is_list(input), do: {:ok, payload}
+
   # Inspect the original role because normalization also maps system to
   # developer. Lifting later guidance over the prefix would invert its order.
   defp finalize_input(%{"model" => model, "input" => [%{"type" => "message", "role" => "developer"} | _]} = payload, [%{"role" => "developer"} | _], :responses) do

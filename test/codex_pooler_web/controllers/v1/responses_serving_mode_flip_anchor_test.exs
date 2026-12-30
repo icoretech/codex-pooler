@@ -20,6 +20,7 @@ defmodule CodexPoolerWeb.V1.ResponsesServingModeFlipAnchorTest do
       auth: 2,
       await_public_websocket_upgrade: 2,
       gateway_setup: 1,
+      gateway_setup: 2,
       mint_websocket_new!: 4,
       public_websocket_receive_text!: 3,
       public_websocket_send_text!: 4,
@@ -36,7 +37,62 @@ defmodule CodexPoolerWeb.V1.ResponsesServingModeFlipAnchorTest do
 
   @tools [%{"type" => "function", "name" => "sample_lookup", "parameters" => %{"type" => "object", "properties" => %{}, "required" => []}}]
   @instructions "synthetic base instructions"
+  @guidance %{"role" => "developer", "content" => "new guidance"}
   @frame_timeout 5_000
+
+  for transport <- [:http_sse, :websocket] do
+    @tag :anchored_guidance
+    test "Lite #{transport} keeps new developer guidance after an anchored tool result without repeating the prefix", %{conn: conn} do
+      upstream =
+        start_upstream(
+          # provenance: synthetic_adversarial
+          FakeUpstream.strict_sequence([
+            websocket_turn(tool_call_frames("resp_guidance_open", "call_guidance"), forbidden: ["previous_response_id"]),
+            websocket_turn(completed_frames("resp_guidance_done"), equals: %{"previous_response_id" => "resp_guidance_open"})
+          ])
+        )
+
+      setup = gateway_setup(upstream, exposed_model_id: "gpt-6.3-astra", upstream_model_id: "gpt-6.3-astra")
+      set_model_serving_mode!(model_serving_scope(), setup, "lite")
+      result = tool_output("call_guidance")
+      delta = %{"previous_response_id" => "resp_guidance_open", "input" => [result, @guidance]}
+      send_guidance_turns!(unquote(transport), conn, setup, delta)
+
+      assert [first, second] = FakeUpstream.requests(upstream)
+      assert first.websocket_connection_id == second.websocket_connection_id
+      assert [%{"type" => "additional_tools"}, %{"role" => "developer", "content" => [%{"text" => @instructions}]}, %{"role" => "user"}] = first.json["input"]
+      assert [^result, %{"type" => "message", "role" => "developer", "content" => [%{"text" => "new guidance"}]}] = second.json["input"]
+      refute Map.has_key?(second.json, "instructions")
+      refute Map.has_key?(second.json, "tools")
+      assert_request_modes!(setup, ["lite", "lite"])
+      assert :ok = FakeUpstream.verify!(upstream)
+    end
+  end
+
+  defp send_guidance_turns!(:http_sse, conn, setup, delta) do
+    CodexPooler.TestAppEnv.restore_on_exit(:websocket_owner_forwarding_enabled)
+    Application.put_env(:codex_pooler, :websocket_owner_forwarding_enabled, true)
+    session = "guidance-#{System.unique_integer([:positive])}"
+    assert post_v1_stream(conn, setup, session, %{"input" => "anchor"}).resp_body =~ "resp_guidance_open"
+    assert post_v1_stream(conn, setup, session, delta).resp_body =~ "resp_guidance_done"
+  end
+
+  defp send_guidance_turns!(:websocket, _conn, setup, delta) do
+    assert :ok = CodexPooler.Events.subscribe_pool(setup.pool)
+    {conn, websocket, ref} = public_v1_websocket_connect!(start_public_endpoint!(), setup, "guidance-#{System.unique_integer([:positive])}")
+
+    try do
+      Enum.reduce([{%{"input" => "anchor"}, "resp_guidance_open"}, {delta, "resp_guidance_done"}], {conn, websocket}, fn {attrs, id}, {conn, websocket} ->
+        {conn, websocket} = send_response_create!(conn, websocket, ref, setup, attrs)
+        {conn, websocket, frame} = public_websocket_receive_text!(conn, websocket, ref)
+        assert %{"type" => "response.completed", "response" => %{"id" => ^id}} = CodexPooler.JSON.decode!(frame)
+        assert_receive {CodexPooler.Events, %{reason: "request_finalized", payload: %{"status" => "succeeded"}}}, @frame_timeout
+        {conn, websocket}
+      end)
+    after
+      Mint.HTTP.close(conn)
+    end
+  end
 
   @tag :serving_mode_flip_anchor
   test "a bridged HTTP SSE continuation anchored on a response served under Full carries the Lite prefix after a flip", %{conn: conn} do
@@ -48,7 +104,7 @@ defmodule CodexPoolerWeb.V1.ResponsesServingModeFlipAnchorTest do
         # Both bridged turns ride upstream websocket connection 1.
         # provenance: synthetic_adversarial
         FakeUpstream.strict_sequence([
-          websocket_turn(completed_frames("resp_v1_bridge_flip_open"), forbidden: ["previous_response_id"]),
+          websocket_turn(tool_call_frames("resp_v1_bridge_flip_open", "call_v1_bridge"), forbidden: ["previous_response_id"]),
           websocket_turn(completed_frames("resp_v1_bridge_flip_call"), equals: %{"previous_response_id" => "resp_v1_bridge_flip_open"})
         ])
       )
@@ -64,7 +120,7 @@ defmodule CodexPoolerWeb.V1.ResponsesServingModeFlipAnchorTest do
 
     _revision = set_model_serving_mode!(scope, setup, "lite", revision)
 
-    second = post_v1_stream(conn, setup, session, %{"previous_response_id" => "resp_v1_bridge_flip_open", "input" => [tool_output("call_v1_bridge")]})
+    second = post_v1_stream(conn, setup, session, %{"previous_response_id" => "resp_v1_bridge_flip_open", "input" => [tool_output("call_v1_bridge"), @guidance]})
     assert second.status == 200
     assert second.resp_body =~ "resp_v1_bridge_flip_call"
 
@@ -83,7 +139,7 @@ defmodule CodexPoolerWeb.V1.ResponsesServingModeFlipAnchorTest do
         # Both turns ride upstream websocket connection 1.
         # provenance: synthetic_adversarial
         FakeUpstream.strict_sequence([
-          websocket_turn(completed_frames("resp_v1_ws_flip_open"), forbidden: ["previous_response_id"]),
+          websocket_turn(tool_call_frames("resp_v1_ws_flip_open", "call_v1_ws"), forbidden: ["previous_response_id"]),
           websocket_turn(completed_frames("resp_v1_ws_flip_call"), equals: %{"previous_response_id" => "resp_v1_ws_flip_open"})
         ])
       )
@@ -104,7 +160,7 @@ defmodule CodexPoolerWeb.V1.ResponsesServingModeFlipAnchorTest do
       _revision = set_model_serving_mode!(scope, setup, "lite", revision)
 
       {conn, websocket} =
-        send_response_create!(conn, websocket, ref, setup, %{"previous_response_id" => "resp_v1_ws_flip_open", "input" => [tool_output("call_v1_ws")]})
+        send_response_create!(conn, websocket, ref, setup, %{"previous_response_id" => "resp_v1_ws_flip_open", "input" => [tool_output("call_v1_ws"), @guidance]})
 
       {conn, _websocket, second_frame} = public_websocket_receive_text!(conn, websocket, ref)
       assert %{"type" => "response.completed", "response" => %{"id" => "resp_v1_ws_flip_call"}} = CodexPooler.JSON.decode!(second_frame)
@@ -126,8 +182,9 @@ defmodule CodexPoolerWeb.V1.ResponsesServingModeFlipAnchorTest do
 
     assert [
              %{"type" => "additional_tools", "role" => "developer", "tools" => [%{"name" => "sample_lookup"}]},
-             %{"type" => "message", "role" => "developer"},
-             %{"type" => "function_call_output", "call_id" => ^call_id}
+             %{"type" => "message", "role" => "developer", "content" => [%{"text" => @instructions}]},
+             %{"type" => "function_call_output", "call_id" => ^call_id},
+             %{"type" => "message", "role" => "developer", "content" => [%{"text" => "new guidance"}]}
            ] = upstream_json["input"]
 
     refute Map.has_key?(upstream_json, "tools")
@@ -191,4 +248,10 @@ defmodule CodexPoolerWeb.V1.ResponsesServingModeFlipAnchorTest do
   end
 
   defp completed_frames(response_id), do: FakeUpstream.websocket_text_frames([CodexPooler.JSON.encode!(completed_event(response_id))])
+
+  defp tool_call_frames(response_id, call_id) do
+    call = %{"type" => "function_call", "name" => "sample_lookup", "call_id" => call_id, "id" => "fc_guidance", "arguments" => "{}", "status" => "completed"}
+    opening = put_in(completed_event(response_id), ["response", "output"], [call])
+    FakeUpstream.websocket_text_frames([CodexPooler.JSON.encode!(opening)])
+  end
 end

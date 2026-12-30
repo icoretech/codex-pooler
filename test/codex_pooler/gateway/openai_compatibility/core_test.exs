@@ -348,6 +348,20 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
     end
   end
 
+  @tag :anchored_guidance
+  test "Responses leaves new guidance between tool results in the continuation, separate from base instructions" do
+    first = %{"type" => "function_call_output", "call_id" => "call_first", "output" => "first"}
+    last = %{"type" => "function_call_output", "call_id" => "call_last", "output" => "last"}
+
+    for model <- ["gpt-6.3-astra", "gpt-fixture-text"], role <- ["developer", "system"] do
+      input = [first, %{"role" => role, "content" => "new guidance"}, last]
+      payload = %{"model" => model, "previous_response_id" => "resp_anchor", "instructions" => "base", "input" => input}
+      assert {:ok, result} = Responses.coerce(payload)
+      assert result.payload["instructions"] == "base"
+      assert [^first, %{"type" => "message", "role" => "developer", "content" => [%{"text" => "new guidance"}]}, ^last] = result.payload["input"]
+    end
+  end
+
   @tag :developer_prefix
   test "Responses keeps explicit guidance and the order of developer-prefixed history" do
     for model <- ["gpt-6.2-sol", "gpt-6.3-astra"], later <- ["system", "developer"] do

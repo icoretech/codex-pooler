@@ -199,7 +199,9 @@ eligible account for that model.
 
 ### Persistent reasoning
 
-The [OpenAI persistent reasoning API](https://developers.openai.com/api/docs/guides/persistent-reasoning) requires a hosted `clock` tool. Codex Pooler cannot run this mode on its Codex backend, including for `gpt-6.3-astra`. Advertising the model does not establish support for this feature.
+The [OpenAI persistent reasoning API](https://developers.openai.com/api/docs/guides/persistent-reasoning) requires OpenAI to provide the clock and track the deadline across requests. Codex Pooler does not support this API on its Codex backend, including for `gpt-6.3-astra`. A `persistent` setting in the native Codex catalog describes a client capability. It does not establish support for the hosted API.
+
+An application can supply its own clock as a regular function. The application returns the time in a follow-up request and decides when to stop or renew its own deadline. Each request counts towards usage. A function named `clock` does not activate a provider-managed deadline.
 
 On `/v1/responses`, HTTP JSON, SSE and websocket requests in Full and Lite receive a `400` error with code `unsupported_parameter` and parameter `reasoning.experimental.persistent`. A standalone clock declaration in the top-level `tools` array points to `tools[N].type`. Client-supplied manifests inside input items are validated separately. Both errors occur before dispatch. The request never silently switches to ordinary reasoning.
 
@@ -411,6 +413,8 @@ When `has_more` is true, use the page's `last_id` as `after` on the next request
 ### Continuing with `previous_response_id`
 
 Use a nonblank `previous_response_id` with a tool result. On the Responses websocket, you can also send it with a single `compaction_trigger` to compact the context on the same connection. Other inputs without a tool result return `400 invalid_request` with `param: previous_response_id` before Codex Pooler checks the connection.
+
+Send new guidance in the `input` array of the continuation. For example, a developer message after a tool result stays after that result. Lite omits the original instructions and tool declarations when the upstream connection already has them.
 
 Codex Pooler forces `store: false` upstream, and the upstream provider resolves `previous_response_id` only on the websocket connection that produced the response. Over HTTP it rejects the parameter, and on any other websocket connection, a new one included, it rejects the anchor. On `/v1/responses` an anchored request therefore reaches the earlier context in two cases: on the Responses websocket route, or as a `stream: true` HTTP request on a deployment with websocket owner forwarding (see the [websocket replica caveat](/deployment/helm/#websocket-replica-caveat)) when every request of the chain, the first one included, sends the same session header, such as `session-id`. Codex Pooler then sends those requests over its session's upstream websocket.
 
