@@ -640,11 +640,13 @@ defmodule CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerSessionTest do
       {binding, receipt} = OrdinarySuccessTestSeed.request(owner, downstream, forwarded_binding(context, downstream), seed_url)
       now = System.system_time(:millisecond)
       reserved = reserve_accounted_capability(owner, downstream, binding, receipt, now)
-      expired = %{reserved | phase: phase, expires_at_ms: now - 1}
+      # Use an unambiguously elapsed deadline. A 1 ms offset can still
+      # admit the capability and expire only when redeeming the witness.
+      expired = %{reserved | phase: phase, expires_at_ms: 0}
       accounted = if phase == :final, do: :accounting_started_final, else: :accounting_started_compact
 
       :sys.replace_state(owner, fn state ->
-        %{state | native_compaction_admission: %{state.native_compaction_admission | phase: accounted, capability: expired, expires_at_ms: now - 1}}
+        %{state | native_compaction_admission: %{state.native_compaction_admission | phase: accounted, capability: expired, expires_at_ms: expired.expires_at_ms}}
       end)
 
       attach_admission_clear_observer(binding.lifecycle_id)
@@ -663,31 +665,24 @@ defmodule CodexPooler.Gateway.Transports.Websocket.WebsocketOwnerSessionTest do
         })
 
       refusal = WebsocketOwnerSession.submit_request(owner, downstream, request)
-      assert_receive {:admission_clear, %{reason: :expired}}
-      # The owner pushes its frames before it replies.
-      pushed_error? = pushed_owner_error?(downstream.correlation_id)
+      # The owner replies before finishing the relay. A state read waits for
+      # that callback to return, even if the seed left a :complete in our inbox.
+      assert :sys.get_state(owner).native_compaction_admission == nil
+      assert_received {:admission_clear, %{reason: :expired}}
+      %{correlation_id: correlation_id, epoch: epoch} = downstream
 
       case phase do
         :compact ->
           assert refusal == {:error, :owner_unavailable}
-          assert pushed_error?
+          assert_received {:websocket_owner_frame, ^correlation_id, ^epoch, {:error, :owner_unavailable, _payload}}
 
         :final ->
           assert {:error, %{reason: :owner_unavailable, final_admission_refused?: true, body: "", headers: [], started: false}} = refusal
-          refute pushed_error?
+          refute_received {:websocket_owner_frame, ^correlation_id, ^epoch, {:error, _reason, _payload}}
       end
 
-      assert :sys.get_state(owner).native_compaction_admission == nil
       assert UpstreamWebsocketSession.live_connection(:sys.get_state(owner).upstream_pid) == connection
       assert FakeUpstream.count(upstream) == 1
-    end
-  end
-
-  defp pushed_owner_error?(correlation_id) do
-    receive do
-      {:websocket_owner_frame, ^correlation_id, _epoch, {:error, :owner_unavailable, _payload}} -> true
-    after
-      0 -> false
     end
   end
 
