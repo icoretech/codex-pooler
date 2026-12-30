@@ -359,9 +359,9 @@ defmodule CodexPooler.Upstreams.Quota.Windows do
   @spec routing_usage_cap(RoutingQuotaSnapshot.t() | nil) :: UsageCap.t() | nil
   def routing_usage_cap(snapshot), do: UsageCap.active(snapshot)
 
-  @doc "The operator usage cap's state for display; see `UsageCap.state/1`."
-  @spec routing_usage_cap_state(RoutingQuotaSnapshot.t() | nil) :: UsageCap.state()
-  def routing_usage_cap_state(snapshot), do: UsageCap.state(snapshot)
+  @doc "The operator usage cap's state for the requested period."
+  @spec routing_usage_cap_state(RoutingQuotaSnapshot.t() | nil, UsageCap.period()) :: UsageCap.state()
+  def routing_usage_cap_state(snapshot, period \\ :long), do: UsageCap.state(snapshot, period)
 
   @spec reject_superseded_primary_windows([Quota.AccountQuotaWindow.t()], DateTime.t()) ::
           [Quota.AccountQuotaWindow.t()]

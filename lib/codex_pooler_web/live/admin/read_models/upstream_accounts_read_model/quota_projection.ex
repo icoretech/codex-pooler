@@ -243,30 +243,27 @@ defmodule CodexPoolerWeb.Admin.UpstreamAccountsReadModel.QuotaProjection do
     |> QuotaObservations.attach_saved_reset_context(raw_windows, redemption, snapshot_at)
   end
 
-  @doc """
-  Marks the threshold on the window the operator's usage cap applies to (weekly,
-  or 30-day on a plan without a weekly window). A cap that cannot be read marks no
-  row; the account card says so instead (`usage_cap_unmeasurable?/1`).
-  """
+  @doc "Mark each readable account window independently, including simultaneous caps."
   @spec attach_usage_cap([quota_limit_row()], RoutingQuotaSnapshot.t()) :: [quota_limit_row()]
-  def attach_usage_cap(rows, %RoutingQuotaSnapshot{usage_cap_percent: cap} = snapshot) when is_list(rows) do
-    case Windows.routing_usage_cap_state(snapshot) do
-      {state, kind} when state in [:below, :reached] ->
-        key = if kind == :monthly, do: :primary_30d, else: :weekly
-
-        Enum.map(rows, fn
-          %{key: ^key} = row -> Map.put(row, :usage_cap_percent, cap)
-          row -> row
-        end)
-
-      _none_or_unmeasurable ->
-        rows
-    end
+  def attach_usage_cap(rows, %RoutingQuotaSnapshot{} = snapshot) when is_list(rows) do
+    rows
+    |> mark_cap(Windows.routing_usage_cap_state(snapshot, :long), snapshot.usage_cap_percent)
+    |> mark_cap(Windows.routing_usage_cap_state(snapshot, :five_hour), snapshot.five_hour_usage_cap_percent)
   end
 
-  @doc "Whether the account has a usage cap that cannot apply because it reports no readable weekly or 30-day window."
-  @spec usage_cap_unmeasurable?(RoutingQuotaSnapshot.t()) :: boolean()
-  def usage_cap_unmeasurable?(%RoutingQuotaSnapshot{} = snapshot), do: Windows.routing_usage_cap_state(snapshot) == :unmeasurable
+  defp mark_cap(rows, {state, kind}, cap) when state in [:below, :reached] do
+    key = if kind == :monthly, do: :primary_30d, else: kind
+
+    Enum.map(rows, fn
+      %{key: ^key} = row -> Map.put(row, :usage_cap_percent, cap)
+      row -> row
+    end)
+  end
+
+  defp mark_cap(rows, _state, _cap), do: rows
+
+  @spec usage_cap_unmeasurable?(RoutingQuotaSnapshot.t(), :long | :five_hour) :: boolean()
+  def usage_cap_unmeasurable?(%RoutingQuotaSnapshot{} = snapshot, period), do: Windows.routing_usage_cap_state(snapshot, period) == :unmeasurable
 
   @type provider_credits_summary :: %{
           balance_state: :finite | :unlimited | :unknown,

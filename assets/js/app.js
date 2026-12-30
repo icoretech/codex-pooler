@@ -12,7 +12,11 @@ import {
 	adminEscapeTarget,
 	shouldDismissOpenPopoverFromPointer,
 } from "./admin_overlay_dismissal.mjs";
-import { CallyDatePicker, createTotpSetupToolsHook } from "./browser_tools.mjs";
+import {
+	CallyDatePicker,
+	createTotpSetupToolsHook,
+	QuotaReserve,
+} from "./browser_tools.mjs";
 import {
 	buildChartTooltip,
 	chartDisplayUnits,
@@ -22,11 +26,10 @@ import {
 	parseChartJSON,
 	quotaPressureLabel,
 } from "./chart_presentation.mjs";
-import { ClipboardCopy } from "./clipboard_copy.mjs";
 import { cumulativeChartSeries } from "./chart_series.mjs";
 import { attachChartWheelScroll } from "./chart_wheel_scroll.mjs";
+import { ClipboardCopy } from "./clipboard_copy.mjs";
 import { HoldToLaunch } from "./hold_to_launch.mjs";
-import { OAuthRelinkDialog } from "./relink_dialog.mjs";
 import { readHookLabels } from "./hook_labels.mjs";
 import { initLanguageDropdowns } from "./language_dropdown.mjs";
 import { classifyLiveSocketConnection } from "./live_socket_connection.mjs";
@@ -38,10 +41,11 @@ import {
 	ObservatoryRefresh,
 	observatoryRefreshConnectParams,
 } from "./observatory_refresh.mjs";
-import { PoolTrafficVisibility } from "./pool_traffic_visibility.mjs";
 import { ObservatoryToolbar } from "./observatory_toolbar.mjs";
+import { PoolTrafficVisibility } from "./pool_traffic_visibility.mjs";
 import { createQuotaDialogPreservation } from "./quota_dialog_preservation.js";
 import { RelativeCountdown } from "./relative_countdown.mjs";
+import { OAuthRelinkDialog } from "./relink_dialog.mjs";
 import {
 	SavedResetBankDialog,
 	SavedResetConnection,
@@ -1127,6 +1131,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
 		ObservatoryToolbar,
 		PoolTrafficVisibility,
 		QuotaPressureChart,
+		QuotaReserve,
 		RelativeCountdown,
 		OAuthRelinkDialog,
 		SavedResetBankDialog,

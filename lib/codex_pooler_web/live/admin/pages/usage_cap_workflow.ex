@@ -25,7 +25,7 @@ defmodule CodexPoolerWeb.Admin.UsageCapWorkflow do
   def open(socket, %{identity: %{id: identity_id}} = account) do
     with true <- authorized?(socket.assigns.current_scope, identity_id),
          %RoutingQuotaSnapshot{} = snapshot <- RoutingQuotaSnapshot.load_by_identity_ids([identity_id], DateTime.utc_now()) |> Map.get(identity_id) do
-      policy = %{usage_cap_percent: snapshot.usage_cap_percent}
+      policy = Map.take(snapshot, [:usage_cap_percent, :five_hour_usage_cap_percent])
 
       assign(socket,
         editing_usage_cap_policy: Map.put(account, :usage_cap_policy, policy),
@@ -49,11 +49,14 @@ defmodule CodexPoolerWeb.Admin.UsageCapWorkflow do
   def validate(socket, _params), do: put_flash(socket, :error, gettext("Open an authorized usage cap before saving"))
 
   @spec save(socket(), term(), (socket() -> socket())) :: socket()
-  def save(%{assigns: %{editing_usage_cap_policy: %{identity: %{id: identity_id}}}} = socket, params, reload) do
+  def save(%{assigns: %{editing_usage_cap_policy: %{identity: %{id: identity_id}, usage_cap_policy: expected}}} = socket, params, reload) do
     with {:ok, attrs} <- UsageCapPolicyForm.parse(params),
-         {:ok, _result} <- Upstreams.update_usage_cap_policy_for_scope(socket.assigns.current_scope, identity_id, attrs) do
+         {:ok, _result} <- Upstreams.update_usage_cap_policy_for_scope(socket.assigns.current_scope, identity_id, attrs, expected) do
       socket |> close() |> reload.() |> put_flash(:info, gettext("Usage cap updated"))
     else
+      {:error, %{code: :stale_usage_cap_policy}} ->
+        socket |> close() |> reload.() |> stale_policy()
+
       {:error, %Ecto.Changeset{} = changeset} ->
         assign(socket, usage_cap_policy_form: UsageCapPolicyForm.form_for_changeset(changeset))
 
@@ -68,16 +71,13 @@ defmodule CodexPoolerWeb.Admin.UsageCapWorkflow do
   def refresh(%{assigns: %{editing_usage_cap_policy: %{identity: %{id: identity_id}} = previous}} = socket, accounts) do
     case Enum.find(accounts, &(&1.identity.id == identity_id)) do
       %{can_manage_provider_credits?: true} = account ->
-        policy = %{usage_cap_percent: account.usage_cap_percent}
+        policy = Map.take(account, [:usage_cap_percent, :five_hour_usage_cap_percent])
 
-        form =
-          if policy == previous.usage_cap_policy do
-            socket.assigns.usage_cap_policy_form
-          else
-            UsageCapPolicyForm.form(policy)
-          end
-
-        assign(socket, editing_usage_cap_policy: Map.put(account, :usage_cap_policy, policy), usage_cap_policy_form: form)
+        if policy == previous.usage_cap_policy do
+          assign(socket, editing_usage_cap_policy: Map.put(account, :usage_cap_policy, policy))
+        else
+          socket |> close() |> stale_policy()
+        end
 
       _lost ->
         close(socket)
@@ -85,4 +85,6 @@ defmodule CodexPoolerWeb.Admin.UsageCapWorkflow do
   end
 
   def refresh(socket, _accounts), do: socket
+
+  defp stale_policy(socket), do: put_flash(socket, :error, gettext("The reserves changed. Reopen Usage cap to review them before saving."))
 end

@@ -289,6 +289,11 @@ defmodule CodexPooler.Upstreams do
     to: UsageCapPolicy,
     as: :update_for_scope
 
+  @spec update_usage_cap_policy_for_scope(Scope.t(), identity_ref(), map(), UsageCapPolicy.policy()) :: UsageCapPolicy.update_result()
+  defdelegate update_usage_cap_policy_for_scope(scope, identity_or_id, attrs, expected),
+    to: UsageCapPolicy,
+    as: :update_for_scope
+
   @spec provider_credits_decision(CodexPooler.Upstreams.Quota.RoutingQuotaSnapshot.t(), map() | keyword()) :: ProviderCreditsPolicy.decision()
   defdelegate provider_credits_decision(snapshot, context), to: ProviderCreditsPolicy, as: :evaluate
 

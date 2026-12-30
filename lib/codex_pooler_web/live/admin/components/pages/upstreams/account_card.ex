@@ -25,6 +25,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
     ReconciliationStatus,
     ReinviteLink,
     RoutePath,
+    UsageCapComponents,
     UsagePollPause
   }
 
@@ -191,9 +192,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard do
                   account_label={@account.label}
                   limit={limit}
                 />
-                <p :if={Map.get(@account, :usage_cap_unmeasurable?, false)} id={"upstream-account-#{@account.identity.id}-usage-cap-unmeasurable"} data-role="usage-cap-unmeasurable" class="text-xs leading-5 text-warning">
-                  {gettext("Usage cap %{percent}% has no effect right now: the account has no current weekly or 30-day quota reading.", percent: @account.usage_cap_percent)}
-                </p>
+                <UsageCapComponents.usage_cap_warnings id={"upstream-account-#{@account.identity.id}"} account={@account} />
                 <ProviderCreditsComponents.provider_credits_summary
                   :if={Map.has_key?(@account, :provider_credits_summary)}
                   id={"upstream-account-#{@account.identity.id}-provider-credits"}

@@ -44,6 +44,7 @@ defmodule CodexPooler.Upstreams.Schemas.UpstreamIdentity do
     field :last_successful_sync_at, :utc_datetime_usec
     field :allow_provider_credits, :boolean, default: true
     field :usage_cap_percent, :integer
+    field :five_hour_usage_cap_percent, :integer
     field :saved_reset_auto_redeem_enabled, :boolean, default: false
     field :saved_reset_auto_redeem_min_blocked_minutes, :integer, default: 60
     field :saved_reset_auto_redeem_keep_credits, :integer, default: 0
@@ -169,56 +170,57 @@ defmodule CodexPooler.Upstreams.Schemas.UpstreamIdentity do
   defp put_provider_credits_policy(changeset, _value),
     do: add_error(changeset, :allow_provider_credits, "must be a boolean")
 
-  @doc """
-  Changes only the identity-wide usage cap.
+  @usage_cap_fields [:usage_cap_percent, :five_hour_usage_cap_percent]
+  @usage_cap_keys Enum.map(@usage_cap_fields, &Atom.to_string/1)
 
-  The cap is a whole percentage from 1 to 99 of the account's long window
-  (weekly, or 30-day on a plan without a weekly window), or
-  `nil` (also given as a blank string) for no cap. The key is required even
-  when unchanged; any other key is refused, and generic identity changesets
-  cannot overwrite the cap.
+  @doc """
+  Sets one or both account caps as percentages used. Missing fields are
+  preserved and nil or a blank string disables the specified cap. Reject
+  ambiguous keys and unrelated attributes, including generic identity fields.
   """
   @spec usage_cap_policy_changeset(t(), attrs()) :: Ecto.Changeset.t()
   def usage_cap_policy_changeset(%__MODULE__{} = identity, attrs) when is_map(attrs) do
     changeset = change(identity)
+    keys = Map.keys(attrs)
 
-    case attrs do
-      %{usage_cap_percent: value} when map_size(attrs) == 1 ->
-        put_usage_cap_policy(changeset, value)
-
-      %{"usage_cap_percent" => value} when map_size(attrs) == 1 ->
-        put_usage_cap_policy(changeset, value)
-
-      attrs when map_size(attrs) == 0 ->
+    cond do
+      keys == [] ->
         add_error(changeset, :usage_cap_percent, "is required")
 
-      _attrs ->
+      Enum.all?(keys, &(&1 in @usage_cap_fields)) or Enum.all?(keys, &(&1 in @usage_cap_keys)) ->
+        Enum.reduce(attrs, changeset, &put_usage_cap_field/2)
+
+      true ->
         add_error(changeset, :usage_cap_percent, "only the usage cap may be changed")
     end
   end
 
-  defp put_usage_cap_policy(changeset, nil), do: put_change(changeset, :usage_cap_percent, nil)
+  defp put_usage_cap_field({key, value}, changeset) when key in [:usage_cap_percent, "usage_cap_percent"],
+    do: put_usage_cap_policy(changeset, :usage_cap_percent, value)
 
-  defp put_usage_cap_policy(changeset, value) when is_integer(value) and value >= 1 and value <= 99,
-    do: put_change(changeset, :usage_cap_percent, value)
+  defp put_usage_cap_field({key, value}, changeset) when key in [:five_hour_usage_cap_percent, "five_hour_usage_cap_percent"],
+    do: put_usage_cap_policy(changeset, :five_hour_usage_cap_percent, value)
 
-  defp put_usage_cap_policy(changeset, value) when is_binary(value) do
+  defp put_usage_cap_policy(changeset, field, value) when is_nil(value) or value in 1..99,
+    do: put_change(changeset, field, value)
+
+  defp put_usage_cap_policy(changeset, field, value) when is_binary(value) do
     case String.trim(value) do
       "" ->
-        put_usage_cap_policy(changeset, nil)
+        put_change(changeset, field, nil)
 
       trimmed ->
         case Integer.parse(trimmed) do
-          {integer, ""} -> put_usage_cap_policy(changeset, integer)
-          _invalid -> usage_cap_range_error(changeset)
+          {integer, ""} -> put_usage_cap_policy(changeset, field, integer)
+          _invalid -> usage_cap_range_error(changeset, field)
         end
     end
   end
 
-  defp put_usage_cap_policy(changeset, _value), do: usage_cap_range_error(changeset)
+  defp put_usage_cap_policy(changeset, field, _value), do: usage_cap_range_error(changeset, field)
 
-  defp usage_cap_range_error(changeset),
-    do: add_error(changeset, :usage_cap_percent, "must be a whole number from 1 to 99, or blank for no cap")
+  defp usage_cap_range_error(changeset, field),
+    do: add_error(changeset, field, "must be a whole number from 1 to 99, or blank for no cap")
 
   @doc """
   The provider-routable `chatgpt-account-id` scope for a stored account id, or `nil`.

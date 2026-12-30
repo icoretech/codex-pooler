@@ -147,6 +147,8 @@ defmodule CodexPoolerWeb.Admin.UpstreamAccountsReadModel do
           required(:can_manage_provider_credits?) => boolean(),
           required(:usage_cap_percent) => 1..99 | nil,
           required(:usage_cap_unmeasurable?) => boolean(),
+          required(:five_hour_usage_cap_percent) => 1..99 | nil,
+          required(:five_hour_usage_cap_unmeasurable?) => boolean(),
           required(:quota_limits) => [quota_limit_row()],
           required(:identity_observability) => identity_observability(),
           required(:usage_poll_pause) => usage_poll_pause() | nil
@@ -531,7 +533,9 @@ defmodule CodexPoolerWeb.Admin.UpstreamAccountsReadModel do
       routing_readiness: routing_readiness,
       provider_credits_policy: %{allow_provider_credits: quota_snapshot.allow_provider_credits},
       usage_cap_percent: quota_snapshot.usage_cap_percent,
-      usage_cap_unmeasurable?: QuotaProjection.usage_cap_unmeasurable?(quota_snapshot),
+      usage_cap_unmeasurable?: QuotaProjection.usage_cap_unmeasurable?(quota_snapshot, :long),
+      five_hour_usage_cap_percent: quota_snapshot.five_hour_usage_cap_percent,
+      five_hour_usage_cap_unmeasurable?: QuotaProjection.usage_cap_unmeasurable?(quota_snapshot, :five_hour),
       provider_credits_summary: QuotaProjection.provider_credits_summary(quota_snapshot),
       quota_limits:
         QuotaProjection.quota_limit_rows(

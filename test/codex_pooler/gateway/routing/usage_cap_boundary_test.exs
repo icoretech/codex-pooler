@@ -10,6 +10,7 @@ defmodule CodexPooler.Gateway.Routing.UsageCapBoundaryTest do
   alias CodexPooler.Gateway.Routing.CandidateEligibility.FilterInput
   alias CodexPooler.Gateway.Routing.CandidateEligibility.PoolReturn
   alias CodexPooler.Gateway.Routing.CandidateEligibility.UsageCap
+  alias CodexPooler.Gateway.Routing.CandidateEligibility.UsageLimit
   alias CodexPooler.Gateway.Routing.RouteFiltering
   alias CodexPooler.Gateway.Runtime.Dispatch.RouteState
   alias CodexPooler.Upstreams.Quota.Windows
@@ -67,6 +68,30 @@ defmodule CodexPooler.Gateway.Routing.UsageCapBoundaryTest do
 
     assert {:ok, %FilterInput{candidates: candidates}, _state, []} = UsageCap.exclude_capped(input, state, :required)
     assert length(candidates) == 2
+  end
+
+  test "five-hour limits exclude only the capped account and report the correct window", ctx do
+    write_usage!(ctx.capped, ctx.now, "5")
+    write_usage!(ctx.sibling, ctx.now, "95")
+    ctx.capped.identity |> Ecto.Changeset.change(five_hour_usage_cap_percent: 10, usage_cap_percent: 60) |> Repo.update!()
+    ctx.sibling.identity |> Ecto.Changeset.change(five_hour_usage_cap_percent: 11) |> Repo.update!()
+    {input, state} = filter_context(ctx, [ctx.capped, ctx.sibling], ctx.now)
+    assert {:ok, %FilterInput{candidates: [{assignment, _}]}, capped_state, [%{reasons: [reason]}]} = UsageCap.exclude_capped(input, state, :required)
+    assert assignment.id == ctx.sibling.assignment.id
+    assert RouteState.usage_capped_identity?(capped_state, ctx.capped.identity.id)
+    assert %{"window_minutes" => 300, "usage_cap_percent" => 10, "reason_codes" => ["exhausted", "operator_usage_cap"]} = reason
+    assert {:ok, reset_at, 0} = DateTime.from_iso8601(reason["reset_at"])
+    assert DateTime.diff(reset_at, ctx.now, :second) == 3600
+  end
+
+  test "the earliest account return waits for both reached caps on that account", ctx do
+    write_usage!(ctx.capped, ctx.now, "88", 3 * 86_400)
+    write_usage!(ctx.sibling, ctx.now, "66", 86_400)
+    ctx.capped.identity |> Ecto.Changeset.change(five_hour_usage_cap_percent: 10, usage_cap_percent: 60) |> Repo.update!()
+    set_cap!(ctx.sibling, 60)
+    {input, state} = filter_context(ctx, [ctx.capped, ctx.sibling], ctx.now)
+    assert {:error, %{status: 429, code: "quota_exhausted", usage_limit: %{resets_at: resets_at}}} = RouteFiltering.filter_candidates_with_route_state(input, state)
+    assert resets_at == DateTime.to_unix(ctx.now) + 86_400
   end
 
   test "every candidate capped answers the usage-limit 429 with the soonest weekly reset", ctx do
@@ -210,6 +235,54 @@ defmodule CodexPooler.Gateway.Routing.UsageCapBoundaryTest do
 
     assert {:ok, %{resets_at: resets_at}} = PoolReturn.others(ctx.model, [sibling], Ecto.UUID.generate(), ctx.now, request_options)
     assert resets_at == DateTime.to_unix(ctx.now) + 2 * 86_400
+  end
+
+  for {weekly_reset, expected} <- [{900, 3600}, {7200, 7200}], long_cap <- [nil, 80] do
+    test "pool return combines a five-hour cap with weekly exhaustion (weekly reset #{weekly_reset}, long cap #{inspect(long_cap)})", ctx do
+      write_usage!(ctx.sibling, ctx.now, "100", unquote(weekly_reset))
+      identity = ctx.sibling.identity |> Ecto.Changeset.change(five_hour_usage_cap_percent: 10, usage_cap_percent: unquote(long_cap)) |> Repo.update!()
+      sibling = {ctx.sibling.assignment, identity}
+      request_options = RequestOptions.for_websocket(%{}, %{})
+      assert {:ok, %{resets_at: resets_at}} = PoolReturn.others(ctx.model, [sibling], Ecto.UUID.generate(), ctx.now, request_options)
+      assert resets_at == DateTime.to_unix(ctx.now) + unquote(expected)
+      {input, state} = filter_context(ctx, [ctx.sibling], ctx.now)
+      assert {:error, %{status: 429, usage_limit: %{resets_at: ^resets_at}}} = RouteFiltering.filter_candidates_with_route_state(input, state)
+    end
+  end
+
+  test "a short cap preserves an unknown provider return when weekly evidence has no reset", ctx do
+    assert {:ok, [_, _]} =
+             Windows.upsert_quota_windows(ctx.sibling.identity, [
+               %{quota_key: "account", window_kind: "primary", window_minutes: 300, quota_scope: "account", quota_family: "account", used_percent: Decimal.new("10"), reset_at: DateTime.add(ctx.now, 3600, :second), source: "codex_usage_api", source_precision: "observed", freshness_state: "fresh"},
+               %{quota_key: "account", window_kind: "secondary", window_minutes: 10_080, quota_scope: "account", quota_family: "account", used_percent: Decimal.new("100"), reset_at: nil, source: "codex_usage_api", source_precision: "observed", freshness_state: "fresh"}
+             ])
+
+    options = RequestOptions.for_websocket(%{}, %{})
+    sibling = {ctx.sibling.assignment, ctx.sibling.identity}
+    assert :unknown = PoolReturn.others(ctx.model, [sibling], Ecto.UUID.generate(), ctx.now, options)
+    identity = ctx.sibling.identity |> Ecto.Changeset.change(five_hour_usage_cap_percent: 10) |> Repo.update!()
+    assert :unknown = PoolReturn.others(ctx.model, [{ctx.sibling.assignment, identity}], Ecto.UUID.generate(), ctx.now, options)
+    {input, state} = filter_context(ctx, [ctx.sibling], DateTime.utc_now())
+    assert {:error, %{status: 503, candidate_exclusions: [%{reasons: [cap, provider | _]}]}} = RouteFiltering.filter_candidates_with_route_state(input, state)
+    assert "operator_usage_cap" in cap["reason_codes"]
+    assert provider["reset_at"] == nil
+  end
+
+  test "an active cap cannot supply a reset for stale or pending provider evidence", ctx do
+    cap = %{"reason_codes" => ["exhausted", "operator_usage_cap"], "reset_at" => DateTime.add(ctx.now, 900, :second)}
+    blocked = %{"reason_codes" => ["exhausted"], "reset_at" => DateTime.add(ctx.now, 1800, :second)}
+
+    for code <- ["not_fresh", "saved_reset_probe_pending", "reset_missing"] do
+      unknown = %{"reason_codes" => [code]}
+
+      for reasons <- [[cap, unknown], [unknown, cap, blocked], [blocked, unknown, cap]] do
+        assert :unknown = UsageLimit.earliest_reset([%{reasons: reasons}], ctx.now)
+      end
+    end
+
+    early = %{"reason_codes" => ["exhausted"], "reset_at" => DateTime.add(ctx.now, 300, :second)}
+    assert {:ok, %{resets_in_seconds: 900}} = UsageLimit.earliest_reset([%{reasons: [blocked, cap, early]}], ctx.now)
+    assert {:ok, %{resets_in_seconds: 300}} = UsageLimit.earliest_reset([%{reasons: [blocked, early]}], ctx.now)
   end
 
   defp set_cap!(%{identity: identity}, cap) do

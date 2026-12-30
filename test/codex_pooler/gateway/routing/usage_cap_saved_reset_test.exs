@@ -51,6 +51,24 @@ defmodule CodexPooler.Gateway.Routing.UsageCapSavedResetTest do
     end
   end
 
+  test "a five-hour cap alone protects the account's banked reset" do
+    {:ok, upstream} = start_fake_upstream()
+    %{pool: pool, api_key: api_key} = active_api_key_fixture()
+    target = active_upstream_assignment_fixture(pool, %{metadata: saved_reset_metadata(upstream, 1)})
+    identity = enable_auto_redeem!(target.identity, %{})
+    upsert_weekly_exhausted!(identity)
+    upsert_primary!(identity, "75")
+    identity = identity |> Repo.reload!() |> Ecto.Changeset.change(five_hour_usage_cap_percent: 75) |> Repo.update!()
+
+    assert {:error, %{code: "quota_exhausted", candidate_exclusions: [%{reasons: [reason, provider]}]}} = filter(filter_input(pool, api_key, [{target.assignment, identity}]))
+    assert reason["reason_codes"] == ["exhausted", "operator_usage_cap"]
+    assert provider["reason_codes"] == ["exhausted"]
+    assert provider["window_kind"] == "secondary"
+    assert reason["window_minutes"] == 300
+    assert consume_count(upstream) == 0
+    refute Repo.reload!(identity).metadata["saved_reset_redemption"]
+  end
+
   test "Pool traffic never spends the capped account's own banked reset" do
     {:ok, upstream} = start_fake_upstream()
     %{pool: pool, api_key: api_key} = active_api_key_fixture()
@@ -59,8 +77,10 @@ defmodule CodexPooler.Gateway.Routing.UsageCapSavedResetTest do
     upsert_weekly_exhausted!(identity)
     cap!(identity, 80)
 
-    assert {:error, %{code: "quota_exhausted", candidate_exclusions: [%{reasons: [reason]}]}} = filter(filter_input(pool, api_key, [{target.assignment, Repo.reload!(identity)}]))
+    assert {:error, %{code: "quota_exhausted", candidate_exclusions: [%{reasons: [reason, provider]}]}} = filter(filter_input(pool, api_key, [{target.assignment, Repo.reload!(identity)}]))
     assert reason["reason_codes"] == ["exhausted", "operator_usage_cap"]
+    assert provider["reason_codes"] == ["exhausted"]
+    assert provider["window_kind"] == "secondary"
     assert consume_count(upstream) == 0
     refute Repo.reload!(identity).metadata["saved_reset_redemption"]
   end

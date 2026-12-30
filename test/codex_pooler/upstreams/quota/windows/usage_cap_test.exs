@@ -26,8 +26,54 @@ defmodule CodexPooler.Upstreams.Quota.Windows.UsageCapTest do
     refute UsageCap.active(snapshot(windows(weekly: "79.99"), cap: 80))
   end
 
-  test "the 5h window never caps, however high it reads" do
+  test "a long cap alone ignores the 5h window, however high it reads" do
     refute UsageCap.active(snapshot(windows(primary: "100", weekly: "10"), cap: 50))
+  end
+
+  test "5h caps use the exact primary percentage, including equality, until the reset" do
+    for used <- ["79.99", "80", "80.01"] do
+      current = snapshot(windows(primary: used, weekly: "2"), five_hour_cap: 80)
+
+      if used == "79.99" do
+        assert UsageCap.state(current, :five_hour) == {:below, :primary_5h}
+        refute UsageCap.active(current)
+      else
+        assert UsageCap.state(current, :five_hour) == {:reached, :primary_5h}
+        assert %{cap_percent: 80, window_kind: :primary_5h, reset_at: @primary_reset} = UsageCap.active(current)
+        assert UsageCap.active(%{current | as_of: DateTime.add(@primary_reset, -1, :second)})
+        refute UsageCap.active(%{current | as_of: @primary_reset})
+      end
+    end
+  end
+
+  test "a 5h cap never reads another window or a future or incomplete reading" do
+    for other <- [
+          window("primary", 43_200, "92", @weekly_reset),
+          window("primary", 10_080, "92", @weekly_reset),
+          window("primary", 300, nil, @primary_reset),
+          window("primary", 300, "92", nil),
+          %{window("primary", 300, "92", @primary_reset) | observed_at: DateTime.add(@at, 30, :second)},
+          %{window("primary", 300, "92", @primary_reset) | quota_scope: "model", quota_family: "model", quota_key: "model:example"}
+        ] do
+      current = snapshot([other], five_hour_cap: 40)
+      assert UsageCap.state(current, :five_hour) == :unmeasurable
+      refute UsageCap.active(current)
+    end
+  end
+
+  test "both caps clear independently and the later active reset determines the return" do
+    for {short, long, expected} <- [{@primary_reset, @weekly_reset, :weekly}, {@weekly_reset, @primary_reset, :primary_5h}] do
+      primary = window("primary", 300, "90", short)
+      weekly = window("secondary", 10_080, "60", long)
+      current = snapshot([primary, weekly], cap: 60, five_hour_cap: 90)
+      assert UsageCap.state(current) == {:reached, :weekly}
+      assert UsageCap.state(current, :five_hour) == {:reached, :primary_5h}
+      assert %{window_kind: ^expected, reset_at: @weekly_reset} = UsageCap.active(current)
+      assert %{window_kind: ^expected} = UsageCap.active(%{current | as_of: @primary_reset})
+      refute UsageCap.active(%{current | as_of: @weekly_reset})
+      assert %{window_kind: :weekly} = UsageCap.active(%{current | raw_windows: [weekly]})
+      assert %{window_kind: :primary_5h} = UsageCap.active(%{current | raw_windows: [primary]})
+    end
   end
 
   test "no cap, an out-of-range cap and no snapshot mean no cap" do
@@ -116,6 +162,7 @@ defmodule CodexPooler.Upstreams.Quota.Windows.UsageCapTest do
       availability: nil,
       credential_epoch: 1,
       usage_cap_percent: Keyword.get(opts, :cap),
+      five_hour_usage_cap_percent: Keyword.get(opts, :five_hour_cap),
       as_of: Keyword.get(opts, :at, @at)
     }
   end

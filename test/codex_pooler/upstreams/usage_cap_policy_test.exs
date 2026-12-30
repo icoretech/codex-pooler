@@ -36,18 +36,68 @@ defmodule CodexPooler.Upstreams.UsageCapPolicyTest do
                chatgpt_account_id: "acct_usage_cap_default_#{suffix}",
                account_label: "Usage cap default #{suffix}",
                onboarding_method: "import",
-               usage_cap_percent: 50
+               usage_cap_percent: 50,
+               five_hour_usage_cap_percent: 60
              })
 
     assert is_nil(identity.usage_cap_percent)
-    assert {:ok, identity} = identity |> UpstreamIdentity.changeset(%{usage_cap_percent: 50}) |> Repo.update()
-    assert is_nil(Repo.reload!(identity).usage_cap_percent)
+    assert is_nil(identity.five_hour_usage_cap_percent)
+    assert {:ok, identity} = identity |> UpstreamIdentity.changeset(%{usage_cap_percent: 50, five_hour_usage_cap_percent: 60}) |> Repo.update()
+    assert %UpstreamIdentity{usage_cap_percent: nil, five_hour_usage_cap_percent: nil} = Repo.reload!(identity)
+  end
+
+  test "both caps are audited in every Pool and partial updates preserve the other window" do
+    %{identity: identity, scope: scope} = scoped_fixture!(2)
+    assert {:ok, %{status: :usage_cap_policy_updated}} = Upstreams.update_usage_cap_policy_for_scope(scope, identity, %{"usage_cap_percent" => "82", "five_hour_usage_cap_percent" => "61"})
+    assert %{usage_cap_percent: 82, five_hour_usage_cap_percent: 61} = Repo.reload!(identity)
+    assert {:ok, %{status: :usage_cap_policy_unchanged}} = Upstreams.update_usage_cap_policy_for_scope(scope, identity, %{five_hour_usage_cap_percent: 61})
+    events = audit_events(identity.id)
+    assert length(events) == 2
+
+    for event <- events do
+      assert %{"previous_five_hour_usage_cap_percent" => nil, "five_hour_usage_cap_percent" => 61, "previous_usage_cap_percent" => nil, "usage_cap_percent" => 82} = event.details
+    end
+
+    assert {:ok, %{identity: %{usage_cap_percent: nil, five_hour_usage_cap_percent: 61}}} = Upstreams.update_usage_cap_policy_for_scope(scope, identity, %{usage_cap_percent: nil})
+    assert {:ok, %{identity: %{usage_cap_percent: nil, five_hour_usage_cap_percent: nil}}} = Upstreams.update_usage_cap_policy_for_scope(scope, identity, %{"five_hour_usage_cap_percent" => ""})
+    assert length(audit_events(identity.id)) == 6
+  end
+
+  test "a stale pair cannot erase another operator's committed edit before broadcast delivery" do
+    %{identity: identity, scope: scope} = scoped_fixture!(2)
+    original = %{usage_cap_percent: nil, five_hour_usage_cap_percent: nil}
+    first = %{original | five_hour_usage_cap_percent: 70}
+    second = %{original | usage_cap_percent: 50}
+    assert {:ok, _} = Upstreams.update_usage_cap_policy_for_scope(scope, identity, first, original)
+    assert {:error, %{code: :stale_usage_cap_policy}} = Upstreams.update_usage_cap_policy_for_scope(scope, identity, second, original)
+    assert %{usage_cap_percent: nil, five_hour_usage_cap_percent: 70} = Repo.reload!(identity)
+    assert length(audit_events(identity.id)) == 2
+
+    assert {:ok, %{identity: %{usage_cap_percent: 50, five_hour_usage_cap_percent: 70}}} =
+             Upstreams.update_usage_cap_policy_for_scope(scope, identity.id, %{first | usage_cap_percent: 50}, first)
+  end
+
+  test "invalid or ambiguous edits persist neither cap" do
+    %{identity: identity, scope: scope} = scoped_fixture!()
+
+    for value <- [0, 100, -1, "1.5", 80.0, true, [], %{}] do
+      assert {:error, %Ecto.Changeset{} = changeset} = Upstreams.update_usage_cap_policy_for_scope(scope, identity, %{usage_cap_percent: 70, five_hour_usage_cap_percent: value})
+      assert %{five_hour_usage_cap_percent: [_error]} = errors_on(changeset)
+    end
+
+    assert {:error, %Ecto.Changeset{}} = Upstreams.update_usage_cap_policy_for_scope(scope, identity, %{"usage_cap_percent" => 71, usage_cap_percent: 70})
+    assert %{usage_cap_percent: nil, five_hour_usage_cap_percent: nil} = Repo.reload!(identity)
+    assert audit_events(identity.id) == []
   end
 
   test "the database refuses a cap outside 1..99" do
     fixture = scoped_fixture!()
 
     for value <- [0, 100] do
+      assert_raise Ecto.ConstraintError, ~r/upstream_identities_five_hour_usage_cap_percent_check/, fn ->
+        Repo.transaction(fn -> fixture.identity |> Ecto.Changeset.change(five_hour_usage_cap_percent: value) |> Repo.update!() end)
+      end
+
       assert_raise Ecto.ConstraintError, ~r/upstream_identities_usage_cap_percent_check/, fn ->
         Repo.transaction(fn -> fixture.identity |> Ecto.Changeset.change(usage_cap_percent: value) |> Repo.update!() end)
       end
@@ -136,7 +186,8 @@ defmodule CodexPooler.Upstreams.UsageCapPolicyTest do
     [visible_pool, hidden_pool] = fixture.pools
     operator_pool_assignment_fixture(operator, visible_pool, created_by_user_id: fixture.scope.user.id)
 
-    assert {:error, %{code: :capability_denied}} = Upstreams.update_usage_cap_policy_for_scope(Scope.for_user(operator), fixture.identity.id, %{usage_cap_percent: 80})
+    assert {:error, %{code: :capability_denied}} = Upstreams.update_usage_cap_policy_for_scope(Scope.for_user(operator), fixture.identity.id, %{usage_cap_percent: 80, five_hour_usage_cap_percent: 25})
+    assert is_nil(Repo.reload!(fixture.identity).five_hour_usage_cap_percent)
     assert is_nil(Repo.reload!(fixture.identity).usage_cap_percent)
 
     operator_pool_assignment_fixture(operator, hidden_pool, created_by_user_id: fixture.scope.user.id)

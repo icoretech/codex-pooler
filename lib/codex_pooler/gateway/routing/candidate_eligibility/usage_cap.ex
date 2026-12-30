@@ -2,13 +2,10 @@ defmodule CodexPooler.Gateway.Routing.CandidateEligibility.UsageCap do
   @moduledoc """
   Takes accounts at their operator usage cap out of the request.
 
-  An operator can keep part of an account's quota for the account's owner
-  (`upstream_identities.usage_cap_percent`, public issue
-  icoretech/codex-pooler#637). Once its long window (weekly, or 30-day on a
-  plan without a weekly window) reads that share used (`Quota.Windows.UsageCap`)
-  the account behaves for the Pool like a paused one until the window resets or
-  the operator lifts the cap: it takes no new work in any Pool it serves. An
-  account whose long window cannot be read is not affected.
+  An account at either operator cap (five-hour or long window) takes no
+  new work in any Pool it serves. An unreadable window leaves the other
+  cap in effect. When both caps apply, the later reset determines the
+  account's return.
 
   `RouteFiltering` applies `exclude_capped/3` first, before circuits, quota
   eligibility and both saved-reset scans, and removes the capped accounts from
@@ -42,6 +39,7 @@ defmodule CodexPooler.Gateway.Routing.CandidateEligibility.UsageCap do
   alias CodexPooler.Gateway.Payloads.RequestOptions.OpenAICompatibility
   alias CodexPooler.Gateway.Payloads.RequestOptions.ResetProbe
   alias CodexPooler.Gateway.Payloads.ToolResultShape
+  alias CodexPooler.Gateway.Routing.CandidateEligibility.AccountDenial
   alias CodexPooler.Gateway.Routing.CandidateEligibility.FilterInput
   alias CodexPooler.Gateway.Routing.CandidateEligibility.Quota
   alias CodexPooler.Gateway.Routing.CandidateEligibility.UsageLimit
@@ -111,16 +109,22 @@ defmodule CodexPooler.Gateway.Routing.CandidateEligibility.UsageCap do
   def merge_capped_returns(result, _capped_exclusions), do: result
 
   @doc """
-  The exclusion this filter would record for `candidate` under `route_state`'s
-  quota snapshot, or `nil` when its account is below its cap. Pool-return advice
-  reads it without a request payload, so it applies no turn exemption.
+  Classify a newly routed candidate without turn-specific exemptions. Provider
+  exclusions keep their own evidence even when an operator hold also applies.
   """
-  @spec candidate_exclusion(FilterInput.candidate(), RouteState.t()) :: map() | nil
-  def candidate_exclusion({assignment, identity}, %RouteState{} = route_state) do
-    case usage_cap(identity, route_state) do
-      nil -> nil
-      cap -> exclusion(assignment, identity, cap)
+  @spec return_exclusion(CodexPooler.Catalog.Model.t(), FilterInput.candidate(), RouteState.t(), CodexPooler.Gateway.Payloads.RequestOptions.t()) :: map() | nil
+  def return_exclusion(model, candidate, route_state, request_options) do
+    provider = provider_exclusion(model, candidate, route_state, request_options)
+
+    case blocking_cap(model, candidate, route_state) do
+      nil -> provider
+      cap -> exclusion(candidate, cap, provider)
     end
+  end
+
+  defp provider_exclusion(model, candidate, route_state, request_options) do
+    List.first(Quota.candidate_exclusions(model, [candidate], route_state, request_options)) ||
+      AccountDenial.candidate_exclusion(candidate, route_state, model, request_options)
   end
 
   @doc "Whether the snapshot's account is at its operator usage cap right now."
@@ -196,15 +200,21 @@ defmodule CodexPooler.Gateway.Routing.CandidateEligibility.UsageCap do
   defp user_message?(%{"role" => "user"} = item), do: Map.get(item, "type", "message") == "message"
   defp user_message?(_item), do: false
 
-  defp capped_candidate({assignment, identity} = candidate, %FilterInput{model: model}, %RouteState{} = route_state) do
-    case usage_cap(identity, route_state) do
+  defp capped_candidate(candidate, %FilterInput{model: model, request_options: options}, %RouteState{} = route_state) do
+    case blocking_cap(model, candidate, route_state) do
       nil ->
         []
 
       cap ->
-        if bound_probe_candidate?(candidate, route_state.reset_probe) or Quota.reset_probe_candidate?(model, candidate, route_state),
-          do: [],
-          else: [{candidate, exclusion(assignment, identity, cap)}]
+        provider = provider_exclusion(model, candidate, route_state, options)
+        [{candidate, exclusion(candidate, cap, provider)}]
+    end
+  end
+
+  defp blocking_cap(model, {_assignment, identity} = candidate, route_state) do
+    with %{} = cap <- usage_cap(identity, route_state) do
+      unless bound_probe_candidate?(candidate, route_state.reset_probe) or Quota.reset_probe_candidate?(model, candidate, route_state),
+        do: cap
     end
   end
 
@@ -229,14 +239,14 @@ defmodule CodexPooler.Gateway.Routing.CandidateEligibility.UsageCap do
 
   defp bound_probe_candidate?(_candidate, _probe), do: false
 
-  defp exclusion(assignment, identity, cap) do
+  defp exclusion({assignment, identity}, cap, provider) do
     %{
       pool_upstream_assignment_id: assignment.id,
       upstream_identity_id: identity.id,
       reasons: [
         %{
           "code" => "quota_window_unusable",
-          "message" => "the operator usage cap of this account is reached until its capping window resets",
+          "message" => "the operator usage cap of this account is reached until all reached caps reset",
           "reason_codes" => @reason_codes,
           "quota_key" => "account",
           "quota_scope" => "account",
@@ -246,6 +256,7 @@ defmodule CodexPooler.Gateway.Routing.CandidateEligibility.UsageCap do
           "usage_cap_percent" => cap.cap_percent,
           "reset_at" => DateTime.to_iso8601(cap.reset_at)
         }
+        | if(provider, do: provider.reasons, else: [])
       ]
     }
   end

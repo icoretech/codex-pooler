@@ -39,6 +39,23 @@ defmodule CodexPoolerWeb.V1.RelayedUsageLimitPoolTest do
     end
   end
 
+  for {mode, short, weekly} <- [{"full", 1800, 900}, {"lite", 900, 1800}] do
+    test "/v1 #{mode}: operator and provider holds on the same sibling must both clear", %{conn: conn} do
+      pool = pool!(unquote(mode), sibling: FakeUpstream.json_response(%{"output" => []}), refusing: own_usage_limit_429())
+      identity = pool.sibling.identity
+
+      assert {:ok, [_, _]} =
+               QuotaWindows.upsert_quota_windows(identity, [
+                 primary_quota_window_attrs(%{used_percent: Decimal.new("65"), reset_at: reset_in(unquote(short))}),
+                 weekly_quota_window_attrs(%{used_percent: Decimal.new("100"), reset_at: reset_in(unquote(weekly))})
+               ])
+
+      identity |> Ecto.Changeset.change(five_hour_usage_cap_percent: 65) |> CodexPooler.Repo.update!()
+      assert_usage_limit!(post_v1(conn, pool), 1800)
+      assert {FakeUpstream.count(pool.sibling_upstream), model_posts(pool.refusing_upstream)} == {0, 1}
+    end
+  end
+
   # A sibling the provider refused at workspace level is quota-eligible and
   # excluded by the denial filter; it advises its earliest fresh reset
   # (row 206-522).

@@ -97,7 +97,7 @@ defmodule CodexPooler.MCP.UpstreamsToolsTest do
     payload = CodexPooler.ProviderCreditsFixtures.usage_payload(:windowless_credit_only, now: now)
     identity = CodexPooler.ProviderCreditsFixtures.persist_usage!(identity, payload, now)
     sentinel = Redaction.forbidden_sentinel!(:access_token)
-    identity = identity |> Ecto.Changeset.change(allow_provider_credits: false, metadata: Map.put(identity.metadata, "unclassified_capacity_note", sentinel)) |> Repo.update!()
+    identity = identity |> Ecto.Changeset.change(allow_provider_credits: false, usage_cap_percent: 74, five_hour_usage_cap_percent: 62, metadata: Map.put(identity.metadata, "unclassified_capacity_note", sentinel)) |> Repo.update!()
 
     for {tool, kind} <- [{"codex_pooler_get_upstream", "upstream"}, {"codex_pooler_get_upstream_quota", "upstream_quota"}] do
       assert {:ok, result} = ToolDispatch.call(tool, %{"selector" => identity.id}, %{auth: auth})
@@ -105,11 +105,15 @@ defmodule CodexPooler.MCP.UpstreamsToolsTest do
       assert result["structuredContent"]["kind"] == kind
       item = result["structuredContent"]["item"]
       assert item["allow_provider_credits"] == false
+      assert item["usage_cap_percent"] == 74
+      assert item["five_hour_usage_cap_percent"] == 62
       assert item["capacity_decision"] == %{"capacity_basis" => "provider_credits", "qualification" => "unverified", "reason_codes" => ["provider_credits_disabled"], "routing_usable" => false, "scope" => "account"}
       assert [%{"type" => "text", "text" => text}] = result["content"]
       assert text =~ "provider_credits"
       assert text =~ "disabled"
       assert text =~ "unverified"
+      assert text =~ "74%"
+      assert text =~ "62%"
       refute text =~ sentinel
       refute inspect(result["structuredContent"]) =~ sentinel
       refute inspect(result) =~ "quota_capacity_facts"

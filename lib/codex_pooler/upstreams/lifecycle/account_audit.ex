@@ -115,8 +115,13 @@ defmodule CodexPooler.Upstreams.Lifecycle.AccountAudit do
 
   defp maybe_put_usage_cap_details(details, opts) do
     case Keyword.get(opts, :usage_cap_change) do
-      {previous, current} when (is_nil(previous) or is_integer(previous)) and (is_nil(current) or is_integer(current)) ->
-        Map.merge(details, %{previous_usage_cap_percent: previous, usage_cap_percent: current})
+      {previous, current} ->
+        Map.merge(details, %{
+          previous_usage_cap_percent: previous.usage_cap_percent,
+          usage_cap_percent: current.usage_cap_percent,
+          previous_five_hour_usage_cap_percent: previous.five_hour_usage_cap_percent,
+          five_hour_usage_cap_percent: current.five_hour_usage_cap_percent
+        })
 
       _values ->
         details

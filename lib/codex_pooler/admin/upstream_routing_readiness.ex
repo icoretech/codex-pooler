@@ -39,9 +39,9 @@ defmodule CodexPooler.Admin.UpstreamRoutingReadiness do
     state: "usage_cap_reached",
     label: "Held by usage cap",
     tone: :warning,
-    reason: "This account reached its operator usage cap and takes no new work until its quota window resets or the cap is raised.",
+    reason: "Remaining quota has reached the reserve on one or both windows.",
     reason_code: "usage_cap_reached",
-    recovery_action: "Raise or clear the usage cap to give this account new work."
+    recovery_action: "Reduce or clear the reserve on each affected window to resume routing."
   }
   @blocked_lifecycle_projections %{
     "refresh_failed" => {

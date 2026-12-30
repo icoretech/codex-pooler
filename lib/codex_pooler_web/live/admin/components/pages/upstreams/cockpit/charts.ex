@@ -10,6 +10,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Charts do
   alias CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard.{QuotaLimitRow, SavedResetMeter}
   alias CodexPoolerWeb.Admin.UpstreamPageComponents.ProviderCreditsComponents
   alias CodexPoolerWeb.Admin.UpstreamPageComponents.SavedResetComponents
+  alias CodexPoolerWeb.Admin.UpstreamPageComponents.UsageCapComponents
   alias Phoenix.HTML.Form
 
   @doc """
@@ -94,9 +95,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamCockpitComponents.Charts do
           aria-haspopup="dialog"
           variant={:secondary}
         />
-        <p :if={Map.get(@cockpit, :usage_cap_unmeasurable?, false)} id="cockpit-usage-cap-unmeasurable" data-role="usage-cap-unmeasurable" class="text-xs leading-5 text-warning">
-          {gettext("Usage cap %{percent}% has no effect right now: the account has no current weekly or 30-day quota reading.", percent: @cockpit.usage_cap_percent)}
-        </p>
+        <UsageCapComponents.usage_cap_warnings id="cockpit" account={@cockpit} />
       </div>
 
       <details

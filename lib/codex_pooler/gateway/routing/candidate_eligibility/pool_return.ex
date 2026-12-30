@@ -19,7 +19,7 @@ defmodule CodexPooler.Gateway.Routing.CandidateEligibility.PoolReturn do
 
   alias CodexPooler.Catalog.Model
   alias CodexPooler.Gateway.Payloads.RequestOptions
-  alias CodexPooler.Gateway.Routing.CandidateEligibility.{AccountDenial, Quota, UsageCap, UsageLimit}
+  alias CodexPooler.Gateway.Routing.CandidateEligibility.{UsageCap, UsageLimit}
   alias CodexPooler.Gateway.Routing.CircuitState
   alias CodexPooler.Gateway.Runtime.Dispatch.RouteState
 
@@ -38,7 +38,7 @@ defmodule CodexPooler.Gateway.Routing.CandidateEligibility.PoolReturn do
 
       others ->
         route_state = %{visible_model: model, candidates: others} |> RouteState.new() |> RouteState.put_quota_snapshots(RouteState.load_quota_snapshots(others))
-        exclusions = Enum.map(others, &exclusion(model, &1, route_state, request_options))
+        exclusions = Enum.map(others, &UsageCap.return_exclusion(model, &1, route_state, request_options))
 
         if Enum.all?(exclusions, &is_map/1), do: UsageLimit.earliest_reset(exclusions, now), else: :unknown
     end
@@ -55,7 +55,7 @@ defmodule CodexPooler.Gateway.Routing.CandidateEligibility.PoolReturn do
     circuits = CircuitState.eligibility_snapshots(auth, model, candidates, RequestOptions.route_class(request_options))
 
     Enum.any?(candidates, fn {assignment, _identity} = candidate ->
-      is_nil(exclusion(model, candidate, route_state, request_options)) and circuit_eligible?(Map.get(circuits, assignment.id))
+      is_nil(UsageCap.return_exclusion(model, candidate, route_state, request_options)) and circuit_eligible?(Map.get(circuits, assignment.id))
     end)
   end
 
@@ -63,14 +63,4 @@ defmodule CodexPooler.Gateway.Routing.CandidateEligibility.PoolReturn do
 
   defp circuit_eligible?(%{eligible?: false}), do: false
   defp circuit_eligible?(_snapshot), do: true
-
-  # Quota first, then the workspace denial, then the operator usage cap, in
-  # routing's order; a candidate none excludes is routable and has no return
-  # time to advise.
-  defp exclusion(model, candidate, route_state, request_options) do
-    case Quota.candidate_exclusions(model, [candidate], route_state, request_options) do
-      [exclusion] -> exclusion
-      [] -> AccountDenial.candidate_exclusion(candidate, route_state, model, request_options) || UsageCap.candidate_exclusion(candidate, route_state)
-    end
-  end
 end

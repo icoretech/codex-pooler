@@ -271,6 +271,18 @@ defmodule CodexPooler.Accounting.UpstreamUsageReadModelTest do
     assert {:ok, %{plan_type: "pro"}} = Accounting.build_codex_usage_for_pool(pool)
   end
 
+  test "a short reserve changes the representative account without rewriting provider usage" do
+    pool = pool_fixture()
+    %{identity: capped} = upstream_assignment_fixture(pool, %{plan_label: "pro", plan_family: "pro"})
+    %{identity: open} = upstream_assignment_fixture(pool, %{plan_label: "plus", plan_family: "plus"})
+    put_weekly_quota(capped, "21")
+    put_weekly_quota(open, "94")
+    assert {:ok, %{plan_type: "pro"}} = Accounting.build_codex_usage_for_pool(pool)
+    capped |> Ecto.Changeset.change(five_hour_usage_cap_percent: 5) |> CodexPooler.Repo.update!()
+    assert {:ok, %{plan_type: "plus", rate_limit: %{secondary_window: %{used_percent: 94}}}} = Accounting.build_codex_usage_for_pool(pool)
+    assert {:ok, %{plan_type: "pro", rate_limit: %{primary_window: %{used_percent: 5}, secondary_window: %{used_percent: 21}}}} = Accounting.build_codex_usage_for_upstream_identity(capped)
+  end
+
   defp put_weekly_quota(identity, used_percent) do
     now = DateTime.utc_now()
 

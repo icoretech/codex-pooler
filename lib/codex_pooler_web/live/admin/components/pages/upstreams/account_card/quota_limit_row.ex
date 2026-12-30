@@ -68,6 +68,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard.QuotaLimitRow 
           id={"#{@id}-usage-cap-marker"}
           data-role="usage-cap-marker"
           data-cap-percent={usage_cap_percent(@limit)}
+          data-reserve-percent={100 - usage_cap_percent(@limit)}
           class="pointer-events-none absolute -inset-y-0.5 w-0.5 -translate-x-1/2 rounded-full bg-base-content"
           style={"left: #{100 - usage_cap_percent(@limit)}%"}
           role="img"
@@ -125,7 +126,7 @@ defmodule CodexPoolerWeb.Admin.UpstreamPageComponents.AccountCard.QuotaLimitRow 
   defp usage_cap_percent(%{usage_cap_percent: cap}) when is_integer(cap) and cap in 1..99, do: cap
   defp usage_cap_percent(_limit), do: nil
 
-  defp usage_cap_label(limit), do: gettext("Usage cap: %{percent}%", percent: usage_cap_percent(limit))
+  defp usage_cap_label(limit), do: gettext("Stop at %{percent}% remaining", percent: 100 - usage_cap_percent(limit))
 
   defp countdown_at(%{reset_semantics: :anchored, reset_at: %DateTime{} = reset_at}),
     do: DateTime.to_iso8601(reset_at)

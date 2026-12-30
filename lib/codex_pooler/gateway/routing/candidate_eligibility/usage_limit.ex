@@ -13,7 +13,11 @@ defmodule CodexPooler.Gateway.Routing.CandidateEligibility.UsageLimit do
   Pool is in the same state, and the advice is the soonest reset among the
   exhausted windows of all its candidates.
 
-  Soonest, not the moment a candidate is certainly back, because the listed
+  A reached operator cap is a separate, definite hold. A candidate with both
+  kinds of evidence cannot return before the later of its cap reset and the
+  provider's earliest retry. An unknown provider return stays unknown.
+
+  The earliest provider reset is advice because the listed
   windows do not say which one binds: a model meter the provider refused
   (`allowed: false`) marks every window of the meter exhausted whatever its
   percentage, and a 100% account window stays listed next to a model-meter
@@ -62,11 +66,36 @@ defmodule CodexPooler.Gateway.Routing.CandidateEligibility.UsageLimit do
   defp candidate_reset(exclusion, now) do
     case field(exclusion, :reasons) do
       [_ | _] = reasons ->
-        resets = Enum.map(reasons, &exhaustion_reset(&1, now))
-        if Enum.all?(resets, &match?(%DateTime{}, &1)), do: Enum.min(resets, DateTime)
+        {holds, provider} = Enum.split_with(reasons, &operator_hold?/1)
+        combined_reset(holds, provider, now)
 
       _none ->
         nil
+    end
+  end
+
+  defp operator_hold?(reason) when is_map(reason) do
+    codes = field(reason, :reason_codes)
+    is_list(codes) and "operator_usage_cap" in codes
+  end
+
+  defp operator_hold?(_reason), do: false
+
+  defp combined_reset([], provider, now), do: reset_bound(provider, now, :earliest)
+  defp combined_reset(holds, [], now), do: reset_bound(holds, now, :latest)
+
+  defp combined_reset(holds, provider, now) do
+    with %DateTime{} = cap_reset <- reset_bound(holds, now, :latest),
+         %DateTime{} = provider_reset <- reset_bound(provider, now, :earliest) do
+      Enum.max([cap_reset, provider_reset], DateTime)
+    end
+  end
+
+  defp reset_bound(reasons, now, bound) do
+    resets = Enum.map(reasons, &exhaustion_reset(&1, now))
+
+    if Enum.all?(resets, &match?(%DateTime{}, &1)) do
+      if bound == :earliest, do: Enum.min(resets, DateTime), else: Enum.max(resets, DateTime)
     end
   end
 

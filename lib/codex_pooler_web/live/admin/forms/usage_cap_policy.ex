@@ -7,21 +7,23 @@ defmodule CodexPoolerWeb.Admin.UsageCapPolicyForm do
 
   alias Ecto.Changeset
 
-  @types %{usage_cap_percent: :integer}
-  @param_keys ["usage_cap_percent"]
+  @types %{reserve_percent: :integer, five_hour_reserve_percent: :integer}
+  @fields Map.keys(@types)
+  @param_keys Enum.flat_map(@fields, &[Atom.to_string(&1), "_unused_#{&1}"])
 
-  @type attrs :: %{required(:usage_cap_percent) => 1..99 | nil}
-  @type policy :: %{required(:usage_cap_percent) => 1..99 | nil}
-  @type params :: %{optional(String.t() | atom()) => term()}
+  @type policy :: %{usage_cap_percent: 1..99 | nil, five_hour_usage_cap_percent: 1..99 | nil}
   @type action :: :validate | :submit | nil
 
-  @spec form(policy(), params(), action()) :: Phoenix.HTML.Form.t()
-  def form(policy, params \\ %{}, action \\ nil)
-
-  def form(%{usage_cap_percent: cap}, params, action) do
+  @spec form(policy(), term(), action()) :: Phoenix.HTML.Form.t()
+  def form(policy, params \\ %{}, action \\ nil) do
     changeset =
-      if params == %{} and is_nil(action) do
-        Changeset.change({%{usage_cap_percent: cap}, @types})
+      if is_nil(action) do
+        values = %{
+          reserve_percent: remaining(policy.usage_cap_percent),
+          five_hour_reserve_percent: remaining(policy.five_hour_usage_cap_percent)
+        }
+
+        Changeset.change({values, @types})
       else
         changeset(params)
       end
@@ -32,37 +34,43 @@ defmodule CodexPoolerWeb.Admin.UsageCapPolicyForm do
   end
 
   @spec form_for_changeset(Changeset.t()) :: Phoenix.HTML.Form.t()
-  def form_for_changeset(%Changeset{} = changeset) do
-    to_form(changeset, as: :usage_cap_policy)
-  end
+  def form_for_changeset(%Changeset{} = changeset), do: to_form(changeset, as: :usage_cap_policy)
 
   @spec changeset(term()) :: Changeset.t()
   def changeset(params) when is_map(params) and not is_struct(params) do
-    {%{usage_cap_percent: nil}, @types}
-    |> Changeset.cast(Map.take(params, @param_keys), [:usage_cap_percent])
-    |> Changeset.validate_number(:usage_cap_percent, greater_than_or_equal_to: 1, less_than_or_equal_to: 99)
-    |> validate_param_keys(params)
-  end
+    values = Map.take(params, Enum.map(@fields, &Atom.to_string/1))
 
-  def changeset(_params) do
-    {%{usage_cap_percent: nil}, @types}
-    |> Changeset.change()
-    |> Changeset.add_error(:usage_cap_percent, dgettext("errors", "must be a policy form"))
-  end
+    changeset =
+      {%{}, @types}
+      |> Changeset.cast(values, @fields)
+      |> Changeset.validate_required(@fields)
+      |> Changeset.validate_number(:reserve_percent, greater_than_or_equal_to: 0, less_than_or_equal_to: 99)
+      |> Changeset.validate_number(:five_hour_reserve_percent, greater_than_or_equal_to: 0, less_than_or_equal_to: 99)
 
-  @spec parse(term()) :: {:ok, attrs()} | {:error, Changeset.t()}
-  def parse(params) do
-    params
-    |> changeset()
-    |> Changeset.apply_action(:submit)
-  end
-
-  @spec validate_param_keys(Changeset.t(), params()) :: Changeset.t()
-  defp validate_param_keys(changeset, params) do
     if Enum.all?(Map.keys(params), &(&1 in @param_keys)) do
       changeset
     else
-      Changeset.add_error(changeset, :usage_cap_percent, dgettext("errors", "contains unexpected fields"))
+      Changeset.add_error(changeset, :reserve_percent, dgettext("errors", "contains unexpected fields"))
     end
   end
+
+  def changeset(_params) do
+    {%{}, @types}
+    |> Changeset.change()
+    |> Changeset.add_error(:reserve_percent, dgettext("errors", "must be a policy form"))
+  end
+
+  @spec parse(term()) :: {:ok, policy()} | {:error, Changeset.t()}
+  def parse(params) do
+    with {:ok, reserve} <- Changeset.apply_action(changeset(params), :submit) do
+      {:ok, %{usage_cap_percent: used(reserve.reserve_percent), five_hour_usage_cap_percent: used(reserve.five_hour_reserve_percent)}}
+    end
+  end
+
+  # The UI and meters show quota remaining. Persisted policy and provider
+  # counters use the share consumed. Zero reserve disables only that window.
+  defp remaining(nil), do: 0
+  defp remaining(cap), do: 100 - cap
+  defp used(0), do: nil
+  defp used(reserve), do: 100 - reserve
 end
