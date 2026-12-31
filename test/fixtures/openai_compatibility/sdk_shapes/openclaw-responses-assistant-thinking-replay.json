@@ -28,19 +28,20 @@
     "payload_kind": "openclaw_assistant_thinking_replay",
     "previous_response_id_present": false,
     "converted_responses_reasoning_item_present": true,
+    "reasoning_encrypted_content_present": true,
     "converted_reasoning_content_field_present": true,
     "converted_reasoning_content_field_empty": true,
     "converted_assistant_output_annotations_present": true,
     "assistant_thinking_part_present": true,
     "assistant_text_part_present": true,
     "thinking_forwarded_upstream": false,
-    "reasoning_content_field_forwarded_upstream": false,
+    "reasoning_content_field_forwarded_upstream": true,
     "assistant_output_annotations_forwarded_upstream": "exact_url_citation_only",
     "raw_payload_stored": false,
     "placeholder_values_only": true,
     "notes": [
       "The observed failure was a pre-dispatch adapter rejection after OpenClaw converted assistant thinking metadata into a Responses reasoning item that retained content: [].",
-      "Assistant output_text annotations preserve only exact url_citation maps; assistant thinking and unsupported converted reasoning content remain removed before dispatch.",
+      "The adapter preserves opaque reasoning with an empty content array and exact output_text URL citations. It removes raw assistant thinking parts.",
       "The fixture intentionally omits raw prompt, thinking content, signatures, and transport bodies."
     ]
   },

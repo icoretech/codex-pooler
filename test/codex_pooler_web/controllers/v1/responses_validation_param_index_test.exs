@@ -55,7 +55,7 @@ defmodule CodexPoolerWeb.V1.ResponsesValidationParamIndexTest do
       prefix =
         case dropped do
           "instruction" -> %{"type" => "message", "role" => "developer", "content" => "synthetic instruction"}
-          "reasoning" -> %{"type" => "reasoning", "summary" => [], "encrypted_content" => "synthetic-cipher"}
+          "reasoning" -> %{"type" => "reasoning", "id" => "rs_summary_only", "summary" => []}
         end
 
       provider_index = if mode == "full", do: 1, else: if(dropped == "instruction", do: 3, else: 2)

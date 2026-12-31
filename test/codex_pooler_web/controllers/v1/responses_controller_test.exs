@@ -3704,7 +3704,7 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
       [trigger],
       [trigger, visible],
       [visible, trigger, trigger],
-      [%{"type" => "reasoning", "encrypted_content" => "hidden-only-trigger-fixture"}, trigger],
+      [%{"type" => "reasoning", "summary" => [], "encrypted_content" => "hidden-only-trigger-fixture"}, trigger],
       [
         %{
           "type" => "function_call_output",
@@ -6726,7 +6726,7 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
   end
 
   @tag :tool_result_previous_response
-  test "POST /v1/responses drops stateless reasoning from real opencode ordinary replay shape", %{
+  test "POST /v1/responses keeps opaque OpenCode reasoning in order and drops clear reasoning on stateless replay", %{
     conn: conn
   } do
     upstream =
@@ -6746,6 +6746,13 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
 
     setup = gateway_setup(upstream)
 
+    opaque = %{
+      "type" => "reasoning",
+      "id" => "rs_synthetic_replay",
+      "summary" => [%{"type" => "summary_text", "text" => "synthetic opaque summary"}],
+      "encrypted_content" => "synthetic-opaque-replay"
+    }
+
     conn =
       conn
       |> auth(setup)
@@ -6753,7 +6760,7 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
         "model" => setup.model.exposed_model_id,
         "include" => ["reasoning.encrypted_content"],
         "prompt_cache_key" => "fixture-cache-key",
-        "reasoning" => %{"effort" => "xhigh", "summary" => "detailed"},
+        "reasoning" => %{"effort" => "xhigh", "summary" => "auto"},
         "store" => false,
         "stream" => true,
         "text" => %{"verbosity" => "medium"},
@@ -6783,6 +6790,7 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
             "summary" => [%{"type" => "summary_text", "text" => "synthetic summary"}],
             "encrypted_content" => "synthetic-encrypted-reasoning"
           },
+          opaque,
           %{
             "id" => "msg-1",
             "role" => "assistant",
@@ -6817,42 +6825,36 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
     assert captured.json["instructions"] == "synthetic developer instruction"
     assert captured.json["stream"] == true
     assert captured.json["store"] == false
-    assert captured.json["reasoning"] == %{"effort" => "xhigh", "summary" => "detailed"}
+    assert captured.json["reasoning"] == %{"effort" => "xhigh", "summary" => "auto"}
     assert captured.json["include"] == ["reasoning.encrypted_content"]
 
-    assert Enum.map(captured.json["input"], & &1["type"]) == [
-             "message",
-             "message",
-             "function_call",
-             "function_call_output"
-           ]
-
-    refute inspect(captured.json["input"]) =~ "synthetic-encrypted-reasoning"
-    refute inspect(captured.json["input"]) =~ "synthetic stateless reasoning"
-    assert %{"role" => "assistant", "phase" => "commentary"} = Enum.at(captured.json["input"], 1)
-    refute Map.has_key?(Enum.at(captured.json["input"], 1), "id")
-    assert Enum.at(captured.json["input"], 2)["id"] == "fc_v1_http_replay"
-    assert Enum.at(captured.json["input"], 2)["call_id"] == "call_v1_http_replay"
-    refute Map.has_key?(Enum.at(captured.json["input"], 3), "id")
-    assert Enum.at(captured.json["input"], 3)["call_id"] == "call_v1_http_replay"
+    assert [%{"type" => "message", "role" => "user"}, ^opaque, assistant, call, output] = captured.json["input"]
+    assert %{"type" => "message", "role" => "assistant", "phase" => "commentary"} = assistant
+    refute Map.has_key?(assistant, "id")
+    assert %{"type" => "function_call", "id" => "fc_v1_http_replay", "call_id" => "call_v1_http_replay"} = call
+    assert %{"type" => "function_call_output", "call_id" => "call_v1_http_replay"} = output
+    refute Map.has_key?(output, "id")
 
     assert [request] = Repo.all(from(r in Request, where: r.pool_id == ^setup.pool.id))
     assert request.endpoint == "/backend-api/codex/responses"
     assert request.status == "succeeded"
 
-    metadata = inspect(request.request_metadata)
+    assert [attempt] = Repo.all(from(a in Attempt, where: a.request_id == ^request.id))
+    assert attempt.status == "succeeded"
+
+    metadata = inspect({request.request_metadata, attempt.response_metadata}, limit: :infinity)
+    refute metadata =~ "synthetic opaque summary"
+    refute metadata =~ "synthetic-opaque-replay"
+    refute metadata =~ "rs_synthetic_replay"
     refute metadata =~ "synthetic developer instruction"
     refute metadata =~ "synthetic user request"
     refute metadata =~ "synthetic summary"
     refute metadata =~ "synthetic assistant replay"
     refute metadata =~ "synthetic tool output"
-
-    assert [attempt] = Repo.all(from(a in Attempt, where: a.request_id == ^request.id))
-    assert attempt.status == "succeeded"
   end
 
   @tag :tool_result_previous_response
-  test "POST /v1/responses drops stateless OMP reasoning and normalizes function call status", %{
+  test "POST /v1/responses keeps opaque OMP reasoning with empty content and completed function call status", %{
     conn: conn
   } do
     upstream =
@@ -6914,14 +6916,12 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
     assert [captured] = FakeUpstream.requests(upstream)
     assert captured.path == "/backend-api/codex/responses"
 
-    assert Enum.map(captured.json["input"], & &1["type"]) == [
-             "message",
-             "function_call",
-             "function_call_output"
-           ]
-
-    refute inspect(captured.json["input"]) =~ "synthetic-omp-encrypted-reasoning"
-    assert Enum.at(captured.json["input"], 1)["status"] == "completed"
+    assert [
+             %{"type" => "message"},
+             %{"type" => "reasoning", "content" => [], "encrypted_content" => "synthetic-omp-encrypted-reasoning"},
+             %{"type" => "function_call", "status" => "completed"},
+             %{"type" => "function_call_output"}
+           ] = captured.json["input"]
 
     assert [request] = Repo.all(from(r in Request, where: r.pool_id == ^setup.pool.id))
     assert request.endpoint == "/backend-api/codex/responses"
@@ -6930,6 +6930,7 @@ defmodule CodexPoolerWeb.V1.ResponsesControllerTest do
     metadata = inspect(request.request_metadata)
     refute metadata =~ "synthetic OMP request"
     refute metadata =~ "synthetic OMP summary"
+    refute metadata =~ "synthetic-omp-encrypted-reasoning"
     refute metadata =~ "synthetic OMP tool output"
     refute metadata =~ "call_v1_http_omp_replay"
   end

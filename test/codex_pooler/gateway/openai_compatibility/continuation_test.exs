@@ -999,7 +999,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityContinuationTest do
       refute metadata =~ "raw_request"
     end
 
-    test "v1 Responses drops stateless Hermes reasoning replay metadata before dispatch", %{
+    test "v1 Responses forwards stateless Hermes encrypted reasoning without persisting it", %{
       conn: conn
     } do
       upstream =
@@ -1044,6 +1044,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityContinuationTest do
       refute Map.has_key?(captured.json, "previous_response_id")
 
       assert [
+               %{"type" => "reasoning", "summary" => [], "encrypted_content" => "synthetic-hermes-encrypted-reasoning"},
                %{
                  "type" => "message",
                  "role" => "assistant",
@@ -1054,8 +1055,6 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityContinuationTest do
                },
                %{"type" => "message", "role" => "user"}
              ] = captured.json["input"]
-
-      refute inspect(captured.json["input"]) =~ "synthetic-hermes-encrypted-reasoning"
 
       metadata = persisted_gateway_metadata(setup.pool.id)
       refute metadata =~ "synthetic assistant replay"
@@ -1382,7 +1381,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityContinuationTest do
       end
     end
 
-    test "v1 Responses preserves exact URL citations while dropping stateless OpenClaw reasoning replay",
+    test "v1 Responses preserves exact URL citations and stateless OpenClaw encrypted reasoning",
          %{
            conn: conn
          } do
@@ -1414,11 +1413,18 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityContinuationTest do
         }
       ]
 
-      expected_input = [
+      input = [
         %{
           "type" => "message",
           "role" => "user",
           "content" => [%{"type" => "input_text", "text" => "synthetic first turn"}]
+        },
+        %{
+          "type" => "reasoning",
+          "content" => [],
+          "encrypted_content" => "synthetic-openclaw-encrypted-reasoning",
+          "id" => "rs_v1_openclaw_converted_reasoning",
+          "summary" => [%{"type" => "summary_text", "text" => "synthetic summary"}]
         },
         %{
           "type" => "message",
@@ -1447,51 +1453,18 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityContinuationTest do
         |> post("/v1/responses", %{
           "model" => setup.model.exposed_model_id,
           "store" => false,
-          "input" => [
-            %{
-              "type" => "message",
-              "role" => "user",
-              "content" => [%{"type" => "input_text", "text" => "synthetic first turn"}]
-            },
-            %{
-              "type" => "reasoning",
-              "content" => [],
-              "encrypted_content" => "synthetic-openclaw-encrypted-reasoning",
-              "id" => "rs_v1_openclaw_converted_reasoning",
-              "summary" => [%{"type" => "summary_text", "text" => "synthetic summary"}]
-            },
-            %{
-              "type" => "message",
-              "role" => "assistant",
-              "content" => [
-                %{
-                  "type" => "output_text",
-                  "text" => "synthetic assistant replay",
-                  "annotations" => citations
-                }
-              ],
-              "status" => "completed",
-              "id" => "msg_v1_openclaw_converted_assistant",
-              "phase" => "final_answer"
-            },
-            %{
-              "type" => "message",
-              "role" => "user",
-              "content" => [%{"type" => "input_text", "text" => "synthetic follow-up"}]
-            }
-          ]
+          "input" => input
         })
 
       assert %{"id" => "resp_v1_openclaw_converted_reasoning_replay"} =
                json_response(response_conn, 200)
 
       assert [captured] = FakeUpstream.requests(upstream)
-      assert captured.json["input"] == expected_input
-      refute inspect(captured.json["input"]) =~ "synthetic-openclaw-encrypted-reasoning"
-      refute inspect(captured.json["input"]) =~ "rs_v1_openclaw_converted_reasoning"
+      assert captured.json["input"] == input
 
       metadata = persisted_gateway_metadata(setup.pool.id)
       refute metadata =~ "synthetic assistant replay"
+      refute metadata =~ "synthetic summary"
       refute metadata =~ "synthetic-openclaw-encrypted-reasoning"
       refute metadata =~ "rs_v1_openclaw_converted_reasoning"
       refute metadata =~ "raw_request"

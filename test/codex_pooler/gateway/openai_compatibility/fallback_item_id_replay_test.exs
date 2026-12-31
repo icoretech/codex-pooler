@@ -28,6 +28,17 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.FallbackItemIdReplayTest do
     assert {:ok, %{payload: %{"input" => [^provider]}}} = coerce([provider])
   end
 
+  test "stateless encrypted reasoning loses only its public fallback id" do
+    item = %{"type" => "reasoning", "summary" => [], "encrypted_content" => "synthetic-opaque-reasoning"}
+
+    for fallback <- ["reasoning", "reasoning_0"] do
+      assert {:ok, %{payload: %{"input" => [^item]}}} = coerce([Map.put(item, "id", fallback)])
+    end
+
+    provider = Map.put(item, "id", "rs_fixture")
+    assert {:ok, %{payload: %{"input" => [^provider]}}} = coerce([provider])
+  end
+
   test "a reasoning item keeps a fallback-shaped id when it has no encrypted content to replay without one" do
     reasoning = %{"type" => "reasoning", "id" => "reasoning_0", "summary" => []}
     blank_content = Map.put(reasoning, "encrypted_content", " ")

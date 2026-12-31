@@ -2,7 +2,7 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketHistoryItemsTest do
   # The public `GET /v1/responses` websocket coerces its `response.create` frame through the same adapter as the HTTP
   # routes, so the history items `/v1` admits reach the provider over the websocket too: a multi-agent mailbox
   # `agent_message` (plaintext, and the sealed `NEW_TASK` handoff the native websocket route keeps while it filters every
-  # other encrypted `agent_message`) and a replayed hosted `web_search_call`. A malformed one is answered one `error`
+  # other encrypted `agent_message`) a replayed hosted `web_search_call` and opaque reasoning. A malformed item gets one `error`
   # event before any upstream frame. Covered directly and through a local owner, for an Auto, a Lite and a Full Pool.
   use CodexPoolerWeb.ConnCase, async: false
 
@@ -31,14 +31,14 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketHistoryItemsTest do
   for mode <- ["auto", "lite", "full"], topology <- [:direct, :local_owner] do
     @tag :v1_websocket
     @tag mode: mode, topology: topology
-    test "#{mode} serving, #{topology}: agent_message and web_search_call history items reach the provider untouched", %{mode: mode, topology: topology} do
+    test "#{mode} serving, #{topology}: mailbox, web search and opaque reasoning history reach the provider untouched", %{mode: mode, topology: topology} do
       if topology == :local_owner, do: enable_owner_forwarding!()
 
       upstream = start_upstream(FakeUpstream.websocket_text_frames(Enum.map(upstream_events(), &CodexPooler.JSON.encode!/1)))
       setup = gateway_setup(upstream)
       if mode != "auto", do: set_model_serving_mode!(model_serving_scope(), setup, mode)
 
-      history = [user("synthetic task"), plaintext(), sealed(), web_search_call(), assistant("synthetic answer"), user("synthetic follow-up")]
+      history = [user("synthetic task"), plaintext(), sealed(), web_search_call(), reasoning(), assistant("synthetic answer"), user("synthetic follow-up")]
       {texts, _port} = turn!(setup, topology, %{"type" => "response.create", "model" => setup.model.exposed_model_id, "input" => history, "stream" => true})
 
       events = Enum.map(texts, &CodexPooler.JSON.decode!/1)
@@ -48,8 +48,8 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketHistoryItemsTest do
       assert [captured] = FakeUpstream.requests(upstream)
       assert captured.method == "WEBSOCKET"
       forwarded = captured.json["input"]
-      assert Enum.filter(forwarded, &(&1["type"] in ["agent_message", "web_search_call"])) == [plaintext(), sealed(), web_search_call()]
-      assert Enum.map(forwarded, & &1["type"]) -- ["additional_tools"] == ["message", "agent_message", "agent_message", "web_search_call", "message", "message"]
+      assert Enum.filter(forwarded, &(&1["type"] in ["agent_message", "web_search_call", "reasoning"])) == [plaintext(), sealed(), web_search_call(), reasoning()]
+      assert Enum.map(forwarded, & &1["type"]) -- ["additional_tools"] == ["message", "agent_message", "agent_message", "web_search_call", "reasoning", "message", "message"]
     end
   end
 
@@ -62,7 +62,7 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketHistoryItemsTest do
       upstream = start_upstream(FakeUpstream.websocket_text_frames(Enum.map(upstream_events(), &CodexPooler.JSON.encode!/1)))
       setup = gateway_setup(upstream)
 
-      for bad <- [Map.put(plaintext(), "status", "completed"), put_in(web_search_call(), ["action", "queries"], nil)] do
+      for bad <- [Map.put(plaintext(), "status", "completed"), put_in(web_search_call(), ["action", "queries"], nil), Map.put(reasoning(), "unknown", true)] do
         {texts, _port} = turn!(setup, topology, %{"type" => "response.create", "model" => setup.model.exposed_model_id, "input" => [user("synthetic task"), bad], "stream" => true})
 
         assert [%{"type" => "error", "status" => 400, "error" => %{"code" => "invalid_request", "param" => "input", "message" => "input item shape is not translatable"}}] = Enum.map(texts, &CodexPooler.JSON.decode!/1)
@@ -110,6 +110,10 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketHistoryItemsTest do
         %{"type" => "encrypted_content", "encrypted_content" => @cipher}
       ]
     }
+  end
+
+  defp reasoning do
+    %{"type" => "reasoning", "id" => "rs_synthetic_history", "summary" => [], "encrypted_content" => "synthetic-encrypted-reasoning"}
   end
 
   defp web_search_call do

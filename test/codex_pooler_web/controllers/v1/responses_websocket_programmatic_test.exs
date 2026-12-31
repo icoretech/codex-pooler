@@ -2770,7 +2770,7 @@ defmodule CodexPoolerWeb.V1.ResponsesWebsocketProgrammaticTest do
         [trigger],
         [trigger, visible],
         [visible, trigger, trigger],
-        [%{"type" => "reasoning", "encrypted_content" => "hidden-only-trigger-fixture"}, trigger],
+        [%{"type" => "reasoning", "summary" => [], "encrypted_content" => "hidden-only-trigger-fixture"}, trigger],
         [
           %{
             "type" => "function_call_output",

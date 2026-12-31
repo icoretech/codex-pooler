@@ -394,10 +394,13 @@ websocket `stream_id` behavior are the only permitted relay adaptations.
 Commands and shell output remain transient request data. They are not persisted
 or rendered in request metadata, logs, or operator views.
 
-For a `previous_response_id` tool continuation, a native `reasoning` replay item
-may include `content` with `reasoning_text` parts. Codex Pooler preserves that
-accepted reasoning content for the upstream continuation. Stateless replay drops
-reasoning items before dispatch instead.
+### Reasoning and assistant history
+
+When you replay history without `previous_response_id`, keep each encrypted reasoning item in its original position. Send `type: "reasoning"`, the provider's `id` if present, the `summary` array even when empty, and the unchanged `encrypted_content`. For a stream, take these fields from `response.output_item.done`. Omit `status` and any `content: null` added by your SDK.
+
+Codex Pooler forwards a valid item with nonblank `encrypted_content` and an absent or empty `content` array. It drops summary-only items and items containing plaintext reasoning. A different upstream account may accept the encrypted item without using it, so include the visible conversation and tool results too.
+
+For a `previous_response_id` tool continuation, Codex Pooler also preserves accepted `content` with `reasoning_text` parts.
 
 Assistant-history replay may include `output_text` URL citations. Codex Pooler
 accepts only ordered `url_citation` annotations with exactly `type`,

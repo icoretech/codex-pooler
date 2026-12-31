@@ -6,6 +6,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Normalization 
   alias CodexPooler.Gateway.OpenAICompatibility.Responses.Input.InstructionLifter
   alias CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Validation
   alias CodexPooler.Gateway.Payloads.CompactionTrigger
+  alias CodexPooler.Gateway.Payloads.ContinuityPayload
   alias CodexPooler.Gateway.Payloads.ToolResultShape
 
   @metadata_passthrough_key "internal_chat_message_metadata_passthrough"
@@ -49,7 +50,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Normalization 
       {:ok,
        payload
        |> Map.put("input", input)
-       |> drop_stateless_reasoning_replay()
+       |> filter_stateless_reasoning()
        |> InstructionLifter.lift()}
     end
   end
@@ -75,7 +76,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Normalization 
 
   def normalize_list_input(%{"input" => input} = payload) when is_list(input) do
     with {:ok, input} <- normalize_input_items(input) do
-      {:ok, payload |> Map.put("input", input) |> drop_stateless_reasoning_replay()}
+      {:ok, payload |> Map.put("input", input) |> filter_stateless_reasoning()}
     end
   end
 
@@ -163,23 +164,26 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Normalization 
 
   defp recoverable_opencode_call_id?(call), do: is_binary(opencode_replay_call_id(call, 0))
 
-  defp drop_stateless_reasoning_replay(%{"input" => input} = payload) when is_list(input) do
+  defp filter_stateless_reasoning(%{"input" => input} = payload) when is_list(input) do
     if previous_response_id?(payload) do
       payload
     else
-      Map.put(payload, "input", Enum.reject(input, &reasoning_replay_item?/1))
+      Map.put(payload, "input", Enum.reject(input, &discard_stateless_reasoning?/1))
     end
   end
 
-  defp drop_stateless_reasoning_replay(payload), do: payload
+  defp filter_stateless_reasoning(payload), do: payload
 
   defp previous_response_id?(%{"previous_response_id" => value}) when is_binary(value),
     do: String.trim(value) != ""
 
   defp previous_response_id?(_payload), do: false
 
-  defp reasoning_replay_item?(%{"type" => "reasoning"}), do: true
-  defp reasoning_replay_item?(_item), do: false
+  # A provider-issued opaque item can count as input on its originating account
+  # even without an anchor. Keep it in order for the usual public item validation.
+  defp discard_stateless_reasoning?(%{"type" => "reasoning"} = item), do: not ContinuityPayload.current_encrypted_reasoning?(item)
+
+  defp discard_stateless_reasoning?(_item), do: false
 
   defp clean_string(value) when is_binary(value) do
     value = String.trim(value)
@@ -247,7 +251,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.Responses.Input.Normalization 
   end
 
   # Resolve audio against the client item before assistant calls expand or
-  # stateless reasoning drops out. Only direct parts of a typed output are
+  # unusable stateless reasoning drops out. Only direct parts of a typed output are
   # attachments. Structured tool JSON and result fields remain opaque.
   defp normalize_indexed_item(item, index) do
     with {:ok, %{"type" => type, "output" => parts} = output} when type in ["function_call_output", "custom_tool_call_output"] and is_list(parts) <- normalize_input_item(item),

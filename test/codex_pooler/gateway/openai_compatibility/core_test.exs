@@ -2581,12 +2581,12 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
       assert Enum.at(coerced["input"], 2)["namespace"] == "browser.search"
     end
 
-    test "opencode ordinary replay drops idless encrypted reasoning and preserves assistant phase" do
+    test "opencode ordinary replay preserves idless encrypted reasoning and assistant phase" do
       payload = %{
         "model" => "gpt-fixture-text",
         "include" => ["reasoning.encrypted_content"],
         "prompt_cache_key" => "fixture-cache-key",
-        "reasoning" => %{"effort" => "xhigh", "summary" => "detailed"},
+        "reasoning" => %{"effort" => "xhigh", "summary" => "auto"},
         "store" => false,
         "stream" => true,
         "text" => %{"verbosity" => "medium"},
@@ -2637,15 +2637,45 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
 
       assert Enum.map(coerced["input"], & &1["type"]) == [
                "message",
+               "reasoning",
                "message",
                "function_call",
                "function_call_output"
              ]
 
-      assert %{"role" => "assistant", "phase" => "commentary"} =
-               Enum.at(coerced["input"], 1)
+      assert Enum.at(coerced["input"], 1) == Enum.at(payload["input"], 2)
 
-      refute inspect(coerced["input"]) =~ "synthetic-encrypted-reasoning"
+      assert %{"role" => "assistant", "phase" => "commentary"} =
+               Enum.at(coerced["input"], 2)
+    end
+
+    test "stateless Responses and Chat input fallback retain only opaque reasoning in order" do
+      summary_only = %{"type" => "reasoning", "id" => "rs_summary", "summary" => [%{"type" => "summary_text", "text" => "synthetic summary"}]}
+      opaque = %{"type" => "reasoning", "summary" => [], "encrypted_content" => "synthetic-opaque"}
+      empty = Map.merge(opaque, %{"id" => "rs_empty", "content" => [], "encrypted_content" => "synthetic-empty"})
+      mixed = Map.put(opaque, "content", [%{"type" => "reasoning_text", "text" => "synthetic clear reasoning"}])
+      message = %{"type" => "message", "role" => "user", "content" => [%{"type" => "input_text", "text" => "synthetic follow-up"}]}
+      input = [summary_only, opaque, Map.put(summary_only, "encrypted_content", nil), message, mixed, Map.put(summary_only, "encrypted_content", "  "), empty]
+      payload = %{"model" => "gpt-fixture-text", "input" => input}
+
+      for adapter <- [Responses, Chat] do
+        assert {:ok, %{payload: coerced}} = adapter.coerce(payload)
+        assert coerced["input"] == [opaque, message, empty]
+      end
+    end
+
+    test "stateless encrypted reasoning still requires a valid summary and exact replay keys" do
+      opaque = %{"type" => "reasoning", "summary" => [], "encrypted_content" => "synthetic-opaque"}
+
+      for malformed <- [
+            Map.delete(opaque, "summary"),
+            Map.put(opaque, "summary", [%{"type" => "summary_text", "text" => 1}]),
+            Map.put(opaque, "signature", "unexpected"),
+            Map.put(opaque, "content", nil)
+          ] do
+        assert {:error, %{status: 400, code: "invalid_request", param: "input"}} =
+                 Responses.coerce(%{"model" => "gpt-fixture-text", "input" => [malformed, %{"role" => "user", "content" => "synthetic follow-up"}]})
+      end
     end
 
     test "OMP stateless replay preserves completed function calls and omits incomplete status" do
@@ -3008,7 +3038,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
                })
     end
 
-    test "Hermes ordinary replay drops reasoning and preserves completed assistant metadata" do
+    test "Hermes ordinary replay preserves encrypted reasoning and completed assistant metadata" do
       payload = %{
         "model" => "gpt-fixture-text",
         "store" => false,
@@ -3033,6 +3063,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
       assert {:ok, %{payload: coerced}} = Responses.coerce(payload)
 
       assert [
+               %{"type" => "reasoning", "summary" => [], "encrypted_content" => "synthetic-encrypted-reasoning"},
                %{
                  "type" => "message",
                  "role" => "assistant",
@@ -3043,8 +3074,6 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
                },
                %{"type" => "message", "role" => "user"}
              ] = coerced["input"]
-
-      refute inspect(coerced["input"]) =~ "synthetic-encrypted-reasoning"
     end
 
     test "OpenClaw ordinary replay normalizes assistant thinking content" do
@@ -3083,11 +3112,11 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
       refute inspect(coerced["input"]) =~ "thinkingSignature"
     end
 
-    test "assistant replay keeps omitted annotations omitted while removing stateless reasoning and thinking" do
+    test "assistant replay keeps omitted annotations omitted while removing summary-only reasoning and thinking" do
       payload = %{
         "model" => "gpt-fixture-text",
         "input" => [
-          %{"type" => "reasoning", "summary" => [], "encrypted_content" => "synthetic-reasoning"},
+          %{"type" => "reasoning", "id" => "rs_fixture", "summary" => []},
           %{
             "role" => "assistant",
             "content" => [
@@ -3243,7 +3272,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
       end)
     end
 
-    test "OpenClaw ordinary replay preserves explicit empty annotations and drops converted reasoning" do
+    test "OpenClaw ordinary replay preserves explicit empty annotations and opaque converted reasoning" do
       payload = %{
         "model" => "gpt-fixture-text",
         "store" => false,
@@ -3286,6 +3315,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
 
       assert [
                %{"type" => "message", "role" => "user"},
+               reasoning,
                %{
                  "type" => "message",
                  "role" => "assistant",
@@ -3303,9 +3333,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibilityTest do
                %{"type" => "message", "role" => "user"}
              ] = coerced["input"]
 
-      refute inspect(coerced["input"]) =~ "content\" => []"
-      refute inspect(coerced["input"]) =~ "synthetic-encrypted-reasoning"
-      refute inspect(coerced["input"]) =~ "rs_synthetic_openclaw"
+      assert reasoning == Enum.at(payload["input"], 1)
     end
 
     test "opencode native replay repairs paired blank tool call ids only" do

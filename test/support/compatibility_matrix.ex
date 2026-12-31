@@ -4438,7 +4438,8 @@ defmodule CodexPooler.CompatibilityMatrix do
         input_type: "reasoning",
         content_part_type: "reasoning_text",
         preserves_with_previous_response_id: true,
-        stateless_behavior: "dropped_before_dispatch",
+        stateless_behavior: "preserve_nonblank_encrypted_content_without_clear_reasoning",
+        stateless_other_reasoning: "dropped_before_dispatch",
         continuation_malformed_content: "reject_before_dispatch",
         metadata_only: true
       },

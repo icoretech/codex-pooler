@@ -70,7 +70,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ResponsesConfigurationUpdateAs
     end
 
     test "names the original client index even after a preceding reasoning item would be dropped" do
-      reasoning = %{"type" => "reasoning", "summary" => [], "encrypted_content" => "synthetic-replay-cipher"}
+      reasoning = %{"type" => "reasoning", "id" => "rs_summary_only", "summary" => []}
       assert_rejected(request([user("synthetic request"), reasoning, %{"type" => "configuration_update", "reasoning" => %{}}]), "missing_required_parameter", "input[2].reasoning.effort")
       assert_rejected(request([user("synthetic request"), reasoning, Map.put(@custom_call, "async", nil), custom_output()]), "invalid_type", "input[2].async")
     end
@@ -147,7 +147,7 @@ defmodule CodexPooler.Gateway.OpenAICompatibility.ResponsesConfigurationUpdateAs
 
     for type <- [:additional_tools, :tool_search_output] do
       test "keeps #{type} async type and wrapper errors at original client coordinates" do
-        reasoning = %{"type" => "reasoning", "summary" => [], "encrypted_content" => "synthetic-replay-cipher"}
+        reasoning = %{"type" => "reasoning", "id" => "rs_summary_only", "summary" => []}
         item = manifest(unquote(type), [@function, put_in(namespace(false), ["tools", Access.at(1), "async"], nil)])
         assert_rejected(request([user("synthetic request"), reasoning, item]), "invalid_type", "input[2].tools[1].tools[1].async")
         wrapper = manifest(unquote(type), [@function, Map.put(namespace(false), "async", true)])
