@@ -522,6 +522,12 @@ The OpenAI-compatible `/v1` surface supports or translates selected routes only:
 
 The `/v1` surface is compatibility over Codex routing, not a separate OpenAI engine. Supported requests still require a Pool API key and a Pool with eligible upstream capacity for the requested model.
 
+### File uploads and expiry
+
+For a PDF you plan to use with Responses, send `file` and `purpose="user_data"` to `POST /v1/files`. Use the returned `id` as `input_file.file_id` before `expires_at`.
+
+`expires_at` tells you when access through Codex Pooler ends. It does not guarantee deletion of the file at the provider. If you send the SDK's `expires_after` option, Codex Pooler returns `400 unsupported_parameter` before uploading the file. Omit that option only if you can use the configured access period without a deletion guarantee.
+
 `GET /v1/files` returns the complete set of visible, unexpired files for the authenticated Pool API key in one page, with `has_more: false`. SDK iteration stops after that page; the endpoint does not provide cursor pagination.
 
 ### Request metadata

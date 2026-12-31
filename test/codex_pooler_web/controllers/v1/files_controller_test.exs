@@ -179,6 +179,50 @@ defmodule CodexPoolerWeb.V1.FilesControllerTest do
     refute inspect(requests) =~ upload_url
   end
 
+  @tag :multipart_lifecycle
+  test "PDF uploads reject SDK expires_after before dispatch and use the configured TTL when omitted" do
+    setup = active_api_key_fixture()
+    file_id = "file_v1_pdf_#{System.unique_integer([:positive])}"
+    upload_url = stub_upload_put(file_id)
+    upstream = start_upstream(FakeUpstream.file_protocol_success(file_id: file_id, upload_url: upload_url))
+    active_upstream_assignment_fixture(setup.pool, %{metadata: %{"base_url" => FakeUpstream.url(upstream)}})
+
+    pdf = "%PDF-1.4\n%%EOF\n"
+
+    upload = fn expiry_parts ->
+      body =
+        IO.iodata_to_binary([
+          "--b\r\nContent-Disposition: form-data; name=\"purpose\"\r\n\r\nuser_data\r\n",
+          expiry_parts,
+          "--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"sample.pdf\"\r\nContent-Type: application/pdf\r\n\r\n",
+          pdf,
+          "\r\n--b--\r\n"
+        ])
+
+      build_conn() |> auth(setup) |> put_req_header("content-type", "multipart/form-data; boundary=b") |> post("/v1/files", body)
+    end
+
+    rejected =
+      upload.([
+        "--b\r\nContent-Disposition: form-data; name=\"expires_after[anchor]\"\r\n\r\ncreated_at\r\n",
+        "--b\r\nContent-Disposition: form-data; name=\"expires_after[seconds]\"\r\n\r\n2592000\r\n"
+      ])
+
+    assert_openai_error(rejected, 400, code: "unsupported_parameter", param: "expires_after", message: "Unsupported parameter: expires_after")
+    assert FakeUpstream.count(upstream) == 0
+    refute_received {:upload_put, ^file_id, _, _, _, _}
+    refute Repo.exists?(from file in FileRecord, where: file.api_key_id == ^setup.api_key.id)
+    refute Repo.exists?(from request in Request, where: request.api_key_id == ^setup.api_key.id)
+
+    assert %{"id" => ^file_id, "status" => "uploaded", "purpose" => "user_data", "created_at" => created_at, "expires_at" => expires_at} = json_response(upload.([]), 200)
+    assert expires_at - created_at == 60
+    assert [create, finalize] = FakeUpstream.requests(upstream)
+    assert create.path == "/backend-api/files"
+    assert finalize.path == "/backend-api/files/#{file_id}/uploaded"
+    assert_upload_put(file_id, "/upload/#{file_id}", pdf, "application/pdf")
+    refute_received {:upload_put, ^file_id, _, _, _, _}
+  end
+
   test "empty file lists are terminal pages and record one successful request" do
     setup = active_api_key_fixture()
 
