@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.18.7](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.6...codex-pooler-v0.18.7) (2026-12-31)
+
+
+### Bug Fixes
+
+* **responses:** preserve encrypted reasoning in stateless history ([d6246a4](https://github.com/icoretech/codex-pooler/commit/d6246a478b2f26bba0c228b98edcdb6846a121e1))
+
+
+### Dependencies
+
+* update dependency astro to v7.5.5 ([#747](https://github.com/icoretech/codex-pooler/issues/747)) ([a895b53](https://github.com/icoretech/codex-pooler/commit/a895b53fb562bd3d4d93c0c00c5cf9ac3ec3f03a))
+* update helm release codex-pooler to v0.19.4 ([#746](https://github.com/icoretech/codex-pooler/issues/746)) ([a032f7a](https://github.com/icoretech/codex-pooler/commit/a032f7a80f9c9e4aa4d4ae5ea2935abd3a97f18b))
+* update helm release codex-pooler to v0.19.5 ([#749](https://github.com/icoretech/codex-pooler/issues/749)) ([ea9a313](https://github.com/icoretech/codex-pooler/commit/ea9a3130fcbb5749696871752476bcb60c5da8fb))
+
+
+### Tests
+
+* **files:** verify multipart expiry refusal before PDF upload ([2730f82](https://github.com/icoretech/codex-pooler/commit/2730f82f873bca2363545b752ea6cce1b9c88b99))
+
 ## [0.18.6](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.5...codex-pooler-v0.18.6) (2026-12-30)
 
 
