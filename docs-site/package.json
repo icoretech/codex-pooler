@@ -20,7 +20,7 @@
     "@astrojs/sitemap": "3.7.8",
     "@astrojs/starlight": "0.43.4",
     "@fontsource-variable/roboto-condensed": "6.0.1",
-    "astro": "7.5.5",
+    "astro": "7.5.8",
     "opentype.js": "2.0.2",
     "sharp": "0.35.6",
     "starlight-page-actions": "0.7.1"
