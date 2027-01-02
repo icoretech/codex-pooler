@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.18.8](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.7...codex-pooler-v0.18.8) (2027-01-02)
+
+
+### Dependencies
+
+* update dependency apexcharts to v8.11.0 ([#754](https://github.com/icoretech/codex-pooler/issues/754)) ([898da60](https://github.com/icoretech/codex-pooler/commit/898da6097f376f92e839e055b3c3e0cbbef998a4))
+* update dependency astro to v7.5.8 ([#753](https://github.com/icoretech/codex-pooler/issues/753)) ([25e2d93](https://github.com/icoretech/codex-pooler/commit/25e2d93f343f530b164ec347922fe35f86541e2d))
+* update dependency swoosh to v1.32.1 ([#752](https://github.com/icoretech/codex-pooler/issues/752)) ([c0058fc](https://github.com/icoretech/codex-pooler/commit/c0058fc2d06584d77482b2d68564eb9b41711ef1))
+* update helm release codex-pooler to v0.19.6 ([#750](https://github.com/icoretech/codex-pooler/issues/750)) ([1af870a](https://github.com/icoretech/codex-pooler/commit/1af870a3e0973fe939c8eb4b8e14a985cb4fbbb1))
+* update helm release codex-pooler to v0.19.7 ([#755](https://github.com/icoretech/codex-pooler/issues/755)) ([1ed6914](https://github.com/icoretech/codex-pooler/commit/1ed6914a1cb465786ceee1ccc0a2a812c6d10a77))
+
 ## [0.18.7](https://github.com/icoretech/codex-pooler/compare/codex-pooler-v0.18.6...codex-pooler-v0.18.7) (2026-12-31)
 
 
