@@ -56,6 +56,17 @@
 </p>
 
 <p align="center">
+  <sub>Sponsors</sub><br>
+  <a href="https://browser302.com/?ref=codex-pooler-icoretech&amp;utm_source=github&amp;utm_campaign=codex_pooler" rel="sponsored" title="Browser302 (affiliate link)">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/sponsor-browser302-dark.png">
+      <img src=".github/assets/sponsor-browser302-light.png" width="200" height="50" alt="Browser302">
+    </picture>
+  </a><br>
+  <sub>Cloud browsers for AI agents. Save&nbsp;on&nbsp;your&nbsp;first&nbsp;month&nbsp;with&nbsp;<code>NY2027</code>.</sub>
+</p>
+
+<p align="center">
   <a href="https://trendshift.io/repositories/53664?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-53664" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/53664/daily?language=Elixir" alt="icoretech%2Fcodex-pooler | Trendshift" width="250" height="55"/></a>
   <a href="https://www.producthunt.com/products/codex-pooler?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-codex-pooler" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1161452&amp;theme=dark"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1161452&amp;theme=light" alt="Codex Pooler on Product Hunt" width="250" height="54"></picture></a>
 </p>
